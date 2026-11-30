@@ -75,7 +75,6 @@ function ExpenseRules() {
       <p>폴더에 지출 파일이 여러 개 있어 매번 식비를 더하기 번거롭습니다. 그래서 AI에게 이렇게 요청합니다.</p>
       <blockquote>“이 폴더의 지출 내역을 모아서 식비 합계를 계산해 줘.”</blockquote>
       <ol className="recipe" aria-label="지출 정리 흐름"><li>지출 자료</li><li>처리 규칙</li><li>프로그램</li><li>결과</li></ol>
-      <dl className="decision-list">{expenseQuestions.map(([name, question]) => <div key={name}><dt>{name}</dt><dd>{question}</dd></div>)}</dl>
     </section>
     <section aria-labelledby="rules-results">
       <h2 id="rules-results">같은 자료라도 선택한 규칙에 따라 결과가 달라집니다</h2>
@@ -134,7 +133,12 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
     </main>
     <aside className="right-rail" aria-label="챕터 안내">
       {index === 2
-        ? <section className="panel guide"><h2>선택의 뜻을 먼저 확인하세요</h2><p>AI가 “금액이 없는 행을 0원으로 처리할까요?”라고 물을 수 있습니다. 어떤 방식이 적절할지 AI에게 이유와 함께 설명해 달라고 할 수도 있어요.</p><LessonDetail label="AI와 함께 생각해 보기"><blockquote>{aiPrompt}</blockquote><p>질문에 하나씩 답하며 원하는 작업을 구체화해 보세요.</p></LessonDetail></section>
+        ? <section className="panel guide rules-guide">
+          <h2>AI가 물어볼 수 있는 것</h2>
+          <dl className="decision-list">{expenseQuestions.map(([name, question]) => <div key={name}><dt>{name}</dt><dd>{question}</dd></div>)}</dl>
+          <p>AI가 “금액이 없는 행을 0원으로 처리할까요?”라고 제안하면, 다른 방법과 각각의 영향도 물어보세요.</p>
+          <LessonDetail label="AI와 함께 생각해 보기"><blockquote>{aiPrompt}</blockquote><p>질문에 하나씩 답하며 원하는 작업을 구체화해 보세요.</p></LessonDetail>
+        </section>
         : <section className="panel guide"><h2>살펴볼 내용</h2><p>{descriptions[index]}</p></section>}
       <section className="panel"><h2>수업 자료</h2><a className="text-link" href={sourceUrl} target="_blank" rel="noreferrer">강의 00 원본 교안</a></section>
     </aside>

@@ -376,3 +376,5 @@ summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 540px) {
   .rules-comparison { grid-template-columns: 1fr; }
 }
+.rules-guide .decision-list { grid-template-columns: 1fr; }
+.rules-guide .decision-list > div { grid-template-columns: 39px 1fr; }
