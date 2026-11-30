@@ -3,7 +3,7 @@ import { Cafe } from './Cafe'
 import { Lecture } from './Lecture'
 import { IntroLesson } from './IntroLesson'
 import { Practice } from './Practice'
-import { chapters, chapterOneUrl, getRoute, lessons, problems, routeHash, type Route } from './course'
+import { chapters, getRoute, lessons, problems, routeHash, type Route } from './course'
 import { Icon, type IconName } from './icons'
 
 const storageKey = 'python-workshop:chapter0:v1'
@@ -81,9 +81,9 @@ export function App() {
             </ul>
             <ol className="chapters">
               {chapters.slice(0, showChapters ? chapters.length : 6).map((title, index) => <li key={title}>
-                {index === 0 ? <a className="chapter" href={chapterOneUrl} target="_blank" rel="noreferrer">
-                  <Icon name={chapterIcons[index]} /><small>01</small><span>{title}</span>
-                </a> : <span className="chapter"><Icon name={chapterIcons[index]} /><small>{String(index + 1).padStart(2, '0')}</small><span>{title}</span></span>}
+                <span className="chapter">
+                  <Icon name={chapterIcons[index]} /><small>{String(index + 1).padStart(2, '0')}</small><span>{title}</span>
+                </span>
               </li>)}
             </ol>
             <button className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => setShowChapters(value => !value)}>{showChapters ? '목차 접기' : '전체 목차 보기'}</button>

@@ -104,7 +104,7 @@ export type ChapterScene = {
   takeaway: string
 }
 
-export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, opening, prompts, nextChapter, nextHref }: {
+export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, opening, prompts, nextChapter }: {
   title: string
   number: number
   scenes: readonly ChapterScene[]
@@ -113,7 +113,6 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
   opening?: ReactNode
   prompts?: readonly (string | undefined)[]
   nextChapter?: () => void
-  nextHref?: string
 }) {
   const [step, setStep] = useState(0)
   const [sequence, setSequence] = useState(0)
@@ -158,9 +157,8 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
         </div>
         <nav className="intro-controls" aria-label="현재 챕터 장면 이동">
           <button type="button" className="quiet" disabled={step === 0} onClick={() => changeStep(step - 1)}>이전</button>
-          {last && nextHref
-            ? <a className="primary" href={nextHref} target="_blank" rel="noreferrer">강의 01 교안<Icon name="arrow" size={16} /></a>
-            : <button type="button" className="primary" onClick={last ? nextChapter : () => changeStep(step + 1)}>{last ? '다음 챕터' : '다음 장면'}<Icon name="arrow" size={16} /></button>}
+          {!last && <button type="button" className="primary" onClick={() => changeStep(step + 1)}>다음 장면<Icon name="arrow" size={16} /></button>}
+          {last && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
         </nav>
       </section>
       <section className="panel">

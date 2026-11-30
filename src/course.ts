@@ -1,6 +1,4 @@
 export const notebookUrl = 'https://drive.google.com/file/d/1z6zXQp-3mRSqLgzFt2pQWeEfZQnu8EXH/view?usp=drivesdk'
-export const chapterOneUrl = 'https://app.notion.com/p/3e85a500d53181aeb5c0cfb2ae05611c'
-export const sourceUrl = 'https://app.notion.com/p/3e25a500d531812b90e6edb16b4d2cda'
 
 export const lessons = [
   { id: 'ai', title: 'AI가 코드를 다 짜주나요?' },

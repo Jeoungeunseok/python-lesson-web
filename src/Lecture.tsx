@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Icon } from './icons'
-import { chapters, chapterActions, chapterOneUrl, lessons, won } from './course'
+import { chapters, chapterActions, lessons, won } from './course'
 import { ChapterFrame, SceneArrow, SceneCard, type ChapterScene } from './IntroLesson'
 
 const expenseQuestions = [
@@ -191,5 +191,5 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
       return <ol className="chapter-map-grid" start={start + 1} style={{ '--stops': end - start } as CSSProperties}>
         {chapters.slice(start, end).map((chapter, i) => <li key={chapter}><span className="map-stop" aria-hidden="true">{String(start + i + 1).padStart(2, '0')}</span><strong>{chapter}</strong><p>{chapterActions[start + i]}</p></li>)}
       </ol>
-    }} nextHref={chapterOneUrl} />
+    }} />
 }
