@@ -562,3 +562,30 @@ summary { cursor: pointer; font-weight: 700; }
   .setup-instructions { max-height: none; }
   .setup-platforms, .chapter-error-grid { grid-template-columns: 1fr; }
 }
+
+/* Lecture 01: picture and its code or controls. Stacked by default; side by side on wide desktops. */
+.scene-split, .scene-picture, .scene-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+@media (min-width: 961px) and (min-height: 600px) {
+  .intro-lesson .scene-split { flex: 1; min-height: 0; }
+  .intro-lesson .scene-picture { flex: 1; min-height: 0; }
+  .intro-lesson .scene-side { flex-shrink: 0; }
+}
+@media (min-width: 1180px) and (min-height: 600px) {
+  .intro-lesson .scene-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: stretch; column-gap: 14px; }
+  .intro-lesson .scene-side { justify-content: center; min-height: 0; overflow-y: auto; }
+  .intro-lesson .scene-side .chapter-error-grid { grid-template-columns: 1fr; flex: none; }
+  .intro-lesson .intro-stage:has(.setup-instructions) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 14px; }
+  .intro-stage:has(.setup-instructions) > .intro-toolbar, .intro-stage:has(.setup-instructions) > .scene-stepper { grid-column: 1 / -1; }
+  .intro-stage:has(.setup-instructions) > .chapter-details { display: flex; min-height: 0; }
+  .intro-stage:has(.setup-instructions) .setup-instructions { flex: 1; max-height: none; }
+  .intro-stage:has(.setup-instructions) .setup-platforms { grid-template-columns: 1fr; }
+}
+/* Lecture 01 pictures carry more words per block, so their labels read one step larger. */
+.lecture-one .iso-label { font-size: 15px; }
+.lecture-one .iso-sub { font-size: 12.5px; fill: #33465f; }
+.lecture-one .iso-icon { stroke-width: 2; }
+/* Code inside lesson text: names and short code inline, commands on their own dark line like a terminal. */
+.inline-code { padding: 0 .3em; border: 1px solid #d3deef; border-radius: 4px; background: #eef3fb; color: #1d2f57; font: 600 .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; word-break: normal; }
+.code-line-block { display: block; width: fit-content; max-width: 100%; margin: 5px 0 3px; padding: 4px 9px; border-radius: 6px; background: #152441; color: #f1f5fb; font: 600 .84rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.intro-takeaway .code-line-block { margin-block: 3px; }
+.inline-code.keep { white-space: nowrap; }

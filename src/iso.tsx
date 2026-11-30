@@ -22,6 +22,13 @@ export function project(x: number, y: number, z = 0): Point {
 const fmt = (n: number) => Number(n.toFixed(1))
 const pointList = (list: readonly Point[]) => list.map(([a, b]) => fmt(a) + ',' + fmt(b)).join(' ')
 
+/* Labels sit on the top face of a box, so a long label gets a wider box instead of spilling over the edges.
+   Widths assume the lecture 01 label size (15px). */
+export function fitWidth(label: string, depth = 2.6) {
+  const px = [...label].reduce((sum, char) => sum + (/[가-힣]/.test(char) ? 15.5 : char === ' ' ? 4.5 : 9.4), 0)
+  return Math.max(2.6, Math.ceil(((px + 18) / 20.8 - depth) * 5) / 5)
+}
+
 export type BlockSpec = {
   id: string
   x: number
@@ -193,7 +200,7 @@ function Block({ block }: { block: BlockSpec }) {
     <polygon className="iso-glow" points={pointList(glow)} />
     <g className="iso-body">
       {body}
-      {kind === 'file' && [-0.35, 0, 0.35].map(offset => <polyline key={offset} className="file-line" points={pointList([project(-hw + 0.35, offset, h), project(hw - 0.5, offset, h)])} />)}
+      {kind === 'file' && !block.icon && [-0.35, 0, 0.35].map(offset => <polyline key={offset} className="file-line" points={pointList([project(-hw + 0.35, offset, h), project(hw - 0.5, offset, h)])} />)}
       {kind === 'tray' && Array.from({ length: slots }, (_, index) => {
         const cx = -hw + (2 * hw) * (index + 0.5) / slots
         const sw = Math.min(0.42, hw / slots - 0.12)
@@ -202,6 +209,7 @@ function Block({ block }: { block: BlockSpec }) {
           points={pointList([project(cx - sw, -sd, h), project(cx + sw, -sd, h), project(cx + sw, sd, h), project(cx - sw, sd, h)])} />
       })}
       {block.icon && tall && <svg x={tx - 10} y={ty - 24} width="20" height="20" viewBox="0 0 24 24" className="iso-icon"><Icon name={block.icon} size={24} /></svg>}
+      {block.icon && kind === 'file' && <svg x={tx - 10} y={ty - 10} width="20" height="20" viewBox="0 0 24 24" className="iso-icon"><Icon name={block.icon} size={24} /></svg>}
       {block.label && <text className="iso-label" data-flat={flat || kind === 'post'} x={fmt(tx)} y={fmt(labelY)} textAnchor="middle">{block.label}</text>}
       {block.sub && <text className="iso-sub" x={fmt(tx)} y={fmt(subY)} textAnchor="middle">{block.sub}</text>}
     </g>
@@ -282,6 +290,11 @@ export function IsoScene({ build: source, step, steps, label, narrowAt = 520, fr
       const spec = build(narrow, s)
       const map = new Map(spec.blocks.map(block => [block.id, block]))
       for (const block of spec.blocks) if (frame === 'all' || block.state !== 'hidden') boxes.push(blockBox(block))
+      /* Bent routes can turn outside every block, so their corners count toward the frame too. */
+      for (const route of spec.routes ?? []) {
+        if (frame === 'step' && route.state === 'hidden') continue
+        for (const [px, py] of routePoints(route, map)) boxes.push([px - 7, py - 7, px + 7, py + 7])
+      }
       for (const bubble of narrow ? [] : spec.bubbles ?? []) {
         if (frame === 'step' && bubble.state === 'hidden') continue
         const block = map.get(bubble.at)
@@ -359,4 +372,10 @@ export function Legend({ items }: { items: readonly LegendItem[] }) {
   return <ul className="iso-legend" aria-label="움직이는 점의 뜻">
     {items.map(({ tone, label }) => <li key={tone + label}><span className="legend-dot" data-tone={tone} aria-hidden="true" />{label}</li>)}
   </ul>
+}
+
+/* Wide desktops put the picture and its code or controls side by side, so neither has to shrink the other. */
+export function Split({ picture, side }: { picture: ReactNode; side?: ReactNode }) {
+  if (!side) return <>{picture}</>
+  return <div className="scene-split"><div className="scene-picture">{picture}</div><div className="scene-side">{side}</div></div>
 }
