@@ -1,10 +1,19 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
-import { expenses, expenseSum, foodSum, won } from './course'
-import { Icon, type IconName } from './icons'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Icon } from './icons'
+import { IsoScene, Legend, MetricRow, type BlockSpec, type NodeState, type SceneSpec } from './iso'
 
-const scenes = [
+export type ChapterScene = {
+  title: string
+  label: string
+  aim: string
+  paragraphs: readonly string[]
+  takeaway: string
+}
+
+const scenes: readonly ChapterScene[] = [
   {
     title: '코드 작성부터 배포까지',
+    label: '맡길 수 있는 일',
     aim: 'AI가 맡을 수 있는 개발 과정',
     paragraphs: [
       'AI에 지출 정리 도구를 부탁해 보세요. AI는 코드를 작성하고, 실행 중 생긴 오류를 고칩니다.',
@@ -14,6 +23,7 @@ const scenes = [
   },
   {
     title: 'OpenAI의 내부 제품 개발 사례',
+    label: 'OpenAI 사례',
     aim: 'OpenAI 사례에서 사람과 AI의 역할',
     paragraphs: [
       'OpenAI의 한 팀은 직접 코드를 작성하지 않고 내부 제품을 출시했습니다. 코드 검토도 대부분 에이전트끼리 수행했습니다.',
@@ -23,6 +33,7 @@ const scenes = [
   },
   {
     title: '코드가 많아지면 개발도 빨라질까요?',
+    label: '조사 결과',
     aim: '산출량과 검토 시간 읽기',
     paragraphs: [
       'Faros가 관찰한 팀은 코드 변경을 더 많이 합쳤고, 검토 시간도 더 길었습니다.',
@@ -32,30 +43,20 @@ const scenes = [
   },
   {
     title: '차트에서 무엇을 배웠나요?',
+    label: '검증',
     aim: '검증이 필요한 이유',
     paragraphs: [
       '코드가 빨리 만들어져도 검토에는 시간이 걸립니다. 어떤 결과가 나와야 하는지 먼저 정해 두면 AI도 그 기준으로 테스트할 수 있습니다.',
     ],
     takeaway: '다음 챕터에서는 AI 실습에서 입력과 결과를 확인할 때 파이썬이 어떻게 쓰이는지 봅니다.',
   },
-] as const
+]
 
 const lectureGoals = [
   'AI에 코드 작성·수정·검증·배포를 맡기는 개발 방식 이해하기',
   '파이썬 기초가 AI 실습에 쓰이는 곳 찾기',
   '지출 정리 사례와 Chapter 1~11의 학습 흐름 연결하기',
 ]
-
-export function SceneCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
-  return <div className="intro-card">
-    <div className="intro-card-title"><span><Icon name={icon} size={20} /></span><h3>{title}</h3></div>
-    <div className="intro-card-body">{children}</div>
-  </div>
-}
-
-export function SceneArrow() {
-  return <div className="intro-arrow" aria-hidden="true"><span className="flow-packet" /></div>
-}
 
 const chartGroups = [
   {
@@ -95,14 +96,77 @@ function ResearchCharts() {
   </div>
 }
 
-const stageTitles = ['AI가 맡을 수 있는 작업', 'OpenAI 내부 제품 개발 사례', 'AI 개발의 산출량과 검토 부담', 'AI와 개발할 때 확인할 것']
-
-export type ChapterScene = {
-  title: string
-  aim: string
-  paragraphs: readonly string[]
-  takeaway: string
+/* 0-1: one workshop where the roles change as the scenes move on. */
+function buildAiScene(_narrow: boolean, step: number): SceneSpec {
+  const verify = step === 3
+  const on = (active: boolean): NodeState => active ? 'active' : 'ghost'
+  const blocks: BlockSpec[] = [
+    { id: 'file', kind: 'file', x: 0, y: 0, tone: 'slate', label: '지출 파일', state: verify ? 'hidden' : step === 0 ? 'active' : 'ghost' },
+    {
+      id: 'person', x: verify ? 0 : 6, y: verify ? 0 : -5.6, w: 1.8, d: 1.8, h: 1.2, tone: 'indigo', icon: 'user',
+      label: step === 1 ? '엔지니어' : '사람', sub: step === 1 ? '환경·검증 설계' : step === 0 ? '목표 정하기' : '기대 결과 정하기',
+      state: step === 0 ? 'idle' : 'active',
+    },
+    { id: 'ai', x: 6, y: 0, h: 1.7, tone: 'blue', icon: 'terminal', label: step === 1 ? '에이전트' : 'AI', sub: step === 1 ? '구현·검토' : verify ? '구현·테스트' : '작성·수정·테스트', state: 'active' },
+    {
+      id: 'web', x: 12, y: 0, tone: 'teal', icon: verify ? 'file' : 'globe',
+      label: step === 1 ? '내부 베타' : verify ? '실행 결과' : '웹 보고서', sub: step === 1 ? '출시' : verify ? '' : '배포', state: 'active',
+    },
+    { id: 'check', x: 12, y: -5.6, w: 1.8, d: 1.8, h: 1.2, tone: 'teal', icon: 'check', label: '비교', sub: '기대 결과와', state: verify ? 'active' : 'hidden' },
+  ]
+  return {
+    blocks,
+    routes: [
+      { id: 'file-ai', from: 'file', to: 'ai', state: verify ? 'hidden' : on(step === 0) },
+      { id: 'person-ai', from: 'person', to: 'ai', via: 'y', state: step === 0 ? 'idle' : 'active' },
+      { id: 'ai-web', from: 'ai', to: 'web', state: 'active' },
+      { id: 'web-check', from: 'web', to: 'check', state: verify ? 'active' : 'hidden' },
+      { id: 'check-ai', from: 'check', to: 'ai', via: 'x', state: verify ? 'active' : 'hidden', warn: true },
+    ],
+    packets: step === 0
+      ? [
+        { route: 'file-ai', tone: 'data', cycle: 4, start: 0.02, end: 0.32 },
+        { route: 'file-ai', tone: 'data', cycle: 4, start: 0.18, end: 0.48, still: 0.3 },
+        { route: 'ai-web', tone: 'result', cycle: 4, start: 0.55, end: 0.88 },
+      ]
+      : step === 1
+        ? [
+          { route: 'person-ai', tone: 'person', cycle: 4, start: 0.02, end: 0.32 },
+          { route: 'ai-web', tone: 'result', cycle: 4, start: 0.45, end: 0.8 },
+          { route: 'ai-web', tone: 'result', cycle: 4, start: 0.6, end: 0.95, still: 0.7 },
+        ]
+        : [
+          { route: 'person-ai', tone: 'person', cycle: 6, start: 0.02, end: 0.2 },
+          { route: 'ai-web', tone: 'data', cycle: 6, start: 0.22, end: 0.42 },
+          { route: 'web-check', tone: 'result', cycle: 6, start: 0.44, end: 0.62 },
+          { route: 'check-ai', tone: 'unknown', cycle: 6, start: 0.64, end: 0.92 },
+        ],
+    bubbles: [
+      { id: 'deploy', at: 'web', side: 'bottom', text: '배포에는 도구와 권한이 필요', tone: 'info', state: step === 0 ? 'active' : 'hidden', width: 120 },
+      { id: 'zero', at: 'ai', side: 'bottom', text: '사람이 직접 작성한 코드 0줄', tone: 'info', state: step === 1 ? 'active' : 'hidden', width: 120 },
+      { id: 'again', at: 'check', side: 'right', text: '다르면 다시 수정', tone: 'warn', state: verify ? 'active' : 'hidden', width: 84 },
+    ],
+  }
 }
+
+const aiMetrics = [
+  [
+    { label: 'AI에 맡길 일', value: '작성·수정·테스트', icon: 'terminal' },
+    { label: '웹 배포', value: '도구·권한 필요', icon: 'globe' },
+    { label: '사람이 정할 것', value: '목표·검증 기준', icon: 'user', tone: 'good' },
+  ],
+  [
+    { label: '직접 작성한 코드', value: '0줄', icon: 'terminal', tone: 'info' },
+    { label: '코드 검토', value: '대부분 에이전트', icon: 'check' },
+    { label: '엔지니어의 일', value: '환경·검증 설계', icon: 'user', tone: 'good' },
+  ],
+  [],
+  [
+    { label: '먼저 정할 것', value: '기대 결과', icon: 'user', tone: 'good' },
+    { label: 'AI가 하는 일', value: '구현·테스트', icon: 'terminal' },
+    { label: '마지막 확인', value: '기준과 비교', icon: 'check', tone: 'info' },
+  ],
+] as const
 
 export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, opening, prompts, nextChapter }: {
   title: string
@@ -117,11 +181,30 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
   const [step, setStep] = useState(0)
   const [sequence, setSequence] = useState(0)
   const [paused, setPaused] = useState(false)
+  const stage = useRef<HTMLDivElement>(null)
   const scene = scenes[step]
   const last = step === scenes.length - 1
 
+  /* Data dots run on each svg's own clock; pause them together with the CSS motion. */
+  useEffect(() => {
+    stage.current?.querySelectorAll('svg.iso-svg').forEach(svg => {
+      const element = svg as SVGSVGElement
+      if (paused) element.pauseAnimations()
+      else element.unpauseAnimations()
+    })
+  }, [paused, step, sequence])
+
+  /* A new scene starts its data flow from the beginning of the cycle. */
+  useEffect(() => {
+    stage.current?.querySelectorAll('svg.iso-svg').forEach(svg => (svg as SVGSVGElement).setCurrentTime(0))
+  }, [step])
+
   function changeStep(next: number) {
     setStep(next)
+    setPaused(false)
+  }
+
+  function replay() {
     setSequence(value => value + 1)
     setPaused(false)
   }
@@ -137,14 +220,21 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
         <div className="intro-toolbar">
           <h2 id="intro-stage-title">{stageTitles[step]}</h2>
           <div className="transport">
-            <button type="button" className="quiet" onClick={() => changeStep(step)}><Icon name="replay" size={16} /> 다시 보기</button>
+            <button type="button" className="quiet" onClick={replay}><Icon name="replay" size={16} /> 다시 보기</button>
             <button type="button" className="quiet" onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>
           </div>
         </div>
         {prompts?.[step] && <div className="intro-request"><p>{prompts[step]}</p></div>}
-        <div className={'lesson-stage-scene' + (paused ? ' intro-paused' : '')} key={sequence}>
+        <div className={'lesson-stage-scene' + (paused ? ' intro-paused' : '')} key={sequence} ref={stage}>
           {renderScene(step)}
         </div>
+        <ol className="scene-stepper" aria-label="이 챕터의 장면">
+          {scenes.map(({ label }, index) => <li key={label} data-done={index < step || last} aria-current={index === step ? 'step' : undefined}>
+            <button type="button" onClick={() => changeStep(index)} aria-label={`${index + 1}단계 ${label}로 이동`}>
+              <span className="stepper-dot">{index + 1}</span><span className="stepper-label">{label}</span>
+            </button>
+          </li>)}
+        </ol>
       </section>
     </main>
     <aside className="right-rail intro-rail" aria-label="현재 장면 설명">
@@ -177,6 +267,7 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
   </>
 }
 
+const stageTitles = ['AI가 맡을 수 있는 작업', 'OpenAI 내부 제품 개발 사례', 'AI 개발의 산출량과 검토 부담', 'AI와 개발할 때 확인할 것']
 
 export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
   return <ChapterFrame title="AI가 코드를 다 짜주지 않나요?" number={1} scenes={scenes} stageTitles={stageTitles} nextChapter={nextChapter}
@@ -185,38 +276,19 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
       <h2 id="intro-goals-title">강의 전체 목표</h2>
       <ul>{lectureGoals.map(goal => <li key={goal}>{goal}</li>)}</ul>
     </section>}
-    renderScene={step => step === 2 ? <ResearchCharts /> : <div className="intro-animation">
-      {step === 0 && <>
-        <SceneCard icon="file" title="지출 파일">
-          {expenses.map(({ name, amount }) => <div className="ledger-row" key={name}><span>{name}</span><strong>{won(amount)}</strong></div>)}
-        </SceneCard>
-        <SceneArrow />
-        <SceneCard icon="terminal" title="AI가 맡은 작업">
-          <ol className="build-steps"><li>코드 작성·수정</li><li>테스트·결과 검증</li><li>웹에 배포</li></ol>
-        </SceneCard>
-        <SceneArrow />
-        <SceneCard icon="calculator" title="웹에 올린 지출 보고서">
-          <div className="ledger-row"><span>식비</span><strong>{won(foodSum)}</strong></div>
-          <div className="ledger-row"><span>교통비</span><strong>{won(expenseSum - foodSum)}</strong></div>
-        </SceneCard>
-      </>}
-      {step === 1 && <>
-        <SceneCard icon="list" title="사람이 준비"><p>제품 목표와 실행 환경을 정해요.</p></SceneCard>
-        <SceneArrow />
-        <SceneCard icon="terminal" title="AI가 구현"><p>코드를 작성하고 실행·테스트합니다. 검토도 대부분 에이전트가 맡았습니다.</p></SceneCard>
-        <SceneArrow />
-        <SceneCard icon="check" title="내부 베타 출시">
-          <strong>사람이 직접 작성한 코드 0줄</strong>
-          <a className="text-link" href="https://openai.com/index/harness-engineering/" target="_blank" rel="noreferrer">OpenAI 사례 · 2026</a>
-        </SceneCard>
-      </>}
-      {step === 3 && <>
-        <SceneCard icon="list" title="목표 정하기"><p>어떤 결과가 나오면 일이 끝난 건지 먼저 정합니다.</p></SceneCard>
-        <SceneArrow />
-        <SceneCard icon="terminal" title="AI에 구현 맡기기"><p>코드 작성·수정과 테스트를 맡깁니다.</p></SceneCard>
-        <SceneArrow />
-        <SceneCard icon="check" title="기대한 결과와 비교하기"><p>실제로 나온 결과를 처음 정한 기준으로 확인합니다.</p></SceneCard>
-      </>}
-    </div>}
+    renderScene={step => <>
+      {aiMetrics[step].length > 0 && <MetricRow metrics={aiMetrics[step]} />}
+      {step === 2
+        ? <ResearchCharts />
+        : <IsoScene build={buildAiScene} rotate step={step} steps={scenes.length} label="사람, AI, 결과물 사이에서 작업이 오가는 그림" />}
+      {step !== 2 && <div className="scene-footer">
+        <Legend items={step === 3
+          ? [{ tone: 'person', label: '기준' }, { tone: 'data', label: '구현' }, { tone: 'result', label: '실행 결과' }, { tone: 'unknown', label: '다시 수정' }]
+          : step === 1
+            ? [{ tone: 'person', label: '환경·규칙' }, { tone: 'result', label: '완성된 기능' }]
+            : [{ tone: 'data', label: '지출 내역' }, { tone: 'result', label: '보고서' }]} />
+        {step === 1 && <a className="text-link scene-source" href="https://openai.com/index/harness-engineering/" target="_blank" rel="noreferrer">OpenAI 사례 · 2026</a>}
+      </div>}
+    </>}
   />
 }
