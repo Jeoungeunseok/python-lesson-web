@@ -808,3 +808,14 @@ summary { cursor: pointer; font-weight: 700; }
 .nb-kernel img { width: 14px; height: 14px; object-fit: contain; }
 .path-button { display: inline-flex; align-items: center; gap: 7px; }
 .path-button img { width: 20px; height: 20px; object-fit: contain; }
+/* Lecture 01: FitScene draws the card scene as large as the stage allows (see src/flow.tsx). */
+.fit-scene { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; }
+.fit-inner { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fit-inner > .flow, .fit-inner > .flow-stack, .fit-inner > .setup-picture { flex: none; }
+.nb-cell { grid-template-columns: minmax(0, 1fr); }
+/* Card titles and short results never wrap letter by letter; a squeezed flow makes the scene smaller instead. */
+.flow-card-head { min-width: max-content; }
+.flow-card-title, .flow-card-title small, .big-output { white-space: nowrap; }
+@container scene (min-width: 601px) { .flow > .flow-bubble { min-width: 190px; } }
+@container scene (min-width: 601px) { .flow > .flow-bubble { min-width: 235px; flex-basis: 250px; } }
+.flow > .flow-card, .flow-col > .flow-card { min-width: min-content; }

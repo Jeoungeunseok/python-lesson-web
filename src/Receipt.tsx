@@ -32,7 +32,7 @@ function Calculator() {
   const [beat, ref] = useBeat(3)
   return <Flow beatRef={ref} label="셀에 계산식을 쓰고 실행하면 14000이 나오는 그림">
     <div className="flow-col wide">
-      <Cell n={beat >= 1 ? 1 : undefined} lines={['4500 * 2 + 5000']} out={beat >= 1 ? ['14000'] : undefined} on={beat >= 1} />
+      <Cell n={beat >= 1 ? 1 : undefined} lines={['4500 * 2 + 5000']} out={[beat >= 1 ? '14000' : ' ']} on={beat >= 1} />
       <Note tone="info">아메리카노 4,500원 2잔 + 카페라테 5,000원 1잔</Note>
     </div>
     <Card title="계산 기호" icon="calculator" className="help-card">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Icon, type IconName } from './icons'
 
 /* Lecture 01 scene parts. Code appears as a code window, a notebook cell or a terminal,
@@ -164,4 +164,70 @@ export function ReceiptPaper({ lines, on = false, shown }: { lines: readonly str
 /** A short caption under a part of the scene. */
 export function Note({ children, tone }: { children: ReactNode; tone?: 'good' | 'warn' | 'info' }) {
   return <p className="flow-note" data-tone={tone}>{children}</p>
+}
+
+/* The largest zoom a screen allows. Phones keep the natural size and scroll instead. */
+function zoomCeiling() {
+  const w = innerWidth, h = innerHeight
+  if (w >= 1700 && h >= 950) return 1.6
+  if (w >= 1400 && h >= 820) return 1.45
+  if (w >= 1180 && h >= 700) return 1.3
+  if (w >= 961 && h >= 600) return 1.2
+  return 1
+}
+
+/** Draws a card scene as large as the stage allows. It tries zoom levels and keeps the largest one
+    at which nothing is taller than the stage, wider than the stage, or cut off inside a code box.
+    The zoom is fitted again when the stage is resized; while the scene plays it may only shrink,
+    so beats never make the picture jump. Scenes reserve space for results that appear later. */
+export function FitScene({ children }: { children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const box = outer.current
+    const content = inner.current
+    if (!box || !content) return
+    let zoom = 1
+    const fits = (value: number) => {
+      content.style.zoom = String(value)
+      const frame = box.getBoundingClientRect()
+      const rect = content.getBoundingClientRect()
+      if (rect.height > frame.height + 1 || rect.width > frame.width + 1) return false
+      for (const pre of content.querySelectorAll('pre')) if (pre.scrollWidth > pre.clientWidth + 1) return false
+      for (const flow of content.querySelectorAll('.flow')) if (flow.scrollWidth > flow.clientWidth + 1) return false
+      for (const card of content.querySelectorAll('.flow-card')) if (card.scrollWidth > card.clientWidth + 1) return false
+      for (const words of content.querySelectorAll<HTMLElement>('.flow-bubble p')) if (words.clientHeight > parseFloat(getComputedStyle(words).lineHeight) * 4.6) return false
+      for (const part of content.querySelectorAll('.flow-card, .code-window, .nb-cell, .term, .receipt-paper, .file-doc, .flow-bubble, .timeline')) {
+        const r = part.getBoundingClientRect()
+        if (r.left < frame.left - 1 || r.right > frame.right + 1) return false
+      }
+      return true
+    }
+    const fit = (upTo: number) => {
+      let low = upTo > 1 ? 0.75 : 0.85, high = upTo
+      if (fits(high)) low = high
+      else for (let i = 0; i < 7; i++) {
+        const middle = (low + high) / 2
+        if (fits(middle)) low = middle
+        else high = middle
+      }
+      zoom = Math.floor(low * 100) / 100
+      content.style.zoom = String(zoom)
+    }
+    fit(zoomCeiling())
+    let size = box.getBoundingClientRect()
+    const resize = new ResizeObserver(() => {
+      const next = box.getBoundingClientRect()
+      if (Math.abs(next.width - size.width) < 1 && Math.abs(next.height - size.height) < 1) return
+      size = next
+      fit(zoomCeiling())
+      size = box.getBoundingClientRect()
+    })
+    resize.observe(box)
+    /* New text (a result, an error) can only make the picture smaller, never bigger. */
+    const change = new MutationObserver(() => { if (!fits(zoom)) fit(zoom) })
+    change.observe(content, { childList: true, subtree: true, characterData: true })
+    return () => { resize.disconnect(); change.disconnect() }
+  }, [])
+  return <div className="fit-scene" ref={outer}><div className="fit-inner" ref={inner}>{children}</div></div>
 }

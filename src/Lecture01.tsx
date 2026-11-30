@@ -7,7 +7,7 @@ import { Receipt } from './Receipt'
 import { pathNames, Setup, Troubleshooting } from './Setup'
 import { firstLecture, type SetupPath } from './course'
 import { Legend, MetricRow } from './iso'
-import { Arrow, Binary, Bubble, Card, Cell, CodeWindow, FileDoc, Flow, Note, PyLine, Terminal, useBeat } from './flow'
+import { Arrow, Binary, Bubble, Card, Cell, CodeWindow, FileDoc, FitScene, Flow, Note, PyLine, Terminal, useBeat } from './flow'
 
 const language = [
   { label: '요청과 코드', title: '말로 한 요청을 실행 규칙으로 바꿔요', aim: '요청과 코드 연결하기', paragraphs: ['아메리카노 4,500원 두 잔과 카페라테 5,000원 한 잔을 더해 달라고 요청합니다.', '파이썬으로는 이렇게 씁니다. 실행하면 `14000`이 출력됩니다. ``print(4500 * 2 + 5000)``'], takeaway: '누가 실행해도 같은 주문이면 같은 합계가 나옵니다.' },
@@ -89,7 +89,7 @@ const printed = ['1번째 줄', '2번째 줄', '3번째 줄']
    Interpret: each line goes through the interpreter and its result appears right away. */
 function CompileScene({ compiled }: { compiled: boolean }) {
   const [beat, ref] = useBeat(compiled ? 6 : 5, 1300)
-  if (compiled) return <Flow beatRef={ref} label="컴파일 방식: 코드 전체를 번역본 파일로 만든 뒤 실행">
+  if (compiled) return <Flow beatRef={ref} row label="컴파일 방식: 코드 전체를 번역본 파일로 만든 뒤 실행">
     <CodeWindow file="원고 · 3줄" lines={program} mark={beat >= 1 && beat <= 2 ? [0, 1, 2] : []} on={beat === 1} compact />
     <Arrow on={beat === 1 || beat === 2} label="통째로" />
     <Card title="컴파일러" sub="책 한 권을 번역" icon="book" tone="blue" on={beat === 2}>
@@ -99,17 +99,17 @@ function CompileScene({ compiled }: { compiled: boolean }) {
     <Arrow on={beat === 3} label="파일로" />
     <FileDoc name="번역본" sub="app.exe · 기계어" on={beat === 3} ghost={beat < 3}><Binary rows={['1011', '0110', '1100']} /></FileDoc>
     <Arrow on={beat === 4} tone="result" label="실행" />
-    <Terminal title="실행 결과" on={beat >= 4} rows={beat >= 4 ? printed.map(text => ({ text, tone: 'out' as const })) : [{ text: '(번역이 끝날 때까지 대기)', tone: 'out' }]} />
+    <Terminal title="실행 결과" on={beat >= 4} rows={beat >= 4 ? printed.map(text => ({ text, tone: 'out' as const })) : [{ text: '(번역이 끝나면', tone: 'out' }, { text: ' 한꺼번에 출력)', tone: 'out' }, { text: ' ' }]} />
   </Flow>
   const line = Math.min(beat, 3)
-  return <Flow beatRef={ref} label="인터프리터 방식: 한 줄씩 통역하고 바로 결과 확인">
+  return <Flow beatRef={ref} row label="인터프리터 방식: 한 줄씩 통역하고 바로 결과 확인">
     <CodeWindow file="코드 · 3줄" lines={program} mark={beat >= 1 && beat <= 3 ? [beat - 1] : []} on={beat >= 1 && beat <= 3} compact />
     <Arrow on={beat >= 1 && beat <= 3} label="한 줄씩" />
     <Card title="인터프리터" sub="동시통역사 · 파이썬" icon="translate" tone="blue" on={beat >= 1 && beat <= 3}>
       <small className="progress-label">{beat >= 1 && beat <= 3 ? `${beat}번째 줄 통역 중` : beat === 0 ? '대기' : '번역본 파일 없음'}</small>
     </Card>
     <Arrow on={beat >= 1 && beat <= 3} tone="result" label="바로" />
-    <Terminal title="실행 결과" on={beat >= 1 && beat <= 3} rows={line ? printed.slice(0, line).map(text => ({ text, tone: 'out' as const })) : [{ text: '(실행 전)', tone: 'out' }]} />
+    <Terminal title="실행 결과" on={beat >= 1 && beat <= 3} rows={[0, 1, 2].map(index => ({ text: index < line ? printed[index] : index === 0 && !line ? '(실행 전)' : ' ', tone: 'out' as const }))} />
   </Flow>
 }
 
@@ -177,7 +177,7 @@ function ReadScene() {
       <div className="chip-row" aria-label="리스트 [1, 2, 3, 4]">{[1, 2, 3, 4].map((value, index) =>
         <span key={value} className="chip" data-on={scan === index} data-hit={value === 4 && scan >= 3}>{value}</span>)}</div>
       <Note tone={scan >= 3 ? 'good' : undefined}>{scan < 0 ? '리스트를 앞에서부터 확인' : scan < 3 ? `${scan + 1}은(는) 4가 아님` : '4를 찾음 → 조건이 참'}</Note>
-      <Cell n={beat >= 7 ? 1 : undefined} lines={['if 4 in [1, 2, 3, 4]:', '    print("4가 있습니다.")']} out={beat >= 7 ? ['4가 있습니다.'] : undefined} on={beat >= 7} />
+      <Cell n={beat >= 7 ? 1 : undefined} lines={['if 4 in [1, 2, 3, 4]:', '    print("4가 있습니다.")']} out={[beat >= 7 ? '4가 있습니다.' : ' ']} on={beat >= 7} />
     </div>
   </Flow>
 }
@@ -259,7 +259,7 @@ function RunScene({ step, path }: { step: number; path: SetupPath }) {
   const kernel = kernelNames[path]
   if (step === 0) return <Flow beatRef={ref} label="노트북 셀을 실행하면 커널이 계산하고 결과가 셀 아래에 나오는 그림">
     <div className="flow-col wide">
-      <Cell kernel={kernel} n={beat === 1 ? '*' : beat === 2 ? 1 : undefined} lines={['3 + 7']} out={beat === 2 ? ['10'] : undefined} on={beat >= 1} />
+      <Cell kernel={kernel} n={beat === 1 ? '*' : beat === 2 ? 1 : undefined} lines={['3 + 7']} out={[beat === 2 ? '10' : ' ']} on={beat >= 1} />
       <div className="cell-notes"><Note tone="info">[1] 실행한 순서</Note><Note tone="good">결과는 셀 바로 아래</Note><Note>오른쪽 위 = 커널(통역사)</Note></div>
     </div>
     <Card title="커널 고르기" sub={pathNames[path]} icon="translate" className="help-card"><p className="help-text"><Rich text={kernelHelp[path]} /></p></Card>
@@ -341,7 +341,7 @@ function RestartScene({ path }: { path: SetupPath }) {
     <MetricRow metrics={[{ label: '셀 실행 번호', value: runs ? '[' + runs + ']' : '[ ]', icon: 'hash' }, { label: '커널', value: restarted && runs === 0 ? '새 통역사 · 앞의 일을 모름' : '실행 중', icon: 'translate', tone: restarted ? 'warn' : undefined }]} />
     <Flow label="셀을 실행할 때마다 번호가 커지고 Restart 후 1부터 다시 시작하는 그림">
       <div className="flow-col wide">
-        <Cell kernel={kernelNames[path]} n={runs || undefined} lines={['4500 * 2 + 5000']} out={runs ? ['14000'] : undefined} on={runs > 0} />
+        <Cell kernel={kernelNames[path]} n={runs || undefined} lines={['4500 * 2 + 5000']} out={[runs ? '14000' : ' ']} on={runs > 0} />
         <div className="chapter-switches center">
           <button className="primary" onClick={() => { setRuns(value => value + 1); setRestarted(false) }}>셀 실행 (Shift + Enter)</button>
           <button className="quiet" onClick={() => { setRuns(0); setRestarted(true) }}>Restart</button>
@@ -373,12 +373,12 @@ export function Lecture01({ index, path, choosePath, go }: {
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening}
     nextChapter={index < firstLecture.length - 1 ? () => go(index + 1) : undefined}
     details={details}
-    renderScene={step => {
+    renderScene={step => <FitScene key={index + '-' + step}>{(() => {
       if (index === 0) return <LanguageScene step={step} />
       if (index === 1) return <PythonScene step={step} />
       if (index === 3) return <RunScene key={step} step={step} path={path} />
       if (step === 3) return <ErrorQuiz />
       if (step === 4) return <RestartScene path={path} />
       return <Receipt key={step} step={step} />
-    }} />
+    })()}</FitScene>} />
 }

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { LessonDetail } from './Lecture'
-import { Arrow, brandUrl, Card, Cell, Flow, Note, Terminal, useBeat } from './flow'
+import { Arrow, brandUrl, Card, Cell, FitScene, Flow, Note, Terminal, useBeat } from './flow'
 import { Rich } from './rich'
 import { firstLecture, setupPaths, type SetupPath } from './course'
 
@@ -90,10 +90,10 @@ function SetupPicture({ path, step, mac }: { path: SetupPath; step: SetupStep; m
       <Card title="노트북" sub=".ipynb 연습장" logo="jupyter" icon="notebook" tone="teal" on={active === 'notebook'} dim={active === 'terminal'} />
     </Flow>
     {path === 'colab'
-      ? commands.length > 0 && <Cell n={beat === 1 ? 1 : undefined} lines={commands} out={beat === 1 ? commands.map(command => commandOutput[command] ?? '') : undefined} on />
+      ? commands.length > 0 && <Cell n={beat === 1 ? 1 : undefined} lines={commands} out={commands.map(command => beat === 1 ? commandOutput[command] ?? '' : ' ')} on />
       : commands.length > 0
         ? <Terminal title={path === 'anaconda' && !mac ? 'Anaconda Prompt' : mac ? '터미널' : 'PowerShell'} on={active === 'terminal' || active === 'python'}
-          rows={commands.flatMap(command => [{ prompt: promptFor(path, mac), text: command }, ...(beat === 1 ? [{ text: commandOutput[command] ?? '', tone: 'out' as const }] : [])])} />
+          rows={commands.flatMap(command => [{ prompt: promptFor(path, mac), text: command }, { text: beat === 1 ? commandOutput[command] ?? '' : ' ', tone: 'out' as const }])} />
         : <Note>이 단계는 화면에서 버튼을 눌러 진행합니다.</Note>}
   </div>
 }
@@ -104,12 +104,12 @@ export function Setup({ path, choosePath, nextChapter }: { path: SetupPath; choo
   const [mac, setMac] = useState(() => typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent))
   return <ChapterFrame lecture={1} lectureName="파이썬 시작하기" title={firstLecture[2].title} number={3} scenes={scenes}
     stageTitles={content.map(item => item.label)} nextChapter={nextChapter}
-    renderScene={step => <>
+    renderScene={step => <FitScene key={path + step + mac}>
       {step === 0 && <div className="chapter-switches" role="group" aria-label="설치 경로">
         {setupPaths.map(option => <button key={option} className="quiet path-button" type="button" aria-pressed={path === option} onClick={() => choosePath(option)}><img src={brandUrl(option)} alt="" />{pathNames[option]}</button>)}
       </div>}
-      <SetupPicture key={path + step + mac} path={path} step={content[step]} mac={mac} />
-    </>}
+      <SetupPicture path={path} step={content[step]} mac={mac} />
+    </FitScene>}
     details={step => <section className="setup-instructions" aria-label="실제 설치 순서">
       <header className="setup-head">
         <p><span>{pathNames[path]}</span> 따라 하기</p>
