@@ -14,6 +14,8 @@ const paths = {
   arrow: 'M5 12h14m-6-6 6 6-6 6',
   file: 'M5 3h9l5 5v13H5z M14 3v6h5m-10 4h6m-6 4h6',
   menu: 'M4 6h16M4 12h16M4 18h16',
+  lock: 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4',
+  chip: 'M7 7h10v10H7z M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4',
 } as const
 export type IconName = keyof typeof paths
 
