@@ -269,3 +269,21 @@ summary { cursor: pointer; font-weight: 700; }
   .decision-list > div { grid-template-columns: 1fr; }
   .cafe-lesson .scene-svg { max-height: none; margin-block: 8px; }
 }
+
+@media (min-width: 961px) and (max-height: 800px) {
+  .masthead:has(+ .chapter-zero) { min-height: 56px; padding-block: 5px; }
+  .workspace.chapter-zero { padding-block: 10px 8px; }
+  .chapter-zero .outline { padding: 11px; }
+  .chapter-zero .outline h2 { margin-bottom: 6px; }
+  .chapter-zero .chapter, .chapter-zero .lesson-list a { padding-block: 4px; }
+  .chapter-zero .chapters .chapter { padding-block: 3px; }
+  .chapter-zero .page-heading { margin-bottom: 7px; }
+  .chapter-zero .page-heading h1 { font-size: 1.85rem; margin-block: 2px 3px; }
+  .chapter-zero .chapter-nav { margin-bottom: 7px; }
+  .chapter-zero .lesson-text { padding: 13px; gap: 8px; }
+  .chapter-zero .lesson-text section > p { margin-block: 4px 6px; }
+  .chapter-zero .lesson-text .concept-grid > div { padding: 6px; }
+  .chapter-zero .map li { padding-block: 1px 2px; }
+  .chapter-zero .problem-nav { padding-block: 5px 0; }
+  .chapter-zero .cafe-lesson .scene-svg { max-height: clamp(195px, calc(100dvh - 388px), 412px); }
+}
