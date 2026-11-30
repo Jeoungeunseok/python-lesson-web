@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { expenses, expenseSum, foodSum, sourceUrl, won } from './course'
+import { expenses, expenseSum, foodSum, won } from './course'
 import { Icon, type IconName } from './icons'
 
 const scenes = [
@@ -54,7 +54,7 @@ export function SceneCard({ icon, title, children }: { icon: IconName; title: st
 }
 
 export function SceneArrow() {
-  return <div className="intro-arrow" aria-hidden="true"><Icon name="arrow" size={19} /></div>
+  return <div className="intro-arrow" aria-hidden="true"><span className="flow-packet" /></div>
 }
 
 const chartGroups = [
@@ -147,9 +147,6 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
           {renderScene(step)}
         </div>
       </section>
-      <div className="intro-resources">
-        <a className="text-link" href={sourceUrl} target="_blank" rel="noreferrer">원본 교안</a>
-      </div>
     </main>
     <aside className="right-rail intro-rail" aria-label="현재 장면 설명">
       <section className="panel intro-guide">
@@ -197,7 +194,7 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
         </SceneCard>
         <SceneArrow />
         <SceneCard icon="terminal" title="AI가 맡은 작업">
-          <ol><li>코드 작성·수정</li><li>테스트·결과 검증</li><li>웹에 배포</li></ol>
+          <ol className="build-steps"><li>코드 작성·수정</li><li>테스트·결과 검증</li><li>웹에 배포</li></ol>
         </SceneCard>
         <SceneArrow />
         <SceneCard icon="calculator" title="웹에 올린 지출 보고서">

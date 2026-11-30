@@ -1,6 +1,6 @@
-import { Fragment, useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Icon } from './icons'
 import { chapters, chapterActions, chapterOneUrl, lessons, won } from './course'
-
 import { ChapterFrame, SceneArrow, SceneCard, type ChapterScene } from './IntroLesson'
 
 const expenseQuestions = [
@@ -53,17 +53,24 @@ const ruleMethods = [
 ]
 
 function ExpenseRules() {
-  const [policy, setPolicy] = useState<number | null>(null)
-  return <>
-    <div className="rules-comparison">{ruleMethods.map((rule, index) => <div className="rules-case" data-selected={policy === index} key={rule.name}>
-      <button type="button" className="option" aria-pressed={policy === index} onClick={() => setPolicy(index)}>{rule.name}</button>
-      <p>{rule.method}</p>
-      <strong>{rule.result}</strong>
-      {rule.note && <strong>{rule.note}</strong>}
-      <p>{rule.effect}</p>
+  const [selection, setSelection] = useState<number | null>(null)
+  const rule = selection === null ? undefined : ruleMethods[selection]
+  return <div className="rule-diagram">
+    <div className="rule-input"><Icon name="file" size={20} /><strong>미입력 1건</strong></div>
+    <div className="rule-tracks" aria-hidden="true">
+      {ruleMethods.map(({ name }, index) => <div key={name} className="rule-track" data-active={selection === index}>
+        {selection === index && <span className="rule-token" />}
+      </div>)}
+    </div>
+    <div className="rules-comparison">{ruleMethods.map(({ name, result, note }, index) => <div className="rules-case" data-selected={selection === index} key={name}>
+      <button type="button" className="option" aria-pressed={selection === index} onClick={() => setSelection(index)}>{name}</button>
+      <strong>{result}</strong>
+      {note && <p>{note}</p>}
     </div>)}</div>
-    <div className="rules-takeaway"><p className="rules-feedback" role="status">{policy === null ? '규칙을 골라 어떤 상황에 맞는지 확인해 보세요.' : ruleMethods[policy].use}</p></div>
-  </>
+    <div className="rules-takeaway" role="status">{rule
+      ? <><strong>{rule.method}</strong><p>{rule.effect} {rule.use}</p></>
+      : <p>규칙을 골라 미입력 건이 어떻게 처리되는지 확인해 보세요.</p>}</div>
+  </div>
 }
 
 const pythonScenes: readonly ChapterScene[] = [
@@ -120,18 +127,35 @@ const mapScenes: readonly ChapterScene[] = [
   },
 ]
 
+const reviews = [
+  { message: '배송이 빨랐어요.', label: '긍정' },
+  { message: '포장이 찢어졌어요.', label: '부정' },
+]
+
 function PythonExample({ step }: { step: number }) {
-  const examples = [
-    [['파일', '“배송이 빨랐어요.”'], ['예외 처리', '파일을 읽을 수 있는지 확인'], ['리스트', '분류할 문장 모으기']],
-    [['반복문', '리스트에서 문장을 한 개씩 꺼내기'], ['모듈·함수', 'AI 모델에 문장 전달'], ['모델 결과', '배송이 빨랐어요 → 긍정']],
-    [['입력 문장', '“배송이 빨랐어요.”'], ['딕셔너리', '문장과 결과를 짝짓기'], ['파일', '“배송이 빨랐어요.” · 긍정']],
-  ]
-  const icons = ['file', 'terminal', 'list'] as const
-  return <div className="intro-animation">
-    {examples[step].map(([title, detail], index) => <Fragment key={title}>
-      {index > 0 && <SceneArrow />}
-      <SceneCard title={title} icon={icons[index]}><p>{detail}</p></SceneCard>
-    </Fragment>)}
+  if (step === 0) return <div className="sentence-loading">
+    <div className="data-object"><Icon name="file" size={26} /><strong>리뷰 파일</strong><small>파일 읽기 · 예외 처리</small></div>
+    <div className="sentence-rows">
+      {reviews.map(({ message }) => <div className="sentence-row" key={message}><span className="sentence-strip">{message}</span></div>)}
+    </div>
+    <div className="data-object"><Icon name="list" size={26} /><strong>리스트</strong><small>문장 2개</small></div>
+  </div>
+
+  if (step === 1) return <div className="classifier" aria-label="두 문장을 하나씩 AI 모델에 보내고 감정 결과를 받는 과정">
+    <strong className="classifier-input">반복문</strong><strong className="classifier-output">분류 결과</strong>
+    <div className="classifier-gate"><Icon name="terminal" size={26} /><strong>AI 모델</strong><small>함수로 호출</small></div>
+    {reviews.map(({ message, label }) => <div className="classifier-lane" key={message}>
+      <span className="classifier-message">{message}</span><span className="classifier-path" aria-hidden="true"><i /></span>
+      <strong className="sentiment-tag" data-positive={label === '긍정'}>{label}</strong>
+    </div>)}
+  </div>
+
+  return <div className="result-sheet">
+    <div className="result-heading"><Icon name="file" size={22} /><strong>결과 파일</strong><small>딕셔너리에서 파일로 저장</small></div>
+    <table>
+      <thead><tr><th scope="col">원문</th><th scope="col">감정</th></tr></thead>
+      <tbody>{reviews.map(({ message, label }) => <tr key={message}><td>{message}</td><td><strong className="sentiment-tag" data-positive={label === '긍정'}>{label}</strong></td></tr>)}</tbody>
+    </table>
   </div>
 }
 
@@ -164,8 +188,8 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
     stageTitles={['강의 01~03 · 계산과 출력', '강의 04~08 · 여러 건 처리', '강의 09~11 · 저장과 오류 대응']}
     renderScene={step => {
       const [start, end] = mapGroups[step]
-      return <ol className="chapter-map-grid" start={start + 1}>
-        {chapters.slice(start, end).map((chapter, i) => <li className="scene-item" key={chapter}><strong>{chapter}</strong><p>{chapterActions[start + i]}</p></li>)}
+      return <ol className="chapter-map-grid" start={start + 1} style={{ '--stops': end - start } as CSSProperties}>
+        {chapters.slice(start, end).map((chapter, i) => <li key={chapter}><span className="map-stop" aria-hidden="true">{String(start + i + 1).padStart(2, '0')}</span><strong>{chapter}</strong><p>{chapterActions[start + i]}</p></li>)}
       </ol>
     }} nextHref={chapterOneUrl} />
 }
