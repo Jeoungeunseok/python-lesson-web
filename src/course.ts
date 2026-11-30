@@ -51,10 +51,10 @@ export function readAmount(value: string) {
 
 export type Route = { mode: 'lecture'; index: number } | { mode: 'practice'; index: number }
 
+/* 강의 00에는 실습이 없다. 예전 실습 주소(#/practice/1~4)와 카페 보충 실습 주소는 0-1로 보낸다.
+   실습 소스(Practice.tsx, Cafe.tsx, problems)는 이후 강의에서 다시 쓰기 위해 남겨 둔다. */
 export function getRoute(hash: string): Route {
-  const practice = /^#\/practice\/([1-4])$/.exec(hash)
-  if (practice) return { mode: 'practice', index: Number(practice[1]) - 1 }
-  const lesson = lessons.findIndex(item => hash === '#/lecture/' + item.id)
+  const lesson = lessons.findIndex(item => item.id !== 'cafe' && hash === '#/lecture/' + item.id)
   return { mode: 'lecture', index: lesson < 0 ? 0 : lesson }
 }
 
