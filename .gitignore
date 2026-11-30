@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.DS_Store
+/python-workshop-preview.html
+/python-workshop.zip
+/.vercel/
