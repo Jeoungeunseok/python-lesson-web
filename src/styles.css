@@ -369,6 +369,7 @@ summary { cursor: pointer; font-weight: 700; }
 .iso-notes li[data-tone="good"] { background: #e3f5ef; color: #0b5e55; }
 .iso-notes li[data-tone="warn"] { background: #fff1de; color: #7a420f; }
 .iso-notes li[data-tone="info"] { background: #eaefff; color: #23358f; }
+.note-at { display: block; color: var(--muted); font-size: .7rem; font-weight: 700; }
 .iso-notes code { font: 650 .74rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .iso-legend { justify-content: flex-start; }
 .iso-node { transition: transform 650ms cubic-bezier(.2, .7, .2, 1), opacity 400ms; }
@@ -423,6 +424,7 @@ summary { cursor: pointer; font-weight: 700; }
 .iso-bubble[data-tone="good"] { background: #e3f5ef; color: #0b5e55; }
 .iso-bubble[data-tone="warn"] { background: #fff1de; color: #7a420f; }
 .iso-bubble[data-tone="info"] { background: #eaefff; color: #23358f; }
+.bubble-number { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 5px; border-radius: 50%; background: #0b5e55; color: #fff; font-size: 10.5px; vertical-align: 1px; }
 .iso-bubble code { font: 650 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
 .iso-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .76rem; }
@@ -442,7 +444,13 @@ summary { cursor: pointer; font-weight: 700; }
 .scene-stepper li[data-done="true"] .stepper-dot { border-color: #0b5e55; background: #dcf4ed; color: #0b5e55; }
 .scene-stepper li[aria-current] .stepper-dot { border-color: #152441; background: #4156cc; color: #fff; box-shadow: 0 0 0 4px #4156cc33; }
 .scene-stepper li[aria-current] .stepper-label { color: #152441; font-weight: 800; }
-.stepper-label { min-width: 0; line-height: 1.25; }
+.stepper-label { min-width: 0; line-height: 1.25; overflow-wrap: normal; }
+@media (max-width: 650px) {
+  .scene-stepper li { flex: 0 0 auto; }
+  .scene-stepper li[aria-current] { flex: 1 1 auto; }
+  .scene-stepper li:not([aria-current]) .stepper-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .scene-stepper li:not([aria-current]) button { padding-right: 3px; }
+}
 
 .scene-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 .code-details { min-width: 0; }

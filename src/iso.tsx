@@ -333,7 +333,9 @@ export function IsoScene({ build: source, step, steps, label, narrowAt = 520, fr
       })}
     </svg>
     {narrow && <ul className="iso-notes">
-      {(scene.bubbles ?? []).filter(bubble => (bubble.state ?? 'active') === 'active').map(bubble => <li key={bubble.id} data-tone={bubble.tone ?? 'plain'}>{bubble.text}</li>)}
+      {(scene.bubbles ?? []).filter(bubble => (bubble.state ?? 'active') === 'active').map(bubble => <li key={bubble.id} data-tone={bubble.tone ?? 'plain'}>
+        {blockMap.get(bubble.at)?.label && <span className="note-at">{blockMap.get(bubble.at)?.label}</span>}{bubble.text}
+      </li>)}
     </ul>}
   </div>
 }

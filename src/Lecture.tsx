@@ -42,16 +42,39 @@ const reviews = [
   { message: '포장이 찢어졌어요.', label: '부정' },
 ]
 
-/* 0-2: one pipeline from the review file to result.csv. Each scene lights up its part. */
+/* 0-2: one pipeline from the review file to result.csv. Each scene lights up its part;
+   the last two scenes name the basics on every block, then swap in the expense example. */
+const basicTags = [
+  { at: 'file', side: 'bottom', text: <>파일 읽기<br />예외 처리</> },
+  { at: 'list', side: 'bottom', text: <>리스트<br />반복문</> },
+  { at: 'model', side: 'top', text: '모듈·함수' },
+  { at: 'dict', side: 'bottom', text: '딕셔너리' },
+  { at: 'csv', side: 'right', text: '파일 저장' },
+] as const
+
+const practiceSteps = [
+  { at: 'model', side: 'top', text: '금액 세 개 더하기' },
+  { at: 'dict', side: 'bottom', text: '필요한 것만 고르기' },
+  { at: 'file', side: 'bottom', text: '파일 읽기' },
+  { at: 'csv', side: 'right', text: '결과 저장' },
+] as const
+
 function buildPythonScene(missing: boolean) {
   return (_narrow: boolean, step: number): SceneSpec => {
-    const focus = (...steps: number[]): NodeState => steps.includes(step) ? 'active' : 'ghost'
+    const whole = step >= 3
+    const practice = step === 4
+    const focus = (...steps: number[]): NodeState => whole || steps.includes(step) ? 'active' : 'ghost'
     const blocks: BlockSpec[] = [
-      { id: 'file', kind: 'file', x: 0, y: 0, tone: missing && step === 0 ? 'amber' : 'slate', label: 'reviews.txt', sub: missing && step === 0 ? '파일 없음' : '리뷰 파일', state: focus(0) },
-      { id: 'list', kind: 'tray', x: 6, y: 0, slots: 2, filled: missing && step === 0 ? 0 : 2, tone: 'blue', label: 'reviews', sub: '리스트', state: focus(0, 1) },
-      { id: 'model', x: 6, y: -6, h: 1.7, tone: 'indigo', icon: 'chip', label: '감정 모델', sub: '예시 모듈', state: step === 2 ? 'idle' : focus(1) },
-      { id: 'dict', kind: 'tray', x: 12, y: -6, slots: 2, filled: step === 2 ? 2 : 0, tone: 'teal', label: 'results', sub: '딕셔너리 2개', state: focus(2) },
-      { id: 'csv', kind: 'file', x: 12, y: -12, tone: 'teal', label: 'result.csv', sub: '결과 파일', state: focus(2) },
+      {
+        id: 'file', kind: 'file', x: 0, y: 0, tone: missing && step === 0 ? 'amber' : 'slate',
+        label: practice ? '지출 파일' : 'reviews.txt', sub: missing && step === 0 ? '파일 없음' : practice ? '익숙한 자료' : '리뷰 파일', state: focus(0),
+      },
+      { id: 'list', kind: 'tray', x: 6, y: 0, slots: practice ? 3 : 2, filled: missing && step === 0 ? 0 : practice ? 3 : 2, tone: 'blue', label: practice ? '지출 내역' : 'reviews', sub: '리스트', state: focus(0, 1) },
+      practice
+        ? { id: 'model', x: 6, y: -6, h: 1.7, tone: 'blue', icon: 'calculator', label: '합계 계산', sub: '파이썬 코드', state: 'active' }
+        : { id: 'model', x: 6, y: -6, h: 1.7, tone: 'indigo', icon: 'chip', label: '감정 모델', sub: whole ? '원리는 이후 AI 과정' : '예시 모듈', state: step === 2 ? 'idle' : focus(1) },
+      { id: 'dict', kind: 'tray', x: 12, y: -6, slots: 2, filled: step >= 2 ? 2 : 0, tone: 'teal', label: practice ? '식비만' : 'results', sub: practice ? '필요한 것 고르기' : '딕셔너리 2개', state: focus(2) },
+      { id: 'csv', kind: 'file', x: 12, y: -12, tone: 'teal', label: practice ? '결과 파일' : 'result.csv', sub: practice ? '합계 저장' : '결과 파일', state: focus(2) },
     ]
     const packets: PacketSpec[] = step === 0
       ? missing
@@ -65,12 +88,19 @@ function buildPythonScene(missing: boolean) {
           { route: 'list-model', tone: 'data', cycle: 5, start: 0.04, end: 0.3 },
           { route: 'list-model', tone: 'data', cycle: 5, start: 0.5, end: 0.76, still: 0.7 },
         ]
-        : [
-          { route: 'model-dict', tone: 'result', cycle: 4.4, start: 0.04, end: 0.3 },
-          { route: 'model-dict', tone: 'result', cycle: 4.4, start: 0.2, end: 0.46, still: 0.7 },
-          { route: 'dict-csv', tone: 'result', cycle: 4.4, start: 0.52, end: 0.78 },
-          { route: 'dict-csv', tone: 'result', cycle: 4.4, start: 0.66, end: 0.92, still: 0.7 },
-        ]
+        : step === 2
+          ? [
+            { route: 'model-dict', tone: 'result', cycle: 4.4, start: 0.04, end: 0.3 },
+            { route: 'model-dict', tone: 'result', cycle: 4.4, start: 0.2, end: 0.46, still: 0.7 },
+            { route: 'dict-csv', tone: 'result', cycle: 4.4, start: 0.52, end: 0.78 },
+            { route: 'dict-csv', tone: 'result', cycle: 4.4, start: 0.66, end: 0.92, still: 0.7 },
+          ]
+          : [
+            { route: 'file-list', tone: 'data', cycle: 6, start: 0.02, end: 0.2 },
+            { route: 'list-model', tone: 'data', cycle: 6, start: 0.24, end: 0.44 },
+            { route: 'model-dict', tone: 'result', cycle: 6, start: 0.48, end: 0.68 },
+            { route: 'dict-csv', tone: 'result', cycle: 6, start: 0.72, end: 0.92 },
+          ]
     const bubbles: BubbleSpec[] = [
       missing
         ? { id: 'read', at: 'file', side: 'bottom', tone: 'warn', width: 150, state: step === 0 ? 'active' : 'hidden', text: <>FileNotFoundError<br />안내 문구 출력</> }
@@ -81,6 +111,8 @@ function buildPythonScene(missing: boolean) {
       { id: 'negative', at: 'model', side: 'top', width: 150, tone: 'warn', state: step === 1 ? 'active' : 'hidden', blink: { cycle: 5, start: 0.78, end: 0.99 }, text: <>{reviews[1].message} → 부정</> },
       { id: 'pair', at: 'dict', side: 'bottom', width: 210, tone: 'info', state: step === 2 ? 'active' : 'hidden', text: <code>{'{"원문": …, "감정": …}'}</code> },
       { id: 'rows', at: 'csv', side: 'right', width: 96, tone: 'good', state: step === 2 ? 'active' : 'hidden', text: <>원문,감정<br />2행 저장</> },
+      ...basicTags.map(({ at, side, text }): BubbleSpec => ({ id: 'basic-' + at, at, side, width: 120, tone: 'info', state: step === 3 ? 'active' : 'hidden', text })),
+      ...practiceSteps.map(({ at, side, text }, index): BubbleSpec => ({ id: 'practice-' + at, at, side, width: 130, tone: 'good', state: practice ? 'active' : 'hidden', text: <><b className="bubble-number">{index + 1}</b>{text}</> })),
     ]
     return {
       blocks,
@@ -151,21 +183,37 @@ function PythonScene({ step }: { step: number }) {
         { label: '긍정·부정 판단', value: '모델', icon: 'chip', tone: 'info' },
         { label: '준비·전달', value: '파이썬 함수', icon: 'terminal', tone: 'good' },
       ]
-      : [
-        { label: '이름표', value: '원문·감정', icon: 'tag' },
-        { label: '묶은 결과', value: '딕셔너리 2개', icon: 'list' },
-        { label: '저장', value: 'result.csv 2행', icon: 'file', tone: 'good' },
-      ]
+      : step === 2
+        ? [
+          { label: '이름표', value: '원문·감정', icon: 'tag' },
+          { label: '묶은 결과', value: '딕셔너리 2개', icon: 'list' },
+          { label: '저장', value: 'result.csv 2행', icon: 'file', tone: 'good' },
+        ]
+        : step === 3
+          ? [
+            { label: '모델의 원리', value: '이후 AI 과정에서', icon: 'chip' },
+            { label: '지금 준비할 것', value: '자료와 결과 다루기', icon: 'list', tone: 'info' },
+            { label: '이 수업의 기초', value: '6가지', icon: 'book', tone: 'good' },
+          ]
+          : [
+            { label: '연습 자료', value: '지출 내역', icon: 'file' },
+            { label: '지출 합계 계산은', value: 'AI가 아닌 데이터 처리', icon: 'calculator', tone: 'info' },
+            { label: '확인할 것', value: '넣은 자료·처리·결과', icon: 'check', tone: 'good' },
+          ]
   return <>
     <MetricRow metrics={metrics} />
-    <IsoScene key={String(missing)} build={buildPythonScene(missing)} rotate step={step} steps={3} label="리뷰 파일에서 리스트, 감정 모델, 딕셔너리를 거쳐 result.csv로 이어지는 흐름" />
+    <IsoScene key={String(missing)} build={buildPythonScene(missing)} rotate step={step} steps={5} label={step === 4 ? '지출 파일에서 리스트, 합계 계산, 식비 고르기를 거쳐 결과 파일로 이어지는 흐름' : '리뷰 파일에서 리스트, 감정 모델, 딕셔너리를 거쳐 result.csv로 이어지는 흐름'} />
     <div className="scene-footer">
-      <Legend items={step === 0 && missing ? [{ tone: 'error', label: '읽기 실패' }] : step === 2 ? [{ tone: 'result', label: '원문과 분류 결과' }] : [{ tone: 'data', label: '리뷰 문장' }]} />
+      <Legend items={step === 0 && missing ? [{ tone: 'error', label: '읽기 실패' }]
+        : step === 2 ? [{ tone: 'result', label: '원문과 분류 결과' }]
+          : step === 3 ? [{ tone: 'data', label: '리뷰 문장' }, { tone: 'result', label: '분류 결과' }]
+            : step === 4 ? [{ tone: 'data', label: '지출 금액' }, { tone: 'result', label: '계산 결과' }]
+              : [{ tone: 'data', label: '리뷰 문장' }]} />
       <div className="scene-actions">
         {step === 0 && <button type="button" className="quiet" aria-pressed={missing} onClick={() => setMissing(value => !value)}>
           {missing ? '파일이 있을 때로 돌아가기' : '파일이 없을 때 보기'}
         </button>}
-        <CodePanel {...pythonCode[step]} />
+        {pythonCode[step] && <CodePanel {...pythonCode[step]} />}
       </div>
     </div>
   </>
@@ -377,7 +425,23 @@ const pythonScenes: readonly ChapterScene[] = [
   {
     title: '원문과 결과를 함께 저장하기', label: '결과 저장', aim: '딕셔너리로 결과 정리하기',
     paragraphs: ['딕셔너리로 원문과 결과에 이름표를 붙입니다. 그래야 결과 파일을 열었을 때 어느 문장이 긍정이었는지 알 수 있습니다.'],
-    takeaway: '지출 정리에서도 자료를 읽고, 처리하고, 결과를 저장합니다.',
+    takeaway: '자료를 읽고, 모델에 전달하고, 결과를 저장하는 일은 파이썬이 맡습니다.',
+  },
+  {
+    title: 'AI 실습에 필요한 파이썬 기초', label: '필요한 기초', aim: 'AI 실습에 쓰이는 기초 여섯 가지 연결하기',
+    paragraphs: [
+      '긍정·부정을 판단하는 모델의 원리는 이후 AI 과정에서 배웁니다. 지금은 그 모델에 줄 자료와 나온 결과를 다룰 준비를 하는 것입니다.',
+      '가운데 그림의 이름표가 이 수업에서 배우는 리스트, 반복문, 딕셔너리, 모듈·함수, 파일, 예외 처리입니다.',
+    ],
+    takeaway: '파이썬 기초를 먼저 배우면, 기본 문법과 AI 개념을 한꺼번에 처음 배우는 부담을 줄이고 AI 실습 내용에 집중할 수 있습니다.',
+  },
+  {
+    title: '익숙한 자료로 작은 실험부터', label: '작은 실험', aim: '지출 내역으로 기초를 연습하는 이유 알기',
+    paragraphs: [
+      '파이썬은 비교적 간결한 코드로 계산, 조건 처리, 반복을 실험할 수 있습니다. 금액 세 개를 더하는 것부터 시작해 필요한 것만 고르고, 파일을 읽고, 결과를 저장합니다.',
+      '처음부터 AI 모델과 복잡한 데이터를 함께 다루면 배울 것이 한꺼번에 늘어납니다. 그래서 익숙한 지출 내역으로 먼저 연습합니다.',
+    ],
+    takeaway: '지출 합계 계산 자체는 AI가 아닙니다. 어떤 데이터를 넣고, 어떤 처리를 했고, 어떤 결과가 나왔는지 확인하는 기초를 연습합니다.',
   },
 ]
 
@@ -419,7 +483,7 @@ const mapScenes: readonly ChapterScene[] = [
 
 export function Lecture({ index, go }: { index: number; go: (index: number) => void }) {
   if (index === 1) return <ChapterFrame number={2} title={lessons[index].title} scenes={pythonScenes}
-    stageTitles={['감정 분류 · 입력 준비', '감정 분류 · 모델 실행', '감정 분류 · 결과 정리']}
+    stageTitles={['감정 분류 · 입력 준비', '감정 분류 · 모델 실행', '감정 분류 · 결과 정리', '감정 분류 · 필요한 기초', '지출 내역 · 작은 실험부터']}
     renderScene={step => <PythonScene step={step} />}
     nextChapter={() => go(2)} />
 
