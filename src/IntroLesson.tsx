@@ -1,5 +1,4 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { LessonDetail } from './Lecture'
 import { expenses, expenseSum, foodSum, sourceUrl, won } from './course'
 import { Icon, type IconName } from './icons'
 
@@ -23,14 +22,14 @@ const scenes = [
     takeaway: 'Faros는 팀 간 차이를 관찰했고, Stack Overflow는 개발자의 경험을 복수 응답으로 물었어요. 코드를 만든 뒤에는 원하는 결과가 나오는지 확인하는 일도 필요해요.',
   },
   {
-    title: '계산이 끝났다면 무엇을 확인할까요?',
-    aim: '원하는 결과와 검증 기준 정하기',
-    description: '전체 지출을 더하면 24,500원이에요. 내가 요청한 게 식비 합계라면 버스비를 빼고 23,000원이 나와야 해요. 어떤 금액이 맞는지는 처음 정한 조건에 달려 있어요.',
-    takeaway: '원하는 결과, 적용할 규칙, 맞는 결과를 확인할 기준을 구체적으로 정해요.',
+    title: '차트에서 무엇을 배웠나요?',
+    aim: 'AI와 개발할 때 검증이 필요한 이유 설명하기',
+    description: '앞의 차트에서는 더 많은 코드 변경이 병합됐고, 검토에 걸린 시간도 더 길었습니다. 결국 원하는 기능이 제대로 작동하는지 확인하는 과정까지 준비해야 합니다.',
+    takeaway: '다음 챕터에서는 AI 실습에서 입력과 결과를 직접 확인할 때 파이썬 기초가 어떻게 쓰이는지 살펴봅니다.',
   },
 ] as const
 
-const chapterGoals = [
+const lectureGoals = [
   'AI 시대에 달라진 프로그램 개발 방식 이해하기',
   '파이썬 기초가 AI 실습에 쓰이는 곳 찾기',
   '지출 정리 사례와 Chapter 1~11의 학습 흐름 연결하기',
@@ -85,30 +84,19 @@ function ResearchCharts() {
   </div>
 }
 
-const stageTitles = ['AI가 맡을 수 있는 작업', 'OpenAI 내부 제품 개발 사례', 'AI 개발의 산출량과 검토 부담', '원하는 결과인지 확인하기']
+const stageTitles = ['AI가 맡을 수 있는 작업', 'OpenAI 내부 제품 개발 사례', 'AI 개발의 산출량과 검토 부담', 'AI와 개발할 때 확인할 것']
 
 export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
   const [step, setStep] = useState(0)
   const [sequence, setSequence] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [seen, setSeen] = useState<number[]>([])
   const scene = scenes[step]
   const last = step === scenes.length - 1
-  const finished = last && seen.includes(step)
 
   function changeStep(next: number) {
     setStep(next)
     setSequence(value => value + 1)
     setPaused(false)
-  }
-
-  function advance() {
-    if (finished) {
-      nextChapter()
-      return
-    }
-    setSeen(current => current.includes(step) ? current : [...current, step])
-    if (!last) changeStep(step + 1)
   }
 
   return <>
@@ -117,6 +105,10 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
         <p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 챕터 0-1</p>
         <h1 tabIndex={-1}>AI가 코드를 다 짜주지 않나요?</h1>
       </div></div>
+      {step === 0 && <section className="panel intro-goals" aria-labelledby="intro-goals-title">
+        <h2 id="intro-goals-title">강의 전체 목표</h2>
+        <ul>{lectureGoals.map(goal => <li key={goal}>{goal}</li>)}</ul>
+      </section>}
       <section className="intro-stage" aria-labelledby="intro-stage-title">
         <div className="intro-toolbar">
           <h2 id="intro-stage-title">{stageTitles[step]}</h2>
@@ -125,9 +117,9 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
             <button type="button" className="quiet" onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>
           </div>
         </div>
-        {(step === 0 || last) && <div className="intro-request">
-          <span>{last ? '확인 기준' : '요청'}</span>
-          <p>{last ? '식비만 더하고 교통비는 제외해 줘.' : '폴더에 있는 지출 내역 파일을 모아서, 항목별 합계를 계산하는 프로그램을 만들어 줘.'}</p>
+        {step === 0 && <div className="intro-request">
+          <span>요청</span>
+          <p>폴더에 있는 지출 내역 파일을 모아서, 항목별 합계를 계산하는 프로그램을 만들어 줘.</p>
         </div>}
         <div className={(step === 2 ? 'intro-chart-scene' : 'intro-animation') + (paused ? ' intro-paused' : '')} key={sequence}>
           {step === 0 && <>
@@ -156,16 +148,15 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
           </>}
           {step === 2 && <ResearchCharts />}
           {last && <>
-            <SceneCard icon="calculator" title="전체 지출"><strong>{won(expenseSum)}</strong><p>카페 + 점심 + 버스</p></SceneCard>
+            <SceneCard icon="list" title="목표 정하기"><p>어떤 결과가 나오면 일이 끝난 건지 먼저 정합니다.</p></SceneCard>
             <SceneArrow />
-            <SceneCard icon="fork" title="식비 규칙"><p>카페와 점심 포함</p><p>교통비인 버스는 제외</p></SceneCard>
+            <SceneCard icon="terminal" title="AI에 구현 맡기기"><p>코드 작성·수정과 테스트를 맡깁니다.</p></SceneCard>
             <SceneArrow />
-            <SceneCard icon="check" title="기대한 결과"><strong>{won(foodSum)}</strong><p>카페 + 점심</p></SceneCard>
+            <SceneCard icon="check" title="기대한 결과와 비교하기"><p>실제로 나온 결과를 처음 정한 기준으로 확인합니다.</p></SceneCard>
           </>}
         </div>
       </section>
       <div className="intro-resources">
-        <LessonDetail label="강의 전체 목표"><ul className="lesson-list-notes">{chapterGoals.map(goal => <li key={goal}>{goal}</li>)}</ul></LessonDetail>
         <a className="text-link" href={sourceUrl} target="_blank" rel="noreferrer">원본 교안</a>
       </div>
     </main>
@@ -179,14 +170,14 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
         </div>
         <nav className="intro-controls" aria-label="현재 챕터 장면 이동">
           <button type="button" className="quiet" disabled={step === 0} onClick={() => changeStep(step - 1)}>이전</button>
-          <button type="button" className="primary" onClick={advance}>{finished ? '다음 챕터' : last ? '챕터 완료' : '다음 장면'}<Icon name="arrow" size={16} /></button>
+          <button type="button" className="primary" onClick={last ? nextChapter : () => changeStep(step + 1)}>{last ? '다음 챕터' : '다음 장면'}<Icon name="arrow" size={16} /></button>
         </nav>
       </section>
       <section className="panel">
         <h2>배울 내용</h2>
         <ul className="checklist intro-checklist">
           {scenes.map(({ aim }, index) => {
-            const done = seen.includes(index)
+            const done = index < step
             return <li key={aim} aria-current={index === step ? 'step' : undefined}>
               <span className={'checkmark' + (done ? ' checked' : '')} aria-hidden="true">{done && <Icon name="check" size={14} />}</span>
               <span><span className="sr-only">{done ? '완료. ' : ''}</span>{aim}</span>
