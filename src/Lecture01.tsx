@@ -1,17 +1,18 @@
 import { useState, type ReactNode } from 'react'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
-import type { IconName } from './icons'
+import { Icon } from './icons'
 import { Rich } from './rich'
 import { LessonDetail } from './Lecture'
 import { Receipt } from './Receipt'
 import { pathNames, Setup, Troubleshooting } from './Setup'
 import { firstLecture, type SetupPath } from './course'
-import { fitWidth, IsoScene, Split, Legend, MetricRow, type BlockSpec, type SceneSpec, type Tone } from './iso'
+import { Legend, MetricRow } from './iso'
+import { Arrow, Binary, Bubble, Card, Cell, CodeWindow, FileDoc, Flow, Note, PyLine, Terminal, useBeat } from './flow'
 
 const language = [
   { label: '요청과 코드', title: '말로 한 요청을 실행 규칙으로 바꿔요', aim: '요청과 코드 연결하기', paragraphs: ['아메리카노 4,500원 두 잔과 카페라테 5,000원 한 잔을 더해 달라고 요청합니다.', '파이썬으로는 이렇게 씁니다. 실행하면 `14000`이 출력됩니다. ``print(4500 * 2 + 5000)``'], takeaway: '누가 실행해도 같은 주문이면 같은 합계가 나옵니다.' },
   { label: '통역', title: '사람과 컴퓨터 사이에 언어가 있어요', aim: '고급 언어와 저급 언어 구분하기', paragraphs: ['프로그래밍 언어로 사람이 이해할 수 있는 규칙을 적습니다. 컴퓨터는 궁극적으로 0과 1로 표현한 기계어 명령을 실행합니다.'], takeaway: '저급은 기계에 더 가깝다는 뜻입니다. 품질을 평가하는 말은 아닙니다.' },
-  { label: '통역 방식', title: '통째로 번역할 수도, 실행하면서 처리할 수도 있어요', aim: '두 가지 실행 방식 비교하기', paragraphs: ['책을 통째로 번역하는 것은 컴파일을, 대화 중 통역하는 것은 인터프리터를 이해하는 데 도움이 됩니다.', '파이썬은 코드를 실행해 바로 결과를 확인할 수 있어요.'], takeaway: '설치할 때 인터프리터를 고르고, 노트북에서는 커널을 고릅니다.' },
+  { label: '통역 방식', title: '번역본을 만들까, 동시통역을 할까', aim: '두 가지 실행 방식 비교하기', paragraphs: ['**컴파일** 방식은 책 한 권을 통째로 번역해 번역본(실행 파일)을 만든 뒤 실행합니다. 번역이 끝나야 결과를 볼 수 있지만, 번역본은 빠르게 다시 실행됩니다.', '**인터프리터** 방식은 동시통역사처럼 한 줄씩 통역해 바로 결과를 보여 줍니다. 파이썬이 이 방식이라 “이렇게 쓰면 어떻게 되지?”를 바로 확인할 수 있습니다.', '위 버튼으로 두 방식을 바꿔 보며 결과가 나오는 때를 비교해 보세요.'], takeaway: '1-3의 `Select Interpreter`, 1-4의 `Select Kernel`에서 고르는 것이 바로 이 통역사(파이썬)입니다.' },
 ] satisfies ChapterScene[]
 
 const python = [
@@ -37,149 +38,317 @@ const receipt = [
   { label: '셀 번호와 Restart', title: '셀 번호는 실행한 순서입니다', aim: '재시작 후 셀 번호 확인하기', paragraphs: ['같은 셀을 다시 실행해도 번호가 커집니다. `Restart` 뒤에는 첫 실행이 `[1]`입니다.'], takeaway: '수정한 노트북을 저장하며 강의 01을 마무리합니다.' },
 ] satisfies ChapterScene[]
 
-type Station = readonly [id: string, label: string, tone: Tone, sub?: string, icon?: IconName]
-
-/* Stations stand on one line, six cells apart like the lecture 00 pipelines; narrow stages turn the line upright. */
-const SPACING = 6
-
-function Diagram({ stations, step, steps, active, feedback = false, translation, side }: {
-  stations: readonly Station[]; step: number; steps: number; active: readonly string[]; feedback?: boolean; translation?: 'whole' | 'line'; side?: ReactNode
-}) {
-  function build(): SceneSpec {
-    const blocks: BlockSpec[] = stations.map(([id, label, tone, sub, icon], index) => {
-      const kind = id === 'result' ? 'file' : id === 'items' ? 'tray' : 'box'
-      return {
-        id, label, sub, tone, kind, icon: kind === 'tray' ? undefined : icon, slots: id === 'items' ? 4 : undefined, filled: id === 'items' ? 4 : undefined,
-        w: kind === 'box' ? fitWidth(label) : undefined, x: index * SPACING, y: 0,
-        state: active.includes(id) ? 'active' : 'idle',
-      }
-    })
-    const last = blocks.length - 2
-    const routes = blocks.slice(1).map((block, index) => ({ id: block.id, from: blocks[index].id, to: block.id, warn: feedback && index === last }))
-    /* start/end are fractions of one cycle. */
-    const packets: NonNullable<SceneSpec['packets']> = translation === 'whole'
-      ? [
-        { route: routes[0].id, tone: 'data', cycle: 5, start: .02, end: .3 },
-        { route: routes[0].id, tone: 'data', cycle: 5, start: .14, end: .42, still: .6 },
-        { route: routes[1].id, tone: 'result', cycle: 5, start: .6, end: .92 },
-      ]
-      : translation === 'line'
-        ? [.02, .5].flatMap(start => [
-          { route: routes[0].id, tone: 'data' as const, cycle: 5, start, end: start + .2, still: .6 },
-          { route: routes[1].id, tone: 'result' as const, cycle: 5, start: start + .22, end: start + .44 },
-        ])
-        : routes.flatMap((route, index) => {
-          const share = .9 / routes.length
-          const start = .03 + index * share
-          const tone = route.warn ? 'error' as const : index === routes.length - 1 ? 'result' as const : 'data' as const
-          return [{ route: route.id, tone, cycle: 2.4 * routes.length, start, end: start + share - .04, still: .55 }]
-        })
-    return { blocks, routes, packets }
-  }
-  return <Split side={side} picture={<><IsoScene build={build} rotate step={step} steps={steps} label="현재 학습 단계를 나타내는 흐름도" /><Legend items={[{ tone: 'data', label: '입력과 처리' }, feedback ? { tone: 'error', label: '실행 오류' } : { tone: 'result', label: '실행 결과' }]} /></>} />
-}
-
 function Code({ children }: { children: ReactNode }) {
   return <pre className="chapter-code"><code>{children}</code></pre>
 }
 
+const on = (beat: number, ...beats: number[]) => beats.includes(beat)
+
+/* 1-1 · step 0: a spoken request becomes one line of Python and then a printed result. */
+function RequestScene() {
+  const [beat, ref] = useBeat(4)
+  return <Flow beatRef={ref} label="말로 한 요청이 파이썬 코드와 실행 결과로 이어지는 흐름">
+    <Bubble who="사람의 요청" on={beat === 0} text="아메리카노 4,500원 2잔과 카페라테 5,000원 1잔, 합계를 구해 줘" />
+    <Arrow on={beat === 1} tone="person" label="코드로" />
+    <CodeWindow file="cafe.py" lines={['print(4500 * 2 + 5000)']} on={beat === 1} mark={beat >= 1 ? [0] : []} />
+    <Arrow on={beat === 2} tone="result" label="실행" />
+    <Card title="실행 결과" icon="terminal" tone="teal" on={beat >= 2} dim={beat < 2}>
+      <span className="big-output">{beat >= 2 ? '14000' : '…'}</span>
+    </Card>
+  </Flow>
+}
+
+/* 1-1 · step 1: people's words → a programming language → machine code, with the high/low scale under it. */
+function TranslateScene() {
+  const [beat, ref] = useBeat(4)
+  return <div className="flow-stack">
+    <Flow beatRef={ref} label="사람의 말이 프로그래밍 언어를 거쳐 기계어가 되는 흐름">
+      <Bubble who="사람의 말" on={beat === 0} text="“3 + 7 구해 줘”" />
+      <Arrow on={beat === 1} tone="person" label="파이썬으로" />
+      <div className="flow-col">
+        <CodeWindow lines={['print(3 + 7)']} on={beat === 1} />
+        <Note tone="info">프로그래밍 언어 · 사람이 읽고 씀</Note>
+      </div>
+      <Arrow on={beat === 2} label="기계어로" />
+      <Card title="기계어" sub="0과 1 · CPU가 실행" icon="binary" on={beat >= 2}>
+        <Binary rows={beat >= 2 ? ['1100 0011', '0100 1010', '1011 0001'] : ['···· ····', '···· ····', '···· ····']} />
+      </Card>
+    </Flow>
+    <div className="level-bar" aria-label="고급 언어와 저급 언어">
+      <span><b>고급 언어</b> 사람 말에 가까움 · C, Java, <b>Python</b></span>
+      <span><b>저급 언어</b> 기계어에 가까움 · 기계어, 어셈블리어</span>
+    </div>
+  </div>
+}
+
+const program = ['print("1번째 줄")', 'print("2번째 줄")', 'print("3번째 줄")']
+const printed = ['1번째 줄', '2번째 줄', '3번째 줄']
+
+/* 1-1 · step 2: compile the whole book first, or interpret line by line.
+   Compile: all lines are translated into a file, and only then do all results appear at once.
+   Interpret: each line goes through the interpreter and its result appears right away. */
+function CompileScene({ compiled }: { compiled: boolean }) {
+  const [beat, ref] = useBeat(compiled ? 6 : 5, 1300)
+  if (compiled) return <Flow beatRef={ref} label="컴파일 방식: 코드 전체를 번역본 파일로 만든 뒤 실행">
+    <CodeWindow file="원고 · 3줄" lines={program} mark={beat >= 1 && beat <= 2 ? [0, 1, 2] : []} on={beat === 1} compact />
+    <Arrow on={beat === 1 || beat === 2} label="통째로" />
+    <Card title="컴파일러" sub="책 한 권을 번역" icon="book" tone="blue" on={beat === 2}>
+      <span className="progress" data-full={beat >= 2}><i /></span>
+      <small className="progress-label">{beat < 2 ? '번역 대기' : beat === 2 ? '번역 중…' : '번역 완료'}</small>
+    </Card>
+    <Arrow on={beat === 3} label="파일로" />
+    <FileDoc name="번역본" sub="app.exe · 기계어" on={beat === 3} ghost={beat < 3}><Binary rows={['1011', '0110', '1100']} /></FileDoc>
+    <Arrow on={beat === 4} tone="result" label="실행" />
+    <Terminal title="실행 결과" on={beat >= 4} rows={beat >= 4 ? printed.map(text => ({ text, tone: 'out' as const })) : [{ text: '(번역이 끝날 때까지 대기)', tone: 'out' }]} />
+  </Flow>
+  const line = Math.min(beat, 3)
+  return <Flow beatRef={ref} label="인터프리터 방식: 한 줄씩 통역하고 바로 결과 확인">
+    <CodeWindow file="코드 · 3줄" lines={program} mark={beat >= 1 && beat <= 3 ? [beat - 1] : []} on={beat >= 1 && beat <= 3} compact />
+    <Arrow on={beat >= 1 && beat <= 3} label="한 줄씩" />
+    <Card title="인터프리터" sub="동시통역사 · 파이썬" icon="translate" tone="blue" on={beat >= 1 && beat <= 3}>
+      <small className="progress-label">{beat >= 1 && beat <= 3 ? `${beat}번째 줄 통역 중` : beat === 0 ? '대기' : '번역본 파일 없음'}</small>
+    </Card>
+    <Arrow on={beat >= 1 && beat <= 3} tone="result" label="바로" />
+    <Terminal title="실행 결과" on={beat >= 1 && beat <= 3} rows={line ? printed.slice(0, line).map(text => ({ text, tone: 'out' as const })) : [{ text: '(실행 전)', tone: 'out' }]} />
+  </Flow>
+}
+
 function LanguageScene({ step }: { step: number }) {
   const [compiled, setCompiled] = useState(true)
-  const stations: readonly Station[] = step === 0 ? [['ask', '사람의 요청', 'indigo', '합계를 구해 줘', 'chat'], ['code', 'Python 코드', 'blue', '정해진 문법', 'code'], ['result', '실행 결과', 'teal', '14000', 'terminal']]
-    : step === 1 ? [['ask', '사람의 말', 'indigo', '"3+7 구해줘"', 'chat'], ['code', '프로그래밍 언어', 'blue', '고급 언어 · print(3 + 7)', 'code'], ['result', '기계어', 'slate', '0과 1 · 저급 언어', 'binary']]
-    : [['ask', compiled ? '원고 전체' : '코드 한 줄', 'slate', compiled ? '책 한 권' : '쓰자마자', compiled ? 'book' : 'code'], ['code', compiled ? '번역본 만들기' : '인터프리터', 'blue', compiled ? '컴파일' : '동시통역', compiled ? 'file' : 'translate'], ['result', compiled ? '번역본 실행' : '바로 결과', 'teal', compiled ? '준비 후 빠르게' : '한 줄씩 확인', 'play']]
+  if (step === 0) return <RequestScene />
+  if (step === 1) return <TranslateScene />
   return <>
-    {step === 2 && <div className="chapter-switches"><button className="quiet" aria-pressed={compiled} onClick={() => setCompiled(true)}>컴파일 방식 보기</button><button className="quiet" aria-pressed={!compiled} onClick={() => setCompiled(false)}>인터프리터 방식 보기</button><LessonDetail label="한 걸음 더"><p>CPython은 코드를 바이트코드로 컴파일한 뒤 실행합니다. 셀의 문법이 틀리면 SyntaxError, 문법이 맞아도 실행 중에 모르는 이름을 만나면 NameError가 납니다.</p></LessonDetail></div>}
-    <MetricRow metrics={[{ label: '처리 방식', value: step === 2 ? (compiled ? '번역한 뒤 실행' : '실행 환경에서 결과 확인') : '순서대로 실행' }]} />
-    <Diagram stations={stations} step={step} steps={3} active={['code']} translation={step === 2 ? (compiled ? 'whole' : 'line') : undefined}
-      side={step === 0 ? <Code>{'print(4500 * 2 + 5000)\n14000'}</Code> : undefined} />
+    <div className="chapter-switches" role="group" aria-label="번역 방식 고르기">
+      <button className="quiet" aria-pressed={compiled} onClick={() => setCompiled(true)}>컴파일 방식 (번역본)</button>
+      <button className="quiet" aria-pressed={!compiled} onClick={() => setCompiled(false)}>인터프리터 방식 (동시통역)</button>
+      <LessonDetail label="한 걸음 더"><p>파이썬도 실행 직전에 파일 전체를 훑어 <b>바이트코드</b>라는 중간 형태로 정리합니다. 다만 C와 달리 기계어 번역본을 남기지 않아서, 실행할 때 통역사(파이썬)가 꼭 필요합니다.</p><p>그래서 문법이 틀리면 한 줄도 실행되지 않고(<code>SyntaxError</code>), 문법이 맞으면 실행하다가 모르는 이름을 만난 줄에서 멈춥니다(<code>NameError</code>).</p></LessonDetail>
+    </div>
+    <MetricRow metrics={compiled
+      ? [{ label: '결과가 나오는 때', value: '번역이 끝난 뒤 한꺼번에', icon: 'book' }, { label: '남는 것', value: '번역본 파일(app.exe)', icon: 'file', tone: 'info' }, { label: '이런 언어', value: 'C, C++, Go', icon: 'code' }]
+      : [{ label: '결과가 나오는 때', value: '한 줄마다 바로', icon: 'translate', tone: 'good' }, { label: '남는 것', value: '없음 · 통역사가 계속 필요', icon: 'file' }, { label: '이런 언어', value: 'Python', icon: 'code', tone: 'info' }]} />
+    <CompileScene key={String(compiled)} compiled={compiled} />
+    <Legend items={[{ tone: 'data', label: '코드' }, { tone: 'result', label: '실행 결과' }]} />
   </>
 }
 
-const toolCases = [['웹', 'FastAPI · Django · Flask'], ['데이터', 'pandas · NumPy'], ['그래프', 'Matplotlib'], ['AI', 'PyTorch · scikit-learn'], ['업무 자동화', 'openpyxl']]
-const toolLabels = ['웹 서버', '데이터 분석', '그래프', 'AI 모델', '업무 자동화']
-const toolIcons: readonly IconName[] = ['globe', 'table', 'chart', 'chip', 'gear']
+/* 1-2 · step 0: a timeline instead of a box per year. */
+const history = [
+  { year: '1989년 말', title: '개발 시작', text: '네덜란드의 귀도 반 로섬이 만들기 시작', icon: 'calendar' },
+  { year: '1991년', title: '처음 공개', text: '누구나 쓸 수 있게 세상에 공개', icon: 'flag' },
+  { year: '이름', title: 'Monty Python', text: '뱀이 아니라 영국 코미디 프로그램에서', icon: 'chat' },
+] as const
+
+function BirthScene() {
+  const [beat, ref] = useBeat(4)
+  return <div className="flow-stack" ref={ref}>
+    <ol className="timeline" aria-label="파이썬의 탄생">
+      {history.map(({ year, title, text, icon }, index) => <li key={year} data-on={beat === index} data-past={beat >= index}>
+        <span className="timeline-dot"><Icon name={icon} size={18} /></span>
+        <span className="timeline-year">{year}</span>
+        <strong>{title}</strong>
+        <span>{text}</span>
+      </li>)}
+    </ol>
+    <div className="motto" data-on={beat === 3}>
+      <Icon name="user" size={20} />
+      <p><b>모두를 위한 프로그래밍</b><span>Computer Programming for Everybody · 전문가가 아니어도 쓸 수 있는 언어</span></p>
+    </div>
+  </div>
+}
+
+/* 1-2 · step 1: read the code word by word, then watch `in` check the list. */
+const reading = [
+  { code: 'if', say: '만약' },
+  { code: '4 in [1, 2, 3, 4]', say: '4가 [1, 2, 3, 4] 안에 있으면' },
+  { code: 'print("4가 있습니다.")', say: '“4가 있습니다.”를 출력해라' },
+] as const
+
+function ReadScene() {
+  const [beat, ref] = useBeat(9, 1100)
+  const scan = beat - 3
+  return <Flow beatRef={ref} label="if 문을 말로 읽고 리스트에서 4를 찾는 흐름">
+    <Card title="코드를 말로 읽기" icon="chat" className="reading-card">
+      <dl className="reading">{reading.map(({ code, say }, index) => <div key={code} data-on={beat === index}>
+        <dt><code><PyLine code={code} /></code></dt><dd>{say}</dd>
+      </div>)}</dl>
+    </Card>
+    <Arrow on={beat >= 3 && beat <= 6} label="4 찾기" />
+    <div className="flow-col">
+      <div className="chip-row" aria-label="리스트 [1, 2, 3, 4]">{[1, 2, 3, 4].map((value, index) =>
+        <span key={value} className="chip" data-on={scan === index} data-hit={value === 4 && scan >= 3}>{value}</span>)}</div>
+      <Note tone={scan >= 3 ? 'good' : undefined}>{scan < 0 ? '리스트를 앞에서부터 확인' : scan < 3 ? `${scan + 1}은(는) 4가 아님` : '4를 찾음 → 조건이 참'}</Note>
+      <Cell n={beat >= 7 ? 1 : undefined} lines={['if 4 in [1, 2, 3, 4]:', '    print("4가 있습니다.")']} out={beat >= 7 ? ['4가 있습니다.'] : undefined} on={beat >= 7} />
+    </div>
+  </Flow>
+}
+
+/* 1-2 · step 2: a table of contents and a code block share the same idea of indentation. */
+function IndentScene({ wrong }: { wrong: boolean }) {
+  const [beat, ref] = useBeat(3)
+  return <Flow beatRef={ref} label="책 목차와 코드 들여쓰기 비교">
+    <Card title="책의 목차" icon="book" on={beat === 0}>
+      <ol className="toc">
+        <li>1장. 준비</li><li className="toc-in" data-on={beat === 0}>1-1. 설치</li><li className="toc-in" data-on={beat === 0}>1-2. 실행</li><li>2장. 변수</li>
+      </ol>
+      <Note>안으로 들여 쓴 줄은 위 줄에 속함</Note>
+    </Card>
+    <Arrow on={beat === 1} label="같은 원리" />
+    <div className="flow-col">
+      <CodeWindow file="if 문" lines={['if 4 in [1, 2, 3, 4]:', (wrong ? '' : '    ') + 'print("4가 있습니다.")']} mark={beat >= 1 ? [1] : []} on={beat >= 1} />
+      {wrong
+        ? <Terminal title="실행 결과" on rows={[{ text: "IndentationError: expected an indented block after 'if' statement on line 1", tone: 'error' }]} />
+        : <Note tone="good">4칸 들여쓴 print는 if 조건이 맞을 때만 실행</Note>}
+    </div>
+  </Flow>
+}
+
+/* 1-2 · step 3: Python conducts; the toolbox holds ready-made tools. */
+const tools = [
+  { job: '웹 서버(API) 만들기', libs: ['FastAPI', 'Django', 'Flask'], icon: 'globe' },
+  { job: '데이터 분석', libs: ['pandas', 'NumPy'], icon: 'table' },
+  { job: '그래프 그리기', libs: ['Matplotlib'], icon: 'chart' },
+  { job: 'AI 모델 만들기', libs: ['PyTorch', 'scikit-learn'], icon: 'chip' },
+  { job: '업무 자동화', libs: ['openpyxl'], icon: 'gear' },
+] as const
+
+function ToolScene() {
+  const [beat, ref] = useBeat(tools.length, 1200)
+  return <Flow beatRef={ref} label="파이썬이 공구함의 라이브러리를 꺼내 쓰는 그림">
+    <Card title="Python" sub="공구를 꺼내 지휘" icon="translate" tone="blue" logo="python" />
+    <Arrow on label="꺼내 쓰기" />
+    <div className="tool-grid">{tools.map(({ job, libs, icon }, index) => <Card key={job} title={job} icon={icon} tone="teal" on={beat === index}>
+      <div className="chip-row start">{libs.map(lib => <span key={lib} className="chip">{lib}</span>)}</div>
+    </Card>)}</div>
+  </Flow>
+}
 
 function PythonScene({ step }: { step: number }) {
-  const [indentWrong, setIndentWrong] = useState(false)
-  const wrong = step === 2 && indentWrong
-  if (step === 3) {
-    /* Python sends work along one trunk to two ranks of tool boxes; the back rank's roads pass between the front boxes.
-       Library names stay in the list below the picture. */
-    function build(): SceneSpec {
-      const blocks: BlockSpec[] = [{ id: 'python', x: 0, y: 0, tone: 'blue', icon: 'translate', label: 'Python', sub: '도구를 지휘', state: 'active' }]
-      const spots = [[6.5, -4.6], [11.5, -2.3], [6.5, 0], [11.5, 2.3], [6.5, 4.6]]
-      toolCases.forEach(([label], index) => blocks.push({ id: label, x: spots[index][0], y: spots[index][1], label: toolLabels[index], icon: toolIcons[index], tone: 'teal', kind: 'file', state: 'idle' }))
-      return {
-        blocks,
-        routes: toolCases.map(([label]) => ({ id: label, from: 'python', to: label, via: 'y' as const })),
-        packets: toolCases.map(([label], index) => ({ route: label, tone: 'data' as const, cycle: 6, start: .03 + index * .18, end: .03 + index * .18 + .16, still: .7 })),
-      }
-    }
-    return <><IsoScene build={build} rotate step={step} steps={4} label="파이썬이 웹, 데이터, 그래프, AI, 업무 자동화 도구를 꺼내 쓰는 그림" />
-      <dl className="tool-list">{toolCases.map(([name, tools]) => <div key={name}><dt>{name}</dt><dd>{tools}</dd></div>)}</dl></>
-  }
-  const stations: readonly Station[] = step === 0 ? [['start', '1989년 말', 'indigo', '귀도 반 로섬이 시작', 'calendar'], ['result', '1991년', 'teal', '처음 공개', 'flag']]
-    : step === 1 ? [['items', '[1, 2, 3, 4]', 'slate', '리스트'], ['gate', 'if 4 in', 'blue', '4가 있나요?', 'fork'], ['result', 'print', 'teal', '"4가 있습니다."', 'printer']]
-    : [['gate', 'if 조건', 'blue', '목차의 1장', 'fork'], ['indent', '들여쓰기', wrong ? 'amber' : 'blue', wrong ? '칸이 없음' : '4칸 = 1-1절', 'indent'], ['result', wrong ? '실행 안 됨' : 'print 실행', wrong ? 'amber' : 'teal', wrong ? 'IndentationError' : '조건이 맞을 때만', wrong ? 'alert' : 'printer']]
+  const [wrong, setWrong] = useState(false)
+  if (step === 0) return <BirthScene />
+  if (step === 1) return <ReadScene />
+  if (step === 3) return <ToolScene />
   return <>
-    {step === 2 && <div className="chapter-switches"><button className="quiet" aria-pressed={indentWrong} onClick={() => setIndentWrong(value => !value)}>칸을 잘못 띄운 예시</button></div>}
-    <Diagram stations={stations} step={step} steps={4} active={['gate', 'indent', 'start']} feedback={wrong}
-      side={step > 0 ? <Code>{'if 4 in [1, 2, 3, 4]:\n' + (wrong ? '' : '    ') + 'print("4가 있습니다.")' + (wrong ? '\n\nIndentationError: expected an indented block after \'if\' statement on line 1' : '')}</Code> : undefined} />
+    <div className="chapter-switches"><button className="quiet" aria-pressed={wrong} onClick={() => setWrong(value => !value)}>{wrong ? '바르게 들여쓰기' : '칸을 잘못 띄운 예시'}</button></div>
+    <IndentScene key={String(wrong)} wrong={wrong} />
   </>
 }
 
+const kernelNames: Record<SetupPath, string> = { vscode: 'Python 3.13.x', anaconda: 'Python 3 (ipykernel)', colab: 'Python 3 · Colab' }
 const kernelHelp: Record<SetupPath, string> = {
   vscode: '`python-class` 폴더에 `ch1_hello.ipynb`를 만듭니다. 오른쪽 위 `Select Kernel` → `Python Environments` → `Python 3.13.x`를 고릅니다. 목록에 없으면 `Select Another Kernel…`부터 누르고, `ipykernel` 설치 안내가 뜨면 `Install`을 누릅니다.',
   anaconda: 'Navigator에서 `python-class` 환경을 고른 뒤 Jupyter Notebook을 실행합니다. `New → Notebook`으로 만들 때 Python 커널을 고르고, 이름을 `ch1_hello.ipynb`로 바꿉니다. 열어 둔 노트북에서 바꿀 때는 `Kernel` 메뉴를 사용하세요.',
   colab: '오른쪽 위 `연결`(Connect)을 누르면 커널이 자동으로 붙습니다. 기본 CPU로 충분하며, Python 버전은 Colab이 제공하는 런타임을 따릅니다.',
 }
+const prompts: Record<SetupPath, string> = { vscode: 'PS C:\\python-class>', anaconda: '(python-class) C:\\Users\\me>', colab: '$' }
+
+/* Notion 1-4: the NameError traceback as the notebook shows it. The buttons follow the reading order. */
+const traceLines = ['NameError        Traceback (most recent call last)', 'Cell In[6], line 2', '      1 # 나의 첫 파이썬 프로그램', '----> 2 Print("안녕하세요")', '', "NameError: name 'Print' is not defined"]
+const traceFocus = [5, 1, 3]
+const syntaxLines = ['  Cell In[5], line 1', '    print("안녕하세요)', '          ^', 'SyntaxError: unterminated string literal (detected at line 1)']
+const parcel = [
+  { part: 'SyntaxError', role: '배송 상태', read: '무슨 종류? 문법 에러', line: 3 },
+  { part: 'unterminated string literal', role: '사유', read: '왜? 문자열이 끝나지 않음 = 닫는 따옴표 없음', line: 3 },
+  { part: 'Cell In[5], line 1', role: '멈춘 장소', read: '어디서? 5번째로 실행한 셀의 1번째 줄', line: 0 },
+  { part: '^', role: '정확한 위치', read: '그 줄의 어디? 여는 따옴표부터 끝나지 않음', line: 2 },
+] as const
 
 function RunScene({ step, path }: { step: number; path: SetupPath }) {
   const [action, setAction] = useState(false)
   const [review, setReview] = useState(0)
-  const stationGroups: readonly (readonly Station[])[] = [
-    [['cell', '코드 셀', 'slate', '[1] 실행 순서', 'notebook'], ['kernel', '커널', 'blue', pathNames[path] + '의 Python', 'translate'], ['result', '결과', 'teal', '셀 바로 아래', 'terminal']],
-    [['terminal', '터미널', 'slate', '안내데스크', 'terminal'], ['cell', '노트북 셀', 'blue', '연습장', 'notebook'], ['result', action ? 'NameError' : '계산 결과', action ? 'amber' : 'teal', action ? '셀은 명령을 모름' : '10', action ? 'alert' : 'check']],
-    [['first', '3 + 7', 'slate', '첫 줄', 'calculator'], ['second', '10 * 2', 'blue', '마지막 줄', 'calculator'], ['result', '20', 'teal', '마지막 값만 표시', 'terminal']],
-    [['source', '코드 셀', 'slate', 'print("안녕하세요)', 'notebook'], ['parser', '문법 확인', 'blue', '셀 전체를 훑음', 'search'], ['result', 'SyntaxError', 'amber', '한 줄도 실행 안 됨', 'alert']],
-    [['source', '실행 코드', 'slate', '1번째 줄 통과', 'notebook'], ['line', 'line 2', 'blue', '----> 화살표', 'hash'], ['result', 'NameError', 'amber', 'Print를 모름', 'alert']],
-  ]
-  const stations = stationGroups[step]
-  return <>
-    <MetricRow metrics={[{ label: '실행 경로', value: pathNames[path] }]} />
-    <Diagram stations={stations} step={step} steps={5} active={['kernel', 'second', 'parser', 'line']} feedback={step > 2 || (step === 1 && action)} side={<>
-      {step === 0 && <p className="chapter-note"><Rich text={kernelHelp[path]} /></p>}
-      {step === 1 && <div className="chapter-switches"><button className="quiet" aria-pressed={action} onClick={() => setAction(previous => !previous)}>버전 명령을 셀에 넣어 보기</button><Code>{action ? 'python --version\nNameError: name \'python\' is not defined' : '터미널: python --version (Mac: python3 --version)\n노트북 셀: print(3 + 7)'}</Code></div>}
-      {step === 2 && <div className="chapter-switches"><button className="quiet" type="button" onClick={() => setAction(value => !value)}>{action ? '예상으로 돌아가기' : '예상 후 결과 보기'}</button><Code>{'3 + 7\n10 * 2\n' + (action ? '→ 20\nprint("3 + 7") → 3 + 7\nprint(3 + 7) → 10' : 'print("3 + 7")과 print(3 + 7)의 결과는?')}</Code></div>}
-      {step === 3 && <Code>{'  Cell In[5], line 1\n    print("안녕하세요)\n          ^\nSyntaxError: unterminated string literal (detected at line 1)'}</Code>}
-      {step === 4 && <><pre className="chapter-code"><code>{traceLines.map((line, i) => <span className={traceFocus[review] === i ? 'trace-focus' : undefined} key={line}>{line}{'\n'}</span>)}</code></pre><div className="chapter-switches" aria-label="Traceback 읽는 순서">{['① 맨 아래 줄', '② line 숫자', '③ ----> 화살표'].map((label, index) => <button className="quiet" aria-pressed={review === index} key={label} onClick={() => setReview(index)}>{label}</button>)}</div></>}
-    </>} />
+  const [beat, ref] = useBeat(step === 3 ? 4 : 3, step === 3 ? 1800 : 1300)
+  const kernel = kernelNames[path]
+  if (step === 0) return <Flow beatRef={ref} label="노트북 셀을 실행하면 커널이 계산하고 결과가 셀 아래에 나오는 그림">
+    <div className="flow-col wide">
+      <Cell kernel={kernel} n={beat === 1 ? '*' : beat === 2 ? 1 : undefined} lines={['3 + 7']} out={beat === 2 ? ['10'] : undefined} on={beat >= 1} />
+      <div className="cell-notes"><Note tone="info">[1] 실행한 순서</Note><Note tone="good">결과는 셀 바로 아래</Note><Note>오른쪽 위 = 커널(통역사)</Note></div>
+    </div>
+    <Card title="커널 고르기" sub={pathNames[path]} icon="translate" className="help-card"><p className="help-text"><Rich text={kernelHelp[path]} /></p></Card>
+  </Flow>
+  if (step === 1) return <>
+    <div className="chapter-switches"><button className="quiet" aria-pressed={action} onClick={() => setAction(value => !value)}>{action ? '제자리에 넣기' : '버전 명령을 셀에 넣어 보기'}</button></div>
+    <Flow beatRef={ref} label="터미널과 노트북 셀에 넣는 것 비교">
+      <div className="flow-col wide">
+        <Terminal title="터미널 · 안내데스크" on={!action} rows={path === 'colab'
+          ? [{ text: 'Colab에서는 터미널 대신 셀만 사용합니다.', tone: 'out' }]
+          : [{ prompt: prompts[path], text: 'python --version' }, { text: 'Python 3.13.x', tone: 'out' }]} />
+        <Note>컴퓨터(운영체제)에게 하는 명령 · Mac은 <code className="inline-code keep">python3 --version</code></Note>
+      </div>
+      <div className="flow-col wide">
+        <Cell n={1} lines={[action ? 'python --version' : 'print(3 + 7)']} out={action ? undefined : ['10']}
+          error={action ? ['NameError: name \'python\' is not defined'] : undefined} on={action} />
+        <Note tone={action ? 'warn' : undefined}>{action ? '셀은 파이썬 코드만 알아들어요' : '파이썬 코드를 쓰는 연습장'}</Note>
+      </div>
+    </Flow>
   </>
+  if (step === 2) return <>
+    <div className="chapter-switches"><button className="quiet" aria-pressed={action} onClick={() => setAction(value => !value)}>{action ? '결과 가리기' : '예상한 뒤 결과 보기'}</button></div>
+    <Flow label="셀 실행 결과 비교">
+      <div className="flow-col wide">
+        <Cell n={action ? 1 : undefined} lines={['3 + 7', '10 * 2']} out={[action ? '20' : '?']} on={action} />
+        <Note tone="info">셀은 마지막 줄의 값만 자동으로 보여 줌</Note>
+      </div>
+      <div className="flow-col wide">
+        <Cell n={action ? 2 : undefined} lines={['print("3 + 7")', 'print(3 + 7)']} out={action ? ['3 + 7', '10'] : ['?', '?']} on={action} />
+        <Note tone="info">따옴표가 있으면 글자, 없으면 계산</Note>
+      </div>
+    </Flow>
+  </>
+  if (step === 3) return <Flow beatRef={ref} row label="SyntaxError 메시지를 택배 배송 조회처럼 읽기">
+    <div className="flow-col wide">
+      <Cell n={5} lines={['print("안녕하세요)']} error={syntaxLines} errorMark={parcel[beat].line} on />
+    </div>
+    <Card title="택배 배송 조회로 읽기" icon="search" className="parcel-card">
+      <dl className="parcel">{parcel.map(({ part, role, read }, index) => <div key={role} data-on={beat === index}>
+        <dt>{role}<code className="inline-code keep">{part}</code></dt><dd>{read}</dd>
+      </div>)}</dl>
+    </Card>
+  </Flow>
+  return <Flow row label="Traceback을 맨 아래 줄부터 읽기">
+    <div className="flow-col wide">
+      <Cell n={6} lines={['# 나의 첫 파이썬 프로그램', 'Print("안녕하세요")']} error={traceLines} errorMark={traceFocus[review]} on />
+    </div>
+    <Card title="읽는 순서" icon="search" className="parcel-card">
+      <div className="order-buttons" role="group" aria-label="Traceback 읽는 순서">{['① 맨 아래 줄 · 결론', '② line 숫자 · 몇 번째 줄', '③ ----> · 문제가 된 줄'].map((label, index) =>
+        <button className="quiet" aria-pressed={review === index} key={label} onClick={() => setReview(index)}>{label}</button>)}</div>
+      <p className="help-text">위쪽 <code className="inline-code keep">Traceback</code> 머리말은 경로 안내라 처음엔 건너뛰어도 됩니다. <code className="inline-code keep">Print</code>를 <code className="inline-code keep">print</code>로 고치면 해결됩니다.</p>
+    </Card>
+  </Flow>
 }
 
-/* Notion 1-4: the NameError traceback as the notebook shows it. The buttons follow the reading order. */
-const traceLines = ['NameError        Traceback (most recent call last)', 'Cell In[6], line 2', '      1 # 나의 첫 파이썬 프로그램', '----> 2 Print("안녕하세요")', ' ', "NameError: name 'Print' is not defined"]
-const traceFocus = [5, 1, 3]
-
 const errorKinds = ['SyntaxError', 'NameError', 'IndentationError']
-const errorSamples = ['print("합계: 14000원)', 'prnt("합계")', 'print("합계")\n    print("끝")']
+const errorSamples = [['print("합계: 14000원)'], ['prnt("합계")'], ['print("합계")', '    print("끝")']]
+const errorOutputs = [['SyntaxError: unterminated string literal (detected at line 1)'], ["NameError: name 'prnt' is not defined"], ['IndentationError: unexpected indent']]
+const errorReasons = ['1번째 줄 · 닫는 따옴표가 없음', '1번째 줄 · 철자가 틀림 → print', '2번째 줄 · 들여쓸 이유가 없는 줄을 들여씀']
+
 function ErrorQuiz() {
   const [answers, setAnswers] = useState<(string | undefined)[]>([])
-  return <div className="chapter-error-grid">{errorSamples.map((sample, index) => <div key={sample}>
-    <Code>{sample}</Code><label>셀 {index + 1}의 오류 <select value={answers[index] ?? ''} onChange={event => setAnswers(current => Object.assign([...current], { [index]: event.target.value }))}><option value="">고르세요</option>{errorKinds.map(kind => <option key={kind}>{kind}</option>)}</select></label>
-    {answers[index] && <p role="status">{answers[index] === errorKinds[index] ? `맞았어요. ${index === 2 ? 2 : 1}번째 줄입니다.` : '다시 살펴보세요.'}</p>}
-  </div>)}</div>
+  return <div className="error-quiz">{errorSamples.map((sample, index) => {
+    const answer = answers[index]
+    const right = answer === errorKinds[index]
+    return <div key={index} className="flow-col wide">
+      <Cell n={answer ? index + 1 : undefined} lines={sample} error={answer ? errorOutputs[index] : undefined} />
+      <label className="quiz-pick">셀 {index + 1}의 에러 종류 <select value={answer ?? ''} onChange={event => setAnswers(current => Object.assign([...current], { [index]: event.target.value }))}>
+        <option value="">고르세요</option>{errorKinds.map(kind => <option key={kind}>{kind}</option>)}</select></label>
+      {answer && <Note tone={right ? 'good' : 'warn'}>{right ? '맞았어요 · ' + errorReasons[index] : '맨 아래 줄의 에러 이름을 다시 보세요'}</Note>}
+    </div>
+  })}</div>
 }
 
 function RestartScene({ path }: { path: SetupPath }) {
   const [runs, setRuns] = useState(0)
+  const [restarted, setRestarted] = useState(false)
   return <>
-    <MetricRow metrics={[{ label: '셀 실행 번호', value: runs ? '[' + runs + ']' : '[ ]' }]} />
-    <Diagram stations={ [['cell', '계산 셀', 'slate', '4500 * 2 + 5000', 'notebook'], ['kernel', '커널', 'blue', 'Restart = 새 통역사', 'translate'], ['result', '실행 번호', 'teal', runs ? '[' + runs + ']' : '[ ]', 'hash']] } step={4} steps={5} active={['kernel']} side={<>
-    <div className="chapter-switches"><button className="primary" onClick={() => setRuns(value => value + 1)}>셀 실행</button><button className="quiet" onClick={() => setRuns(0)}>Restart</button></div>
-    <p className="chapter-note"><Rich text={path === 'colab' ? 'Colab에서는 `런타임` 메뉴의 `세션 다시 시작`을 사용합니다.' : path === 'anaconda' ? 'Jupyter Notebook에서는 `Kernel` 메뉴에서 `Restart`를 선택합니다.' : 'VS Code에서는 노트북 위쪽 도구 모음의 `Restart`를 누릅니다.'} /></p>
-    </>} />
+    <MetricRow metrics={[{ label: '셀 실행 번호', value: runs ? '[' + runs + ']' : '[ ]', icon: 'hash' }, { label: '커널', value: restarted && runs === 0 ? '새 통역사 · 앞의 일을 모름' : '실행 중', icon: 'translate', tone: restarted ? 'warn' : undefined }]} />
+    <Flow label="셀을 실행할 때마다 번호가 커지고 Restart 후 1부터 다시 시작하는 그림">
+      <div className="flow-col wide">
+        <Cell kernel={kernelNames[path]} n={runs || undefined} lines={['4500 * 2 + 5000']} out={runs ? ['14000'] : undefined} on={runs > 0} />
+        <div className="chapter-switches center">
+          <button className="primary" onClick={() => { setRuns(value => value + 1); setRestarted(false) }}>셀 실행 (Shift + Enter)</button>
+          <button className="quiet" onClick={() => { setRuns(0); setRestarted(true) }}>Restart</button>
+        </div>
+        <Note><Rich text={path === 'colab' ? 'Colab에서는 `런타임` 메뉴의 `세션 다시 시작`을 사용합니다.' : path === 'anaconda' ? 'Jupyter Notebook에서는 `Kernel` 메뉴에서 `Restart`를 선택합니다.' : 'VS Code에서는 노트북 위쪽 도구 모음의 `Restart`를 누릅니다.'} /></Note>
+      </div>
+    </Flow>
   </>
 }
 
@@ -208,9 +377,7 @@ export function Lecture01({ index, path, choosePath, go }: {
       if (index === 0) return <LanguageScene step={step} />
       if (index === 1) return <PythonScene step={step} />
       if (index === 3) return <RunScene key={step} step={step} path={path} />
-      if (step === 3) return <>
-        <Diagram stations={ [['cell', '셀 세 개', 'slate', '나눠서 실행', 'notebook'], ['check', '맨 아래 줄', 'blue', '종류 → 줄 → 원인', 'search'], ['result', '오류 안내', 'amber', '표 채우기', 'alert']] } step={step} steps={5} active={['check']} feedback side={<ErrorQuiz />} />
-      </>
+      if (step === 3) return <ErrorQuiz />
       if (step === 4) return <RestartScene path={path} />
       return <Receipt key={step} step={step} />
     }} />

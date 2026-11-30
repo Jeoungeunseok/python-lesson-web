@@ -22,13 +22,6 @@ export function project(x: number, y: number, z = 0): Point {
 const fmt = (n: number) => Number(n.toFixed(1))
 const pointList = (list: readonly Point[]) => list.map(([a, b]) => fmt(a) + ',' + fmt(b)).join(' ')
 
-/* Labels sit on the top face of a box, so a long label gets a wider box instead of spilling over the edges.
-   Widths assume the lecture 01 label size (15px). */
-export function fitWidth(label: string, depth = 2.6) {
-  const px = [...label].reduce((sum, char) => sum + (/[가-힣]/.test(char) ? 15.5 : char === ' ' ? 4.5 : 9.4), 0)
-  return Math.max(2.6, Math.ceil(((px + 18) / 20.8 - depth) * 5) / 5)
-}
-
 export type BlockSpec = {
   id: string
   x: number
@@ -372,10 +365,4 @@ export function Legend({ items }: { items: readonly LegendItem[] }) {
   return <ul className="iso-legend" aria-label="움직이는 점의 뜻">
     {items.map(({ tone, label }) => <li key={tone + label}><span className="legend-dot" data-tone={tone} aria-hidden="true" />{label}</li>)}
   </ul>
-}
-
-/* Wide desktops put the picture and its code or controls side by side, so neither has to shrink the other. */
-export function Split({ picture, side }: { picture: ReactNode; side?: ReactNode }) {
-  if (!side) return <>{picture}</>
-  return <div className="scene-split"><div className="scene-picture">{picture}</div><div className="scene-side">{side}</div></div>
 }

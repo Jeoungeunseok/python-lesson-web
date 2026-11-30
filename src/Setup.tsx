@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { LessonDetail } from './Lecture'
-import { fitWidth, IsoScene, Legend, MetricRow, type SceneSpec } from './iso'
+import { Arrow, brandUrl, Card, Cell, Flow, Note, Terminal, useBeat } from './flow'
 import { Rich } from './rich'
 import { firstLecture, setupPaths, type SetupPath } from './course'
 
@@ -57,55 +57,72 @@ export function Troubleshooting({ path, run = false }: { path: SetupPath; run?: 
   </LessonDetail>
 }
 
-function stepsList(steps: readonly string[]): ReactNode {
-  return <ol>{steps.map(item => <li key={item}><Rich text={item} /></li>)}</ol>
+/* Instructions read as numbered step cards; a command to type sits on its own line with a copy button. */
+function Steps({ steps }: { steps: readonly string[] }): ReactNode {
+  return <ol className="setup-steps">{steps.map((item, index) => <li key={item}><span className="step-no" aria-hidden="true">{index + 1}</span><div><Rich text={item} /></div></li>)}</ol>
+}
+
+const commandOutput: Record<string, string> = {
+  'python --version': 'Python 3.13.x',
+  'python3 --version': 'Python 3.13.x',
+  'py -3.13 --version': 'Python 3.13.x',
+  'conda --version': 'conda (버전 번호)',
+  'conda list': '(설치된 패키지 목록)',
+  'jupyter notebook': '(브라우저에 노트북 화면이 열림)',
+  'print("안녕하세요")': '안녕하세요',
+}
+const commandsIn = (steps: readonly string[]) => steps.flatMap(step => [...step.matchAll(/``([^`]+)``/g)].map(match => match[1]))
+const promptFor = (path: SetupPath, mac: boolean) => mac ? '%' : path === 'anaconda' ? '(base) C:\\Users\\me>' : 'PS C:\\Users\\me>'
+
+/* The workroom, the interpreter and the notebook, with a terminal or cell showing this step's command. */
+function SetupPicture({ path, step, mac }: { path: SetupPath; step: SetupStep; mac: boolean }) {
+  const [beat, ref] = useBeat(2, 1400)
+  const active = step.active
+  const steps = step.byOS ? step.byOS[mac ? 1 : 0] : step.steps
+  const commands = commandsIn(steps)
+  const editor = path === 'vscode' ? { title: 'VS Code', sub: '작업실 · 코드를 쓰는 곳', logo: 'vscode' } : path === 'anaconda' ? { title: 'Anaconda Navigator', sub: '환경과 도구 관리', logo: 'anaconda' } : { title: 'Google Colab', sub: '브라우저 속 작업실', logo: 'colab' }
+  return <div className="setup-picture" ref={ref}>
+    <Flow row label="작업실, 통역사, 연습장이 이어지는 개발 환경">
+      <Card title={editor.title} sub={editor.sub} logo={editor.logo} icon="editor" on={active === 'editor'} dim={active === 'terminal'} />
+      <Arrow on={active === 'editor' && beat === 1} label="코드" />
+      <Card title={path === 'colab' ? 'Colab 런타임' : 'Python 3.13'} sub={path === 'colab' ? '원격 컴퓨터의 통역사' : '통역사 · 코드를 실행'} logo="python" icon="translate" tone="blue" on={active === 'python'} dim={active === 'terminal'} />
+      <Arrow on={(active === 'python' || active === 'notebook') && beat === 1} tone="result" label="실행" />
+      <Card title="노트북" sub=".ipynb 연습장" logo="jupyter" icon="notebook" tone="teal" on={active === 'notebook'} dim={active === 'terminal'} />
+    </Flow>
+    {path === 'colab'
+      ? commands.length > 0 && <Cell n={beat === 1 ? 1 : undefined} lines={commands} out={beat === 1 ? commands.map(command => commandOutput[command] ?? '') : undefined} on />
+      : commands.length > 0
+        ? <Terminal title={path === 'anaconda' && !mac ? 'Anaconda Prompt' : mac ? '터미널' : 'PowerShell'} on={active === 'terminal' || active === 'python'}
+          rows={commands.flatMap(command => [{ prompt: promptFor(path, mac), text: command }, ...(beat === 1 ? [{ text: commandOutput[command] ?? '', tone: 'out' as const }] : [])])} />
+        : <Note>이 단계는 화면에서 버튼을 눌러 진행합니다.</Note>}
+  </div>
 }
 
 export function Setup({ path, choosePath, nextChapter }: { path: SetupPath; choosePath: (path: SetupPath) => void; nextChapter: () => void }) {
   const content = setupContent[path]
   const scenes: ChapterScene[] = content.map(item => ({ label: item.label, title: item.title, aim: item.label + ' 확인하기', paragraphs: [item.description], takeaway: item.takeaway }))
-  /* Workroom → interpreter → notebook on one line, the terminal on a side road into the interpreter. */
-  function build(_narrow: boolean, step: number): SceneSpec {
-    const { active } = content[step]
-    const state = (id: SetupStep['active']) => active === id ? 'active' as const : 'idle' as const
-    const editor = path === 'anaconda' ? 'Navigator' : pathNames[path]
-    const route = active === 'terminal' ? 'check' : active === 'editor' ? 'use' : 'ready'
-    return {
-      blocks: [
-        { id: 'editor', x: 0, y: 0, w: fitWidth(editor), label: editor, sub: path === 'colab' ? '브라우저 작업실' : path === 'anaconda' ? '환경·실행 관리' : '작업실', tone: 'slate', icon: path === 'colab' ? 'globe' : path === 'anaconda' ? 'package' : 'editor', state: state('editor') },
-        { id: 'python', x: 6.5, y: 0, label: path === 'colab' ? '런타임' : 'Python', sub: path === 'colab' ? 'Google 원격 컴퓨터' : '통역사', tone: 'blue', icon: path === 'colab' ? 'cloud' : 'translate', state: state('python') },
-        { id: 'terminal', x: 6.5, y: -6.5, label: '터미널', sub: '글자로 주문', tone: 'slate', icon: 'terminal', state: path === 'colab' ? 'ghost' : state('terminal') },
-        { id: 'notebook', x: 13, y: 0, label: '노트북', sub: '.ipynb 연습장', tone: 'teal', kind: 'file', icon: 'notebook', state: state('notebook') },
-      ],
-      routes: [
-        { id: 'use', from: 'editor', to: 'python', state: active === 'editor' ? 'active' : 'idle' },
-        { id: 'check', from: 'terminal', to: 'python', state: path === 'colab' ? 'ghost' : active === 'terminal' ? 'active' : 'idle' },
-        { id: 'ready', from: 'python', to: 'notebook', state: active === 'python' || active === 'notebook' ? 'active' : 'idle' },
-      ],
-      packets: [
-        { route, tone: 'data', cycle: 3.6, start: .05, end: .45 },
-        { route, tone: 'data', cycle: 3.6, start: .5, end: .9, still: .6 },
-      ],
-    }
-  }
+  const [mac, setMac] = useState(() => typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent))
   return <ChapterFrame lecture={1} lectureName="파이썬 시작하기" title={firstLecture[2].title} number={3} scenes={scenes}
     stageTitles={content.map(item => item.label)} nextChapter={nextChapter}
     renderScene={step => <>
       {step === 0 && <div className="chapter-switches" role="group" aria-label="설치 경로">
-        {setupPaths.map(option => <button key={option} className="quiet" type="button" aria-pressed={path === option} onClick={() => choosePath(option)}>{pathNames[option]}</button>)}
+        {setupPaths.map(option => <button key={option} className="quiet path-button" type="button" aria-pressed={path === option} onClick={() => choosePath(option)}><img src={brandUrl(option)} alt="" />{pathNames[option]}</button>)}
       </div>}
-      <MetricRow metrics={[{ label: '설치 경로', value: pathNames[path] }, { label: '현재 단계', value: content[step].label }]} />
-      <IsoScene build={build} rotate step={step} steps={content.length} label="개발 환경의 도구와 준비 순서" />
-      <Legend items={[{ tone: 'data', label: '설치 확인 흐름' }]} />
+      <SetupPicture key={path + step + mac} path={path} step={content[step]} mac={mac} />
     </>}
-    details={step => <div className="setup-instructions" role="region" aria-label="실제 설치 순서" tabIndex={0}>
-      <h3>{pathNames[path]}에서 따라 하기</h3>
-      {content[step].byOS ? <div className="setup-platforms">{content[step].byOS.map((steps, i) =>
-        <section key={i}><h4>{i === 0 ? 'Windows' : 'Mac'}</h4>{stepsList(steps)}</section>)}</div> : stepsList(content[step].steps)}
-      <div className="chapter-switches">
-        {content[step].source && <a className="text-link" href={content[step].source[1]} target="_blank" rel="noreferrer">{content[step].source[0]}</a>}
+    details={step => <section className="setup-instructions" aria-label="실제 설치 순서">
+      <header className="setup-head">
+        <p><span>{pathNames[path]}</span> 따라 하기</p>
+        {content[step].byOS && <div className="os-tabs" role="group" aria-label="운영체제">
+          <button type="button" aria-pressed={!mac} onClick={() => setMac(false)}>Windows</button>
+          <button type="button" aria-pressed={mac} onClick={() => setMac(true)}>Mac</button>
+        </div>}
+      </header>
+      <Steps steps={content[step].byOS ? content[step].byOS[mac ? 1 : 0] : content[step].steps} />
+      <footer className="setup-foot">
+        {content[step].source && <a className="text-link" href={content[step].source[1]} target="_blank" rel="noreferrer">{content[step].source[0]} ↗</a>}
         <Troubleshooting path={path} />
-      </div>
-    </div>}
+      </footer>
+    </section>}
   />
 }
