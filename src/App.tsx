@@ -67,12 +67,13 @@ export function App() {
       <div className={isPractice ? 'workspace' : 'workspace chapter-zero'}>
         <aside className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
-            <h2>{isPractice ? '실습 목차' : '수업 목차'}</h2>
-            <div className="chapter current"><Icon name="chat" /><small>00</small> AI와 코딩</div>
+            <h2>{isPractice ? '실습 목차' : '강의 목차'}</h2>
+            <div className="chapter current"><Icon name="chat" /><small>강의 00</small> AI와 코딩</div>
             <ul className="lesson-list">
               {(isPractice ? problems : lessons).map((item, index) => <li key={item.title}>
                 <a href={routeHash({ mode: route.mode, index })} aria-current={route.index === index ? 'page' : undefined}>
                   {isPractice && <span className="problem-number">{completed('practice-' + index) ? <Icon name="check" size={14} /> : index + 1}</span>}
+                  {!isPractice && <small className="chapter-label">챕터 0-{index + 1}</small>}
                   <span>{item.title}</span>
                 </a>
               </li>)}
@@ -93,7 +94,7 @@ export function App() {
           : route.index === 3
             ? <Cafe completed={completed} markCompleted={markCompleted} />
             : route.index === 0
-              ? <IntroLesson nextLesson={() => lecture(1)} completed={completed} markCompleted={markCompleted} />
+              ? <IntroLesson nextChapter={() => lecture(1)} />
               : <Lecture key={route.index} index={route.index} go={lecture} />}
       </div>
     </>

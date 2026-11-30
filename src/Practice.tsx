@@ -58,7 +58,7 @@ export function Practice({ index, navigate, completed, markCompleted }: {
   return (
     <>
       <main id="main" className="main-content">
-        <div className="page-heading"><div><p className="eyebrow">Chapter 0 <span>/</span> 문제 {index + 1}</p><h1 tabIndex={-1}>{problem.title}</h1><p>{problem.prompt}</p></div></div>
+        <div className="page-heading"><div><p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 문제 {index + 1}</p><h1 tabIndex={-1}>{problem.title}</h1><p>{problem.prompt}</p></div></div>
         <form className="panel problem" onSubmit={submit}>
           {isAmount && <table className="expense-table">
             <caption className="sr-only">지출 내역</caption>

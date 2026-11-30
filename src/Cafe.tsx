@@ -170,7 +170,7 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
     <>
       <main id="main" className="main-content cafe-lesson">
         <div className="page-heading cafe-heading">
-          <div><p className="eyebrow">Chapter 0 <span>/</span> 0-4</p><h1 tabIndex={-1}>카페 영수증 실험</h1><p>수량이나 환불이 달라지면 합계는 어떻게 바뀔까요?</p></div>
+          <div><p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 챕터 0-4</p><h1 tabIndex={-1}>카페 영수증 실험</h1><p>수량이나 환불이 달라지면 합계는 어떻게 바뀔까요?</p></div>
           <dl className="totals" aria-live="polite">
             {previous !== null && <div><dt>이전 합계</dt><dd>{won(previous)}</dd></div>}
             <div className="current-total"><dt>현재 합계</dt><dd>{playing ? '계산 중' : result === null ? '—' : won(result)}</dd></div>

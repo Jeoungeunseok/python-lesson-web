@@ -44,7 +44,7 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
   const [policy, setPolicy] = useState<number | null>(null)
   return <>
     <main id="main" className="main-content">
-      <div className="page-heading"><div><p className="eyebrow">Chapter 0 <span>/</span> 0-{index + 1}</p><h1 tabIndex={-1}>{lessons[index].title}</h1><p>{descriptions[index]}</p></div></div>
+      <div className="page-heading"><div><p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 챕터 0-{index + 1}</p><h1 tabIndex={-1}>{lessons[index].title}</h1><p>{descriptions[index]}</p></div></div>
 
       {index === 1 && <article className="panel article lesson-text">
         <section><h2>문장 감정 분류에서 파이썬이 하는 일</h2>
@@ -83,14 +83,14 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
         </div>
       </article>}
 
-      <nav className="problem-nav" aria-label="강의 이동">
-        {index > 0 && <button className="quiet" onClick={() => go(index - 1)}>이전 강의</button>}
+      <nav className="problem-nav" aria-label="챕터 이동">
+        {index > 0 && <button className="quiet" onClick={() => go(index - 1)}>이전 챕터</button>}
         {index < lessons.length - 1 && <button className="primary" onClick={() => go(index + 1)}>{lessons[index + 1].title}</button>}
       </nav>
     </main>
-    <aside className="right-rail" aria-label="강의 안내">
+    <aside className="right-rail" aria-label="챕터 안내">
       <section className="panel guide"><h2>살펴볼 내용</h2><p>{descriptions[index]}</p>{index !== 4 && <button className="quiet" onClick={() => go(3)}>카페 영수증 실험 열기</button>}</section>
-      <section className="panel"><h2>수업 자료</h2><a className="text-link" href={sourceUrl} target="_blank" rel="noreferrer">Chapter 0 원본 교안</a></section>
+      <section className="panel"><h2>수업 자료</h2><a className="text-link" href={sourceUrl} target="_blank" rel="noreferrer">강의 00 원본 교안</a></section>
     </aside>
   </>
 }

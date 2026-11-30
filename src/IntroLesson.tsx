@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { LessonDetail } from './Lecture'
 import { expenses, expenseSum, foodSum, sourceUrl, won } from './course'
 import { Icon, type IconName } from './icons'
@@ -7,14 +7,20 @@ const scenes = [
   {
     title: '지출 파일이 보고서가 되기까지',
     aim: 'AI가 맡을 수 있는 작업 살펴보기',
-    description: '매달 영수증을 정리한다고 생각해 보세요. 지출 파일과 원하는 결과를 알려주면 AI는 파일을 읽고 항목별로 합산하는 코드를 만들 수 있어요.',
+    description: '매달 영수증을 정리한다고 생각해 보세요. 지출 파일과 원하는 결과를 알려주면 AI가 파일을 읽고 항목별로 합산하는 코드를 만들어요. 실행 중 오류가 나면 코드를 수정하고 다시 테스트할 수도 있어요.',
     takeaway: '실행 환경이 갖춰지면 AI가 작성한 코드를 직접 실행하고 결과도 확인할 수 있어요.',
   },
   {
-    title: '실행 중에 오류가 나면',
-    aim: '수정하고 다시 실행하는 과정 이해하기',
-    description: '금액 칸에 “14,000원”이라고 적혀 있으면 숫자로 바로 읽을 수 없어요. AI는 오류 메시지를 보고 쉼표와 “원”을 제거한 뒤 다시 계산하도록 코드를 고칠 수 있어요.',
-    takeaway: '고친 코드를 다시 실행하고, 같은 입력에서도 기대한 결과가 나오는지 테스트해요.',
+    title: '사람이 직접 코드를 쓰지 않은 사례',
+    aim: 'OpenAI 사례에서 사람과 AI의 역할 구분하기',
+    description: 'OpenAI의 한 팀은 에이전트로 내부 제품의 베타 버전을 만들었어요. 팀이 직접 작성한 코드가 0줄이었다고 보고했어요.',
+    takeaway: '팀은 무엇을 만들지 정하고, AI가 실행·테스트하고 결과를 검증할 수 있도록 환경을 만들었어요.',
+  },
+  {
+    title: '코드가 더 많이 나오면 개발도 빨라질까요?',
+    aim: '산출량과 검토 부담을 차트로 읽기',
+    description: 'Faros 자료에서는 AI 도입률이 높은 팀에서 코드 변경을 더 많이 합쳤지만, 검토 시간도 더 길었어요. Stack Overflow 설문에서도 거의 맞는 답과 오류 수정에 어려움을 겪었다는 응답이 나왔어요.',
+    takeaway: 'Faros는 팀 간 차이를 관찰했고, Stack Overflow는 개발자의 경험을 복수 응답으로 물었어요. 코드를 만든 뒤에는 원하는 결과가 나오는지 확인하는 일도 필요해요.',
   },
   {
     title: '계산이 끝났다면 무엇을 확인할까요?',
@@ -31,7 +37,7 @@ const chapterGoals = [
   '예상 → 실행 → 변경 → 이유 설명의 실습 순서 익히기',
 ]
 
-function SceneCard({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
+function SceneCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return <div className="intro-card">
     <div className="intro-card-title"><span><Icon name={icon} size={20} /></span><h3>{title}</h3></div>
     <div className="intro-card-body">{children}</div>
@@ -42,37 +48,54 @@ function SceneArrow() {
   return <div className="intro-arrow" aria-hidden="true"><Icon name="arrow" size={19} /></div>
 }
 
-function Research() {
-  return <LessonDetail label="개발 사례·조사">
-    <h3>OpenAI 내부 제품 개발 사례</h3>
-    <p>숙련된 엔지니어 팀이 실행 환경과 검증 체계를 설계했습니다. 팀은 사람이 직접 코드를 작성하지 않았고, 검토도 대부분 에이전트가 맡았다고 보고했습니다.</p>
-    <h3>산출량과 리뷰에 걸린 시간</h3>
-    <dl className="research-grid">
-      <div><dt>Faros · 병합한 PR</dt><dd>98% 더 많음</dd></div>
-      <div><dt>Faros · PR 리뷰 시간</dt><dd>91% 더 길었음</dd></div>
-      <div><dt>Stack Overflow · 거의 맞는 답에 불편</dt><dd>66%</dd></div>
-      <div><dt>Stack Overflow · 디버깅에 더 오래 걸림</dt><dd>45%</dd></div>
-    </dl>
-    <p>PR은 변경을 팀 코드에 합치도록 요청하는 단위입니다. Faros는 AI 도입률이 높은 팀에서 관찰한 상관관계를 보고했습니다. 리뷰 시간에는 대기 시간도 포함될 수 있고 당시에는 자동완성 중심의 사용이 많았습니다.</p>
-    <p>Stack Overflow 수치는 개발자가 보고한 경험입니다. 두 자료를 바탕으로 결과를 확인하는 과정까지 설계해야 하는 이유를 살펴봅니다.</p>
-    <ul className="lesson-list-notes">
-      <li><a className="text-link" href="https://openai.com/index/harness-engineering/" target="_blank" rel="noreferrer">OpenAI 개발 사례 (2026)</a></li>
-      <li><a className="text-link" href="https://www.faros.ai/blog/ai-software-engineering" target="_blank" rel="noreferrer">Faros 관찰 자료 (2025)</a></li>
-      <li><a className="text-link" href="https://survey.stackoverflow.co/2025/ai" target="_blank" rel="noreferrer">Stack Overflow 개발자 설문 (2025)</a></li>
-    </ul>
-  </LessonDetail>
+const chartGroups = [
+  {
+    title: '코드 변경량과 검토 시간',
+    context: 'AI 도입률이 높은 팀에서 관찰한 증가 폭',
+    url: 'https://www.faros.ai/blog/ai-software-engineering',
+    source: 'Faros · 2025',
+    metrics: [
+      { label: '병합한 코드 변경(PR)', value: 98, suffix: '+98%' },
+      { label: '코드 변경 검토 시간', value: 91, suffix: '+91%' },
+    ],
+  },
+  {
+    title: '개발자가 겪은 어려움',
+    context: '해당 어려움을 선택한 응답자 비율 · 복수 응답',
+    url: 'https://survey.stackoverflow.co/2025/ai',
+    source: 'Stack Overflow · 2025',
+    metrics: [
+      { label: '거의 맞지만 틀린 답', value: 66, suffix: '66%' },
+      { label: 'AI 코드의 오류 수정에 더 오래 걸림', value: 45, suffix: '45%' },
+    ],
+  },
+]
+
+function ResearchCharts() {
+  return <div className="intro-charts">
+    {chartGroups.map(({ title, context, url, source, metrics }) => <section className="intro-chart" key={source}>
+      <h3>{title}</h3>
+      <p>{context}</p>
+      <dl>{metrics.map(({ label, value, suffix }) => <div className="intro-metric" key={label}>
+        <dt>{label}</dt><dd>{suffix}</dd>
+        <div className="intro-bar-track" aria-hidden="true"><span style={{ '--bar-width': value + '%' } as CSSProperties} /></div>
+      </div>)}</dl>
+      <div className="intro-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+      <a href={url} className="text-link" target="_blank" rel="noreferrer">{source}</a>
+    </section>)}
+  </div>
 }
 
-export function IntroLesson({ nextLesson, completed, markCompleted }: {
-  nextLesson: () => void
-  completed: (id: string) => boolean
-  markCompleted: (id: string) => void
-}) {
+const stageTitles = ['AI가 맡을 수 있는 작업', 'OpenAI 내부 제품 개발 사례', 'AI 개발의 산출량과 검토 부담', '원하는 결과인지 확인하기']
+
+export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
   const [step, setStep] = useState(0)
   const [sequence, setSequence] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [seen, setSeen] = useState<number[]>([])
   const scene = scenes[step]
   const last = step === scenes.length - 1
+  const finished = last && seen.includes(step)
 
   function changeStep(next: number) {
     setStep(next)
@@ -81,30 +104,33 @@ export function IntroLesson({ nextLesson, completed, markCompleted }: {
   }
 
   function advance() {
-    markCompleted('intro-' + step)
-    if (last) nextLesson()
-    else changeStep(step + 1)
+    if (finished) {
+      nextChapter()
+      return
+    }
+    setSeen(current => current.includes(step) ? current : [...current, step])
+    if (!last) changeStep(step + 1)
   }
 
   return <>
     <main id="main" className="main-content intro-lesson">
       <div className="page-heading"><div>
-        <p className="eyebrow">Chapter 0 <span>/</span> 0-1</p>
+        <p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 챕터 0-1</p>
         <h1 tabIndex={-1}>AI가 코드를 다 짜주지 않나요?</h1>
       </div></div>
-      <section className="intro-stage" aria-label="지출 정리 예제">
+      <section className="intro-stage" aria-labelledby="intro-stage-title">
         <div className="intro-toolbar">
-          <h2>지출 내역 정리하기</h2>
+          <h2 id="intro-stage-title">{stageTitles[step]}</h2>
           <div className="transport">
             <button type="button" className="quiet" onClick={() => changeStep(step)}><Icon name="replay" size={16} /> 다시 보기</button>
             <button type="button" className="quiet" onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>
           </div>
         </div>
-        <div className="intro-request">
-          <span>{step === 0 ? '요청' : step === 1 ? '입력값' : '확인 기준'}</span>
-          <p>{step === 0 ? '이 폴더의 지출 파일을 모아 항목별 합계를 계산해 줘.' : step === 1 ? '금액 칸에 “14,000원”이라고 적혀 있어요.' : '식비만 더하고 교통비는 제외해 줘.'}</p>
-        </div>
-        <div className={'intro-animation' + (paused ? ' intro-paused' : '')} key={sequence}>
+        {(step === 0 || last) && <div className="intro-request">
+          <span>{last ? '확인 기준' : '요청'}</span>
+          <p>{last ? '식비만 더하고 교통비는 제외해 줘.' : '이 폴더의 지출 파일을 모아 항목별 합계를 계산해 줘.'}</p>
+        </div>}
+        <div className={(step === 2 ? 'intro-chart-scene' : 'intro-animation') + (paused ? ' intro-paused' : '')} key={sequence}>
           {step === 0 && <>
             <SceneCard icon="file" title="지출 파일">
               {expenses.map(({ name, amount }) => <div className="ledger-row" key={name}><span>{name}</span><strong>{won(amount)}</strong></div>)}
@@ -120,13 +146,17 @@ export function IntroLesson({ nextLesson, completed, markCompleted }: {
             </SceneCard>
           </>}
           {step === 1 && <>
-            <SceneCard icon="file" title="실행 오류"><code>14,000원</code><p className="intro-error">숫자로 읽을 수 없어요</p></SceneCard>
+            <SceneCard icon="list" title="사람이 준비"><p>제품 목표와 실행 환경을 정해요.</p></SceneCard>
             <SceneArrow />
-            <SceneCard icon="terminal" title="코드 수정"><p>쉼표와 ‘원’ 제거</p><code>14000</code></SceneCard>
+            <SceneCard icon="terminal" title="AI가 구현"><p>코드를 작성하고 실행·테스트해요.</p></SceneCard>
             <SceneArrow />
-            <SceneCard icon="check" title="다시 실행"><p>카페 금액 읽기 성공</p><strong>{won(expenses[0].amount)}</strong></SceneCard>
+            <SceneCard icon="check" title="내부 베타 출시">
+              <strong>사람이 직접 작성한 코드 0줄</strong>
+              <a className="text-link" href="https://openai.com/index/harness-engineering/" target="_blank" rel="noreferrer">OpenAI 사례 · 2026</a>
+            </SceneCard>
           </>}
-          {step === 2 && <>
+          {step === 2 && <ResearchCharts />}
+          {last && <>
             <SceneCard icon="calculator" title="전체 지출"><strong>{won(expenseSum)}</strong><p>카페 + 점심 + 버스</p></SceneCard>
             <SceneArrow />
             <SceneCard icon="fork" title="식비 규칙"><p>카페와 점심 포함</p><p>교통비인 버스는 제외</p></SceneCard>
@@ -136,8 +166,7 @@ export function IntroLesson({ nextLesson, completed, markCompleted }: {
         </div>
       </section>
       <div className="intro-resources">
-        <LessonDetail label="챕터 전체 목표"><ul className="lesson-list-notes">{chapterGoals.map(goal => <li key={goal}>{goal}</li>)}</ul></LessonDetail>
-        <Research />
+        <LessonDetail label="강의 전체 목표"><ul className="lesson-list-notes">{chapterGoals.map(goal => <li key={goal}>{goal}</li>)}</ul></LessonDetail>
         <a className="text-link" href={sourceUrl} target="_blank" rel="noreferrer">원본 교안</a>
       </div>
     </main>
@@ -149,16 +178,16 @@ export function IntroLesson({ nextLesson, completed, markCompleted }: {
           <p>{scene.description}</p>
           <div className="intro-takeaway"><Icon name="check" size={17} /><p>{scene.takeaway}</p></div>
         </div>
-        <nav className="intro-controls" aria-label="현재 강의 장면 이동">
+        <nav className="intro-controls" aria-label="현재 챕터 장면 이동">
           <button type="button" className="quiet" disabled={step === 0} onClick={() => changeStep(step - 1)}>이전</button>
-          <button type="button" className="primary" onClick={advance}>{last ? '다음 강의 · 왜 파이썬인가요?' : '다음 장면'}<Icon name="arrow" size={16} /></button>
+          <button type="button" className="primary" onClick={advance}>{finished ? '다음 챕터' : last ? '챕터 완료' : '다음 장면'}<Icon name="arrow" size={16} /></button>
         </nav>
       </section>
       <section className="panel">
         <h2>배울 내용</h2>
         <ul className="checklist intro-checklist">
           {scenes.map(({ aim }, index) => {
-            const done = completed('intro-' + index)
+            const done = seen.includes(index)
             return <li key={aim} aria-current={index === step ? 'step' : undefined}>
               <span className={'checkmark' + (done ? ' checked' : '')} aria-hidden="true">{done && <Icon name="check" size={14} />}</span>
               <span><span className="sr-only">{done ? '완료. ' : ''}</span>{aim}</span>

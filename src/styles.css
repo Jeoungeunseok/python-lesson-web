@@ -327,3 +327,30 @@ summary { cursor: pointer; font-weight: 700; }
   .intro-card, .intro-arrow::after { animation: none; }
   .intro-arrow::after { display: none; }
 }
+
+.chapter-label { display: block; color: var(--muted); font-size: .7rem; line-height: 1.25; }
+.lesson-list a:has(.chapter-label) { flex-direction: column; align-items: flex-start; gap: 1px; }
+.intro-chart-scene { align-self: center; }
+.intro-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.intro-chart { min-width: 0; padding: clamp(10px, 1.3vw, 18px); border: 1px solid #c4d6ec; border-radius: 10px; background: #fff; }
+.intro-chart > p { margin-top: 4px; font-size: .76rem; }
+.intro-chart dl { display: grid; gap: 13px; margin: 13px 0 4px; }
+.intro-metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; align-items: end; }
+.intro-metric dt { font-size: .85rem; line-height: 1.35; }
+.intro-metric dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.intro-bar-track { grid-column: 1 / -1; height: 12px; overflow: hidden; border-radius: 3px; background: #e9eff8; }
+.intro-bar-track span { display: block; width: var(--bar-width); height: 100%; border-radius: inherit; background: #4862c9; transform-origin: left; animation: chart-grow 1000ms ease-out both; }
+.intro-metric + .intro-metric .intro-bar-track span { background: #08796e; animation-delay: 270ms; }
+.intro-paused .intro-bar-track span { animation-play-state: paused; }
+.intro-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; }
+.intro-chart .text-link { margin-top: 9px; font-size: .75rem; }
+@keyframes chart-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (max-width: 550px) {
+  .intro-charts { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-bar-track span { animation: none; }
+}
