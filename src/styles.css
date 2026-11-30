@@ -526,3 +526,39 @@ summary { cursor: pointer; font-weight: 700; }
   .intro-lesson .intro-charts { flex: 1; min-height: 0; align-content: center; }
   .intro-lesson .code-details[open] .code-panel { position: absolute; z-index: 6; right: clamp(12px, 1.5vw, 22px); bottom: 64px; left: clamp(12px, 1.5vw, 22px); max-height: 58%; overflow-y: auto; margin: 0; box-shadow: 0 10px 30px #15244155; }
 }
+
+.lecture-group + .lecture-group { margin-top: 6px; }
+.chapter-details { min-width: 0; }
+.chapter-switches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.chapter-switches [aria-pressed="true"] { border-color: #4156cc; color: #243a9b; background: #eef1ff; font-weight: 700; }
+.chapter-switches .text-link { margin-right: 6px; }
+.chapter-code { margin: 0; max-width: 100%; padding: 8px 10px; border: 1px solid #d7e2f1; border-radius: 8px; background: #fff; color: #152441; font-size: .84rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.trace-focus { background: #fff0c4; color: #603814; }
+.chapter-note, .receipt-lab, .tool-list { padding: 8px 10px; background: #fff; border: 1px solid #d7e2f1; border-radius: 8px; font-size: .87rem; }
+.setup-instructions { padding: 8px 10px; max-height: 175px; overflow: auto; background: #fff; border: 1px solid #d7e2f1; border-radius: 8px; font-size: .85rem; }
+.setup-instructions h4 { margin: 0; }
+.setup-instructions ol { padding-inline-start: 22px; }
+.setup-platforms { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.setup-instructions .chapter-switches { margin-top: 6px; }
+.chapter-table { border-collapse: collapse; width: 100%; text-align: left; }
+.chapter-table th, .chapter-table td { padding: 8px; border-bottom: 1px solid #d7e2f1; }
+.receipt-lab { display: grid; gap: 5px; }
+.receipt-lab input:not([type="checkbox"]) { max-width: 100%; min-width: 0; }
+.receipt-reason { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.tool-list { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+.tool-list div { display: flex; gap: 4px; }
+.tool-list dt { font-weight: 750; }
+.tool-list dd { margin: 0; }
+.chapter-error-grid { display: grid; gap: 8px; grid-template-columns: repeat(3,minmax(0,1fr)); align-content: center; flex: 1; }
+.chapter-error-grid > div { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.chapter-error-grid select { max-width: 100%; }
+.lecture-one .lesson-stage-scene { gap: 6px; }
+@media (min-width: 961px) and (min-height: 600px) {
+  .lecture-one .chapter-details, .lecture-one .scene-stepper { flex-shrink: 0; }
+  .lecture-one .intro-lesson .iso-wrap { min-height: 86px; }
+  .lecture-one .intro-stage .chapter-switches, .lecture-one .intro-stage .chapter-code, .lecture-one .intro-stage .receipt-lab { flex-shrink: 0; }
+}
+@media (max-width: 540px) {
+  .setup-instructions { max-height: none; }
+  .setup-platforms, .chapter-error-grid { grid-template-columns: 1fr; }
+}

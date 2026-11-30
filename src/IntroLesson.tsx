@@ -168,14 +168,17 @@ const aiMetrics = [
   ],
 ] as const
 
-export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, opening, prompts, nextChapter }: {
+export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', scenes, stageTitles, renderScene, opening, prompts, details, nextChapter }: {
   title: string
   number: number
+  lecture?: number
+  lectureName?: string
   scenes: readonly ChapterScene[]
   stageTitles: readonly string[]
   renderScene: (step: number) => ReactNode
   opening?: ReactNode
   prompts?: readonly (string | undefined)[]
+  details?: (step: number) => ReactNode
   nextChapter?: () => void
 }) {
   const [step, setStep] = useState(0)
@@ -228,7 +231,7 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
   return <>
     <main id="main" className="main-content intro-lesson">
       <div className="page-heading"><div>
-        <p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 챕터 0-{number}</p>
+        <p className="eyebrow">강의 {String(lecture).padStart(2, '0')} · {lectureName} <span>/</span> 챕터 {lecture}-{number}</p>
         <h1 tabIndex={-1}>{title}</h1>
       </div></div>
       {step === 0 && opening}
@@ -244,6 +247,7 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
         <div className={'lesson-stage-scene' + (paused ? ' intro-paused' : '')} key={sequence} ref={stage}>
           {renderScene(step)}
         </div>
+        {details && <div className="chapter-details">{details(step)}</div>}
         <ol className="scene-stepper" aria-label="이 챕터의 장면">
           {scenes.map(({ label }, index) => <li key={label} data-done={index < step || last} aria-current={index === step ? 'step' : undefined}>
             <button type="button" onClick={() => changeStep(index)} aria-label={`${index + 1}단계 ${label}로 이동`}>

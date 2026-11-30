@@ -576,7 +576,7 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
     stageTitles={['지출 내역을 식비 합계로', 'AI가 물어볼 수 있는 것', '같은 자료에 세 규칙 적용하기']}
     prompts={['이 폴더의 지출 내역을 모아서 식비 합계를 계산해 줘.', undefined, '식비 ' + won(rulesExample[0]) + '과 ' + won(rulesExample[1]) + ', 금액 미입력 1건']}
     renderScene={step => <RulesScene step={step} />}
-    nextChapter={() => go(4)} />
+    nextChapter={() => go(3)} />
 
   return <ChapterFrame number={4} title={lessons[index].title} scenes={mapScenes}
     stageTitles={['강의 01~03 · 계산과 출력', '강의 04~08 · 여러 건 처리', '강의 09~11 · 저장과 오류 대응']}

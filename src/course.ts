@@ -4,7 +4,6 @@ export const lessons = [
   { id: 'ai', title: 'AI가 코드를 다 짜주나요?' },
   { id: 'why', title: '왜 파이썬인가요?' },
   { id: 'rules', title: '지출 내역을 정리해 줘' },
-  { id: 'cafe', title: '카페 영수증 실험' },
   { id: 'map', title: '학습 지도' },
 ] as const
 
@@ -49,15 +48,37 @@ export function readAmount(value: string) {
   return Number.isSafeInteger(result) ? result : null
 }
 
-export type Route = { mode: 'lecture'; index: number } | { mode: 'practice'; index: number }
+export const firstLecture = [
+  { id: 'language', title: '프로그래밍 언어는 왜 필요할까요?' },
+  { id: 'python', title: '파이썬은 어떤 언어인가' },
+  { id: 'setup', title: '개발 환경 준비하기' },
+  { id: 'run', title: '첫 실행 — 노트북에서 파이썬에게 말 걸기' },
+  { id: 'receipt', title: '종합 실습 — 연습장 손에 익히기' },
+] as const
 
-/* 강의 00에는 실습이 없다. 예전 실습 주소(#/practice/1~4)와 카페 보충 실습 주소는 0-1로 보낸다.
-   실습 소스(Practice.tsx, Cafe.tsx, problems)는 이후 강의에서 다시 쓰기 위해 남겨 둔다. */
+export const lectureGroups = [
+  { name: 'AI와 코딩', chapters: lessons },
+  { name: chapters[0], chapters: firstLecture },
+] as const
+
+export const setupPaths = ['vscode', 'anaconda', 'colab'] as const
+export type SetupPath = typeof setupPaths[number]
+export type Route = { lecture: 0 | 1; index: number; path?: SetupPath }
+
 export function getRoute(hash: string): Route {
-  const lesson = lessons.findIndex(item => item.id !== 'cafe' && hash === '#/lecture/' + item.id)
-  return { mode: 'lecture', index: lesson < 0 ? 0 : lesson }
+  const [pathname, query] = hash.split('?', 2)
+  const id = pathname.startsWith('#/lecture/') ? pathname.slice(10) : ''
+  const intro = lessons.findIndex(item => item.id === id)
+  const index = firstLecture.findIndex(item => item.id === id)
+  if (index < 0) return { lecture: 0, index: Math.max(intro, 0) }
+  const requested = new URLSearchParams(query).get('path')
+  const path = setupPaths.find(option => option === requested)
+  return id === 'setup' || id === 'run'
+    ? { lecture: 1, index, path }
+    : { lecture: 1, index }
 }
 
 export function routeHash(route: Route) {
-  return route.mode === 'practice' ? '#/practice/' + (route.index + 1) : '#/lecture/' + lessons[route.index].id
+  const { id } = lectureGroups[route.lecture].chapters[route.index]
+  return '#/lecture/' + id + (route.path && (id === 'setup' || id === 'run') ? '?path=' + route.path : '')
 }
