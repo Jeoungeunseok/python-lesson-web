@@ -1,4 +1,4 @@
-import { ChapterNav, LessonDetail } from './Lecture'
+import { LessonDetail } from './Lecture'
 import { useState, type FormEvent } from 'react'
 import { cafeTotal, notebookUrl, readAmount, won } from './course'
 import { Icon } from './icons'
@@ -176,7 +176,6 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
             <div className="current-total"><dt>현재 합계</dt><dd>{playing ? '계산 중' : result === null ? '—' : won(result)}</dd></div>
           </dl>
         </div>
-        <ChapterNav index={3} />
         <div className="workbench">
           <div className="transport">
             <button className="quiet" type="button" onClick={replay}><Icon name="replay" size={16} /> 다시 보기</button>

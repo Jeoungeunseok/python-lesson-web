@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Cafe } from './Cafe'
 import { Lecture } from './Lecture'
+import { IntroLesson } from './IntroLesson'
 import { Practice } from './Practice'
 import { chapters, chapterOneUrl, getRoute, lessons, problems, routeHash, type Route } from './course'
 import { Icon, type IconName } from './icons'
@@ -91,7 +92,9 @@ export function App() {
           ? <Practice key={'practice-' + route.index} index={route.index} navigate={practice} completed={completed} markCompleted={markCompleted} />
           : route.index === 3
             ? <Cafe completed={completed} markCompleted={markCompleted} />
-            : <Lecture key={route.index} index={route.index} go={lecture} />}
+            : route.index === 0
+              ? <IntroLesson nextLesson={() => lecture(1)} completed={completed} markCompleted={markCompleted} />
+              : <Lecture key={route.index} index={route.index} go={lecture} />}
       </div>
     </>
   )
