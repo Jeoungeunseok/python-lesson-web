@@ -11,11 +11,11 @@ const descriptions = [
 
 const sentimentWorkflow = [
   ['리스트', '분류할 문장을 한곳에 모아요.'],
-  ['반복문', '같은 작업으로 문장을 하나씩 모델에 전달해요.'],
+  ['반복문', '문장을 하나씩 모델에 전달해요.'],
   ['딕셔너리', '원래 문장과 긍정·부정 결과를 짝지어요.'],
-  ['모듈·함수', '모델 도구를 불러오고, 분류 과정을 다시 쓸 수 있게 묶어요.'],
+  ['모듈·함수', '도구를 불러오고 분류 작업을 묶어요.'],
   ['파일', '문장 자료를 읽고 결과를 저장해요.'],
-  ['예외 처리', '파일을 읽지 못했을 때 상황을 알려주고 다음 행동을 정해요.'],
+  ['예외 처리', '파일을 읽지 못하면 이유를 안내해요.'],
 ]
 
 const expenseQuestions = [
@@ -100,13 +100,14 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
     <main id="main" className="main-content">
       <div className="page-heading"><div><p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 챕터 0-{index + 1}</p><h1 tabIndex={-1}>{lessons[index].title}</h1><p>{descriptions[index]}</p></div></div>
 
-      {index === 1 && <article className="panel article lesson-text">
+      {index === 1 && <article className="panel article lesson-text sentiment-lesson">
         <section><h2>문장 감정 분류에서 파이썬이 하는 일</h2>
-          <p>문장을 긍정·부정으로 분류하는 AI 모델을 쓴다고 해 볼게요. 문장을 준비해서 모델에 하나씩 전달하고, 어느 문장이 어떤 결과를 받았는지 정리하는 데 파이썬을 쓸 수 있어요.</p>
+          <p>AI 모델이 문장의 감정을 긍정·부정으로 판단합니다. 파이썬으로 문장을 준비하고, 모델에 전달한 뒤, 원문과 결과를 짝지어 정리합니다.</p>
           <dl className="concept-grid">{sentimentWorkflow.map(([name, action]) => <div key={name}><dt>{name}</dt><dd>{action}</dd></div>)}</dl>
         </section>
         <section><h2>지출 계산으로 준비하기</h2>
-          <p>처음에는 금액 몇 개를 더합니다. 그다음 식비만 골라 여러 건을 처리하고, 파일에서 내역을 읽어 결과를 저장해 봅니다. 지출 계산에서 연습한 데이터 처리는 나중에 AI 모델의 입력과 결과를 다룰 때 다시 사용합니다. 모델이 긍정과 부정을 판단하는 원리는 이후 AI 과정에서 배웁니다.</p>
+          <p>금액을 더하는 것부터 시작합니다. 그다음 식비를 골라 합산하고 결과를 파일에 저장합니다.</p>
+          <p>이때 익힌 자료 처리 방법은 AI 실습에서도 활용합니다. 모델이 감정을 판단하는 원리는 이후 AI 과정에서 배웁니다.</p>
         </section>
       </article>}
 

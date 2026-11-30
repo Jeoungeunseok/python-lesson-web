@@ -12,7 +12,7 @@
   --radius: 14px;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
@@ -23,6 +23,7 @@ h1 { font-size: clamp(1.75rem, 3vw, 2.65rem); letter-spacing: -.055em; line-heig
 h2 { font-size: 1.14rem; letter-spacing: -.03em; line-height: 1.35; }
 h3 { font-size: 1rem; letter-spacing: -.02em; }
 p { color: var(--muted); line-height: 1.65; }
+.main-content p, .main-content blockquote, .lesson-dialog-body p { max-inline-size: 42em; }
 .skip { position: fixed; z-index: 5; top: .6rem; left: .6rem; padding: .7rem; background: white; transform: translateY(-180%); }
 .skip:focus { transform: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
@@ -208,14 +209,15 @@ summary { cursor: pointer; font-weight: 700; }
 .chapter-zero .page-heading h1 { font-size: clamp(1.55rem, 2.6vw, 2.2rem); }
 .chapter-zero .page-heading p { font-size: .89rem; }
 .chapter-zero .lesson-text { padding: clamp(12px, 1.65vw, 24px); gap: 12px; }
-.lesson-text section > p { margin: 5px 0 8px; }
+.lesson-text section > p { margin: 7px 0 10px; }
 .lesson-text .lesson-list-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 17px; margin-block: 6px 0; }
 .lesson-text blockquote { margin-block: 7px; padding-block: 6px; }
 .lesson-text .recipe { margin-block: 8px; }
 .lesson-text .recipe li { padding-block: 5px; }
 .lesson-text .concept-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 8px 0; }
-.lesson-text .concept-grid > div { padding: 8px; }
-.lesson-text .concept-grid dd, .decision-list dd { font-size: .86rem; }
+.lesson-text .concept-grid > div { padding: 12px; }
+.lesson-text .concept-grid dd { color: #304462; font-size: .94rem; }
+.decision-list dd { font-size: .88rem; }
 .chapter-zero .chapters .chapter { padding-block: 6px; }
 .decision-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
 .decision-list dd { margin: 0; }
@@ -264,7 +266,7 @@ summary { cursor: pointer; font-weight: 700; }
   .chapter-zero .page-heading h1 { font-size: 1.85rem; margin-block: 2px 3px; }
   .chapter-zero .lesson-text { padding: 13px; gap: 8px; }
   .chapter-zero .lesson-text section > p { margin-block: 4px 6px; }
-  .chapter-zero .lesson-text .concept-grid > div { padding: 6px; }
+  .chapter-zero .lesson-text .concept-grid > div { padding: 9px; }
   .chapter-zero .map li { padding-block: 1px 2px; }
   .chapter-zero .problem-nav { padding-block: 5px 0; }
   .chapter-zero .cafe-lesson .scene-svg { max-height: clamp(195px, calc(100dvh - 388px), 412px); }
@@ -306,8 +308,6 @@ summary { cursor: pointer; font-weight: 700; }
 .intro-resources { margin-top: 9px; }
 .intro-resources .text-link { padding: 7px 3px; }
 .intro-guide { display: grid; grid-template-rows: 1fr auto; gap: 15px; min-height: 290px; }
-/* Keep Korean words intact while letting narrow panels wrap long tokens. */
-.intro-rail, .intro-goals, .intro-stage { word-break: keep-all; overflow-wrap: anywhere; }
 .intro-guide .eyebrow { margin: 0 0 8px; font-size: .78rem; font-variant-numeric: tabular-nums; }
 .intro-guide h2 { margin: 0 0 11px; font-size: clamp(1.1rem, 1.3vw, 1.3rem); line-height: 1.4; text-wrap: balance; }
 .intro-copy { display: grid; gap: 9px; }
@@ -390,4 +390,9 @@ summary { cursor: pointer; font-weight: 700; }
 .intro-goals ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 15px; padding-inline-start: 17px; color: var(--muted); font-size: .84rem; line-height: 1.45; }
 @media (max-width: 550px) {
   .intro-goals ul { grid-template-columns: 1fr; }
+}
+
+.sentiment-lesson > section > p { max-inline-size: 34em; color: #304462; }
+@media (max-width: 440px) {
+  .sentiment-lesson .concept-grid { grid-template-columns: 1fr; }
 }
