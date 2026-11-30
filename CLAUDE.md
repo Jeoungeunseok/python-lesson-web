@@ -7,6 +7,7 @@
 | 범위 | 문서 |
 |---|---|
 | 강의 00 · AI와 코딩 (챕터 0-1~0-4) | [docs/chapters/chapter-0.md](docs/chapters/chapter-0.md) |
+| 강의 01 · 파이썬 시작하기 (챕터 1-1~1-5) | [docs/chapters/chapter-1.md](docs/chapters/chapter-1.md) |
 
 - 강의 화면이나 교안 내용을 수정할 때는 해당 챕터 문서를 먼저 읽는다.
 - 새 강의를 추가하면 같은 형식으로 `docs/chapters/chapter-N.md`를 만들고 위 표에 추가한다. 챕터 문서에는 범위와 Notion 원본, 챕터별 주소와 반드시 전달할 내용, 장면 구성, 원본에 없는 추가 예시, 담당 소스 파일을 적는다.
