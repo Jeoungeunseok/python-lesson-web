@@ -20,7 +20,7 @@ function getProgress(): Set<string> {
 
 export function App() {
   const [route, setRoute] = useState(() => getRoute(location.hash))
-  const [lastLecture, setLastLecture] = useState(route.mode === 'lecture' ? route.index : 0)
+  const [lastLecture, setLastLecture] = useState(route.mode === 'lecture' && lessons[route.index].id !== 'cafe' ? route.index : 0)
   const [lastPractice, setLastPractice] = useState(route.mode === 'practice' ? route.index : 0)
   const [done, setDone] = useState(getProgress)
   const [openMenu, setOpenMenu] = useState(false)
@@ -29,8 +29,9 @@ export function App() {
   useEffect(() => {
     function handleHash() {
       const next = getRoute(location.hash)
-      if (next.mode === 'lecture') setLastLecture(next.index)
-      else setLastPractice(next.index)
+      if (next.mode === 'lecture') {
+        if (lessons[next.index].id !== 'cafe') setLastLecture(next.index)
+      } else setLastPractice(next.index)
       setRoute(next)
       setOpenMenu(false)
     }
@@ -70,7 +71,7 @@ export function App() {
             <h2>{isPractice ? '실습 목차' : '강의 목차'}</h2>
             <div className="chapter current"><Icon name="chat" /><small>강의 00</small> AI와 코딩</div>
             <ul className="lesson-list">
-              {(isPractice ? problems : lessons).map((item, index) => <li key={item.title}>
+              {(isPractice ? problems : lessons).map((item, index) => !isPractice && lessons[index].id === 'cafe' ? null : <li key={item.title}>
                 <a href={routeHash({ mode: route.mode, index })} aria-current={route.index === index ? 'page' : undefined}>
                   {isPractice && <span className="problem-number">{completed('practice-' + index) ? <Icon name="check" size={14} /> : index + 1}</span>}
                   {!isPractice && <small className="chapter-label">챕터 0-{index + 1}</small>}

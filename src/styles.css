@@ -362,3 +362,17 @@ summary { cursor: pointer; font-weight: 700; }
   .intro-takeaway { margin-top: 7px; padding: 7px; }
   .intro-rail .intro-takeaway p { line-height: 1.45; }
 }
+
+.rules-comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rules-case { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: #f6f9ff; color: #2946a3; }
+.rules-case:nth-child(2) { background: #f0f8f5; color: #166357; }
+.rules-case:nth-child(3) { background: #fff8ef; color: #8a4b14; }
+.rules-case .option { background: #fff; color: inherit; border-color: currentColor; justify-content: center; font-weight: 750; }
+.rules-case[data-selected="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
+.rules-case > p, .rules-takeaway > p { font-size: .81rem; line-height: 1.45; }
+.rules-case > strong { font-size: .89rem; }
+.rules-takeaway { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #eaf1fd; }
+.rules-takeaway .rules-feedback { margin-top: 3px; color: #263f80; font-weight: 700; }
+@media (max-width: 540px) {
+  .rules-comparison { grid-template-columns: 1fr; }
+}

@@ -5,7 +5,7 @@ export const sourceUrl = 'https://app.notion.com/p/3e25a500d531812b90e6edb16b4d2
 export const lessons = [
   { id: 'ai', title: 'AI가 코드를 다 짜주나요?' },
   { id: 'why', title: '왜 파이썬인가요?' },
-  { id: 'rules', title: '지출 규칙' },
+  { id: 'rules', title: '지출 내역을 정리해 줘' },
   { id: 'cafe', title: '카페 영수증 실험' },
   { id: 'map', title: '학습 지도' },
 ] as const

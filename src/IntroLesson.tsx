@@ -5,16 +5,16 @@ import { Icon, type IconName } from './icons'
 
 const scenes = [
   {
-    title: '지출 파일이 보고서가 되기까지',
+    title: '네, 작성과 수정까지 맡길 수 있습니다',
     aim: 'AI가 맡을 수 있는 작업 살펴보기',
-    description: '매달 영수증을 정리한다고 생각해 보세요. 지출 파일과 원하는 결과를 알려주면 AI가 파일을 읽고 항목별로 합산하는 코드를 만들어요. 실행 중 오류가 나면 코드를 수정하고 다시 테스트할 수도 있어요.',
-    takeaway: '실행 환경이 갖춰지면 AI가 작성한 코드를 직접 실행하고 결과도 확인할 수 있어요.',
+    description: 'AI에게 지출 파일을 모아 항목별 합계를 계산하는 프로그램을 만들어 달라고 할 수 있습니다. 작업 환경이 갖춰져 있다면 AI는 코드를 작성하고 직접 실행하며, 오류를 찾아 수정하고 테스트까지 할 수 있습니다.',
+    takeaway: '사람이 모든 코드를 한 줄씩 읽지 않고도 프로그램을 개발할 수 있습니다.',
   },
   {
     title: '사람이 직접 코드를 쓰지 않은 사례',
     aim: 'OpenAI 사례에서 사람과 AI의 역할 구분하기',
-    description: 'OpenAI의 한 팀은 에이전트로 내부 제품의 베타 버전을 만들었어요. 팀이 직접 작성한 코드가 0줄이었다고 보고했어요.',
-    takeaway: '팀은 무엇을 만들지 정하고, AI가 실행·테스트하고 결과를 검증할 수 있도록 환경을 만들었어요.',
+    description: 'OpenAI의 한 팀은 사람이 직접 코드를 작성하지 않고 내부 제품의 베타 버전을 만들었습니다. 코드 검토도 대부분 에이전트끼리 수행했습니다. 숙련된 엔지니어들이 작업 환경과 검증 체계를 설계한 사례입니다.',
+    takeaway: '사람이 직접 코드를 작성하는 양과 프로그램을 만드는 능력은 이제 분리해서 생각해야 합니다.',
   },
   {
     title: '코드가 더 많이 나오면 개발도 빨라질까요?',
@@ -34,7 +34,6 @@ const chapterGoals = [
   'AI 시대에 달라진 프로그램 개발 방식 이해하기',
   '파이썬 기초가 AI 실습에 쓰이는 곳 찾기',
   '지출 정리 사례와 Chapter 1~11의 학습 흐름 연결하기',
-  '예상 → 실행 → 변경 → 이유 설명의 실습 순서 익히기',
 ]
 
 function SceneCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
@@ -128,7 +127,7 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
         </div>
         {(step === 0 || last) && <div className="intro-request">
           <span>{last ? '확인 기준' : '요청'}</span>
-          <p>{last ? '식비만 더하고 교통비는 제외해 줘.' : '이 폴더의 지출 파일을 모아 항목별 합계를 계산해 줘.'}</p>
+          <p>{last ? '식비만 더하고 교통비는 제외해 줘.' : '폴더에 있는 지출 내역 파일을 모아서, 항목별 합계를 계산하는 프로그램을 만들어 줘.'}</p>
         </div>}
         <div className={(step === 2 ? 'intro-chart-scene' : 'intro-animation') + (paused ? ' intro-paused' : '')} key={sequence}>
           {step === 0 && <>
@@ -136,8 +135,8 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
               {expenses.map(({ name, amount }) => <div className="ledger-row" key={name}><span>{name}</span><strong>{won(amount)}</strong></div>)}
             </SceneCard>
             <SceneArrow />
-            <SceneCard icon="terminal" title="AI가 만든 코드">
-              <ol><li>파일 읽기</li><li>항목별로 묶기</li><li>금액 더하기</li></ol>
+            <SceneCard icon="terminal" title="AI가 맡은 작업">
+              <ol><li>코드 작성·실행</li><li>오류 수정</li><li>자동 테스트</li></ol>
             </SceneCard>
             <SceneArrow />
             <SceneCard icon="calculator" title="지출 보고서">
@@ -148,7 +147,7 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
           {step === 1 && <>
             <SceneCard icon="list" title="사람이 준비"><p>제품 목표와 실행 환경을 정해요.</p></SceneCard>
             <SceneArrow />
-            <SceneCard icon="terminal" title="AI가 구현"><p>코드를 작성하고 실행·테스트해요.</p></SceneCard>
+            <SceneCard icon="terminal" title="AI가 구현"><p>코드를 작성하고 실행·테스트합니다. 검토도 대부분 에이전트가 맡았습니다.</p></SceneCard>
             <SceneArrow />
             <SceneCard icon="check" title="내부 베타 출시">
               <strong>사람이 직접 작성한 코드 0줄</strong>
