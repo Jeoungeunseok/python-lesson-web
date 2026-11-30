@@ -3,6 +3,12 @@ import { cafeTotal, notebookUrl, readAmount, won } from './course'
 import { Icon } from './icons'
 
 const steps = ['예상', '결과 확인', '조건 변경', '이유 설명']
+const studyOrder = [
+  '실행 전에 자료와 규칙을 보고 합계를 예상합니다.',
+  '영수증이 나오면 예상과 비교하고, 차이가 있으면 가격·수량·계산식을 확인합니다.',
+  '아메리카노 수량이나 환불 중 하나씩만 바꾸고 다시 예상합니다.',
+  '무엇을 바꿨고 그 때문에 합계가 얼마나 달라졌는지 말합니다.',
+]
 
 function Cup({ x, y, added }: { x: number; y: number; added: boolean }) {
   return (
@@ -19,8 +25,8 @@ function Cup({ x, y, added }: { x: number; y: number; added: boolean }) {
   )
 }
 
-function Scene({ cups, refunded, receipt, playing, paused, sequence, onPrinted }: {
-  cups: number; refunded: boolean; receipt: boolean; playing: boolean; paused: boolean;
+function Scene({ cups, refunded, receipt, preview, playing, paused, sequence, onPrinted }: {
+  cups: number; refunded: boolean; receipt: boolean; preview: boolean; playing: boolean; paused: boolean;
   sequence: number; onPrinted: () => void
 }) {
   const total = cafeTotal(cups, refunded ? 5000 : 0)
@@ -43,13 +49,13 @@ function Scene({ cups, refunded, receipt, playing, paused, sequence, onPrinted }
         <path d="M0-10c-8-4-9-8-4-9 2 0 3 1 4 2 2-3 7-3 7 0 0 2-3 5-7 7Z" fill="#fff0d7" />
       </g>
       <path d="M272 253 335 223M480 192l75-36" fill="none" stroke="#627ab0" strokeDasharray="6 6" strokeWidth="2" markerEnd="url(#arrowhead)" />
-      <g transform="translate(323 177)" stroke="#304b83" strokeWidth="2" strokeLinejoin="round">
+      <g key={'register-' + sequence} transform="translate(323 177)" stroke="#304b83" strokeWidth="2" strokeLinejoin="round">
         <path d="M0 68 104 29 169 58 65 101 0 84Z" fill="#a9bfe7" />
         <path d="M0 68 104 29 169 58 65 101Z" fill="#e5edf9" />
         <path d="M19 57 25 9 115-22l36 50-79 33v20Z" fill="#829ad1" />
         <path d="M25 9 82 32l-10 49-53-24Z" fill="#5274ac" />
         <path d="M82 32 115-22l36 50-79 33Z" fill="#bdcefb" />
-        <path d="m88 27 19-28 24-10-18 28Z" fill="#a9f0e5" />
+        <path d="m88 27 19-28 24-10-18 28Z" fill="#a9f0e5" className="register-screen" />
         <path d="m95 43 10-5 6 5-10 5zm17-7 10-5 6 5-10 5zm16-7 10-5 6 5-10 5zm-33 25 10-5 6 5-10 5zm17-7 10-5 6 5-10 5zm16-7 10-5 6 5-10 5z" fill="#f9fbff" strokeWidth="1" />
       </g>
       <g transform="translate(590 177)" stroke="#425894" strokeWidth="2" strokeLinejoin="round">
@@ -57,12 +63,13 @@ function Scene({ cups, refunded, receipt, playing, paused, sequence, onPrinted }
         <path d="M0 4 85-25l72 30-84 34Z" fill="#cddaff" />
         <path d="m34 7 53-21 37 15-53 20Z" fill="#728cc6" />
       </g>
-      <g key={sequence} className={'scene-motion' + (paused ? ' is-paused' : '')}>
-        {playing && <g className="order-ticket" aria-hidden="true">
-          <rect x="-16" y="-11" width="32" height="22" rx="4" fill="#445de0" stroke="#fff" strokeWidth="2" />
+      <g key={sequence} className={'scene-motion' + (paused ? ' is-paused' : '')} data-motion={preview ? 'preview' : playing ? 'run' : 'idle'}>
+        {(preview || playing) && <g className="order-ticket" aria-hidden="true">
+          <circle r="27" fill="#9eaaff" opacity=".32" />
+          <rect x="-20" y="-14" width="40" height="28" rx="5" fill="#4156cc" stroke="#fff" strokeWidth="2" />
           <path d="M-8-3H8M-8 2H3" stroke="#fff" strokeWidth="2" />
         </g>}
-        <g className={playing ? 'receipt-print' : undefined} onAnimationEnd={playing ? onPrinted : undefined}>
+        <g className={playing ? 'receipt-print' : preview ? 'receipt-preview' : undefined} onAnimationEnd={playing ? onPrinted : undefined}>
           <path d="M603 194Q626 168 638 131l17-52q6-17 24-12l69 22q-13 1-17 19l-16 55q-10 34-27 53Z" fill="#fff" stroke="#304b83" strokeWidth="2.5" strokeLinejoin="round" />
           <text x="661" y="111" className="svg-receipt-label">영수증</text>
           <text x="642" y="142" className="svg-total">{receipt ? won(total) : '—'}</text>
@@ -94,10 +101,18 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
   const [previous, setPrevious] = useState<number | null>(null)
   const [sequence, setSequence] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useState(() => typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [reason, setReason] = useState('')
   const total = cafeTotal(cups, refunded ? 5000 : 0)
   const initial = cafeTotal(2)
+  const preview = step === 0
+
+  function replay() {
+    if (!preview) return play()
+    setSequence(value => value + 1)
+    setPaused(false)
+  }
 
   function play() {
     setSequence(value => value + 1)
@@ -154,7 +169,7 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
     <>
       <main id="main" className="main-content">
         <div className="page-heading cafe-heading">
-          <div><p className="eyebrow">Chapter 0 <span>/</span> 강의</p><h1 tabIndex={-1}>카페 영수증 실험</h1><p>수량이나 환불이 달라지면 합계는 어떻게 바뀔까요?</p></div>
+          <div><p className="eyebrow">Chapter 0 <span>/</span> 0-4</p><h1 tabIndex={-1}>카페 영수증 실험</h1><p>수량이나 환불이 달라지면 합계는 어떻게 바뀔까요?</p></div>
           <dl className="totals" aria-live="polite">
             {previous !== null && <div><dt>이전 합계</dt><dd>{won(previous)}</dd></div>}
             <div className="current-total"><dt>현재 합계</dt><dd>{playing ? '계산 중' : result === null ? '—' : won(result)}</dd></div>
@@ -162,23 +177,30 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
         </div>
         <div className="workbench">
           <div className="transport">
-            <button className="quiet" type="button" disabled={step === 0} onClick={play}><Icon name="replay" size={16} /> 다시 보기</button>
-            <button className="quiet" type="button" disabled={!playing} onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>
+            <button className="quiet" type="button" onClick={replay}><Icon name="replay" size={16} /> 다시 보기</button>
+            <button className="quiet" type="button" disabled={!preview && !playing} onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>
           </div>
-          <Scene cups={cups} refunded={refunded} receipt={result !== null || playing} playing={playing} paused={paused} sequence={sequence} onPrinted={finishPrint} />
+          <Scene cups={cups} refunded={refunded} receipt={result !== null && !playing} preview={preview} playing={playing} paused={paused} sequence={sequence} onPrinted={finishPrint} />
+          <p className="motion-caption">{preview ? '주문 흐름 미리보기 · 예상 금액을 입력하면 실제 합계를 확인할 수 있어요.' : '주문 → 계산대 → 영수증'}</p>
         </div>
         <nav aria-label="실습 순서" className="stepbar">
           <strong>실습 순서</strong>
           {steps.map((label, index) => <button key={label} className={index === step ? 'selected' : ''} aria-current={index === step ? 'step' : undefined} type="button" disabled={playing || index > step} onClick={() => navigate(index)}>{label}</button>)}
           <span>{step + 1} / 4</span>
         </nav>
+        <section className="panel article cafe-notes">
+          <h2>이 수업에서는 이렇게 실습합니다</h2>
+          <p>이번 챕터에서는 실습 순서를 먼저 익힙니다. Python을 설치하고 코드를 처음 실행하는 과정은 Chapter 1에서 진행합니다.</p>
+          <ol className="lesson-list-notes">{studyOrder.map((description, index) => <li key={description}><strong>{steps[index]}</strong><span>{description}</span></li>)}</ol>
+          <details><summary>결과나 오류를 AI와 함께 확인하기</summary><p>실행한 코드, 예상한 결과, 실제 결과 또는 오류 메시지를 함께 보여주세요. 설명을 들은 뒤 같은 예제를 실행해 이유가 맞는지 확인합니다.</p></details>
+        </section>
       </main>
       <aside className="right-rail" aria-label="실습 안내">
         <section className="panel guide">
           <p className="eyebrow">{step + 1} / 4단계</p><h2>{guideTitles[step]}</h2>
           {step === 0 && <form onSubmit={submitPrediction}>
             <p>아메리카노 4,500원 × 2잔<br />카페라테 5,000원 × 1잔</p>
-            <label className="field">예상 금액<input inputMode="numeric" autoComplete="off" value={prediction} onChange={event => setPrediction(event.target.value)} /></label>
+            <label className="field">예상 금액<input placeholder="예상한 금액을 입력하세요" inputMode="numeric" autoComplete="off" value={prediction} onChange={event => setPrediction(event.target.value)} /></label>
             {message && <p className="error" role="alert">{message}</p>}
             <button className="primary" type="submit">결과 확인</button>
           </form>}
@@ -188,7 +210,7 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
             <div className="actions"><button className="quiet" disabled={playing} onClick={() => navigate(0)}>이전</button><button className="primary" disabled={playing} onClick={() => navigate(2)}>조건 바꾸기</button></div>
           </>}
           {step === 2 && <>
-            <p>아메리카노 수량 또는 환불 중 하나를 바꾸고 결과를 비교하세요.</p>
+            <p>아메리카노 수량 또는 환불 중 하나를 바꾸면 합계가 어떻게 달라질지 말해 보고 조작하세요.</p>
             <div className="quantity"><button className="quiet" aria-label="아메리카노 한 잔 빼기" disabled={playing || cups === 1} onClick={() => changeOrder(cups - 1, refunded)}>−</button><output>{cups}잔</output><button className="quiet" aria-label="아메리카노 한 잔 더하기" disabled={playing || cups === 5} onClick={() => changeOrder(cups + 1, refunded)}>+</button></div>
             <label className="check-label"><input type="checkbox" checked={refunded} disabled={playing} onChange={event => changeOrder(cups, event.target.checked)} /> 환불 5,000원 반영</label>
             {previous !== null && !playing && result !== null && <p className="hint" role="status">합계가 {won(Math.abs(result - previous))} {result >= previous ? '늘었어요.' : '줄었어요.'}</p>}
