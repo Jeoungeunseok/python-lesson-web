@@ -486,3 +486,16 @@ summary { cursor: pointer; font-weight: 700; }
   .intro-stage { gap: 9px; }
   .lesson-stage-scene { gap: 8px; }
 }
+
+/* Below the desktop layout, a fixed bar moves between scenes without scrolling to the scene text. */
+.scene-dock { display: none; }
+@media (max-width: 960px) {
+  .scene-dock { position: fixed; z-index: 4; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); border-top: 1.5px solid #152441; background: #ffffffef; box-shadow: 0 -4px 14px #15244118; }
+  .scene-dock p { min-width: 0; margin: 0; color: #152441; font-size: .84rem; font-weight: 750; line-height: 1.3; text-align: center; }
+  .scene-dock p span { display: block; color: var(--muted); font-size: .74rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .scene-dock .primary, .scene-dock .quiet { min-height: 40px; }
+  .dock-end { color: var(--muted); font-size: .78rem; }
+  .workspace:has(.scene-dock) { padding-bottom: 84px; }
+  .intro-rail .intro-controls { display: none; }
+  .intro-stage { scroll-margin-top: 8px; }
+}

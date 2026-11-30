@@ -182,6 +182,7 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
   const [sequence, setSequence] = useState(0)
   const [paused, setPaused] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
+  const stageSection = useRef<HTMLElement>(null)
   const scene = scenes[step]
   const last = step === scenes.length - 1
 
@@ -204,6 +205,21 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
     setPaused(false)
   }
 
+  /* Below the desktop layout the scene text sits under the stage, so the fixed bar
+     brings the stage back into view after each move. */
+  const scrollToStage = useRef(false)
+  function dockStep(next: number) {
+    scrollToStage.current = true
+    changeStep(next)
+  }
+
+  useEffect(() => {
+    if (!scrollToStage.current) return
+    scrollToStage.current = false
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    stageSection.current?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+  }, [step])
+
   function replay() {
     setSequence(value => value + 1)
     setPaused(false)
@@ -216,7 +232,7 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
         <h1 tabIndex={-1}>{title}</h1>
       </div></div>
       {step === 0 && opening}
-      <section className="intro-stage" aria-labelledby="intro-stage-title">
+      <section className="intro-stage" aria-labelledby="intro-stage-title" ref={stageSection}>
         <div className="intro-toolbar">
           <h2 id="intro-stage-title">{stageTitles[step]}</h2>
           <div className="transport">
@@ -264,6 +280,13 @@ export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, 
         </ul>
       </section>
     </aside>
+    <nav className="scene-dock" aria-label="장면 이동">
+      <button type="button" className="quiet" disabled={step === 0} onClick={() => dockStep(step - 1)}>이전</button>
+      <p><span>{step + 1} / {scenes.length}</span>{scene.label}</p>
+      {!last && <button type="button" className="primary" onClick={() => dockStep(step + 1)}>다음<Icon name="arrow" size={16} /></button>}
+      {last && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
+      {last && !nextChapter && <span className="dock-end">마지막 장면</span>}
+    </nav>
   </>
 }
 
