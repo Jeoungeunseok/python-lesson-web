@@ -4,33 +4,44 @@ import { Icon, type IconName } from './icons'
 
 const scenes = [
   {
-    title: '네, 작성과 수정까지 맡길 수 있습니다',
-    aim: 'AI가 맡을 수 있는 작업 살펴보기',
-    description: 'AI에게 지출 파일을 모아 항목별 합계를 계산하는 프로그램을 만들어 달라고 할 수 있습니다. 작업 환경이 갖춰져 있다면 AI는 코드를 작성하고 직접 실행하며, 오류를 찾아 수정하고 테스트까지 할 수 있습니다.',
-    takeaway: '사람이 모든 코드를 한 줄씩 읽지 않고도 프로그램을 개발할 수 있습니다.',
+    title: '코드 작성부터 배포까지',
+    aim: 'AI가 맡을 수 있는 개발 과정',
+    paragraphs: [
+      'AI에 지출 정리 도구를 부탁해 보세요. AI는 코드를 작성하고, 실행 중 생긴 오류를 고칩니다.',
+      '그다음 테스트를 실행하고, 계산 결과를 예상값과 비교합니다. 배포 도구와 권한이 있으면 다른 사람이 쓸 수 있도록 웹에 올릴 수도 있습니다.',
+    ],
+    takeaway: '사람은 원하는 결과와 검증 기준을 정합니다.',
   },
   {
-    title: '사람이 직접 코드를 쓰지 않은 사례',
-    aim: 'OpenAI 사례에서 사람과 AI의 역할 구분하기',
-    description: 'OpenAI의 한 팀은 사람이 직접 코드를 작성하지 않고 내부 제품의 베타 버전을 만들었습니다. 코드 검토도 대부분 에이전트끼리 수행했습니다. 숙련된 엔지니어들이 작업 환경과 검증 체계를 설계한 사례입니다.',
-    takeaway: '사람이 직접 코드를 작성하는 양과 프로그램을 만드는 능력은 이제 분리해서 생각해야 합니다.',
+    title: 'OpenAI의 내부 제품 개발 사례',
+    aim: 'OpenAI 사례에서 사람과 AI의 역할',
+    paragraphs: [
+      'OpenAI의 한 팀은 직접 코드를 작성하지 않고 내부 제품을 출시했습니다. 코드 검토도 대부분 에이전트끼리 수행했습니다.',
+      '숙련된 엔지니어들은 작업 환경과 검증 체계를 설계했습니다.',
+    ],
+    takeaway: '직접 코드를 쓰는 양과 프로그램을 만드는 능력은 구분해서 봐야 합니다.',
   },
   {
-    title: '코드가 더 많이 나오면 개발도 빨라질까요?',
-    aim: '산출량과 검토 부담을 차트로 읽기',
-    description: 'Faros 자료에서는 AI 도입률이 높은 팀에서 코드 변경을 더 많이 합쳤지만, 검토 시간도 더 길었어요. Stack Overflow 설문에서도 거의 맞는 답과 오류 수정에 어려움을 겪었다는 응답이 나왔어요.',
-    takeaway: 'Faros는 팀 간 차이를 관찰했고, Stack Overflow는 개발자의 경험을 복수 응답으로 물었어요. 코드를 만든 뒤에는 원하는 결과가 나오는지 확인하는 일도 필요해요.',
+    title: '코드가 많아지면 개발도 빨라질까요?',
+    aim: '산출량과 검토 시간 읽기',
+    paragraphs: [
+      'Faros가 관찰한 팀은 코드 변경을 더 많이 합쳤고, 검토 시간도 더 길었습니다.',
+      'Stack Overflow 설문은 거의 맞는 답과 오류 수정에 관한 개발자의 경험을 보여줍니다.',
+    ],
+    takeaway: '코드를 만든 뒤에는 의도한 대로 작동하는지 확인해야 합니다.',
   },
   {
     title: '차트에서 무엇을 배웠나요?',
-    aim: 'AI와 개발할 때 검증이 필요한 이유 설명하기',
-    description: '앞의 차트에서는 더 많은 코드 변경이 병합됐고, 검토에 걸린 시간도 더 길었습니다. 결국 원하는 기능이 제대로 작동하는지 확인하는 과정까지 준비해야 합니다.',
-    takeaway: '다음 챕터에서는 AI 실습에서 입력과 결과를 직접 확인할 때 파이썬 기초가 어떻게 쓰이는지 살펴봅니다.',
+    aim: '검증이 필요한 이유',
+    paragraphs: [
+      '코드가 빨리 만들어져도 검토에는 시간이 걸립니다. 어떤 결과가 나와야 하는지 먼저 정해 두면 AI도 그 기준으로 테스트할 수 있습니다.',
+    ],
+    takeaway: '다음 챕터에서는 AI 실습에서 입력과 결과를 확인할 때 파이썬이 어떻게 쓰이는지 봅니다.',
   },
 ] as const
 
 const lectureGoals = [
-  'AI 시대에 달라진 프로그램 개발 방식 이해하기',
+  'AI에 코드 작성·수정·검증·배포를 맡기는 개발 방식 이해하기',
   '파이썬 기초가 AI 실습에 쓰이는 곳 찾기',
   '지출 정리 사례와 Chapter 1~11의 학습 흐름 연결하기',
 ]
@@ -119,7 +130,7 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
         </div>
         {step === 0 && <div className="intro-request">
           <span>요청</span>
-          <p>폴더에 있는 지출 내역 파일을 모아서, 항목별 합계를 계산하는 프로그램을 만들어 줘.</p>
+          <p>폴더에 있는 지출 내역 파일을 모아서, 항목별 합계를 계산하고, 결과를 웹에서 볼 수 있게 해 줘.</p>
         </div>}
         <div className={(step === 2 ? 'intro-chart-scene' : 'intro-animation') + (paused ? ' intro-paused' : '')} key={sequence}>
           {step === 0 && <>
@@ -128,10 +139,10 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
             </SceneCard>
             <SceneArrow />
             <SceneCard icon="terminal" title="AI가 맡은 작업">
-              <ol><li>코드 작성·실행</li><li>오류 수정</li><li>자동 테스트</li></ol>
+              <ol><li>코드 작성·수정</li><li>테스트·결과 검증</li><li>웹에 배포</li></ol>
             </SceneCard>
             <SceneArrow />
-            <SceneCard icon="calculator" title="지출 보고서">
+            <SceneCard icon="calculator" title="웹에 올린 지출 보고서">
               <div className="ledger-row"><span>식비</span><strong>{won(foodSum)}</strong></div>
               <div className="ledger-row"><span>교통비</span><strong>{won(expenseSum - foodSum)}</strong></div>
             </SceneCard>
@@ -165,7 +176,7 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
         <div aria-live="polite" aria-atomic="true">
           <p className="eyebrow">{step + 1} / {scenes.length}단계</p>
           <h2>{scene.title}</h2>
-          <p>{scene.description}</p>
+          <div className="intro-copy">{scene.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
           <div className="intro-takeaway"><Icon name="check" size={17} /><p>{scene.takeaway}</p></div>
         </div>
         <nav className="intro-controls" aria-label="현재 챕터 장면 이동">
