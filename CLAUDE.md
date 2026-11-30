@@ -28,6 +28,7 @@
 
 ## 애니메이션
 
+- 챕터마다 하나의 아이소메트릭 그림을 쓰고, 장면이 바뀌면 같은 그림에서 블록이 나타나거나 흐려지고 현재 대상의 바닥이 강조된다. 데이터 점은 경로를 따라 반복해서 흐르고, 점의 뜻은 범례로 알린다. 무대 위 지표 카드는 장면마다 바뀌는 값을 보여준다.
 - 움직임은 학습할 과정과 대응시킨다. 연결선을 따라 데이터 토큰이 움직이고, 감정 모델은 처리 순서에 맞춰 결과를 내보내며, 누락 금액은 고른 규칙의 갈래로 이동한다. 지도는 경로와 강의 번호를 차례로 강조한다.
 - 제목, 설명, 숫자 라벨은 읽을 수 있는 위치에 둔다. 텍스트 박스가 일괄 등장하는 연출보다 이동·분기·저장 등 개념을 이해시키는 동작을 사용한다. 색으로 강조하더라도 라벨이나 상태로 뜻을 함께 표시한다.
 - 공통 다시 보기와 일시정지·재생이 장면의 실제 움직임에 적용되게 한다. 재생 시작과 다시 보기는 장면을 같은 초기 상태로 되돌린다. 동작 줄이기 설정에서는 텍스트와 결과를 바로 읽을 수 있도록 한다.
@@ -43,7 +44,7 @@
 ## 구현과 배포
 
 - Vite + React + TypeScript 정적 웹이다. 데이터는 `src/course.ts`와 각 장면에 있고, 실습 완료는 브라우저 저장소를 쓴다. 실습 노트북과 앱 소스는 실시간 동기화되지 않는다.
-- `src/App.tsx`는 공통 목차와 강의·실습 경로를 관리한다. `src/IntroLesson.tsx`는 `ChapterFrame`과 0-1, `src/Lecture.tsx`는 0-2~0-4, `src/Practice.tsx`와 `src/Cafe.tsx`는 실습을 담당한다. 공통 UI와 CSS를 재사용하고, 파일을 바꿔도 기존 해시 주소를 유지한다.
+- `src/App.tsx`는 공통 목차와 강의·실습 경로를 관리한다. `src/IntroLesson.tsx`는 `ChapterFrame`과 0-1, `src/Lecture.tsx`는 0-2~0-4, `src/iso.tsx`는 장면 그림(아이소메트릭 블록·경로·데이터 점·말풍선·지표 카드·범례), `src/Practice.tsx`와 `src/Cafe.tsx`는 실습을 담당한다. 공통 UI와 CSS를 재사용하고, 파일을 바꿔도 기존 해시 주소를 유지한다.
 - Node.js 24 기준으로 `npm install` 후 `npm run dev`를 사용한다. 제출 전에 `npm run check`, `npm run build`, `git diff --check`를 실행한다.
 - GitHub [Jeoungeunseok/python-lesson-web](https://github.com/Jeoungeunseok/python-lesson-web)의 `main`이 [Vercel 운영 사이트](https://python-lesson-web.vercel.app/)의 배포 원본이다. Vercel은 Vite 빌드 `npm run build`의 `dist`를 배포한다.
 - 커밋은 기능 단위로 나누고 [Gitmoji](https://gitmoji.dev/) 이모지를 제목 앞에 실제 문자로 넣는다. 기능은 ✨, 수정은 🐛, UI는 💄, 문서는 📝를 쓴다.
