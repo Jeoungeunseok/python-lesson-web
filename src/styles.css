@@ -337,7 +337,6 @@ summary { cursor: pointer; font-weight: 700; }
 
 .chapter-label { display: block; color: var(--muted); font-size: .7rem; line-height: 1.25; }
 .lesson-list a:has(.chapter-label) { flex-direction: column; align-items: flex-start; gap: 1px; }
-.intro-chart-scene { align-self: center; }
 .intro-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .intro-chart { min-width: 0; padding: clamp(10px, 1.3vw, 18px); border: 1px solid #c4d6ec; border-radius: 10px; background: #fff; }
 .intro-chart > p { margin-top: 4px; font-size: .76rem; }
@@ -382,8 +381,6 @@ summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 540px) {
   .rules-comparison { grid-template-columns: 1fr; }
 }
-.rules-guide .decision-list { grid-template-columns: 1fr; }
-.rules-guide .decision-list > div { grid-template-columns: 39px 1fr; }
 
 .intro-goals { margin-bottom: 9px; padding: 10px 14px; }
 .intro-goals > h2 { margin-bottom: 5px; font-size: 1rem; }
@@ -392,7 +389,23 @@ summary { cursor: pointer; font-weight: 700; }
   .intro-goals ul { grid-template-columns: 1fr; }
 }
 
-.sentiment-lesson > section > p { max-inline-size: 34em; color: #304462; }
-@media (max-width: 440px) {
-  .sentiment-lesson .concept-grid { grid-template-columns: 1fr; }
+
+.lesson-stage-scene { min-width: 0; align-self: center; }
+.chapter-question-grid, .chapter-map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 8px; }
+.chapter-map-grid { padding-inline-start: 22px; }
+.scene-item { min-width: 0; padding: 8px 10px; border: 1px solid #bacde6; border-radius: 8px; background: white; animation: intro-reveal 500ms ease-out both; }
+.scene-item:nth-child(2) { animation-delay: 150ms; }
+.scene-item:nth-child(3) { animation-delay: 300ms; }
+.scene-item:nth-child(4) { animation-delay: 450ms; }
+.scene-item:nth-child(5) { animation-delay: 600ms; }
+.scene-item dt { font-weight: 750; }
+.scene-item dd { margin: 3px 0 0; }
+.scene-item dd, .scene-item p { font-size: .88rem; color: var(--muted); line-height: 1.5; }
+.lesson-stage-scene .rules-case { animation: intro-reveal 500ms ease-out both; }
+.lesson-stage-scene .rules-case:nth-child(2) { animation-delay: 200ms; }
+.lesson-stage-scene .rules-case:nth-child(3) { animation-delay: 400ms; }
+.intro-paused .scene-item, .intro-paused .rules-case { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-item, .lesson-stage-scene .rules-case { animation: none; }
 }

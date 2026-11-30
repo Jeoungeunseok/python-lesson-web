@@ -46,14 +46,14 @@ const lectureGoals = [
   '지출 정리 사례와 Chapter 1~11의 학습 흐름 연결하기',
 ]
 
-function SceneCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
+export function SceneCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return <div className="intro-card">
     <div className="intro-card-title"><span><Icon name={icon} size={20} /></span><h3>{title}</h3></div>
     <div className="intro-card-body">{children}</div>
   </div>
 }
 
-function SceneArrow() {
+export function SceneArrow() {
   return <div className="intro-arrow" aria-hidden="true"><Icon name="arrow" size={19} /></div>
 }
 
@@ -97,7 +97,24 @@ function ResearchCharts() {
 
 const stageTitles = ['AI가 맡을 수 있는 작업', 'OpenAI 내부 제품 개발 사례', 'AI 개발의 산출량과 검토 부담', 'AI와 개발할 때 확인할 것']
 
-export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
+export type ChapterScene = {
+  title: string
+  aim: string
+  paragraphs: readonly string[]
+  takeaway: string
+}
+
+export function ChapterFrame({ title, number, scenes, stageTitles, renderScene, opening, prompts, nextChapter, nextHref }: {
+  title: string
+  number: number
+  scenes: readonly ChapterScene[]
+  stageTitles: readonly string[]
+  renderScene: (step: number) => ReactNode
+  opening?: ReactNode
+  prompts?: readonly (string | undefined)[]
+  nextChapter?: () => void
+  nextHref?: string
+}) {
   const [step, setStep] = useState(0)
   const [sequence, setSequence] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -113,13 +130,10 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
   return <>
     <main id="main" className="main-content intro-lesson">
       <div className="page-heading"><div>
-        <p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 챕터 0-1</p>
-        <h1 tabIndex={-1}>AI가 코드를 다 짜주지 않나요?</h1>
+        <p className="eyebrow">강의 00 · AI와 코딩 <span>/</span> 챕터 0-{number}</p>
+        <h1 tabIndex={-1}>{title}</h1>
       </div></div>
-      {step === 0 && <section className="panel intro-goals" aria-labelledby="intro-goals-title">
-        <h2 id="intro-goals-title">강의 전체 목표</h2>
-        <ul>{lectureGoals.map(goal => <li key={goal}>{goal}</li>)}</ul>
-      </section>}
+      {step === 0 && opening}
       <section className="intro-stage" aria-labelledby="intro-stage-title">
         <div className="intro-toolbar">
           <h2 id="intro-stage-title">{stageTitles[step]}</h2>
@@ -128,43 +142,9 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
             <button type="button" className="quiet" onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>
           </div>
         </div>
-        {step === 0 && <div className="intro-request">
-          <span>요청</span>
-          <p>폴더에 있는 지출 내역 파일을 모아서, 항목별 합계를 계산하고, 결과를 웹에서 볼 수 있게 해 줘.</p>
-        </div>}
-        <div className={(step === 2 ? 'intro-chart-scene' : 'intro-animation') + (paused ? ' intro-paused' : '')} key={sequence}>
-          {step === 0 && <>
-            <SceneCard icon="file" title="지출 파일">
-              {expenses.map(({ name, amount }) => <div className="ledger-row" key={name}><span>{name}</span><strong>{won(amount)}</strong></div>)}
-            </SceneCard>
-            <SceneArrow />
-            <SceneCard icon="terminal" title="AI가 맡은 작업">
-              <ol><li>코드 작성·수정</li><li>테스트·결과 검증</li><li>웹에 배포</li></ol>
-            </SceneCard>
-            <SceneArrow />
-            <SceneCard icon="calculator" title="웹에 올린 지출 보고서">
-              <div className="ledger-row"><span>식비</span><strong>{won(foodSum)}</strong></div>
-              <div className="ledger-row"><span>교통비</span><strong>{won(expenseSum - foodSum)}</strong></div>
-            </SceneCard>
-          </>}
-          {step === 1 && <>
-            <SceneCard icon="list" title="사람이 준비"><p>제품 목표와 실행 환경을 정해요.</p></SceneCard>
-            <SceneArrow />
-            <SceneCard icon="terminal" title="AI가 구현"><p>코드를 작성하고 실행·테스트합니다. 검토도 대부분 에이전트가 맡았습니다.</p></SceneCard>
-            <SceneArrow />
-            <SceneCard icon="check" title="내부 베타 출시">
-              <strong>사람이 직접 작성한 코드 0줄</strong>
-              <a className="text-link" href="https://openai.com/index/harness-engineering/" target="_blank" rel="noreferrer">OpenAI 사례 · 2026</a>
-            </SceneCard>
-          </>}
-          {step === 2 && <ResearchCharts />}
-          {last && <>
-            <SceneCard icon="list" title="목표 정하기"><p>어떤 결과가 나오면 일이 끝난 건지 먼저 정합니다.</p></SceneCard>
-            <SceneArrow />
-            <SceneCard icon="terminal" title="AI에 구현 맡기기"><p>코드 작성·수정과 테스트를 맡깁니다.</p></SceneCard>
-            <SceneArrow />
-            <SceneCard icon="check" title="기대한 결과와 비교하기"><p>실제로 나온 결과를 처음 정한 기준으로 확인합니다.</p></SceneCard>
-          </>}
+        {prompts?.[step] && <div className="intro-request"><p>{prompts[step]}</p></div>}
+        <div className={'lesson-stage-scene' + (paused ? ' intro-paused' : '')} key={sequence}>
+          {renderScene(step)}
         </div>
       </section>
       <div className="intro-resources">
@@ -181,7 +161,9 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
         </div>
         <nav className="intro-controls" aria-label="현재 챕터 장면 이동">
           <button type="button" className="quiet" disabled={step === 0} onClick={() => changeStep(step - 1)}>이전</button>
-          <button type="button" className="primary" onClick={last ? nextChapter : () => changeStep(step + 1)}>{last ? '다음 챕터' : '다음 장면'}<Icon name="arrow" size={16} /></button>
+          {last && nextHref
+            ? <a className="primary" href={nextHref} target="_blank" rel="noreferrer">강의 01 교안<Icon name="arrow" size={16} /></a>
+            : <button type="button" className="primary" onClick={last ? nextChapter : () => changeStep(step + 1)}>{last ? '다음 챕터' : '다음 장면'}<Icon name="arrow" size={16} /></button>}
         </nav>
       </section>
       <section className="panel">
@@ -198,4 +180,48 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
       </section>
     </aside>
   </>
+}
+
+
+export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
+  return <ChapterFrame title="AI가 코드를 다 짜주지 않나요?" number={1} scenes={scenes} stageTitles={stageTitles} nextChapter={nextChapter}
+    prompts={['폴더에 있는 지출 내역 파일을 모아서, 항목별 합계를 계산하고, 결과를 웹에서 볼 수 있게 해 줘.']}
+    opening={<section className="panel intro-goals" aria-labelledby="intro-goals-title">
+      <h2 id="intro-goals-title">강의 전체 목표</h2>
+      <ul>{lectureGoals.map(goal => <li key={goal}>{goal}</li>)}</ul>
+    </section>}
+    renderScene={step => step === 2 ? <ResearchCharts /> : <div className="intro-animation">
+      {step === 0 && <>
+        <SceneCard icon="file" title="지출 파일">
+          {expenses.map(({ name, amount }) => <div className="ledger-row" key={name}><span>{name}</span><strong>{won(amount)}</strong></div>)}
+        </SceneCard>
+        <SceneArrow />
+        <SceneCard icon="terminal" title="AI가 맡은 작업">
+          <ol><li>코드 작성·수정</li><li>테스트·결과 검증</li><li>웹에 배포</li></ol>
+        </SceneCard>
+        <SceneArrow />
+        <SceneCard icon="calculator" title="웹에 올린 지출 보고서">
+          <div className="ledger-row"><span>식비</span><strong>{won(foodSum)}</strong></div>
+          <div className="ledger-row"><span>교통비</span><strong>{won(expenseSum - foodSum)}</strong></div>
+        </SceneCard>
+      </>}
+      {step === 1 && <>
+        <SceneCard icon="list" title="사람이 준비"><p>제품 목표와 실행 환경을 정해요.</p></SceneCard>
+        <SceneArrow />
+        <SceneCard icon="terminal" title="AI가 구현"><p>코드를 작성하고 실행·테스트합니다. 검토도 대부분 에이전트가 맡았습니다.</p></SceneCard>
+        <SceneArrow />
+        <SceneCard icon="check" title="내부 베타 출시">
+          <strong>사람이 직접 작성한 코드 0줄</strong>
+          <a className="text-link" href="https://openai.com/index/harness-engineering/" target="_blank" rel="noreferrer">OpenAI 사례 · 2026</a>
+        </SceneCard>
+      </>}
+      {step === 3 && <>
+        <SceneCard icon="list" title="목표 정하기"><p>어떤 결과가 나오면 일이 끝난 건지 먼저 정합니다.</p></SceneCard>
+        <SceneArrow />
+        <SceneCard icon="terminal" title="AI에 구현 맡기기"><p>코드 작성·수정과 테스트를 맡깁니다.</p></SceneCard>
+        <SceneArrow />
+        <SceneCard icon="check" title="기대한 결과와 비교하기"><p>실제로 나온 결과를 처음 정한 기준으로 확인합니다.</p></SceneCard>
+      </>}
+    </div>}
+  />
 }

@@ -74,7 +74,7 @@ export function App() {
               {(isPractice ? problems : lessons).map((item, index) => !isPractice && lessons[index].id === 'cafe' ? null : <li key={item.title}>
                 <a href={routeHash({ mode: route.mode, index })} aria-current={route.index === index ? 'page' : undefined}>
                   {isPractice && <span className="problem-number">{completed('practice-' + index) ? <Icon name="check" size={14} /> : index + 1}</span>}
-                  {!isPractice && <small className="chapter-label">챕터 0-{index + 1}</small>}
+                  {!isPractice && <small className="chapter-label">챕터 0-{index === 4 ? 4 : index + 1}</small>}
                   <span>{item.title}</span>
                 </a>
               </li>)}
