@@ -16,7 +16,8 @@ const paths = {
   menu: 'M4 6h16M4 12h16M4 18h16',
   user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c1-4 4-6 8-6s7 2 8 6',
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',
-  lock:'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4',
+  target: 'M12 3v4M12 17v4M3 12h4M17 12h4 M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10',
+  lock: 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4',
   chip: 'M7 7h10v10H7z M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4',
 } as const
 export type IconName = keyof typeof paths

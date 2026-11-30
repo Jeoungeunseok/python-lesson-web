@@ -26,6 +26,8 @@ export type BlockSpec = {
   id: string
   x: number
   y: number
+  /** Height of the surface the block stands on (keys on a keyboard). */
+  z?: number
   w?: number
   d?: number
   h?: number
@@ -76,7 +78,7 @@ const size = (block: BlockSpec) => {
 function blockBox(block: BlockSpec): Box {
   const { hw, hd, h } = size(block)
   const corners = [project(-hw, -hd, h), project(hw, -hd, 0), project(-hw, hd, 0), project(hw, hd, 0), project(-hw, hd, h), project(hw, -hd, h)]
-  const [px, py] = project(block.x, block.y)
+  const [px, py] = project(block.x, block.y, block.z ?? 0)
   const xs = corners.map(([a]) => a + px)
   const ys = corners.map(([, b]) => b + py)
   const extra = block.sub || block.kind === 'tray' || block.kind === 'file' ? 30 : 0
@@ -159,7 +161,7 @@ function useNarrow(threshold: number) {
 
 function Block({ block }: { block: BlockSpec }) {
   const { hw, hd, h, kind } = size(block)
-  const [px, py] = project(block.x, block.y)
+  const [px, py] = project(block.x, block.y, block.z ?? 0)
   const state = block.state ?? 'idle'
   const glow = [project(-hw - 0.45, -hd - 0.45), project(hw + 0.45, -hd - 0.45), project(hw + 0.45, hd + 0.45), project(-hw - 0.45, hd + 0.45)]
   const top = [project(-hw, -hd, h), project(hw, -hd, h), project(hw, hd, h), project(-hw, hd, h)]
@@ -297,7 +299,7 @@ export function IsoScene({ build: source, step, steps, label, narrowAt = 520, fr
   const blockMap = new Map(scene.blocks.map(block => [block.id, block]))
   const routes = (scene.routes ?? []).map(route => ({ route, points: routePoints(route, blockMap) }))
   const routeMap = new Map(routes.map(({ route, points }) => [route.id, { route, points }]))
-  const ordered = [...scene.blocks].sort((a, b) => (a.x + a.y) - (b.x + b.y))
+  const ordered = [...scene.blocks].sort((a, b) => ((a.z ?? 0) * 100 + a.x + a.y) - ((b.z ?? 0) * 100 + b.x + b.y))
 
   return <div className="iso-wrap" ref={wrapper}>
     <svg className="iso-svg" viewBox={viewBox.join(' ')} role="img" aria-label={label} style={{ aspectRatio: viewBox[2] + ' / ' + viewBox[3], width: `min(100%, ${Math.round(viewBox[2] * 1.5)}px)` }}>

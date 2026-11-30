@@ -59,8 +59,8 @@ const practiceSteps = [
   { at: 'csv', side: 'right', text: '결과 저장' },
 ] as const
 
-function buildPythonScene(missing: boolean) {
-  return (_narrow: boolean, step: number): SceneSpec => {
+function pipelineScene(missing: boolean, step: number): SceneSpec {
+  {
     const whole = step >= 3
     const practice = step === 4
     const focus = (...steps: number[]): NodeState => whole || steps.includes(step) ? 'active' : 'ghost'
@@ -128,6 +128,64 @@ function buildPythonScene(missing: boolean) {
   }
 }
 
+/* 0-2 · analogy: the same controls work in a familiar and a new FPS game.
+   With `mapped` the picture is relabelled as Python basics, expense practice and AI practice. */
+function analogyScene(mapped: boolean): SceneSpec {
+  const game = mapped ? 'hidden' : 'idle'
+  const keys: BlockSpec[] = [['A', -0.75, 0.75], ['S', 0, 0], ['D', 0.75, -0.75], ['W', -1.4, -0.85]].map(([label, dx, dy]) => ({
+    id: 'key-' + label, x: Number(dx), y: Number(dy), z: 0.35, w: 0.9, d: 0.9, h: 0.45, tone: 'slate', label: String(label), state: game,
+  }))
+  return {
+    blocks: [
+      { id: 'keyboard', kind: 'tray', x: 0, y: 0, w: 3.2, d: 3.2, tone: 'slate', label: '키보드', state: game },
+      ...keys,
+      { id: 'mouse', x: 0.2, y: 2.9, w: 0.9, d: 1.3, h: 0.55, tone: 'slate', sub: '마우스', state: game },
+      { id: 'basics', kind: 'tray', x: 0, y: 0, w: 3.2, d: 3.2, slots: 4, filled: 4, tone: 'blue', label: '파이썬 기초', state: mapped ? 'active' : 'hidden' },
+      { id: 'old-game', x: 6.4, y: -3, tone: 'teal', icon: mapped ? 'calculator' : 'target', label: mapped ? '지출 정리' : '익숙한 FPS', state: 'active' },
+      { id: 'new-game', x: 9.4, y: 0, tone: mapped ? 'indigo' : 'blue', icon: mapped ? 'chip' : 'target', label: mapped ? 'AI 실습' : '새 FPS', state: 'active' },
+    ],
+    routes: [
+      { id: 'play-old', from: 'keyboard', to: 'old-game', via: 'y', state: 'active' },
+      { id: 'play-new', from: 'keyboard', to: 'new-game', state: 'active' },
+    ],
+    packets: [
+      { route: 'play-old', tone: 'data', cycle: 3.6, start: 0.05, end: 0.5 },
+      { route: 'play-new', tone: 'data', cycle: 3.6, start: 0.05, end: 0.5 },
+      { route: 'play-old', tone: 'data', cycle: 3.6, start: 0.5, end: 0.95, still: 0.7 },
+      { route: 'play-new', tone: 'data', cycle: 3.6, start: 0.5, end: 0.95, still: 0.7 },
+    ],
+    bubbles: [
+      { id: 'controls', at: 'keyboard', side: 'bottom', width: 150, state: 'active', text: mapped ? '리스트·반복문·딕셔너리·파일' : <>WASD로 이동<br />마우스로 조준</> },
+      { id: 'old', at: 'old-game', side: 'right', width: 110, tone: 'good', state: 'active', text: mapped ? '기초로 바로 연습' : '바로 플레이' },
+      { id: 'new', at: 'new-game', side: 'right', width: 130, tone: 'warn', state: 'active', text: mapped ? <>새로 익힐 것<br />모델과 데이터</> : <>새로 익힐 것<br />맵과 규칙</> },
+    ],
+  }
+}
+
+const hideScene = (spec: SceneSpec): SceneSpec => ({
+  blocks: spec.blocks.map(block => ({ ...block, state: 'hidden' })),
+  routes: spec.routes?.map(route => ({ ...route, state: 'hidden' })),
+  packets: [],
+  bubbles: spec.bubbles?.map(bubble => ({ ...bubble, state: 'hidden' })),
+})
+
+const ANALOGY_STEP = 4
+
+function buildPythonScene(missing: boolean, mapped: boolean) {
+  return (_narrow: boolean, step: number): SceneSpec => {
+    const analogy = step === ANALOGY_STEP
+    const pipe = pipelineScene(missing, step > ANALOGY_STEP ? step - 1 : step)
+    const game = analogyScene(mapped)
+    const [a, b] = analogy ? [hideScene(pipe), game] : [pipe, hideScene(game)]
+    return {
+      blocks: [...a.blocks, ...b.blocks],
+      routes: [...(a.routes ?? []), ...(b.routes ?? [])],
+      packets: [...(a.packets ?? []), ...(b.packets ?? [])],
+      bubbles: [...(a.bubbles ?? []), ...(b.bubbles ?? [])],
+    }
+  }
+}
+
 const pythonCode: readonly { file: string; lines: readonly CodeLine[] }[] = [
   {
     file: 'read_reviews.py', lines: [
@@ -169,9 +227,24 @@ const pythonCode: readonly { file: string; lines: readonly CodeLine[] }[] = [
   },
 ]
 
-function PythonScene({ step }: { step: number }) {
+function PythonScene({ step: shown }: { step: number }) {
   const [missing, setMissing] = useState(false)
-  const metrics: readonly Metric[] = step === 0
+  const [mapped, setMapped] = useState(false)
+  const analogy = shown === ANALOGY_STEP
+  const step = shown > ANALOGY_STEP ? shown - 1 : shown
+  const metrics: readonly Metric[] = analogy
+    ? mapped
+      ? [
+        { label: '파이썬 기초', value: '먼저 익힘', icon: 'list', tone: 'good' },
+        { label: '새로 익힐 것', value: '모델과 데이터', icon: 'chip', tone: 'warn' },
+        { label: '기초가 없으면', value: '문법과 AI를 한꺼번에', icon: 'book' },
+      ]
+      : [
+        { label: '조작', value: '이미 익숙함', icon: 'check', tone: 'good' },
+        { label: '새로 익힐 것', value: '맵과 규칙', icon: 'target', tone: 'warn' },
+        { label: '처음 하는 사람은', value: '조작과 규칙을 한꺼번에', icon: 'user' },
+      ]
+    : step === 0
     ? [
       { label: '읽은 문장', value: missing ? '0개' : '2개', icon: 'file' },
       { label: '리스트', value: missing ? '비어 있음' : 'reviews 2칸', icon: 'list' },
@@ -202,9 +275,10 @@ function PythonScene({ step }: { step: number }) {
           ]
   return <>
     <MetricRow metrics={metrics} />
-    <IsoScene key={String(missing)} build={buildPythonScene(missing)} rotate step={step} steps={5} label={step === 4 ? '지출 파일에서 리스트, 합계 계산, 식비 고르기를 거쳐 결과 파일로 이어지는 흐름' : '리뷰 파일에서 리스트, 감정 모델, 딕셔너리를 거쳐 result.csv로 이어지는 흐름'} />
+    <IsoScene key={String(missing)} build={buildPythonScene(missing, mapped)} rotate={index => index !== ANALOGY_STEP} frame="step" step={shown} steps={6} label={analogy ? (mapped ? '파이썬 기초가 지출 정리와 AI 실습에 똑같이 쓰이는 그림' : '같은 키보드와 마우스 조작이 익숙한 게임과 새 게임에 똑같이 쓰이는 그림') : step === 4 ? '지출 파일에서 리스트, 합계 계산, 식비 고르기를 거쳐 결과 파일로 이어지는 흐름' : '리뷰 파일에서 리스트, 감정 모델, 딕셔너리를 거쳐 result.csv로 이어지는 흐름'} />
     <div className="scene-footer">
-      <Legend items={step === 0 && missing ? [{ tone: 'error', label: '읽기 실패' }]
+      <Legend items={analogy ? [{ tone: 'data', label: mapped ? '파이썬 기초' : '조작' }]
+        : step === 0 && missing ? [{ tone: 'error', label: '읽기 실패' }]
         : step === 2 ? [{ tone: 'result', label: '원문과 분류 결과' }]
           : step === 3 ? [{ tone: 'data', label: '리뷰 문장' }, { tone: 'result', label: '분류 결과' }]
             : step === 4 ? [{ tone: 'data', label: '지출 금액' }, { tone: 'result', label: '계산 결과' }]
@@ -213,7 +287,10 @@ function PythonScene({ step }: { step: number }) {
         {step === 0 && <button type="button" className="quiet" aria-pressed={missing} onClick={() => setMissing(value => !value)}>
           {missing ? '파일이 있을 때로 돌아가기' : '파일이 없을 때 보기'}
         </button>}
-        {pythonCode[step] && <CodePanel {...pythonCode[step]} />}
+        {analogy && <button type="button" className="quiet" aria-pressed={mapped} onClick={() => setMapped(value => !value)}>
+          {mapped ? '게임 예시로 돌아가기' : '파이썬에 대입해 보기'}
+        </button>}
+        {!analogy && pythonCode[step] && <CodePanel {...pythonCode[step]} />}
       </div>
     </div>
   </>
@@ -430,16 +507,24 @@ const pythonScenes: readonly ChapterScene[] = [
   {
     title: 'AI 실습에 필요한 파이썬 기초', label: '필요한 기초', aim: 'AI 실습에 쓰이는 기초 여섯 가지 연결하기',
     paragraphs: [
-      '긍정·부정을 판단하는 모델의 원리는 이후 AI 과정에서 배웁니다. 지금은 그 모델에 줄 자료와 나온 결과를 다룰 준비를 하는 것입니다.',
+      '긍정·부정을 판단하는 모델의 원리는 이후 AI 과정에서 배웁니다.',
       '가운데 그림의 이름표가 이 수업에서 배우는 리스트, 반복문, 딕셔너리, 모듈·함수, 파일, 예외 처리입니다.',
+    ],
+    takeaway: '지금은 그 모델에 줄 자료와 나온 결과를 다룰 준비를 하는 것입니다.',
+  },
+  {
+    title: '조작이 익숙하면 새 게임에 빨리 적응합니다', label: '왜 먼저 배우나', aim: '기초를 먼저 익히는 이유 이해하기',
+    paragraphs: [
+      '예를 들어 FPS 게임을 많이 해 본 사람은 새 FPS 게임에서도 마우스로 조준하고 WASD로 움직이는 법을 따로 배우지 않습니다. 새 맵과 규칙에만 집중합니다.',
+      '파이썬 기초가 그 조작법입니다. 게임을 하지 않는다면 새 스마트폰에서 뒤로 가기와 검색을 바로 찾는 경험을 떠올려 보세요.',
     ],
     takeaway: '파이썬 기초를 먼저 배우면, 기본 문법과 AI 개념을 한꺼번에 처음 배우는 부담을 줄이고 AI 실습 내용에 집중할 수 있습니다.',
   },
   {
     title: '익숙한 자료로 작은 실험부터', label: '작은 실험', aim: '지출 내역으로 기초를 연습하는 이유 알기',
     paragraphs: [
-      '파이썬은 비교적 간결한 코드로 계산, 조건 처리, 반복을 실험할 수 있습니다. 금액 세 개를 더하는 것부터 시작해 필요한 것만 고르고, 파일을 읽고, 결과를 저장합니다.',
-      '처음부터 AI 모델과 복잡한 데이터를 함께 다루면 배울 것이 한꺼번에 늘어납니다. 그래서 익숙한 지출 내역으로 먼저 연습합니다.',
+      '파이썬은 비교적 간결한 코드로 계산, 조건 처리, 반복을 실험할 수 있습니다. 금액 세 개 더하기에서 시작해 고르기, 파일 읽기, 결과 저장으로 이어갑니다.',
+      '처음부터 AI 모델과 복잡한 데이터를 함께 다루면 배울 것이 한꺼번에 늘어나므로, 익숙한 지출 내역으로 먼저 연습합니다.',
     ],
     takeaway: '지출 합계 계산 자체는 AI가 아닙니다. 어떤 데이터를 넣고, 어떤 처리를 했고, 어떤 결과가 나왔는지 확인하는 기초를 연습합니다.',
   },
@@ -483,7 +568,7 @@ const mapScenes: readonly ChapterScene[] = [
 
 export function Lecture({ index, go }: { index: number; go: (index: number) => void }) {
   if (index === 1) return <ChapterFrame number={2} title={lessons[index].title} scenes={pythonScenes}
-    stageTitles={['감정 분류 · 입력 준비', '감정 분류 · 모델 실행', '감정 분류 · 결과 정리', '감정 분류 · 필요한 기초', '지출 내역 · 작은 실험부터']}
+    stageTitles={['감정 분류 · 입력 준비', '감정 분류 · 모델 실행', '감정 분류 · 결과 정리', '감정 분류 · 필요한 기초', '왜 먼저 배우나 · 게임 조작에 비유', '지출 내역 · 작은 실험부터']}
     renderScene={step => <PythonScene step={step} />}
     nextChapter={() => go(2)} />
 
