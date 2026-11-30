@@ -507,3 +507,22 @@ summary { cursor: pointer; font-weight: 700; }
   .intro-rail .intro-controls { display: none; }
   .intro-stage { scroll-margin-top: 8px; }
 }
+
+/* Desktop: the opening course fits one screen. The stage takes the height that is left and
+   the picture scales to it; long side panels scroll inside themselves instead of the page. */
+@media (min-width: 961px) and (min-height: 600px) {
+  #root:has(.intro-lesson) { display: flex; flex-direction: column; height: 100dvh; }
+  #root:has(.intro-lesson) > .workspace { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  #root:has(.intro-lesson) .course-rail, #root:has(.intro-lesson) .right-rail { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  #root:has(.intro-lesson) .right-rail { display: flex; flex-direction: column; gap: 12px; }
+  #root:has(.intro-lesson) .right-rail > * { flex: none; }
+  .intro-lesson { display: flex; flex-direction: column; min-height: 0; }
+  .intro-lesson .intro-stage { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .intro-lesson .intro-stage, .intro-lesson .intro-goals { flex-shrink: 1; }
+  .intro-lesson .intro-stage { min-height: 0; }
+  .intro-lesson .lesson-stage-scene { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .intro-lesson .iso-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 120px; }
+  .intro-lesson .iso-svg, .intro-lesson:has(.intro-goals) .iso-svg, .intro-lesson .lesson-stage-scene:has(.rule-panel) .iso-svg { flex: 1 1 0; min-height: 0; height: auto; max-height: none; }
+  .intro-lesson .intro-charts { flex: 1; min-height: 0; align-content: center; }
+  .intro-lesson .code-details[open] .code-panel { position: absolute; z-index: 6; right: clamp(12px, 1.5vw, 22px); bottom: 64px; left: clamp(12px, 1.5vw, 22px); max-height: 58%; overflow-y: auto; margin: 0; box-shadow: 0 10px 30px #15244155; }
+}
