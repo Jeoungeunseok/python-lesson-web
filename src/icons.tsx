@@ -19,6 +19,27 @@ const paths = {
   target: 'M12 3v4M12 17v4M3 12h4M17 12h4 M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10',
   lock: 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4',
   chip: 'M7 7h10v10H7z M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4',
+  /* Lecture 01 block icons: original drawings for the lesson's metaphors, not product logos. */
+  code: 'M8 8l-4 4 4 4 M16 8l4 4-4 4 M13.5 5l-3 14',
+  editor: 'M3 4h18v16H3z M3 8h18 M8 12l-2 2 2 2 M11 16h5',
+  translate: 'M3 4h10v7H7l-3 3v-3H3z M11 13h10v6h-2v3l-3-3h-5z M6 7.5h4 M14 16h4',
+  notebook: 'M5 3h14v18H5z M5 9h14 M5 15h14 M8 6h4 M8 12h6 M8 18h3',
+  cloud: 'M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z',
+  package: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9',
+  binary: 'M6 4v6 M4.5 5.5 6 4 M10 4h4v6h-4z M16 4h4v6h-4z M4 14h4v6H4z M12 14v6 M10.5 15.5 12 14 M16 14h4v6h-4z',
+  calendar: 'M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4 M8 14h3',
+  flag: 'M5 21V4 M5 4h12l-3 4 3 4H5',
+  indent: 'M4 5h16 M11 10h9 M11 15h9 M4 20h16 M4 9.5l3 3-3 3',
+  printer: 'M7 9V4h10v5 M7 17H4V9h16v8h-3 M7 14h10v7H7z',
+  table: 'M3 5h18v14H3z M3 10h18 M3 15h18 M9 5v14 M15 5v14',
+  chart: 'M4 4v16h16 M8 16v-4 M12 16V8 M16 16v-7',
+  gear: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M4.9 19.1 7 17 M17 7l2.1-2.1',
+  alert: 'M12 3 2 20h20z M12 9v5 M12 17h.01',
+  search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M16 16l5 5',
+  hash: 'M5 9h14 M5 15h14 M10 4 8 20 M16 4l-2 16',
+  text: 'M5 6h14 M5 10h14 M5 14h10 M5 18h6',
+  receipt: 'M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z M9 8h6 M9 12h6 M9 16h3',
+  grid: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
 } as const
 export type IconName = keyof typeof paths
 
