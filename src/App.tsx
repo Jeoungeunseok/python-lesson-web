@@ -63,7 +63,7 @@ export function App() {
         </nav>
         <button className="mobile-menu" type="button" aria-expanded={openMenu} aria-controls="course-nav" onClick={() => setOpenMenu(value => !value)}><Icon name="menu" /> 목차</button>
       </header>
-      <div className="workspace">
+      <div className={isPractice ? 'workspace' : 'workspace chapter-zero'}>
         <aside className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
             <h2>{isPractice ? '실습 목차' : '수업 목차'}</h2>

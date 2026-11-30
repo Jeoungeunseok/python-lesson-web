@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { chapters, chapterActions, chapterOneUrl, lessons, missingPolicies, sourceUrl, won } from './course'
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { chapters, chapterActions, chapterOneUrl, lessons, missingPolicies, routeHash, sourceUrl, won } from './course'
 
 const descriptions = [
   'AI가 맡을 수 있는 일과 내가 정해야 하는 일을 구분해 봅니다.',
@@ -35,11 +35,33 @@ const expenseQuestions = [
 
 const aiPrompt = '지출 내역에서 식비 합계를 계산하고 싶어요. 코드를 쓰기 전에 어떤 자료가 필요하고 어떤 처리 규칙을 정해야 하는지 질문해 주세요. 처음 배우는 사람이 이해할 수 있게 설명해 주세요.'
 
+const navLabels = ['AI와 개발', '왜 파이썬', '지출 규칙', '카페 실험', '학습 지도']
+
+export function ChapterNav({ index }: { index: number }) {
+  return <nav className="chapter-nav" aria-label="Chapter 0 학습 순서">
+    {navLabels.map((label, i) => <a key={label} href={routeHash({ mode: 'lecture', index: i })} aria-current={i === index ? 'step' : undefined}><span>{i + 1}</span> {label}</a>)}
+  </nav>
+}
+
+export function LessonDetail({ label, children }: { label: string; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const title = useId()
+  return <>
+    <button className="quiet" type="button" onClick={() => dialog.current?.showModal()}>{label}</button>
+    <dialog className="lesson-dialog" ref={dialog} aria-labelledby={title}>
+      <header><h2 id={title}>{label}</h2><form method="dialog"><button className="quiet">닫기</button></form></header>
+      <div className="lesson-dialog-body">{children}</div>
+    </dialog>
+  </>
+}
+
 export function Lecture({ index, go }: { index: number; go: (index: number) => void }) {
   const [policy, setPolicy] = useState<number | null>(null)
   return <>
     <main id="main" className="main-content">
       <div className="page-heading"><div><p className="eyebrow">Chapter 0 <span>/</span> 0-{index + 1}</p><h1 tabIndex={-1}>{index === 0 ? 'AI가 코드를 다 짜주지 않나요?' : lessons[index].title}</h1><p>{descriptions[index]}</p></div></div>
+
+      <ChapterNav index={index} />
 
       {index === 0 && <article className="panel article lesson-text">
         <section><h2>이 챕터에서 배울 내용</h2>
@@ -50,14 +72,24 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
           <ol className="recipe intro-flow" aria-label="AI와 프로그램을 만드는 순서"><li>자료 준비</li><li>규칙 설명</li><li>실행·수정</li><li>결과 검증</li></ol>
           <p>AI는 코드를 작성하고 환경이 갖춰져 있으면 실행, 오류 수정, 테스트까지 할 수 있어요. 사람이 정할 일은 <strong>어떤 결과를 원하고, 그 결과가 맞는지 어떻게 확인할지</strong>예요.</p>
           <p>교안에 소개된 OpenAI 사례에서도 엔지니어가 도구를 쓸 환경과 검증 방법을 먼저 설계했어요. 코드가 빠르게 늘어도 원하는 결과를 얻으려면 입력과 규칙, 테스트 기준이 필요합니다.</p>
-          <details><summary>교안에서 소개한 사례와 조사 읽기</summary>
-            <p>Faros 자료는 코드 변경량과 검토에 걸린 시간 등을 관찰한 결과예요. Stack Overflow 자료는 개발자가 경험한 불편을 묻는 설문이에요. 개별 업무의 결과를 판단할 때는 각 자료가 무엇을 측정했는지 함께 확인합니다.</p>
+          <LessonDetail label="개발 사례·조사 읽기">
+            <h3>OpenAI 내부 제품 개발 사례</h3>
+            <p>숙련된 엔지니어 팀이 작업 환경과 검증 체계를 설계했습니다. 팀은 사람이 직접 코드를 쓰지 않았으며 검토도 대부분 에이전트가 맡았다고 보고했습니다.</p>
+            <h3>산출량과 리뷰에 걸린 시간</h3>
+            <dl className="research-grid">
+              <div><dt>Faros · 병합한 PR</dt><dd>98% 더 많음</dd></div>
+              <div><dt>Faros · PR 리뷰 시간</dt><dd>91% 더 길었음</dd></div>
+              <div><dt>Stack Overflow · 거의 맞는 답에 불편</dt><dd>66%</dd></div>
+              <div><dt>Stack Overflow · 디버깅에 더 오래 걸림</dt><dd>45%</dd></div>
+            </dl>
+            <p>PR은 변경을 팀 코드에 합치도록 요청하는 단위입니다. Faros는 AI 도입률이 높은 팀에서 관찰한 상관관계를 보고했습니다. 리뷰 시간에는 대기 시간도 포함될 수 있고 당시에는 자동완성 중심의 사용이 많았습니다.</p>
+            <p>Stack Overflow의 수치는 복수 응답 설문에서 개발자가 보고한 경험입니다. 두 자료는 AI 개발에서 결과 검증의 중요성을 생각해 보는 데 사용합니다. 언어 기초 학습의 필요성을 검증한 조사는 아니었습니다.</p>
             <ul className="lesson-list-notes">
-              <li><a className="text-link" href="https://openai.com/index/harness-engineering/" target="_blank" rel="noreferrer">OpenAI의 개발 사례</a></li>
-              <li><a className="text-link" href="https://www.faros.ai/blog/ai-software-engineering" target="_blank" rel="noreferrer">Faros의 개발 흐름 관찰 자료</a></li>
-              <li><a className="text-link" href="https://survey.stackoverflow.co/2025/ai" target="_blank" rel="noreferrer">Stack Overflow 개발자 설문</a></li>
+              <li><a className="text-link" href="https://openai.com/index/harness-engineering/" target="_blank" rel="noreferrer">OpenAI 개발 사례 (2026)</a></li>
+              <li><a className="text-link" href="https://www.faros.ai/blog/ai-software-engineering" target="_blank" rel="noreferrer">Faros 관찰 자료 (2025)</a></li>
+              <li><a className="text-link" href="https://survey.stackoverflow.co/2025/ai" target="_blank" rel="noreferrer">Stack Overflow 개발자 설문 (2025)</a></li>
             </ul>
-          </details>
+          </LessonDetail>
         </section>
       </article>}
 
@@ -67,7 +99,7 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
           <dl className="concept-grid">{sentimentWorkflow.map(([name, action]) => <div key={name}><dt>{name}</dt><dd>{action}</dd></div>)}</dl>
         </section>
         <section><h2>지출 계산으로 준비하기</h2>
-          <p>처음에는 금액 몇 개를 더합니다. 그다음 식비만 골라 여러 건을 처리하고, 파일에서 내역을 읽어 결과를 저장해 봅니다. 이 순서는 나중에 AI 모델의 입력과 결과를 다룰 때도 이어집니다.</p>
+          <p>처음에는 금액 몇 개를 더합니다. 그다음 식비만 골라 여러 건을 처리하고, 파일에서 내역을 읽어 결과를 저장해 봅니다. 지출 계산에서 연습한 데이터 처리는 나중에 AI 모델의 입력과 결과를 다룰 때 다시 사용합니다. 모델이 긍정과 부정을 판단하는 원리는 이후 AI 과정에서 배웁니다.</p>
         </section>
       </article>}
 
@@ -81,7 +113,7 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
           <div className="options">{missingPolicies.map((option, i) => <button type="button" className={policy === i ? 'option chosen' : 'option'} aria-pressed={policy === i} key={option.name} onClick={() => setPolicy(i)}>{option.name}</button>)}</div>
           {policy !== null && <div className="hint" role="status"><strong>{policy === 2 ? '합계 보류' : won(23000)}</strong><p>{missingPolicies[policy].outcome}</p></div>}
         </section>
-        <details><summary>AI에게 처리 규칙부터 질문해 달라고 요청하기</summary><blockquote>{aiPrompt}</blockquote></details>
+        <div><LessonDetail label="AI와 함께 생각해 보기"><blockquote>{aiPrompt}</blockquote><p>질문에 하나씩 답하며 원하는 작업을 구체화해 보세요.</p></LessonDetail></div>
       </article>}
 
       {index === 4 && <article className="panel article map lesson-text">
@@ -89,13 +121,13 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
           <p>첫 챕터에서는 카페 금액을 계산하고 출력합니다. 이후 항목을 골라 처리하고 파일에 저장하는 일을 한 단계씩 더합니다.</p>
           <ol>{chapters.map((chapter, i) => <li key={chapter}><div><strong>{chapter}</strong><span>{chapterActions[i]}</span></div></li>)}</ol>
         </section>
-        <section><h2>과정이 끝나면 할 수 있는 일</h2>
-          <ul className="lesson-list-notes"><li>여러 값의 합계와 평균을 계산하기</li><li>조건에 맞는 자료를 골라 같은 규칙으로 처리하기</li><li>파일에서 자료를 읽고 결과를 저장하기</li><li>오류 메시지의 위치와 이유를 확인해 AI에게 필요한 정보를 전달하기</li></ul>
-        </section>
-        <section><h2>다음은 첫 파이썬 실행</h2>
-          <p>실행 환경을 준비한 뒤 카페 금액을 계산해 영수증처럼 표시합니다.</p>
-          <a href={chapterOneUrl} className="text-link" target="_blank" rel="noreferrer">Chapter 1 교안 열기</a>
-        </section>
+        <div className="actions">
+          <LessonDetail label="과정이 끝나면">
+            <p>합계와 평균을 계산하고, 조건에 맞는 자료를 골라 같은 규칙으로 처리합니다. 파일에서 자료를 읽고 결과를 저장해 봅니다.</p>
+            <p>오류가 나면 메시지에서 위치와 이유를 찾아 AI에게 필요한 정보를 전달합니다. 이후 AI 과정에서는 이 기초를 사용해 입력 자료를 준비하고 모델의 결과를 정리합니다.</p>
+          </LessonDetail>
+          <a href={chapterOneUrl} className="quiet" target="_blank" rel="noreferrer">Chapter 1 교안 열기</a>
+        </div>
       </article>}
 
       <nav className="problem-nav" aria-label="강의 이동">

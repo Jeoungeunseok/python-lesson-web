@@ -1,3 +1,4 @@
+import { ChapterNav, LessonDetail } from './Lecture'
 import { useState, type FormEvent } from 'react'
 import { cafeTotal, notebookUrl, readAmount, won } from './course'
 import { Icon } from './icons'
@@ -167,7 +168,7 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
   ]
   return (
     <>
-      <main id="main" className="main-content">
+      <main id="main" className="main-content cafe-lesson">
         <div className="page-heading cafe-heading">
           <div><p className="eyebrow">Chapter 0 <span>/</span> 0-4</p><h1 tabIndex={-1}>카페 영수증 실험</h1><p>수량이나 환불이 달라지면 합계는 어떻게 바뀔까요?</p></div>
           <dl className="totals" aria-live="polite">
@@ -175,6 +176,7 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
             <div className="current-total"><dt>현재 합계</dt><dd>{playing ? '계산 중' : result === null ? '—' : won(result)}</dd></div>
           </dl>
         </div>
+        <ChapterNav index={3} />
         <div className="workbench">
           <div className="transport">
             <button className="quiet" type="button" onClick={replay}><Icon name="replay" size={16} /> 다시 보기</button>
@@ -188,12 +190,13 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
           {steps.map((label, index) => <button key={label} className={index === step ? 'selected' : ''} aria-current={index === step ? 'step' : undefined} type="button" disabled={playing || index > step} onClick={() => navigate(index)}>{label}</button>)}
           <span>{step + 1} / 4</span>
         </nav>
-        <section className="panel article cafe-notes">
-          <h2>이 수업에서는 이렇게 실습합니다</h2>
-          <p>이번 챕터에서는 실습 순서를 먼저 익힙니다. Python을 설치하고 코드를 처음 실행하는 과정은 Chapter 1에서 진행합니다.</p>
-          <ol className="lesson-list-notes">{studyOrder.map((description, index) => <li key={description}><strong>{steps[index]}</strong><span>{description}</span></li>)}</ol>
-          <details><summary>결과나 오류를 AI와 함께 확인하기</summary><p>실행한 코드, 예상한 결과, 실제 결과 또는 오류 메시지를 함께 보여주세요. 설명을 들은 뒤 같은 예제를 실행해 이유가 맞는지 확인합니다.</p></details>
-        </section>
+        <div className="cafe-notes">
+          <LessonDetail label="실습 방법·오류 확인">
+            <p>이번 챕터에서는 실습 순서를 익힙니다. 파이썬 설치와 첫 코드 실행은 Chapter 1에서 합니다.</p>
+            <ol className="lesson-list-notes">{studyOrder.map((description, index) => <li key={description}><strong>{steps[index]}</strong><span>{description}</span></li>)}</ol>
+            <p>에러 메시지에서 위치와 이유를 확인하세요. AI에게 물어볼 때는 실행한 코드, 예상한 결과, 실제 결과나 오류 메시지를 함께 전달하세요. 설명을 읽은 뒤 같은 예제를 직접 실행해 확인합니다.</p>
+          </LessonDetail>
+        </div>
       </main>
       <aside className="right-rail" aria-label="실습 안내">
         <section className="panel guide">
@@ -205,7 +208,7 @@ export function Cafe({ completed, markCompleted }: { completed: (id: string) => 
             <button className="primary" type="submit">결과 확인</button>
           </form>}
           {step === 1 && <>
-            <p>내 예상은 <strong>{won(readAmount(prediction) ?? 0)}</strong>이고, 기본 주문의 합계는 {playing ? '계산 중이에요.' : <strong>{won(initial)}</strong>}입니다.</p>
+            <p>내 예상은 <strong>{readAmount(prediction) === null ? '입력 전' : won(readAmount(prediction) ?? 0)}</strong>이고, 기본 주문의 합계는 {playing ? '계산 중이에요.' : <strong>{won(initial)}</strong>}입니다.</p>
             {playing && <p className="hint" role="status">주문표가 계산대로 이동하고 있어요.</p>}
             <div className="actions"><button className="quiet" disabled={playing} onClick={() => navigate(0)}>이전</button><button className="primary" disabled={playing} onClick={() => navigate(2)}>조건 바꾸기</button></div>
           </>}

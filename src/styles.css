@@ -214,3 +214,58 @@ summary { cursor: pointer; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .intro-flow::after { animation: none; }
 }
+
+/* Chapter 0 keeps the active lesson, its controls and its navigation together. */
+.chapter-zero .page-heading { margin-block: 0 10px; }
+.chapter-zero .page-heading h1 { font-size: clamp(1.55rem, 2.6vw, 2.2rem); }
+.chapter-zero .page-heading p { font-size: .89rem; }
+.chapter-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 9px; }
+.chapter-nav a { flex: 1 0 max-content; padding: 6px 8px; border-radius: 7px; background: #e8eff9; color: #344c75; text-align: center; font-size: .83rem; font-weight: 680; }
+.chapter-nav a span { margin-right: 3px; font-variant-numeric: tabular-nums; }
+.chapter-nav a[aria-current] { background: #3249ac; color: white; }
+.chapter-nav a:hover { box-shadow: inset 0 0 0 1px #6f87c5; }
+.chapter-zero .lesson-text { padding: clamp(12px, 1.65vw, 24px); gap: 12px; }
+.lesson-text section > p { margin: 5px 0 8px; }
+.lesson-text .lesson-list-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 17px; margin-block: 6px 0; }
+.lesson-text blockquote { margin-block: 7px; padding-block: 6px; }
+.lesson-text .recipe { margin-block: 8px; }
+.lesson-text .recipe li { padding-block: 5px; }
+.lesson-text .concept-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 8px 0; }
+.lesson-text .concept-grid > div { padding: 8px; }
+.lesson-text .concept-grid dd, .decision-list dd { font-size: .86rem; }
+.chapter-zero .chapters .chapter { padding-block: 6px; }
+.decision-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+.decision-list dd { margin: 0; }
+.chapter-zero .options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: 5px; }
+.chapter-zero .option { padding: 7px 9px; font-size: .83rem; }
+.chapter-zero .article .hint { margin-top: 7px; }
+.chapter-zero .map ol { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 5px 2px; column-gap: 24px; }
+.chapter-zero .map li { padding: 3px 1px; }
+.chapter-zero .map li div { display: block; }
+.chapter-zero .map li span { display: block; font-size: .82rem; }
+.chapter-zero .problem-nav { margin-block: 6px 0; }
+.cafe-lesson .workbench { min-height: 0; padding: 9px; }
+.cafe-lesson .scene-svg { max-height: clamp(195px, calc(100dvh - 365px), 530px); }
+.cafe-lesson .stepbar { min-height: 34px; margin-top: 5px; }
+.cafe-notes { margin-top: 7px; }
+.lesson-dialog { width: min(640px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--navy); background: white; overflow: auto; }
+.lesson-dialog::backdrop { background: #15244190; }
+.lesson-dialog header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: white; border-bottom: 1px solid var(--line); }
+.lesson-dialog-body { padding: 16px; }
+.lesson-dialog-body > * + * { margin-top: 12px; }
+.research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.research-grid div { padding: 10px; background: #ebf4fe; border-radius: 8px; }
+.research-grid dt { color: var(--muted); font-size: .85rem; }
+.research-grid dd { margin: 4px 0 0; font-weight: 760; }
+@media (min-width: 961px) {
+  .chapter-zero .cafe-heading { flex-direction: row; align-items: center; }
+  .chapter-zero .right-rail .panel { padding: 12px; }
+  .chapter-zero .checklist { gap: 7px; }
+}
+@media (max-width: 650px) {
+  .lesson-text .lesson-list-notes, .lesson-text .concept-grid, .decision-list, .chapter-zero .map ol {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr));
+  }
+  .decision-list > div { grid-template-columns: 1fr; }
+  .cafe-lesson .scene-svg { max-height: none; margin-block: 8px; }
+}
