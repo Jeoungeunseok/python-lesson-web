@@ -188,7 +188,7 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
         <h2>배울 내용</h2>
         <ul className="checklist intro-checklist">
           {scenes.map(({ aim }, index) => {
-            const done = index < step
+            const done = index < step || last
             return <li key={aim} aria-current={index === step ? 'step' : undefined}>
               <span className={'checkmark' + (done ? ' checked' : '')} aria-hidden="true">{done && <Icon name="check" size={14} />}</span>
               <span><span className="sr-only">{done ? '완료. ' : ''}</span>{aim}</span>
