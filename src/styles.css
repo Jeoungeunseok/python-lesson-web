@@ -301,7 +301,7 @@ summary { cursor: pointer; font-weight: 700; }
 
 .chapter-label { display: block; color: var(--muted); font-size: .7rem; line-height: 1.25; }
 .lesson-list a:has(.chapter-label) { flex-direction: column; align-items: flex-start; gap: 1px; }
-.intro-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.intro-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .intro-chart { min-width: 0; padding: clamp(10px, 1.3vw, 18px); border: 1px solid #c4d6ec; border-radius: 10px; background: #fff; }
 .intro-chart > p { margin-top: 4px; font-size: .76rem; }
 .intro-chart dl { display: grid; gap: 13px; margin: 13px 0 4px; }

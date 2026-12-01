@@ -35,10 +35,11 @@ const scenes: readonly ChapterScene[] = [
   {
     title: '코드가 많아지면 개발도 빨라질까요?',
     label: '조사 결과',
-    aim: '산출량과 검토 시간 읽기',
+    aim: '산출량·검토 시간·배움의 차이 읽기',
     paragraphs: [
       'Faros가 관찰한 팀은 코드 변경을 더 많이 합쳤고, 검토 시간도 더 길었습니다.',
       'Stack Overflow 설문은 거의 맞는 답과 오류 수정에 관한 개발자의 경험을 보여줍니다.',
+      'Anthropic 실험에서는 새 라이브러리를 AI 도움으로 익힌 개발자가 직접 짜며 익힌 개발자보다 퀴즈 점수가 낮았고, 디버깅에서 차이가 가장 컸습니다.',
     ],
     takeaway: '코드를 만든 뒤에는 의도한 대로 작동하는지 확인해야 합니다.',
   },
@@ -48,6 +49,7 @@ const scenes: readonly ChapterScene[] = [
     aim: '검증이 필요한 이유',
     paragraphs: [
       '코드가 빨리 만들어져도 검토에는 시간이 걸립니다. 어떤 결과가 나와야 하는지 먼저 정해 두면 AI도 그 기준으로 테스트할 수 있습니다.',
+      '결과를 확인하는 힘은 직접 써 보고 막혀 볼 때 생깁니다. 실험에서도 AI를 쓰면서 설명을 묻고 개념을 확인한 사람은 점수가 높았습니다.',
     ],
     takeaway: '다음 챕터에서는 AI 실습에서 입력과 결과를 확인할 때 파이썬이 어떻게 쓰이는지 봅니다.',
   },
@@ -78,6 +80,16 @@ const chartGroups = [
     metrics: [
       { label: '거의 맞지만 틀린 답', value: 66, suffix: '66%' },
       { label: 'AI 코드의 오류 수정에 더 오래 걸림', value: 45, suffix: '45%' },
+    ],
+  },
+  {
+    title: 'AI로 배울 때와 직접 짤 때',
+    context: 'Python 1년 이상 쓴 개발자 52명 · 새 라이브러리를 익힌 직후 퀴즈 점수 · 무작위 실험',
+    url: 'https://www.anthropic.com/research/AI-assistance-coding-skills',
+    source: 'Anthropic · 2026',
+    metrics: [
+      { label: 'AI 도움을 받은 그룹', value: 50, suffix: '약 50%' },
+      { label: 'AI 없이 직접 짠 그룹', value: 65, suffix: '약 65%' },
     ],
   },
 ]
@@ -298,7 +310,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   </>
 }
 
-const stageTitles = ['AI가 맡을 수 있는 작업', 'OpenAI 내부 제품 개발 사례', 'AI 개발의 산출량과 검토 부담', 'AI와 개발할 때 확인할 것']
+const stageTitles = ['AI가 맡을 수 있는 작업', 'OpenAI 내부 제품 개발 사례', 'AI 개발의 산출량·검토 부담·배움', 'AI와 개발할 때 확인할 것']
 
 export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
   return <ChapterFrame title="AI가 코드를 다 짜주지 않나요?" number={1} scenes={scenes} stageTitles={stageTitles} nextChapter={nextChapter}
