@@ -169,7 +169,7 @@ const aiMetrics = [
   ],
 ] as const
 
-export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', scenes, stageTitles, renderScene, opening, prompts, details, nextChapter }: {
+export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter }: {
   title: string
   number: number
   lecture?: number
@@ -180,6 +180,8 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   opening?: ReactNode
   prompts?: readonly (string | undefined)[]
   details?: (step: number) => ReactNode
+  /** Help for the current scene, shown under its description (on phones, under the scene). */
+  help?: (step: number) => ReactNode
   nextChapter?: () => void
 }) {
   const [step, setStep] = useState(0)
@@ -272,6 +274,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
           {last && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
         </nav>
       </section>
+      {help?.(step) && <section className="panel help-panel">{help(step)}</section>}
       <section className="panel">
         <h2>배울 내용</h2>
         <ul className="checklist intro-checklist">

@@ -819,3 +819,30 @@ summary { cursor: pointer; font-weight: 700; }
 @container scene (min-width: 601px) { .flow > .flow-bubble { min-width: 190px; } }
 @container scene (min-width: 601px) { .flow > .flow-bubble { min-width: 235px; flex-basis: 250px; } }
 .flow > .flow-card, .flow-col > .flow-card { min-width: min-content; }
+
+/* "막혔을 때" help (src/help.tsx): one question per line, opened in place with numbered steps. */
+.help-panel { display: grid; gap: 14px; }
+.help-list { display: grid; gap: 6px; }
+.help-list h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: #152441; font-size: .95rem; font-weight: 800; }
+.help-list h3 svg { color: #b0581c; }
+.help-item { border: 1px solid #dde6f2; border-radius: 10px; background: #fff; overflow: hidden; }
+.help-item summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 9px 12px; color: #152441; font-size: .92rem; font-weight: 750; line-height: 1.4; list-style: none; cursor: pointer; }
+.help-item summary::-webkit-details-marker { display: none; }
+.help-item summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid #4156cc; border-bottom: 2px solid #4156cc; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.help-item[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.help-item summary:hover { background: #f4f7fc; }
+.help-item summary:focus-visible { outline: 3px solid #4156cc66; outline-offset: -3px; }
+.help-item[open] summary { border-bottom: 1px solid #e6edf6; background: #f4f7fc; }
+.help-item ol { display: grid; gap: 8px; margin: 0; padding: 10px 12px 12px; list-style: none; }
+.help-item li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; color: #24334d; font-size: .9rem; line-height: 1.6; }
+.help-no { display: grid; place-items: center; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: #e3e9fb; color: #23358f; font-size: .76rem; font-weight: 800; }
+.setup-instructions .help-list { padding-top: 4px; border-top: 1px dashed #d3deef; }
+.setup-source { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .help-item summary::after { transition: none; } }
+.command-line { display: grid; grid-template-columns: minmax(0, max-content) auto; align-items: start; }
+.command-line .code-line-block { width: auto; overflow-wrap: break-word; }
+.copy-button { display: grid; place-items: center; width: 30px; min-height: 30px; padding: 0; }
+.copy-button[aria-label="복사됨"] { color: #0b5e55; border-color: #17a58f; }
+.command-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+.command-line .code-line-block { max-width: 100%; }
+.cmd-word { white-space: nowrap; }

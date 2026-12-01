@@ -40,6 +40,7 @@ const paths = {
   text: 'M5 6h14 M5 10h14 M5 14h10 M5 18h6',
   receipt: 'M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z M9 8h6 M9 12h6 M9 16h3',
   grid: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
+  copy: 'M9 9h11v12H9z M5 15H4V3h11v2',
 } as const
 export type IconName = keyof typeof paths
 

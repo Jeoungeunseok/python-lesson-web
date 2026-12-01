@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Icon } from './icons'
 
 /* Lesson text with **bold** and code marked inline (short code stays on one line): `code` becomes inline code (commands, file names, menu names),
    and ``command`` becomes its own code line so a command can be read and copied as typed. */
@@ -14,7 +15,7 @@ export function Rich({ text }: { text: string }): ReactNode {
       : part)}</>
 }
 
-/* A command to type as is, with a copy button. */
+/* A command to type as is, with a copy button. It wraps only between words, never inside `--version`. */
 function CommandLine({ command }: { command: string }) {
   const [copied, setCopied] = useState(false)
   function copy() {
@@ -24,7 +25,8 @@ function CommandLine({ command }: { command: string }) {
     }, () => undefined)
   }
   return <span className="command-line">
-    <code className="code-line-block">{command}</code>
-    <button type="button" className="copy-button" onClick={copy} aria-label={command + ' 복사'}>{copied ? '복사됨' : '복사'}</button>
+    <code className="code-line-block">{command.split('\n').map((line, row) => <span key={row}>{row > 0 && '\n'}{line.split(' ').map((word, index) =>
+      <span key={index}>{index > 0 && ' '}<span className="cmd-word">{word}</span></span>)}</span>)}</code>
+    <button type="button" className="copy-button" onClick={copy} aria-label={copied ? '복사됨' : command + ' 복사'} title={copied ? '복사됨' : '복사'}><Icon name={copied ? 'check' : 'copy'} size={15} /></button>
   </span>
 }
