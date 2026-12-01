@@ -11,11 +11,12 @@ const chapterIcons: IconName[] = ['terminal', 'tag', 'calculator', 'fork', 'list
 /* The outline shows a chapter's name without its subtitle ("변수 — 데이터에 이름표 붙이기" → "변수");
    the full title is the page heading. */
 const shortTitle = (title: string) => title.split(' — ')[0]
-/* Lectures that already have pages; the rest of the course is listed by name only, in course order:
-   the opened lectures before the first unopened one, then the unopened ones, then the opened ones after. */
+/* One list in course order (00-12). Lectures that have pages are always shown and open to their
+   chapters; lectures without pages are listed by name, and when folded only the first five stay,
+   with a line in their place saying which lectures are folded. */
 const openedNumbers = new Set<number>(lectureGroups.map(group => group.number))
 const unopened = chapters.map((title, index) => ({ title, number: index + 1 })).filter(item => !openedNumbers.has(item.number))
-const firstUnopened = unopened[0]?.number ?? Infinity
+const pad = (number: number) => String(number).padStart(2, '0')
 
 export function App() {
   const [route, setRoute] = useState(() => getRoute(location.hash))
@@ -47,6 +48,9 @@ export function App() {
     history.replaceState(null, '', routeHash(next))
     setRoute(next)
   }
+
+  const hidden = showChapters ? [] : unopened.slice(5)
+  const hiddenNumbers = new Set(hidden.map(item => item.number))
 
   function chapterRoute(number: Route['lecture'], index: number): Route {
     return number === 1 ? firstRoute(index) : { lecture: number, index }
@@ -87,14 +91,20 @@ export function App() {
         <aside className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
             <h2>강의 목차</h2>
-            {lectureGroups.filter(group => group.number < firstUnopened).map(renderGroup)}
-            <ol className="chapters">
-              {unopened.slice(0, showChapters ? unopened.length : 5).map(({ title, number }) => <li key={title}>
-                <span className="chapter"><Icon name={chapterIcons[number - 1]} /><small>{String(number).padStart(2, '0')}</small><span>{title}</span></span>
-              </li>)}
-            </ol>
-            <button className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => setShowChapters(value => !value)}>{showChapters ? '목차 접기' : '전체 목차 보기'}</button>
-            {lectureGroups.filter(group => group.number > firstUnopened).map(renderGroup)}
+            {Array.from({ length: chapters.length + 1 }, (_, number) => {
+              const group = lectureGroups.find(item => item.number === number)
+              if (group) return renderGroup(group)
+              if (hiddenNumbers.has(number)) return number === hidden[0].number
+                ? <button key="more" className="quiet expand" type="button" aria-expanded={false} onClick={() => setShowChapters(true)}>
+                  강의 {pad(hidden[0].number)}~{pad(hidden[hidden.length - 1].number)} · {hidden.length}개 더 보기
+                </button>
+                : null
+              const item = unopened.find(entry => entry.number === number)!
+              return <ol className="chapters" key={number}><li>
+                <span className="chapter"><Icon name={chapterIcons[number - 1]} /><small>{pad(number)}</small><span>{item.title}</span></span>
+              </li></ol>
+            })}
+            {showChapters && <button className="quiet expand" type="button" aria-expanded onClick={() => setShowChapters(false)}>목차 접기</button>}
           </nav>
         </aside>
         {route.lecture === 12
