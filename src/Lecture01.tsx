@@ -369,13 +369,14 @@ export function Lecture01({ index, path, choosePath, go }: {
       <li>오늘의 결과물: 누리 카페 영수증 · 합계 14000 원</li>
     </ul>
   </section> : undefined
+  /* The practice notebook is offered once, on the chapter's first scene. */
   const help = index === 3
-    ? () => <>
-      <NotebookLink notebook="run" />
+    ? (step: number) => <>
+      {step === 0 && <NotebookLink notebook="run" />}
       <HelpList title="실행이 막혔을 때" items={troubleItems(path)} />
     </>
     : index === 4
-      ? () => <NotebookLink notebook="receipt" note="이번에는 혼자서 합니다. 막히면 1-4 노트북을 다시 봅니다." />
+      ? (step: number) => step === 0 ? <NotebookLink notebook="receipt" note="이번에는 혼자서 합니다. 막히면 1-4 노트북을 다시 봅니다." /> : null
     : index === 0
       ? (step: number) => step === 2 ? <HelpList title="한 걸음 더" icon="search" items={deeper} /> : null
       : undefined
