@@ -8,6 +8,7 @@ import { Choice, FourParts, VarBox, partNames } from './parts'
 import { Fridge, MovingBox, OrderTicket, TypePicture } from './illustrations'
 import { StringScene } from './strings'
 import { ConvertScene, ReceiptToolScene } from './convert'
+import { NotebookLink, type NotebookKey } from './notebooks'
 
 /* Lecture 02 · 변수와 자료형. Every scene description gives the definition first and the
    comparison after it (CLAUDE.md). Scene parts come from flow.tsx and parts.tsx. */
@@ -516,6 +517,9 @@ const goals = [
   '오늘의 결과물: 수량을 입력받는 누리 카페 영수증',
 ]
 
+/* One practice notebook per chapter, offered on the chapter's first scene. */
+const chapterNotebooks: readonly NotebookKey[] = ['variable', 'types', 'strings', 'convert', 'receiptTool']
+
 export function Lecture02({ index, go }: { index: number; go: (index: number) => void }) {
   const scenes = chapterScenes[index]
   const opening = index === 0
@@ -524,7 +528,8 @@ export function Lecture02({ index, go }: { index: number; go: (index: number) =>
       <ul>{goals.map(goal => <li key={goal}><Rich text={goal} /></li>)}</ul>
     </section>
     : index < 4 ? <FourParts current={index} /> : undefined
-  const help = () => <>
+  const help = (step: number) => <>
+    {step === 0 && <NotebookLink notebook={chapterNotebooks[index]} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 2-1~2-4 노트북을 다시 봅니다.' : undefined} />}
     {stuck[index].length > 0 && <HelpList title="막혔을 때" items={stuck[index]} />}
     {deeper[index].length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeper[index]} />}
   </>

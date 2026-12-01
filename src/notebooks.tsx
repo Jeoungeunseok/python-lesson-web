@@ -1,20 +1,26 @@
 import { brandUrl } from './flow'
 import { Icon } from './icons'
 
-/* Student practice notebooks for lecture 01, kept in the course Google Drive
-   (chapter1/절별_실습). Only the student copies are linked here; the 강사용 folder
-   is never linked from the public site. Replacing a file in Drive gives it a new
-   id, so update the id here when a notebook is uploaded again. */
-export const lecture01Notebooks = {
+/* Student practice notebooks kept in the course Google Drive (lecture 01:
+   chapter1/절별_실습_1201, lecture 02: chapter2/절별_실습_1201). Only the student
+   copies are linked here; the 강사용 folder is never linked from the public site.
+   Replacing a file in Drive gives it a new id, so update the id here when a
+   notebook is uploaded again. */
+export const notebooks = {
   setup: { file: '1-3_설치_확인.ipynb', id: '1yUtvftfHxPqIroRFtFWv32prbXy02xCP' },
   run: { file: '1-4_첫_실행.ipynb', id: '1Z-Ms-jHGyKMxGoo0mnhV56iQW_EchozP' },
   receipt: { file: '1-5_영수증_종합실습.ipynb', id: '1mBYE0GYlbUqbrSuewOD_Z5ViyDCkszIL' },
+  variable: { file: '2-1_변수.ipynb', id: '1APz2QjgXsey3xxbUCBPu_dtuVwEdRoim' },
+  types: { file: '2-2_자료형.ipynb', id: '1IHercm_hRGTt9jBWjixkC4kwxlPH-AZ6' },
+  strings: { file: '2-3_문자열_다루기.ipynb', id: '1VBANXl0MsYeUl818XvjtSVFQlwQJZqP3' },
+  convert: { file: '2-4_형변환.ipynb', id: '1rr41X6SVMDenNxreTJhTAZQF0V0puEIj' },
+  receiptTool: { file: '2-5_종합_실습.ipynb', id: '1P27ovhmQZSjfyOhb7not26UZwX8SpHO2' },
 } as const
 
-export type NotebookKey = keyof typeof lecture01Notebooks
+export type NotebookKey = keyof typeof notebooks
 
 export function NotebookLink({ notebook, note }: { notebook: NotebookKey; note?: string }) {
-  const { file, id } = lecture01Notebooks[notebook]
+  const { file, id } = notebooks[notebook]
   return <section className="notebook-link" aria-label="실습 노트북">
     <h3><Icon name="notebook" size={17} />노트북으로 직접 해 보기</h3>
     <p className="notebook-file">{file}</p>
