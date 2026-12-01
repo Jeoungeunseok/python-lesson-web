@@ -21,6 +21,10 @@ export const notebooks = {
   arrayMath: { file: '12-1-3_배열_연산과_숫자_파일.ipynb', id: '1xeeKCU3RRrzcIUrp4tC6aNxksseNNyJp' },
   arraySelect: { file: '12-1-4_자리와_조건으로_고르기.ipynb', id: '1KiduorxsJjKpVcg41sRso3apnjh0tcro' },
   numpyMovies: { file: '12-1-5_NumPy_실습_영화_관객_수.ipynb', id: '1XchYCaclbs0hjBJ6O9aWoWOeyVYW8IQ0' },
+  series: { file: '12-2-1_pandas_Series.ipynb', id: '1JjKushjCA13ux6yTYIXrUAqB-MDJY-U2' },
+  dataframe: { file: '12-2-2_pandas_DataFrame.ipynb', id: '1FrbT7_5J587TC8SbmwG7UFrR7HDr6Sna' },
+  csv: { file: '12-2-3_pandas_CSV_읽고_계산하기.ipynb', id: '1P_3Zj8GJEIL0406DEZ-_RRV49LxESo5n' },
+  marriage: { file: '12-2-4_pandas_실습_결혼_건수_증감률.ipynb', id: '1BOidQDv08A-fQ0IOQt2lKySPBjoJFN_j' },
 } as const
 
 export type NotebookKey = keyof typeof notebooks

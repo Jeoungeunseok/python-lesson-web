@@ -163,7 +163,7 @@ const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 1
 /* The six-part map position of each chapter (② 숫자 판 for 12-1 after the first, ③ 표 for 12-2-1). */
 const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4]
 
-const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', undefined, undefined, undefined, undefined]
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage']
 
 export function Lecture12({ index, go }: { index: number; go: (index: number) => void }) {
   const chapter = twelfthLecture[index]
@@ -176,11 +176,11 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
     </section>
     : <SixParts current={sixPosition[index]} line={previewLines[index]} />
   /* Practice notebooks are offered once, on the chapter's first scene. 12-1-1 also
-     offers the one-time install check. Parts 12-2·12-3 have no notebooks yet. */
+     offers the one-time install check. Part 12-3 has no notebooks yet. */
   const notebook = chapterNotebooks[index]
   const help = (step: number) => <>
     {step === 0 && index === 0 && <NotebookLink notebook="install12" note="처음 한 번 실행해 라이브러리 설치와 버전을 확인합니다. Colab은 건너뛰어도 됩니다." />}
-    {step === 0 && notebook && <NotebookLink notebook={notebook} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 12-1-2~12-1-4 노트북을 다시 봅니다.' : undefined} />}
+    {step === 0 && notebook && <NotebookLink notebook={notebook} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 12-1-2~12-1-4 노트북을 다시 봅니다.' : index === 8 ? '통계청 자료로 혼자서 합니다. 막히면 12-2-1~12-2-3 노트북을 다시 봅니다.' : undefined} />}
     {stuck[index].length > 0 && <HelpList title="막혔을 때" items={stuck[index]} />}
     {deeper[index].length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeper[index]} />}
   </>

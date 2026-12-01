@@ -2,7 +2,7 @@
 
 공통 규칙은 [CLAUDE.md](../../CLAUDE.md)를 따른다. 이 문서에는 강의 12에만 해당하는 내용, 주소, 장면 구성을 적는다.
 
-> 상태: 설계 승인(2026-12-01). 12-1 NumPy 웹 구현과 실습 노트북(12-0, 12-1-1~12-1-5) 연결(2026-12-01). 12-2 pandas 웹 구현(2026-12-01, 로컬 확인). 12-2 실습 노트북과 12-3 Matplotlib+Seaborn은 아직 만들지 않았다. 파트별로 구현한다(12-1 NumPy → 12-2 pandas → 12-3 Matplotlib+Seaborn).
+> 상태: 설계 승인(2026-12-01). 12-1 NumPy 웹 구현과 실습 노트북(12-0, 12-1-1~12-1-5) 연결(2026-12-01). 12-2 pandas 웹 구현과 실습 노트북(12-2-1~12-2-4) 연결(2026-12-01). 12-3 Matplotlib+Seaborn은 아직 만들지 않았다. 파트별로 구현한다(12-1 NumPy → 12-2 pandas → 12-3 Matplotlib+Seaborn).
 
 ## 범위와 원본
 
@@ -135,7 +135,12 @@
 | 12-1-3 | 12-1-3_배열_연산과_숫자_파일.ipynb | `arrayMath` | `1xeeKCU3RRrzcIUrp4tC6aNxksseNNyJp` |
 | 12-1-4 | 12-1-4_자리와_조건으로_고르기.ipynb | `arraySelect` | `1KiduorxsJjKpVcg41sRso3apnjh0tcro` |
 | 12-1-5 | 12-1-5_NumPy_실습_영화_관객_수.ipynb | `numpyMovies` | `1XchYCaclbs0hjBJ6O9aWoWOeyVYW8IQ0` |
+| 12-2-1 | 12-2-1_pandas_Series.ipynb | `series` | `1JjKushjCA13ux6yTYIXrUAqB-MDJY-U2` |
+| 12-2-2 | 12-2-2_pandas_DataFrame.ipynb | `dataframe` | `1FrbT7_5J587TC8SbmwG7UFrR7HDr6Sna` |
+| 12-2-3 | 12-2-3_pandas_CSV_읽고_계산하기.ipynb | `csv` | `1P_3Zj8GJEIL0406DEZ-_RRV49LxESo5n` |
+| 12-2-4 | 12-2-4_pandas_실습_결혼_건수_증감률.ipynb | `marriage` | `1BOidQDv08A-fQ0IOQt2lKySPBjoJFN_j` |
 
+- 12-2 노트북(2026-12-01): 예전 12-6~12-9의 과제를 웹 장면 순서로 나눴다(12-6 → 12-2-1 … 12-9 → 12-2-4). 오류 없이 이상한 결과가 나오는 틀린 예(`~food_data >= 400`, `df[df > 3400000]`, 합계 열이 섞인 `mean(axis=1)`)는 `[틀린 예]` 표시를 단 셀로 실습용에도 둔다. 12-2-3의 `score.csv`는 링크 공유가 막혀 있어(공유 요청이 거절됨) 준비 셀이 `data/`에 없을 때 같은 내용으로 만든다. 결혼 건수 `2020~2022.csv`는 링크 공유했다(`1sE1gxvreHcjv5hCzVC_BNysyoQglU1q_`, `1tyRPNW-RqX7LXMRzIjFBaA2BDZyHCPdB`, `1Z__lFWKX9yQUF0YxBybX43oPmwz-0bMI`). 강사용은 고정 버전(pandas 2.2.3, numpy 2.3.5)을 설치한 커널로 실행해 확인했다(`KERNEL=pd22 python verify.py`).
 - 웹과 맞춘 값(강사용 실행 확인): 12-1-1 등급별 합계 `{'15세이상관람가': 9690158, '12세이상관람가': 7322787}`, 100만 명 이상 2편, `■` 9개·7개, `pandas matplotlib.pyplot` / 12-1-2 arr1·arr2·arr3 네 가지, `reshape(5, 3)` ValueError, `[1 2 3]` 버림 / 12-1-3 `[1, 2, 3, 1, 2, 3]`·`[2 4 6]`, `(2, 10)` float64, BMI 10명, BMI 25 이상 4명 / 12-1-4 `cube[1, 0, 2]` 9, 연습 네 개, `['하은' '도윤' '지아']`, sqrt `nan`+RuntimeWarning, 100kg 상한 평균 77.66 / 12-1-5 아래 값 확인과 같음, 저장 `(9, 2)`.
 - 값 확인(2026-12-01): 위 Drive 자료로 12-1-5와 12-3-3의 원본 예상 값을 다시 계산해 모두 일치했다(전체 평균 91113.993, 20개월, 2026-08 평균 193277.75, 평균보다 많은 9개월, 2026년 평균 106,698, 100만 명 이상 48개, `BASE_MONTH` 변환 오류 문구, 2026-08 등급별 26·33·37·3·1편, 한국 49편, 장르 비율 39.9·31.9·15.6·9.8%, 상위 5편, 한국·10만 명 이상 4편, 미국 20편·평균 827,994명·한국 평균 43,807명, 등급별 합계 7,546,781·10,484,115·1,280,710·15,453과 전체관람가 평균 49,258). 결혼 건수 값은 로컬 `2020~2022.csv`로 확인했다.
 
