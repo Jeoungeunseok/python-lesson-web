@@ -96,17 +96,21 @@ function SliceScene() {
   const to = Math.min(range.end ?? text.length, text.length)
   const result = text.slice(from, to)
   const odd = date === 2 && (pick === 1 || pick === 2)
+  const [why, setWhy] = useState(true)
+  /* Where to split the string in two for the third reason: the start of the slice, or its end when it starts at 0. */
+  const split = from > 0 ? from : to
   return <>
     <div className="choice-pair">
       <Choice label="날짜" value={date} onChange={setDate} options={dates.map((value, index) => ({ value: index, label: <code>"{value}"</code> }))} />
       <Choice label="자를 범위" value={pick} onChange={setPick} options={ranges.map((item, index) => ({ value: index, label: <code>{item.code}</code> }))} />
+      <div className="chapter-switches"><button type="button" className="quiet" aria-pressed={why} onClick={() => setWhy(value => !value)}>왜 끝 번호 앞까지일까?</button></div>
     </div>
     <Flow label="글자 사이 칼집 번호로 문자열을 자르는 그림">
-      <Card title={`today = "${text}"`} sub="글자 사이의 칼집 번호" icon="calendar" className="train-card">
+      <Card title={`today = "${text}"`} sub="위: 글자 사이 칼집 번호 · 아래: 글자의 인덱스" icon="calendar" className="train-card">
         <div className="cuts" aria-hidden="true">
           {[...text].map((char, index) => <span key={index} className="cut-pair">
             <span className="cut" data-on={index === from || index === to}><small>{index}</small></span>
-            <span className="cut-char" data-on={index >= from && index < to}>{char}</span>
+            <span className="cut-char" data-on={index >= from && index < to}>{char}<small className="cut-index">[{index}]</small></span>
           </span>)}
           <span className="cut" data-on={text.length === to || text.length === from}><small>{text.length}</small></span>
         </div>
@@ -114,9 +118,14 @@ function SliceScene() {
       <Arrow on tone="result" label="자르기" />
       <div className="flow-col wide">
         <Cell key={date + '-' + pick} n={4} lines={[`today = "${text}"`, `print(today${range.code})`]} out={[result || ' ']} on />
-        <Note tone={odd ? 'warn' : result ? 'good' : 'warn'}>{result ? `${from}번부터 ${to}번 칼집 앞까지 → "${result}"` : '잘린 글자가 없음 → 빈 문자열 ""'}{odd ? ' · 자리가 바뀌어 원하는 값이 아님' : ''}</Note>
+        <Note tone={odd ? 'warn' : result ? 'good' : 'warn'}>{result ? `${from}번 칼집과 ${to}번 칼집 사이 → "${result}"` : '두 칼집 사이에 글자가 없음 → 빈 문자열 ""'}{odd ? ' · 자리가 바뀌어 원하는 값이 아님' : ''}</Note>
       </div>
     </Flow>
+    {why && <ol className="why-cut" aria-label="슬라이싱이 끝 번호 앞까지 자르는 이유">
+      <li><b>번호는 글자 사이를 가리킴</b><span>{from}번과 {to}번 칼집 사이에는 <code>[{from}]</code>{to - from > 1 ? <>~<code>[{to - 1}]</code></> : ''} 글자만 있음. <code>[{to}]</code> 글자는 {to}번 칼집 오른쪽이라 빠짐</span></li>
+      <li><b>글자 수 = 끝 − 시작</b><span><code>{to} - {from} = {to - from}</code>글자 · 세지 않아도 길이가 바로 나옴</span></li>
+      <li><b>이어 자르면 딱 맞음</b><span><code>today[:{split}]</code> + <code>today[{split}:]</code> = <code>"{text.slice(0, split)}"</code> + <code>"{text.slice(split)}"</code> → 원래 날짜, 겹치거나 빠지는 글자 없음</span></li>
+    </ol>}
   </>
 }
 

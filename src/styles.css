@@ -1100,3 +1100,14 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @container scene (max-width: 600px) { .meaning .define { grid-template-columns: 1fr; } }
 .analogy-map li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .analogy-map { min-width: 0; }
+/* 2-3 slicing: index under each character, and why the end number is left out. */
+.cut-char { position: relative; }
+.cut-index { position: absolute; bottom: -17px; left: 50%; transform: translateX(-50%); color: #8a9ab3; font: 700 .62rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.cut-char[data-on="true"] .cut-index { color: #9a5b0c; }
+.cuts { padding-bottom: 18px; }
+.why-cut { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: why; }
+.why-cut li { display: grid; align-content: start; gap: 3px; padding: 8px 10px 8px 34px; position: relative; border: 1.5px solid #c3d2e8; border-radius: 10px; background: #fff; color: #33465f; font-size: .82rem; line-height: 1.5; counter-increment: why; }
+.why-cut li::before { content: counter(why); position: absolute; top: 8px; left: 9px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: #4156cc; color: #fff; font-size: .72rem; font-weight: 800; }
+.why-cut b { color: #152441; font-size: .88rem; }
+.why-cut code { color: #152441; font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+@container scene (max-width: 600px) { .why-cut { grid-template-columns: 1fr; } }
