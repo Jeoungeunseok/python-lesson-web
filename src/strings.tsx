@@ -1,24 +1,44 @@
 import { useState } from 'react'
 import { Arrow, Card, Cell, Flow, Note, useBeat } from './flow'
 import { Choice, Str, VarBox } from './parts'
+import { ValueButtons } from './illustrations'
 
 /* 2-3 · strings. A string is drawn as a train of characters: indexes are the car numbers
    above (and the negative ones below), slicing cuts between cars at numbered marks. */
 
-/* step 0: quotes. */
+/* step 0: quotes. One example at a time, with what to remember beside it. */
+const quoteExamples = [
+  {
+    label: '따옴표 세 종류',
+    lines: ['shop_name = "누리 카페"', "item_name = '아메리카노'", 'notice = """주문 내역을 확인하세요.', '환불은 아래에 표시됩니다."""', 'print(shop_name)', 'print(item_name)', 'print(notice)'],
+    out: ['누리 카페', '아메리카노', '주문 내역을 확인하세요.', '환불은 아래에 표시됩니다.'],
+    points: [['"누리 카페"', '큰따옴표'], ["'아메리카노'", '작은따옴표 · 같은 문자열'], ['"""…"""', '세 개짜리 · 여러 줄']],
+    note: '따옴표는 시작과 끝 표시 · 출력에는 나오지 않음',
+  },
+  {
+    label: '따옴표 안의 따옴표 · 줄 바꿈',
+    lines: ['print("메뉴는 \'아메리카노\'입니다.")', 'print("누리 카페\\n주문 내역")'],
+    out: ["메뉴는 '아메리카노'입니다.", '누리 카페', '주문 내역'],
+    points: [["\"…'아메리카노'…\"", '안쪽은 바깥과 다른 따옴표'], ['\\n', '줄을 바꾸라는 표시']],
+    note: '\\n 자리에서 다음 줄로 넘어감',
+  },
+] as const
+
 function MakeScene() {
-  const [beat, ref] = useBeat(2, 1800)
-  return <Flow beatRef={ref} label="따옴표로 문자열을 만들고 출력하는 예">
-    <div className="flow-col wide">
-      <Cell n={1} lines={['shop_name = "누리 카페"', "item_name = '아메리카노'", 'notice = """주문 내역을 확인하세요.', '환불은 아래에 표시됩니다."""', 'print(shop_name)', 'print(item_name)', 'print(notice)']}
-        out={['누리 카페', '아메리카노', '주문 내역을 확인하세요.', '환불은 아래에 표시됩니다.']} mark={beat === 0 ? [0, 1, 2, 3] : []} on={beat === 0} />
-      <Note tone="info">큰따옴표·작은따옴표·세 개짜리 따옴표 · 따옴표는 출력에 나오지 않음</Note>
-    </div>
-    <div className="flow-col wide">
-      <Cell n={2} lines={['print("오늘의 메뉴는 \'아메리카노\'입니다.")', 'print("누리 카페\\n주문 내역")']} out={["오늘의 메뉴는 '아메리카노'입니다.", '누리 카페', '주문 내역']} mark={beat === 1 ? [0, 1] : []} on={beat === 1} />
-      <Note tone="info">안쪽 따옴표는 바깥과 다른 종류로 · <code className="inline-code keep">\n</code>은 줄 바꿈</Note>
-    </div>
-  </Flow>
+  const [pick, setPick] = useState(0)
+  const item = quoteExamples[pick]
+  return <>
+    <Choice label="예제 고르기" value={pick} onChange={setPick} options={quoteExamples.map((item, index) => ({ value: index, label: item.label }))} />
+    <Flow label="따옴표로 문자열을 만들고 출력하는 예">
+      <div className="flow-col wide grow">
+        <Cell key={pick} n={pick + 1} lines={item.lines} out={item.out} on />
+      </div>
+      <Card title="기억할 것" icon="text" className="help-card">
+        <dl className="anatomy">{item.points.map(([code, what]) => <div key={code}><dt><code>{code}</code></dt><dd>{what}</dd></div>)}</dl>
+        <Note tone="info">{item.note}</Note>
+      </Card>
+    </Flow>
+  </>
 }
 
 /* step 1: indexing the train 아메리카노. */
@@ -132,8 +152,8 @@ function FormatScene() {
 
 /* step 4: methods tidy a string one call at a time. */
 const chains = {
-  amount: { start: ' 10,000원 ', name: 'raw_amount', steps: [{ call: '.strip()', value: '10,000원', what: '앞뒤 공백 지우기' }, { call: '.replace(",", "")', value: '10000원', what: '쉼표 지우기' }, { call: '.replace("원", "")', value: '10000', what: '단위 지우기' }], result: 'amount_text', finish: ["print(type(amount_text))", "<class 'str'>"] },
-  email: { start: '   EunSeok@Gmail.COM ', name: 'raw', steps: [{ call: '.strip()', value: 'EunSeok@Gmail.COM', what: '앞뒤 공백 지우기' }, { call: '.lower()', value: 'eunseok@gmail.com', what: '영문 소문자로' }], result: 'clean_email', finish: ['print(f"가입 이메일: {clean_email}")', '가입 이메일: eunseok@gmail.com'] },
+  amount: { start: ' 10,000원 ', name: 'raw_amount', steps: [{ call: '.strip()', value: '10,000원', what: '앞뒤 공백 지우기' }, { call: '.replace(",", "")', value: '10000원', what: '쉼표 지우기' }, { call: '.replace("원", "")', value: '10000', what: '단위 지우기' }], result: 'amount_text', press: [0, 1, 1], finish: ["print(type(amount_text))", "<class 'str'>"] },
+  email: { start: '   EunSeok@Gmail.COM ', name: 'raw', steps: [{ call: '.strip()', value: 'EunSeok@Gmail.COM', what: '앞뒤 공백 지우기' }, { call: '.lower()', value: 'eunseok@gmail.com', what: '영문 소문자로' }], result: 'clean_email', press: [0, 3], finish: ['print(f"가입 이메일: {clean_email}")', '가입 이메일: eunseok@gmail.com'] },
 } as const
 
 function MethodScene() {
@@ -158,6 +178,7 @@ function MethodChain({ which }: { which: keyof typeof chains }) {
         </div>)}
       </div>
       <div className="flow-row-center">
+        <ValueButtons buttons={['strip()', 'replace()', 'split()', 'lower()']} pressed={beat === 0 ? -1 : chain.press[beat - 1]} screen={(beat === 0 ? chain.start : chain.steps[beat - 1].value).replaceAll(' ', '␣')} />
         <Cell n={6} lines={[`${chain.result} = ${chain.name}${chain.steps.map(step => step.call).join('')}`, chain.finish[0]]} out={beat === chain.steps.length ? [chain.finish[1]] : [' ']} on={beat === chain.steps.length} />
         <Note tone={which === 'amount' ? 'warn' : 'info'}>{which === 'amount' ? '모양은 숫자처럼 바뀌었지만 자료형은 그대로 str' : '점으로 이으면 왼쪽 결과에 다음 기능을 적용'}</Note>
       </div>

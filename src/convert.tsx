@@ -4,6 +4,7 @@ import { Arrow, Card, Cell, CodeWindow, Flow, Note, ReceiptPaper, useBeat } from
 import { MetricRow } from './iso'
 import { Choice, ErrorOut, InputPrompt, TraceTable, VarBox } from './parts'
 import { ReceiptPromptScene } from './askAi'
+import { CupToBottle } from './illustrations'
 
 /* 2-4 · type conversion and 2-5 · the receipt that asks for the quantity.
    input() is imitated: the student types into a box shaped like VS Code's input box,
@@ -49,9 +50,7 @@ function IntScene() {
     </div>
     <div className="flow-stack" ref={ref} role="group" aria-label="문자열을 int()로 정수로 바꾼 뒤 계산하는 흐름">
       <div className="flow-row-center">
-        <VarBox name="amount_text" value={`"${text}"`} kind="str · 원래 컵은 그대로" on={beat === 0} />
-        <Arrow on={beat === 1} label="int()" />
-        <VarBox name="amount" value={text} kind="int · 새 병" on={beat === 1} />
+        <CupToBottle text={text} step={beat} />
         <Arrow on={beat === 2} tone="result" label="계산" />
         <Note tone="good">{`${won(amount)} - ${won(refund)} = ${won(amount - refund)}`}</Note>
       </div>

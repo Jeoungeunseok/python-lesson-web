@@ -5,6 +5,7 @@ import { HelpList, type HelpItem } from './help'
 import { secondLecture } from './course'
 import { Arrow, Card, Cell, CodeWindow, FitScene, Flow, Note, ReceiptPaper, useBeat } from './flow'
 import { Choice, FourParts, VarBox, partNames } from './parts'
+import { Fridge, MovingBox, OrderTicket, TypePicture } from './illustrations'
 import { StringScene } from './strings'
 import { ConvertScene, ReceiptToolScene } from './convert'
 
@@ -14,33 +15,34 @@ import { ConvertScene, ReceiptToolScene } from './convert'
 const variable = [
   { label: '두 곳 고치기', title: '2잔을 3잔으로 바꾸면 몇 군데를 고칠까요?', aim: '숫자를 따로 적을 때의 문제 찾기', paragraphs: ['Chapter 1 영수증은 수량 2를 출력 문구 `"아메리카노 2잔"`과 계산식 `4500 * 2 + 5000`에 따로 적었습니다. 3잔으로 바꾸려면 **두 곳**을 고쳐야 합니다.', '한 곳만 고치면 “3잔”이라고 적혀 있는데 합계는 2잔 값인 영수증이 나옵니다. **에러도 나지 않습니다.**', '오른쪽 코드는 수량에 `americano_qty`라는 이름을 붙이고, 문구와 계산에서 같은 이름을 씁니다. 첫 줄만 바꾸면 둘 다 바뀝니다.'], takeaway: '값을 기억해 두고 이름으로 다시 쓰는 것이 **변수**입니다.' },
   { label: '네 칸 미리 보기', title: '영수증 코드를 네 칸으로 나눠 봐요', aim: '이번 강의에서 배울 네 칸 알기', paragraphs: ['이번 강의에서 만들 영수증 코드입니다. 지금은 줄마다 뜻을 몰라도 괜찮습니다. `print()`와 `*` 계산은 Chapter 1에서 쓴 그대로이고, 새로 배우는 것은 네 칸입니다.', '① 이름표 상자에 값 담기(2-1) ② 숫자와 글자 같은 값의 종류(2-2) ③ 글자를 자르고 끼우기(2-3) ④ 다른 종류로 바꾸기(2-4)입니다.', '코드에서는 ④가 ③보다 위에 있지만 배우는 순서는 ①→②→③→④입니다. ④를 이해하려면 ③에서 글자를 다루는 법을 먼저 알아야 하기 때문입니다.'], takeaway: '입력에 3을 넣으면 문구와 금액이 함께 `3잔 = 13500원`으로 바뀝니다. 수량을 `qty` 한 곳에만 담았기 때문입니다.' },
-  { label: '이름표 상자', title: '변수는 이름표 붙은 상자예요', aim: '변수에 값을 담고 꺼내기', paragraphs: ['**변수**는 값을 담아 두고 이름으로 다시 쓰는 것입니다. `shop_name = "누리 카페"`에서 `shop_name`은 변수 이름, `=`는 담으라는 기호, `"누리 카페"`는 담을 값입니다. 담아 둔 값은 이름을 부르면 꺼내집니다.', '이사할 때 상자에 “주방용품” 이름표를 붙여 두면 열어 보지 않고도 찾을 수 있습니다. 변수는 이름표 붙은 상자입니다.', '`print(shop_name)`은 이름표를 불러 내용물을 꺼내고, `print("shop_name")`은 따옴표 안의 글자를 그대로 출력합니다. Chapter 1의 `print(3 + 7)`과 `print("3 + 7")` 차이와 같은 원리입니다.'], takeaway: '따옴표가 없으면 이름표, 있으면 글자입니다.' },
+  { label: '변수란?', title: '변수는 무엇일까요?', aim: '변수의 뜻과 비유 알기', paragraphs: ['**변수**(變數, variable)는 사전에서 “변할 수 있는 수”라는 뜻입니다. 프로그래밍에서는 **값을 저장해 두는 공간에 붙인 이름**을 말합니다. 이름을 부르면 저장한 값을 꺼내 쓰고, 같은 이름에 새 값을 다시 담을 수도 있습니다.', '이사할 때 상자에 “주방용품” 이름표를 붙여 두면 열어 보지 않고도 무엇이 들었는지 알고 꺼낼 수 있습니다. 변수는 이름표 붙은 상자입니다. 이름표가 변수 이름, 내용물이 값입니다.'], takeaway: '변수 = 이름표(변수 이름) + 내용물(값)' },
+  { label: '담고 꺼내기', title: '상자에 담고 이름으로 꺼내요', aim: '변수에 값을 담고 꺼내기', paragraphs: ['`shop_name = "누리 카페"`에서 `shop_name`은 이름표(변수 이름), `=`는 담으라는 기호, `"누리 카페"`는 내용물(값)입니다. 담아 둔 값은 이름을 부르면 꺼내집니다.', '`print(shop_name)`은 이름표를 불러 내용물을 꺼내고, `print("shop_name")`은 따옴표 안의 글자를 그대로 출력합니다. Chapter 1의 `print(3 + 7)`과 `print("3 + 7")` 차이와 같은 원리입니다.'], takeaway: '따옴표가 없으면 이름표, 있으면 글자입니다.' },
   { label: '= 는 담아라', title: '= 는 “같다”가 아니라 “담아라”예요', aim: '대입과 재할당 읽기', paragraphs: ['파이썬의 `=`는 **오른쪽을 먼저 계산하고, 그 결과를 왼쪽 변수에 담아라**는 뜻입니다. 이것을 **대입**이라고 합니다. 수학의 “양쪽이 같다”와 다릅니다.', '`count = count + 1`은 오른쪽부터 읽습니다. ① 지금 `count`에 든 값을 꺼내고 ② 1을 더한 뒤 ③ 그 결과를 다시 `count`에 담습니다.', '새 값을 담으면 이전 값은 사라지며, 이것을 **재할당**이라고 합니다. 상자에는 값이 하나만 들어간다고 생각하면 됩니다.'], takeaway: '웹사이트의 방문자 수와 좋아요 수가 올라가는 원리가 재할당입니다.' },
   { label: '이름 짓기', title: '이름표에는 아무 글자나 쓸 수 없어요', aim: '변수 이름 규칙과 약속 구분하기', paragraphs: ['**반드시 지켜야 하는 규칙**은 어기면 에러가 납니다. 영문자·숫자·밑줄(`_`)만 쓰고, 숫자로 시작하지 않으며, `class`·`if` 같은 **예약어**(파이썬이 이미 쓰는 단어)는 쓸 수 없습니다. 대문자와 소문자는 다른 이름입니다(`age`와 `Age`).', '**지키면 좋은 약속**은 어겨도 실행되지만 읽기 어렵습니다. 소문자와 밑줄로 잇는 `snake_case`, 무엇이 들었는지 보이는 이름을 씁니다. 한글 이름도 동작하지만 현업에서는 쓰지 않습니다.', '가운데 후보를 하나씩 눌러 결과를 예상해 보세요.'], takeaway: '`a = 5000`보다 `price = 5000`처럼 이름만 보고 뜻이 보이게 짓습니다.' },
   { label: 'NameError 두 가지', title: '“그런 이름은 모른다”고 하면 두 가지를 확인해요', aim: 'NameError의 두 원인 찾기', paragraphs: ['`NameError`는 파이썬이 아직 만들어지지 않은 이름을 만났다는 에러입니다. 원인은 대부분 두 가지입니다. 이름표 **철자가 틀렸거나**, 그 이름을 만드는 **위 셀을 실행하지 않았거나**입니다.', '노트북 뒤의 통역사(커널)는 **실행한 셀만** 기억합니다. 화면에 지난 결과가 남아 있어도, 노트북을 다시 열거나 `Restart`를 누르면 기억은 비어 있습니다.', '에러는 Chapter 1에서 배운 순서대로 맨 아래 줄 → `line` 숫자 → `---->` 화살표로 읽습니다.'], takeaway: '철자부터 비교하고, 위 셀을 실행했는지 확인합니다. 기억이 비었다면 위에서부터 실행하거나 `Run All`을 누릅니다.' },
 ] satisfies ChapterScene[]
 
 const types = [
-  { label: '값의 종류', title: '값에도 종류가 있어요', aim: '자료형이 계산을 바꾸는 것 보기', paragraphs: ['**자료형**은 값의 종류입니다. 파이썬은 모든 값에 종류를 붙여 관리하고, 종류에 따라 같은 `+`도 다르게 처리합니다. `type(값)`은 그 값의 자료형을 알려 줍니다.', '냉장고에 냉동실, 냉장실, 야채칸이 따로 있는 것과 같습니다. 숫자는 더하고 빼고, 글자는 이어 붙이고 자릅니다.', '가운데 네 줄의 결과를 먼저 예상한 뒤 공개해 보세요.'], takeaway: '금액처럼 보여도 따옴표 안에 있으면 글자입니다. `"4500" + "5000"`은 `45005000`입니다.' },
+  { label: '값의 종류', title: '값에도 종류가 있어요', aim: '자료형이 계산을 바꾸는 것 보기', paragraphs: ['**자료형**(資料型, data type)은 말 그대로 “자료의 형태”, 곧 값의 종류입니다. 파이썬은 모든 값에 종류를 붙여 관리하고, 종류에 따라 같은 `+`도 다르게 처리합니다. `type(값)`은 그 값의 자료형을 알려 줍니다.', '냉장고에 냉동실, 냉장실, 야채칸이 따로 있는 것과 같습니다. 숫자는 더하고 빼고, 글자는 이어 붙이고 자릅니다.', '가운데 네 줄의 결과를 먼저 예상한 뒤 공개해 보세요.'], takeaway: '금액처럼 보여도 따옴표 안에 있으면 글자입니다. `"4500" + "5000"`은 `45005000`입니다.' },
   { label: '네 가지 자료형', title: '기본 자료형 네 가지를 알아봐요', aim: 'int·float·str·bool 구분하기', paragraphs: ['`int`(정수)는 `-10`, `0`, `3`처럼 소수 부분이 없는 수입니다. `float`(실수)는 `3.0`, `3.5`처럼 소수점을 쓰는 수입니다. `str`(문자열)은 따옴표로 감싼 글자이고, `bool`(불리언)은 참·거짓을 나타내는 `True`, `False` 두 값입니다.', '`int`는 개수 세기, `float`는 저울 눈금, `str`은 글자가 줄지어 선 것, `bool`은 켜짐·꺼짐 스위치로 떠올리면 됩니다.', '`True`와 `False`는 따옴표 없이, 첫 글자를 대문자로 씁니다. `true`라고 쓰면 파이썬은 모르는 이름표로 보고 `NameError`를 냅니다.'], takeaway: '이번 강의는 이 네 종류부터 배웁니다.' },
-  { label: 'type()으로 확인', title: '함수를 불러 값의 종류를 물어봐요', aim: 'type()과 print()로 자료형 출력하기', paragraphs: ['**함수**는 미리 준비된 기능이고, **호출**은 그 기능을 실행하는 것입니다. 괄호 안에 함수에 맡길 값을 넣습니다. `print(값)`은 “이 값을 보여 줘”, `type(값)`은 “이 값의 종류를 알려 줘”입니다.', '식당에서 재료를 정해 주문하는 것과 같습니다. 무엇을 할지는 함수 이름이, 무엇으로 할지는 괄호 안의 값이 정합니다.', '`print(type(4500))`은 **안쪽부터** 읽습니다. `type(4500)`이 자료형을 확인하고, `print(...)`가 그 결과를 보여 줍니다. `<class \'int\'>`에서는 `int`만 읽으면 됩니다.'], takeaway: '셀은 마지막 줄 값만 보여 줍니다. 네 결과를 모두 보려면 줄마다 `print()`로 감쌉니다.' },
+  { label: 'type()으로 확인', title: '함수를 불러 값의 종류를 물어봐요', aim: 'type()과 print()로 자료형 출력하기', paragraphs: ['**함수**(函數, function)는 수학에서 “입력이 정해지면 결과가 정해지는 관계”를 뜻합니다. 프로그래밍에서는 미리 준비된 기능을 말하고, **호출**은 그 기능을 실행하는 것입니다. 괄호 안에 함수에 맡길 값을 넣습니다. `print(값)`은 “이 값을 보여 줘”, `type(값)`은 “이 값의 종류를 알려 줘”입니다.', '식당에서 메뉴와 재료를 정해 주문하는 것과 같습니다. 메뉴는 함수 이름, 재료는 괄호 안의 값, 나온 요리는 함수가 돌려준 값입니다.', '`print(type(4500))`은 **안쪽부터** 읽습니다. `type(4500)`이 자료형을 확인하고, `print(...)`가 그 결과를 보여 줍니다. `<class \'int\'>`에서는 `int`만 읽으면 됩니다.'], takeaway: '셀은 마지막 줄 값만 보여 줍니다. 네 결과를 모두 보려면 줄마다 `print()`로 감쌉니다.' },
   { label: '모양이 비슷해도', title: '모양이 비슷해도 자료형은 다를 수 있어요', aim: '3과 3.0, True와 "True" 구분하기', paragraphs: ['`3`과 `3.0`은 같은 크기를 나타내지만 자료형은 각각 `int`, `float`입니다. `True`는 참을 나타내는 값이고, `"True"`는 글자 네 개로 된 문자열입니다.', '값 다섯 개의 자료형을 고른 뒤 `type()` 결과와 비교해 보세요.'], takeaway: '화면에 보이는 모양만으로 판단하지 말고 `type()`으로 확인합니다.' },
   { label: '같은 +, 다른 결과', title: '같은 + 인데 결과가 달라요', aim: '자료형에 따른 + 동작 비교하기', paragraphs: ['계산 기호는 계산기와 거의 같고, 곱하기는 `*`, 나누기는 `/`로 씁니다. 같은 기호라도 양쪽 값의 자료형에 따라 하는 일이 달라집니다.', '숫자끼리 `+`는 더하기, 글자끼리 `+`는 이어 붙이기, 글자 `*` 숫자는 반복하기입니다.', '글자와 숫자를 더하면 더할지 이어 붙일지 뜻이 둘로 갈립니다. 파이썬은 마음대로 정하지 않고 `TypeError`로 멈춥니다. 해결법은 2-4에서 배웁니다.'], takeaway: '`TypeError`는 자료형(Type)이 맞지 않는다는 에러입니다.' },
   { label: '나누기와 비교', title: '알아 두면 좋은 두 가지', aim: '나누기와 비교의 결과 자료형 알기', paragraphs: ['나누기(`/`)의 결과는 딱 나누어떨어져도 항상 `float`입니다. `int`와 `float`를 섞어 계산해도 결과는 `float`입니다(`5000 * 0.1` → `500.0`).', '비교하면 `bool`이 나옵니다. `==`는 “같은가?” 하고 **묻는** 기호이고, `=`는 담는 기호입니다. 비교는 다음 강의에서 자세히 다룹니다.'], takeaway: '모든 값에는 종류가 있고, 종류에 따라 같은 기호도 다르게 동작합니다. 모를 땐 `type()`으로 확인합니다.' },
 ] satisfies ChapterScene[]
 
 const strings = [
-  { label: '문자열 만들기', title: '따옴표로 글자를 감싸요', aim: '따옴표로 문자열 만들기', paragraphs: ['**문자열**은 따옴표로 감싼 글자입니다. 작은따옴표와 큰따옴표 모두 쓸 수 있고, 따옴표는 내용의 시작과 끝을 표시할 뿐 출력에는 나타나지 않습니다. 세 개짜리 따옴표는 여러 줄을 담습니다.', '글자 안에 따옴표를 넣을 때는 바깥을 다른 종류로 감쌉니다. `\\n`은 줄을 바꾸라는 표시입니다.'], takeaway: '이번 챕터의 도착점은 문자열입니다. 숫자로 바꾸는 방법은 2-4에서 이어 갑니다.' },
-  { label: '인덱싱', title: '번호로 한 글자를 꺼내요', aim: '인덱스로 글자 꺼내기', paragraphs: ['**인덱스**는 문자열 안 글자의 칸 번호입니다. 번호는 **0부터** 셉니다. `item_name[0]`은 첫 글자이고, `item_name[-1]`처럼 음수를 쓰면 뒤에서부터 셉니다. `len()`은 글자 수(길이)를 알려 줍니다.', '문자열은 칸마다 글자가 한 개씩 탄 기차와 같습니다. 칸 번호를 부르면 그 칸의 글자가 내립니다.', '“아메리카노”는 다섯 글자라 마지막 번호가 4입니다. 없는 칸 `[5]`를 부르면 `IndexError`가 납니다.'], takeaway: '첫 칸은 0번, 마지막 칸은 길이보다 1 작은 번호입니다.' },
-  { label: '슬라이싱', title: '날짜에서 연도·월·일을 잘라요', aim: '슬라이싱으로 여러 글자 자르기', paragraphs: ['**슬라이싱**은 문자열에서 여러 글자를 한 번에 꺼내는 방법입니다. `[시작:끝]`은 시작 번호부터 **끝 번호 앞까지** 가져옵니다. 시작을 비우면 처음부터, 끝을 비우면 마지막까지입니다.', '글자 사이에 칼집 번호를 매기고 두 칼집 사이를 잘라 낸다고 생각하면 `today[5:7]`이 왜 두 글자인지 보입니다.', '날짜를 `"2026-9-5"`로 바꾸면 같은 위치를 잘라도 원하는 월·일이 나오지 않습니다. 자를 위치는 자료의 모양에 따라 정해집니다.'], takeaway: '`today[5:7]`은 5번 칼집부터 7번 칼집까지, 글자 두 개입니다.' },
-  { label: 'f-string', title: '빈칸 양식에 값을 넣어 문장을 만들어요', aim: 'f-string으로 문장 만들기', paragraphs: ['**f-string**은 따옴표 앞에 `f`를 붙이고 `{ }` 안에 변수나 계산식을 넣어 문장을 만드는 방법입니다. 파이썬이 `{ }` 자리를 값으로 채웁니다. 원래 숫자였던 변수는 그대로 숫자입니다.', '“___ ___잔 = ___원”처럼 빈칸이 있는 양식에 값을 채워 넣는 것과 같습니다.', '`qty`만 3으로 바꾸면 문구와 금액이 함께 바뀝니다. `f`를 빼면 에러 없이 중괄호가 그대로 출력되므로, 원하는 결과인지 확인해야 합니다.'], takeaway: 'Chapter 1의 `print("합계:", 계산식, "원")` 대신 문장 하나를 양식으로 씁니다.' },
-  { label: '메서드', title: '값에 달린 기능으로 글자를 다듬어요', aim: '문자열 메서드로 표기 다듬기', paragraphs: ['**메서드**는 값 뒤에 `.`을 찍어 부르는 그 값의 기능입니다. `strip()`은 앞뒤 공백을 지우고, `replace(A, B)`는 글자 A를 B로 바꾸고, `split(기준)`은 기준 글자로 나누고, `lower()`·`upper()`는 영문을 소문자·대문자로 바꿉니다.', '값에 달린 기능 버튼을 누르는 모양입니다. 점으로 이으면 왼쪽 결과에 다음 버튼을 누릅니다.', '`" 10,000원 "`을 다듬은 결과는 `"10000"`입니다. 글자를 지웠을 뿐이라 자료형은 여전히 문자열입니다.'], takeaway: '다듬기는 모양을 바꾸고, 종류는 바꾸지 않습니다.' },
+  { label: '문자열 만들기', title: '따옴표로 글자를 감싸요', aim: '따옴표로 문자열 만들기', paragraphs: ['**문자열**(文字列, string)은 “문자를 줄지어 늘어놓은 것”이라는 뜻입니다. 파이썬에서는 따옴표로 감싼 글자를 말합니다. 작은따옴표와 큰따옴표 모두 쓸 수 있고, 따옴표는 내용의 시작과 끝을 표시할 뿐 출력에는 나타나지 않습니다. 세 개짜리 따옴표는 여러 줄을 담습니다.', '글자 안에 따옴표를 넣을 때는 바깥을 다른 종류로 감쌉니다. `\\n`은 줄을 바꾸라는 표시입니다.'], takeaway: '이번 챕터의 도착점은 문자열입니다. 숫자로 바꾸는 방법은 2-4에서 이어 갑니다.' },
+  { label: '인덱싱', title: '번호로 한 글자를 꺼내요', aim: '인덱스로 글자 꺼내기', paragraphs: ['**인덱스**(index)는 책 뒤의 색인처럼 “위치를 찾는 번호”라는 뜻입니다. 파이썬에서는 문자열 안 글자의 칸 번호이고, **0부터** 셉니다. `item_name[0]`은 첫 글자이고, `item_name[-1]`처럼 음수를 쓰면 뒤에서부터 셉니다. `len()`은 글자 수(길이)를 알려 줍니다.', '문자열은 칸마다 글자가 한 개씩 탄 기차와 같습니다. 칸 번호를 부르면 그 칸의 글자가 내립니다.', '“아메리카노”는 다섯 글자라 마지막 번호가 4입니다. 없는 칸 `[5]`를 부르면 `IndexError`가 납니다.'], takeaway: '첫 칸은 0번, 마지막 칸은 길이보다 1 작은 번호입니다.' },
+  { label: '슬라이싱', title: '날짜에서 연도·월·일을 잘라요', aim: '슬라이싱으로 여러 글자 자르기', paragraphs: ['**슬라이싱**(slicing)은 “얇게 썰기”라는 뜻입니다. 파이썬에서는 문자열에서 여러 글자를 한 번에 잘라 꺼내는 방법입니다. `[시작:끝]`은 시작 번호부터 **끝 번호 앞까지** 가져옵니다. 시작을 비우면 처음부터, 끝을 비우면 마지막까지입니다.', '글자 사이에 칼집 번호를 매기고 두 칼집 사이를 잘라 낸다고 생각하면 `today[5:7]`이 왜 두 글자인지 보입니다.', '날짜를 `"2026-9-5"`로 바꾸면 같은 위치를 잘라도 원하는 월·일이 나오지 않습니다. 자를 위치는 자료의 모양에 따라 정해집니다.'], takeaway: '`today[5:7]`은 5번 칼집부터 7번 칼집까지, 글자 두 개입니다.' },
+  { label: 'f-string', title: '빈칸 양식에 값을 넣어 문장을 만들어요', aim: 'f-string으로 문장 만들기', paragraphs: ['**f-string**은 formatted string(서식을 갖춘 문자열)의 줄임말입니다. 따옴표 앞에 `f`를 붙이고 `{ }` 안에 변수나 계산식을 넣어 문장을 만드는 방법입니다. 파이썬이 `{ }` 자리를 값으로 채웁니다. 원래 숫자였던 변수는 그대로 숫자입니다.', '“___ ___잔 = ___원”처럼 빈칸이 있는 양식에 값을 채워 넣는 것과 같습니다.', '`qty`만 3으로 바꾸면 문구와 금액이 함께 바뀝니다. `f`를 빼면 에러 없이 중괄호가 그대로 출력되므로, 원하는 결과인지 확인해야 합니다.'], takeaway: 'Chapter 1의 `print("합계:", 계산식, "원")` 대신 문장 하나를 양식으로 씁니다.' },
+  { label: '메서드', title: '값에 달린 기능으로 글자를 다듬어요', aim: '문자열 메서드로 표기 다듬기', paragraphs: ['**메서드**(method)는 “방법”이라는 뜻입니다. 파이썬에서는 값 뒤에 `.`을 찍어 부르는, 그 값이 가진 기능을 말합니다. `strip()`은 앞뒤 공백을 지우고, `replace(A, B)`는 글자 A를 B로 바꾸고, `split(기준)`은 기준 글자로 나누고, `lower()`·`upper()`는 영문을 소문자·대문자로 바꿉니다.', '값에 달린 기능 버튼을 누르는 것과 같습니다. 문자열에는 `strip`, `replace` 같은 버튼이 달려 있고, 점으로 이으면 왼쪽 결과에 다음 버튼을 누릅니다.', '`" 10,000원 "`을 다듬은 결과는 `"10000"`입니다. 글자를 지웠을 뿐이라 자료형은 여전히 문자열입니다.'], takeaway: '다듬기는 모양을 바꾸고, 종류는 바꾸지 않습니다.' },
   { label: '원본은 그대로', title: '다듬은 결과는 변수에 담아요', aim: '메서드 결과를 변수에 담기', paragraphs: ['문자열 메서드는 다듬은 **새 문자열을 돌려줄 뿐**, 원본 변수를 바꾸지 않습니다. 결과를 남기려면 변수에 담아야 합니다.', '원본과 처리 결과를 다른 이름으로 보관하면 무엇을 바꿨는지 비교할 수 있습니다. 원본이 필요 없으면 같은 변수에 새 문자열을 담아도 됩니다.', '문자열의 일부만 직접 고칠 수는 없습니다(`shop_name[0] = "우"`는 `TypeError`). 대신 `"우리" + shop_name[2:]`처럼 새 문자열을 만들어 다시 담습니다.'], takeaway: '필요한 글자를 꺼내고, 문장을 만들고, 표기를 다듬었습니다. 준비한 값은 아직 문자열 `"10000"`입니다.' },
 ] satisfies ChapterScene[]
 
 const convert = [
   { label: '글자에 500 더하기', title: '다듬은 글자에 500을 더할 수 있을까요?', aim: '문자열과 정수를 더할 때 에러 읽기', paragraphs: ['2-3에서 준비한 `amount_text`는 문자열 `"10000"`입니다. 노트북 맨 위 **준비 셀**에서 같은 값을 만듭니다.', '`amount_text + 500`은 `TypeError`가 납니다. 글자 표기는 정리했지만 자료형이 `str`이라 정수 500을 더할 수 없습니다.', '에러는 맨 아래 줄 → 줄 번호 → 위치 표시 순서로 읽고, 이번에는 `+` 양쪽 값의 자료형을 확인합니다.'], takeaway: '모양이 숫자여도 문자열이면 계산할 수 없습니다.' },
-  { label: 'int()로 바꾸기', title: '숫자로 바꾼 뒤 계산해요', aim: 'int()로 바꿔 계산하기', paragraphs: ['**형변환**은 값을 다른 자료형으로 바꾸는 것입니다. `int(값)`은 값을 정수로 바꾼 **새 값**을 돌려줍니다. `amount = int(amount_text)` 뒤에도 `amount_text`는 그대로 문자열이고, `amount`가 정수입니다.', '컵에 든 음료를 병으로 옮겨 담는 것과 같습니다. 내용은 같지만 담는 그릇이 바뀌고, 원래 컵도 남아 있습니다.', '2-3은 **어떤 글자를 남길지**, 2-4는 **어떤 종류의 값으로 쓸지**를 다룹니다. 준비 값과 환불 금액을 바꿔 결과를 예상해 보세요.'], takeaway: '준비 셀의 값을 바꾸면 준비 셀과 계산 셀을 다시 실행해야 결과가 바뀝니다.' },
+  { label: 'int()로 바꾸기', title: '숫자로 바꾼 뒤 계산해요', aim: 'int()로 바꿔 계산하기', paragraphs: ['**형변환**(型變換, type conversion)은 “형(자료형)을 바꾼다”는 뜻으로, 값을 다른 자료형으로 바꾸는 것입니다. `int(값)`은 값을 정수로 바꾼 **새 값**을 돌려줍니다. `amount = int(amount_text)` 뒤에도 `amount_text`는 그대로 문자열이고, `amount`가 정수입니다.', '컵에 든 음료를 병으로 옮겨 담는 것과 같습니다. 내용은 같지만 담는 그릇이 바뀌고, 원래 컵도 남아 있습니다.', '2-3은 **어떤 글자를 남길지**, 2-4는 **어떤 종류의 값으로 쓸지**를 다룹니다. 준비 값과 환불 금액을 바꿔 결과를 예상해 보세요.'], takeaway: '준비 셀의 값을 바꾸면 준비 셀과 계산 셀을 다시 실행해야 결과가 바뀝니다.' },
   { label: 'input()', title: '입력받은 수량도 글자예요', aim: 'input() 값을 정수로 바꾸기', paragraphs: ['`input()`은 실행 중에 키보드로 값을 받아 **항상 문자열**로 돌려줍니다. 숫자처럼 입력해도 `"2"`입니다. 그래서 금액에서 배운 `int()` 변환을 그대로 적용합니다.', 'VS Code에서는 창 맨 위 가운데에 입력 칸이 열립니다. 셀이 `[*]`인 채로 기다리면 입력 칸을 확인하세요. 가운데 입력 칸에 수량을 넣어 보세요.', '엑셀 셀이나 JSON 값은 이미 숫자로 읽힐 수도 있습니다. 출처만 보고 단정하지 말고 계산 전에 자료형을 확인합니다.'], takeaway: '입력값은 글자로 들어오고, `int()`로 바꿔 계산합니다.' },
   { label: 'float()와 str()', title: '목적에 맞게 바꿔요', aim: 'float()·str()과 f-string 비교하기', paragraphs: ['자료형 이름을 함수처럼 쓰면 그 종류로 바꿉니다. `int()`는 정수, `float()`는 소수점이 있는 수, `str()`은 문자열을 돌려줍니다.', '문장을 만들 때 `"가격: " + str(price) + "원"`처럼 숫자를 문자열로 바꿔 이어 붙일 수 있습니다. f-string은 이 일을 대신해 주고, 원래 변수 `price`는 계속 정수입니다.'], takeaway: '계산할 값은 숫자로 바꾸고, 문장에 넣을 값은 f-string으로 끼웁니다.' },
   { label: 'ValueError', title: '바꿀 수 없는 값도 있어요', aim: 'ValueError와 TypeError 구분하기', paragraphs: ['`ValueError`는 변환 함수에 준 값을 해석할 수 없다는 에러입니다. `int("두잔")`, `int("금액 미입력")`은 정수로 읽을 수 없고, 소수점이 있는 `"3.5"`는 `int()` 대신 `float()`로 바꿉니다.', '`TypeError`는 그 자료형으로 해당 동작을 할 수 없다는 뜻이고(`"10000" + 500`), `ValueError`는 종류는 맞지만 값을 해석할 수 없다는 뜻입니다.', 'Chapter 0의 질문으로 돌아가면, 금액 미입력을 0원으로 볼지 따로 확인할지는 **처리 규칙의 선택**입니다. 여기서는 변환이 실패하는 것을 확인하는 데까지 다룹니다.'], takeaway: '다듬은 문자열을 숫자로 바꾼 뒤 계산합니다. 같은 방법을 입력받은 수량에도 씁니다.' },
@@ -166,7 +168,35 @@ function PreviewScene() {
   </>
 }
 
-/* 2-1 · step 2: name = value, the value goes into the box, the name brings it back. */
+/* 2-1 · step 2: what the word means, then the moving box it is compared to. */
+const boxParts = [
+  { thing: '이름표', code: 'shop_name', means: '변수 이름' },
+  { thing: '내용물', code: '"누리 카페"', means: '값' },
+  { thing: '상자에 넣기', code: '=', means: '담아라' },
+  { thing: '이름표 보고 꺼내기', code: 'print(shop_name)', means: '이름 부르기' },
+] as const
+
+function MeaningScene() {
+  const [beat, ref] = useBeat(4, 1700)
+  return <div className="flow-stack meaning" ref={ref} role="group" aria-label="변수의 사전적 정의와 이름표 붙은 상자 비유">
+    <Card title="변수 (變數, variable)" sub="낱말의 뜻 → 프로그래밍에서의 뜻" icon="book" className="define-card">
+      <dl className="define">
+        <div><dt>사전</dt><dd>변할 수 있는 수</dd></div>
+        <div><dt>프로그래밍</dt><dd>값을 저장해 두는 공간에 붙인 <b>이름</b></dd></div>
+        <div><dt>그래서</dt><dd>이름으로 값을 꺼내 쓰고, 새 값을 다시 담을 수 있음</dd></div>
+      </dl>
+    </Card>
+    <div className="analogy">
+      <p className="analogy-title">비유 · 이름표 붙은 이사 상자</p>
+      <MovingBox on={beat} />
+      <ol className="analogy-map">{boxParts.map(({ thing, code, means }, index) => <li key={thing} data-on={beat === index}>
+        <span className="analogy-no">{index + 1}</span><b>{thing}</b><span>→ {means}</span><code>{code}</code>
+      </li>)}</ol>
+    </div>
+  </div>
+}
+
+/* 2-1 · step 3: name = value, the value goes into the box, the name brings it back. */
 function BoxScene() {
   const [beat, ref] = useBeat(3, 1500)
   const [quoted, setQuoted] = useState(false)
@@ -182,7 +212,7 @@ function BoxScene() {
         </dl>
       </Card>
       <Arrow on={beat === 1} label="담기" />
-      <VarBox name="shop_name" value={beat >= 1 ? '"누리 카페"' : ' '} kind="이름표 붙은 상자" on={beat === 1} />
+      <VarBox name="shop_name" value={beat >= 1 ? '"누리 카페"' : '(비어 있음)'} kind={beat >= 1 ? '내용물이 담김' : '아직 담기 전'} on={beat === 1} ghost={beat === 0} />
       <Arrow on={beat === 2} tone="result" label="꺼내기" />
       <div className="flow-col wide">
         <Cell n={beat === 2 ? 1 : undefined} lines={['shop_name = "누리 카페"', call, call]} mark={[1, 2]} out={beat === 2 ? quoted ? ['shop_name', 'shop_name'] : ['누리 카페', '누리 카페'] : [' ', ' ']} on={beat === 2} />
@@ -192,7 +222,7 @@ function BoxScene() {
   </>
 }
 
-/* 2-1 · step 3: count = count + 1, read from the right. */
+/* 2-1 · step 4: count = count + 1, read from the right. */
 const countCode = ['count = 0', 'count = count + 1', 'count = count + 1', 'print(count)']
 const countBeats = [
   { line: 0, part: -1, box: 0, old: undefined },
@@ -224,21 +254,25 @@ function AssignScene() {
   </Flow>
 }
 
-/* 2-1 · step 4: pick a name and see what Python says. Error texts checked with Python 3.13. */
+/* 2-1 · step 5: pick a name and see what Python says. Error texts checked with Python 3.13. */
 type NameKind = 'ok' | 'error' | 'avoid'
-const names: readonly { name: string; value: string; kind: NameKind; why: string; error?: readonly string[] }[] = [
-  { name: 'user_name', value: '"은석"', kind: 'ok', why: '소문자와 밑줄 · snake_case' },
-  { name: 'item2', value: '"라테"', kind: 'ok', why: '숫자는 맨 앞만 아니면 됨' },
-  { name: 'total_price', value: '14000', kind: 'ok', why: '무엇이 들었는지 이름만 보고 알 수 있음' },
-  { name: 'class_name', value: '"A반"', kind: 'ok', why: '예약어에 글자를 더하면 쓸 수 있음' },
-  { name: '1st_place', value: '"금메달"', kind: 'error', why: '숫자로 시작하면 안 됨', error: ['  Cell In[5], line 1', '    1st_place = "금메달"', '    ^', 'SyntaxError: invalid decimal literal'] },
-  { name: 'user-name', value: '"은석"', kind: 'error', why: '빼기 기호(-)는 이름에 쓸 수 없음', error: ["SyntaxError: cannot assign to expression here. Maybe you meant '==' instead of '='?"] },
-  { name: 'user name', value: '"은석"', kind: 'error', why: '이름에 띄어쓰기를 쓸 수 없음', error: ['SyntaxError: invalid syntax'] },
-  { name: 'class', value: '"A반"', kind: 'error', why: '파이썬이 이미 쓰는 예약어', error: ['SyntaxError: invalid syntax'] },
-  { name: 'a', value: '5000', kind: 'avoid', why: '동작하지만 무엇이 들었는지 알 수 없음 → price' },
-  { name: '이름', value: '"은석"', kind: 'avoid', why: '동작하지만 현업에서는 쓰지 않음' },
+const names: readonly { name: string; value: string; kind: NameKind; why: string; better?: string; error?: readonly string[] }[] = [
+  { name: 'user_name', value: '"은석"', kind: 'ok', why: '소문자와 밑줄로 이은 snake_case' },
+  { name: 'item2', value: '"라테"', kind: 'ok', why: '숫자는 맨 앞만 아니면 쓸 수 있음' },
+  { name: 'total_price', value: '14000', kind: 'ok', why: '이름만 보고 무엇이 들었는지 알 수 있음' },
+  { name: 'class_name', value: '"A반"', kind: 'ok', why: '예약어 class에 글자를 더하면 쓸 수 있음' },
+  { name: '1st_place', value: '"금메달"', kind: 'error', why: '숫자로 시작함', better: 'place_1', error: ['  Cell In[5], line 1', '    1st_place = "금메달"', '    ^', 'SyntaxError: invalid decimal literal'] },
+  { name: 'user-name', value: '"은석"', kind: 'error', why: '빼기 기호(-)가 들어감', better: 'user_name', error: ["SyntaxError: cannot assign to expression here. Maybe you meant '==' instead of '='?"] },
+  { name: 'user name', value: '"은석"', kind: 'error', why: '띄어쓰기가 들어감', better: 'user_name', error: ['SyntaxError: invalid syntax'] },
+  { name: 'class', value: '"A반"', kind: 'error', why: '파이썬이 이미 쓰는 예약어', better: 'class_name', error: ['SyntaxError: invalid syntax'] },
+  { name: 'a', value: '5000', kind: 'avoid', why: '무엇이 들었는지 알 수 없음', better: 'price' },
+  { name: '이름', value: '"은석"', kind: 'avoid', why: '한글 이름은 현업에서 쓰지 않음', better: 'name' },
 ]
-const kindLabel: Record<NameKind, string> = { ok: '가능', error: '에러 · 규칙 위반', avoid: '동작하지만 피하기 · 약속' }
+const verdicts: Record<NameKind, { label: string; rule: string }> = {
+  ok: { label: '가능', rule: '규칙과 약속을 모두 지킴' },
+  error: { label: '에러', rule: '반드시 지켜야 하는 규칙 위반' },
+  avoid: { label: '실행은 됨', rule: '지키면 좋은 약속 위반' },
+}
 
 function NamingScene() {
   const [picked, setPicked] = useState<number | null>(null)
@@ -254,12 +288,17 @@ function NamingScene() {
         ? <Cell n={item.kind === 'error' ? undefined : 5} lines={item.kind === 'error' ? [`${item.name} = ${item.value}`] : [`${item.name} = ${item.value}`, `print(${item.name})`]}
           out={item.kind === 'error' ? undefined : [item.value.replaceAll('"', '')]} error={item.error} errorMark={item.error ? item.error.length - 1 : undefined} on />
         : <Cell lines={['(왼쪽에서 이름을 고르세요)']} out={[' ']} />}
-      <Note tone={item?.kind === 'ok' ? 'good' : item ? 'warn' : undefined}>{item ? kindLabel[item.kind] + ' · ' + item.why : '규칙은 어기면 에러, 약속은 어겨도 실행'}</Note>
+      {item
+        ? <div className="verdict" data-kind={item.kind} role="status">
+          <p className="verdict-head"><span className="verdict-badge">{verdicts[item.kind].label}</span>{verdicts[item.kind].rule}</p>
+          <p className="verdict-why">{item.why}{item.better && <> → <code className="inline-code keep">{item.better}</code>처럼</>}</p>
+        </div>
+        : <Note>규칙은 어기면 에러, 약속은 어겨도 실행됩니다</Note>}
     </div>
   </Flow>
 }
 
-/* 2-1 · step 5: the two NameErrors, a typo and a cell that the kernel never ran. */
+/* 2-1 · step 6: the two NameErrors, a typo and a cell that the kernel never ran. */
 const typoTrace = ['NameError     Traceback (most recent call last)', 'Cell In[6], line 2', '      1 user_name = "은석"', '----> 2 print(usr_name)', '', "NameError: name 'usr_name' is not defined"]
 const typoOrder = [5, 1, 3]
 
@@ -316,11 +355,11 @@ function KindsScene() {
           out={shown ? ["<class 'int'>", "<class 'str'>", '9500', '45005000'] : ['?', '?', '?', '?']} on={shown} />
         <Note tone="info">따옴표 하나 차이로 종류와 결과가 달라짐</Note>
       </div>
-      <Card title="냉장고 칸" sub="종류마다 다루는 법이 다름" icon="grid" className="fridge-card">
-        <div className="fridge">
+      <Card title="냉장고 칸" sub="칸마다 다루는 법이 다름" icon="grid" className="fridge-card">
+        <div className="fridge-pair"><Fridge on={shown} /><div className="fridge">
           <div data-on={shown}><b>숫자 칸</b><code>4500</code><small>더하고 빼기 → 9500</small></div>
           <div data-on={shown}><b>글자 칸</b><code>"4500"</code><small>이어 붙이고 자르기 → 45005000</small></div>
-        </div>
+        </div></div>
       </Card>
     </Flow>
   </>
@@ -339,6 +378,7 @@ function TypesScene() {
   return <div className="flow-stack" ref={ref}>
     <div className="type-grid">{basicTypes.map(({ name, ko, like, example, use, icon }, index) =>
       <Card key={name} title={name + ' · ' + ko} sub={like} icon={icon} tone={index === beat ? 'blue' : 'slate'} on={index === beat}>
+        <TypePicture name={name} />
         <dl className="type-facts"><div><dt>예</dt><dd><code>{example}</code></dd></div><div><dt>실무</dt><dd>{use}</dd></div></dl>
       </Card>)}</div>
     <div className="flow-row-center">
@@ -357,6 +397,7 @@ function TypeCallScene() {
     <Choice label="출력 방법" value={wrapped ? 1 : 0} onChange={value => setWrapped(value === 1)} options={[{ value: 1, label: 'print로 감싸기' }, { value: 0, label: 'print 없이 네 줄' }]} />
     <Flow beatRef={ref} label="함수 호출을 안쪽부터 읽고 셀 결과 보기">
       <Card title="안쪽부터 읽기" icon="search" tone="blue" className="call-card">
+        <OrderTicket step={beat} />
         <p className="call-code"><span className="call-outer" data-on={beat === 2}>print(<span className="call-inner" data-on={beat >= 0 && beat < 2}>type(4500)</span>)</span></p>
         <ol className="step-list">
           <li data-on={beat === 0}>① <code>type(4500)</code> 자료형 확인</li>
@@ -451,9 +492,10 @@ function DivideScene() {
 function VariableScene({ step }: { step: number }) {
   if (step === 0) return <TwoPlaces />
   if (step === 1) return <PreviewScene />
-  if (step === 2) return <BoxScene />
-  if (step === 3) return <AssignScene />
-  if (step === 4) return <NamingScene />
+  if (step === 2) return <MeaningScene />
+  if (step === 3) return <BoxScene />
+  if (step === 4) return <AssignScene />
+  if (step === 5) return <NamingScene />
   return <NameErrorScene />
 }
 

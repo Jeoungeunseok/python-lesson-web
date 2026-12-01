@@ -1048,3 +1048,55 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .train-car > span { width: 38px; height: 38px; }
 }
 .cut small { white-space: nowrap; }
+
+/* Lecture 02: pictures for comparisons (src/illustrations.tsx) and their mapping lists. */
+.illo { display: block; max-width: 100%; height: auto; }
+.illo text { font-family: inherit; }
+.illo-marker circle, .illo-marker text { transition: fill .3s, stroke .3s; }
+.analogy { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.analogy .illo { width: 230px; flex: none; }
+.analogy-map { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.analogy-map li { display: grid; grid-template-columns: 22px auto auto; grid-template-rows: auto auto; align-items: center; justify-content: start; column-gap: 6px; padding: 4px 8px; border-radius: 8px; color: #33465f; font-size: .86rem; transition: background .3s; }
+.analogy-map li[data-on="true"] { background: #fff1c2; }
+.analogy-map b { color: #152441; white-space: nowrap; }
+.analogy-map span:not(.analogy-no) { white-space: nowrap; }
+.analogy-map code { grid-column: 2 / -1; color: #152441; font: 700 .84rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.analogy-no { display: grid; place-items: center; grid-row: span 2; width: 22px; height: 22px; border: 1.5px solid #152441; border-radius: 50%; background: #fff; color: #152441; font-size: .76rem; font-weight: 800; }
+.analogy-map li[data-on="true"] .analogy-no { background: #4156cc; border-color: #4156cc; color: #fff; }
+.define-card { max-width: 300px; }
+.define { display: grid; gap: 6px; margin: 0; }
+.define div { display: grid; gap: 1px; padding: 6px 9px; border-radius: 8px; background: #fff; }
+.define dt { color: #4156cc; font-size: .76rem; font-weight: 800; }
+.define dd { margin: 0; color: #152441; font-size: .92rem; font-weight: 650; line-height: 1.4; }
+.fridge-pair { display: flex; align-items: center; gap: 10px; }
+.illo-fridge { width: 96px; flex: none; }
+.illo-mini { width: 86px; height: 40px; margin: -2px 0 -4px; }
+.illo-order { width: 100%; max-width: 290px; margin: 0 auto; }
+.illo-pour { width: 330px; }
+.illo-buttons { width: 270px; flex: none; }
+.verdict { display: grid; gap: 3px; padding: 8px 11px; border: 1.5px solid #c3d2e8; border-left-width: 5px; border-radius: 9px; background: #fff; }
+.verdict[data-kind="ok"] { border-color: #17a58f; }
+.verdict[data-kind="error"] { border-color: #d4553f; }
+.verdict[data-kind="avoid"] { border-color: #e0a21b; }
+.verdict p { margin: 0; }
+.verdict-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #33465f; font-size: .84rem; font-weight: 700; }
+.verdict-badge { padding: 1px 9px; border-radius: 999px; background: #152441; color: #fff; font-size: .8rem; font-weight: 800; }
+.verdict[data-kind="ok"] .verdict-badge { background: #0b7a5c; }
+.verdict[data-kind="error"] .verdict-badge { background: #b83a24; }
+.verdict[data-kind="avoid"] .verdict-badge { background: #9a5b0c; }
+.verdict-why { color: #152441; font-size: .95rem; font-weight: 750; line-height: 1.45; }
+@container scene (max-width: 600px) {
+  .analogy { flex-direction: column; }
+  .define-card { max-width: none; }
+}
+.meaning .define-card { max-width: none; }
+.meaning .define { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.meaning .analogy { position: relative; justify-content: center; padding: 22px 12px 8px; border: 1.5px dashed #9fb0ca; border-radius: 12px; }
+.analogy-title { position: absolute; top: -11px; left: 14px; margin: 0; padding: 0 8px; background: #f2f7fc; color: #4156cc; font-size: .84rem; font-weight: 800; }
+.meaning .analogy .illo { width: 250px; }
+.analogy-map li { grid-template-columns: 22px auto auto minmax(0, auto); grid-template-rows: auto; column-gap: 8px; }
+.analogy-map code { grid-column: auto; }
+.analogy-no { grid-row: auto; }
+@container scene (max-width: 600px) { .meaning .define { grid-template-columns: 1fr; } }
+.analogy-map li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.analogy-map { min-width: 0; }
