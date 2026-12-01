@@ -2,6 +2,8 @@ import { useId, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './icons'
 import { chapters, chapterActions, expenses, lessons, won } from './course'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
+import { ExpensePromptScene } from './askAi'
+import { FitScene } from './flow'
 import { ARROW, GAP, IsoScene, Legend, MetricRow, type BlockSpec, type BubbleSpec, type Metric, type NodeState, type PacketSpec, type SceneSpec } from './iso'
 
 const expenseQuestions = [
@@ -12,7 +14,6 @@ const expenseQuestions = [
   ['출력', '합계를 화면에 보여줄까요, 파일로 저장할까요?'],
 ]
 
-const aiPrompt = '지출 내역에서 식비 합계를 계산하고 싶어요. 코드를 쓰기 전에 어떤 자료가 필요하고 어떤 처리 규칙을 정해야 하는지 질문해 주세요. 처음 배우는 사람이 이해할 수 있게 설명해 주세요.'
 
 export function LessonDetail({ label, children }: { label: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -425,7 +426,6 @@ function RulesScene({ step }: { step: number }) {
         <button type="button" className="option" aria-pressed={foodOnly} onClick={() => setFoodOnly(true)}>식비만 더하기</button>
         <button type="button" className="option" aria-pressed={!foodOnly} onClick={() => setFoodOnly(false)}>전체 지출 더하기</button>
       </div>}
-      {step === 1 && <div className="scene-actions"><LessonDetail label="AI와 함께 생각해 보기"><p>{aiPrompt}</p></LessonDetail></div>}
       {step === 2 && <div className="choice-row" role="group" aria-label="미입력 금액 처리 규칙 고르기">
         {ruleMethods.map(({ name }, index) => <button key={name} type="button" className="option" data-rule={index} aria-pressed={selection === index} onClick={() => setSelection(index)}>{name}</button>)}
       </div>}
@@ -546,6 +546,11 @@ const expenseScenes: readonly ChapterScene[] = [
     paragraphs: ['0원은 금액이고, 미입력은 아직 모르는 상태입니다. 가운데에서 같은 자료에 세 규칙을 적용한 결과를 비교해 보세요.'],
     takeaway: '중간 집계와 최종 정산에 필요한 규칙은 다를 수 있습니다.',
   },
+  {
+    title: '규칙을 담아 AI에게 요청해요', label: 'AI에게 요청하기', aim: '규칙을 넣은 프롬프트로 결과 비교하기',
+    paragraphs: ['규칙 없이 “식비 합계 구해 줘”라고만 하면 AI는 기간, 분류, 환불, 빈칸, 출력 방식을 스스로 정합니다. 그래도 답은 그럴듯해 보입니다.', '가운데에서 규칙을 하나씩 켜 보세요. 프롬프트에 문장이 붙고, AI가 대신 정한 것이 줄어들며 합계가 바뀝니다.'],
+    takeaway: '답이 그럴듯해도 AI가 무엇을 가정했는지 확인해야 합니다. 규칙을 먼저 정해 프롬프트에 넣으면 원하는 결과를 받을 수 있습니다.',
+  },
 ]
 
 const mapScenes: readonly ChapterScene[] = [
@@ -573,9 +578,9 @@ export function Lecture({ index, go }: { index: number; go: (index: number) => v
     nextChapter={() => go(2)} />
 
   if (index === 2) return <ChapterFrame number={3} title={lessons[index].title} scenes={expenseScenes}
-    stageTitles={['지출 내역을 식비 합계로', 'AI가 물어볼 수 있는 것', '같은 자료에 세 규칙 적용하기']}
+    stageTitles={['지출 내역을 식비 합계로', 'AI가 물어볼 수 있는 것', '같은 자료에 세 규칙 적용하기', '규칙을 담아 AI에게 요청하기']}
     prompts={['이 폴더의 지출 내역을 모아서 식비 합계를 계산해 줘.', undefined, '식비 ' + won(rulesExample[0]) + '과 ' + won(rulesExample[1]) + ', 금액 미입력 1건']}
-    renderScene={step => <RulesScene step={step} />}
+    renderScene={step => step === 3 ? <FitScene key="ask"><ExpensePromptScene /></FitScene> : <RulesScene step={step} />}
     nextChapter={() => go(3)} />
 
   return <ChapterFrame number={4} title={lessons[index].title} scenes={mapScenes}

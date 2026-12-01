@@ -5,6 +5,7 @@ import { Rich } from './rich'
 import { Receipt } from './Receipt'
 import { pathNames, Setup, troubleItems } from './Setup'
 import { HelpList } from './help'
+import { ErrorPromptScene } from './askAi'
 import { firstLecture, type SetupPath } from './course'
 import { Legend, MetricRow } from './iso'
 import { Arrow, Binary, Bubble, Card, Cell, CodeWindow, FileDoc, FitScene, Flow, Note, PyLine, Terminal, useBeat } from './flow'
@@ -28,6 +29,7 @@ const run = [
   { label: '셀 실행', title: '셀은 위에서 아래로 실행해요', aim: '출력과 계산 결과 비교하기', paragraphs: ['`Shift + Enter`로 셀을 실행합니다. 셀은 마지막 줄의 값만 자동으로 보여 줍니다.', '`print("3 + 7")`은 글자를 그대로, `print(3 + 7)`은 계산 결과 `10`을 출력합니다.'], takeaway: '중간 값도 보고 싶다면 `print()`로 감쌉니다.' },
   { label: '첫 에러', title: '에러는 어디서 왜 멈췄는지 알려 줘요', aim: 'SyntaxError의 위치와 이유 읽기', paragraphs: ['택배 배송 조회처럼 오류의 종류, 이유, 줄 번호, 위치를 확인합니다.', '문법 오류가 있는 셀은 실행되기 전에 멈춥니다.'], takeaway: '맨 아래 오류 한 줄부터 읽어요.' },
   { label: '긴 에러 읽기', title: 'Traceback은 맨 아래부터 읽어요', aim: 'NameError가 난 위치 찾기', paragraphs: ['`NameError`는 실행하다가 모르는 이름을 만나면 발생합니다. 파이썬은 대문자와 소문자를 구분하므로 `Print`를 `print`로 고치면 됩니다.'], takeaway: '맨 아래 줄 → `line` 번호 → 위치 표시 순서로 확인하세요.' },
+  { label: 'AI에게 물어보기', title: '무엇을 함께 보내야 AI가 정확히 답할까요?', aim: '코드·기대 결과·에러를 담아 질문하기', paragraphs: ['“에러가 났어요, 고쳐 주세요”만 보내면 AI는 코드도 에러도 모릅니다. 되묻거나 짐작으로 답할 수밖에 없습니다.', '가운데에서 실행한 코드, 기대한 결과, 에러 전문을 하나씩 넣어 보세요. 넣을수록 AI가 모르는 것이 줄고 답이 정확해집니다.'], takeaway: '질문에는 실행한 코드, 기대한 결과, 에러 전문 세 가지를 함께 붙입니다.' },
 ] satisfies ChapterScene[]
 
 const receipt = [
@@ -368,10 +370,6 @@ export function Lecture01({ index, path, choosePath, go }: {
   const help = index === 3
     ? (step: number) => <>
       <HelpList title="실행이 막혔을 때" items={troubleItems(path)} />
-      {step >= 3 && <HelpList title="AI에게 물어보기" icon="chat" items={[{ q: '무엇을 함께 보내야 하나요?', steps: [
-        '실행한 코드, 기대한 결과, 에러 전문 세 가지를 함께 붙여 넣습니다.',
-        '이렇게 보내면 됩니다. ``실행한 코드: prnt("안녕하세요")\n기대한 결과: 안녕하세요가 출력됩니다.\n에러 전문: (셀에 보이는 Traceback 전체)``',
-      ] }]} />}
     </>
     : index === 0
       ? (step: number) => step === 2 ? <HelpList title="한 걸음 더" icon="search" items={deeper} /> : null
@@ -384,7 +382,7 @@ export function Lecture01({ index, path, choosePath, go }: {
     renderScene={step => <FitScene key={index + '-' + step}>{(() => {
       if (index === 0) return <LanguageScene step={step} />
       if (index === 1) return <PythonScene step={step} />
-      if (index === 3) return <RunScene key={step} step={step} path={path} />
+      if (index === 3) return step === 5 ? <ErrorPromptScene /> : <RunScene key={step} step={step} path={path} />
       if (step === 3) return <ErrorQuiz />
       if (step === 4) return <RestartScene path={path} />
       return <Receipt key={step} step={step} />
