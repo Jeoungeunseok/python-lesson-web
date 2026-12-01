@@ -196,7 +196,7 @@ function IndentScene({ wrong }: { wrong: boolean }) {
       <Note>안으로 들여 쓴 줄은 위 줄에 속함</Note>
     </Card>
     <Arrow on={beat === 1} label="같은 원리" />
-    <div className="flow-col">
+    <div className="flow-col wide">
       <CodeWindow file="if 문" lines={['if 4 in [1, 2, 3, 4]:', (wrong ? '' : '    ') + 'print("4가 있습니다.")']} mark={beat >= 1 ? [1] : []} on={beat >= 1} />
       {wrong
         ? <Terminal title="실행 결과" on rows={[{ text: "IndentationError: expected an indented block after 'if' statement on line 1", tone: 'error' }]} />
@@ -260,13 +260,14 @@ function RunScene({ step, path }: { step: number; path: SetupPath }) {
   const [review, setReview] = useState(0)
   const [beat, ref] = useBeat(step === 3 ? 4 : 3, step === 3 ? 1800 : 1300)
   const kernel = kernelNames[path]
-  if (step === 0) return <Flow beatRef={ref} label="노트북 셀을 실행하면 커널이 계산하고 결과가 셀 아래에 나오는 그림">
+  if (step === 0) return <><Flow beatRef={ref} label="노트북 셀을 실행하면 커널이 계산하고 결과가 셀 아래에 나오는 그림">
     <div className="flow-col wide">
       <Cell kernel={kernel} n={beat === 1 ? '*' : beat === 2 ? 1 : undefined} lines={['3 + 7']} out={[beat === 2 ? '10' : ' ']} on={beat >= 1} />
-      <div className="cell-notes"><Note tone="info">[1] 실행한 순서</Note><Note tone="good">결과는 셀 바로 아래</Note><Note>오른쪽 위 = 커널(통역사)</Note></div>
     </div>
     <Card title="커널 고르기" sub={pathNames[path]} icon="translate" className="help-card"><p className="help-text"><Rich text={kernelHelp[path]} /></p></Card>
   </Flow>
+    <div className="cell-notes"><Note tone="info">[1] 실행한 순서</Note><Note tone="good">결과는 셀 바로 아래</Note><Note>오른쪽 위 = 커널(통역사)</Note></div>
+  </>
   if (step === 1) return <>
     <div className="chapter-switches"><button className="quiet" aria-pressed={action} onClick={() => setAction(value => !value)}>{action ? '제자리에 넣기' : '버전 명령을 셀에 넣어 보기'}</button></div>
     <Flow beatRef={ref} label="터미널과 노트북 셀에 넣는 것 비교">

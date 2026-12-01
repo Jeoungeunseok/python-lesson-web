@@ -217,9 +217,9 @@ function BoxScene() {
       <Arrow on={beat === 2} tone="result" label="꺼내기" />
       <div className="flow-col wide">
         <Cell n={beat === 2 ? 1 : undefined} lines={['shop_name = "누리 카페"', call, call]} mark={[1, 2]} out={beat === 2 ? quoted ? ['shop_name', 'shop_name'] : ['누리 카페', '누리 카페'] : [' ', ' ']} on={beat === 2} />
-        <Note tone={quoted ? 'warn' : 'good'}>{quoted ? '따옴표 안은 이름표가 아니라 글자 그대로' : '이름을 부를 때마다 같은 값이 나옴'}</Note>
       </div>
     </Flow>
+    <Note tone={quoted ? 'warn' : 'good'}>{quoted ? '따옴표 안은 이름표가 아니라 글자 그대로' : '이름을 부를 때마다 같은 값이 나옴'}</Note>
   </>
 }
 
@@ -354,7 +354,6 @@ function KindsScene() {
       <div className="flow-col wide">
         <Cell n={shown ? 1 : undefined} lines={['print(type(4500))', 'print(type("4500"))', 'print(4500 + 5000)', 'print("4500" + "5000")']}
           out={shown ? ["<class 'int'>", "<class 'str'>", '9500', '45005000'] : ['?', '?', '?', '?']} on={shown} />
-        <Note tone="info">따옴표 하나 차이로 종류와 결과가 달라짐</Note>
       </div>
       <Card title="냉장고 칸" sub="칸마다 다루는 법이 다름" icon="grid" className="fridge-card">
         <div className="fridge-pair"><Fridge on={shown} /><div className="fridge">
@@ -363,6 +362,7 @@ function KindsScene() {
         </div></div>
       </Card>
     </Flow>
+    <Note tone="info">따옴표 하나 차이로 종류와 결과가 달라짐</Note>
   </>
 }
 
@@ -409,9 +409,9 @@ function TypeCallScene() {
       <Arrow on tone="result" label="실습 2" />
       <div className="flow-col wide">
         <Cell n={1} lines={lines} out={wrapped ? ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'bool'>"] : ['bool']} on />
-        <Note tone={wrapped ? 'good' : 'warn'}>{wrapped ? '줄마다 print로 감싸면 네 결과가 모두 보임' : '셀은 마지막 줄 값만 보여 줌 · 고장이 아님'}</Note>
       </div>
     </Flow>
+    <Note tone={wrapped ? 'good' : 'warn'}>{wrapped ? '줄마다 print로 감싸면 네 결과가 모두 보임' : '셀은 마지막 줄 값만 보여 줌 · 고장이 아님'}</Note>
   </>
 }
 
@@ -463,23 +463,21 @@ function PlusScene() {
       <Arrow on tone={'error' in item ? 'error' : 'result'} label="실행" />
       <div className="flow-col wide">
         <Cell key={pick} n={4} lines={[`print(${item.code})`]} out={'out' in item ? item.out : undefined} error={'error' in item ? item.error : undefined} errorMark={'error' in item ? item.error.length - 1 : undefined} on />
-        <Note tone={item.tone}>{item.note}</Note>
       </div>
     </Flow>
+    <Note tone={item.tone}>{item.note}</Note>
   </>
 }
 
 /* 2-2 · step 5: division always gives float; comparing gives bool. */
 function DivideScene() {
   const [beat, ref] = useBeat(3, 1500)
-  return <Flow beatRef={ref} label="나누기와 비교의 결과 자료형">
+  return <><Flow beatRef={ref} label="나누기와 비교의 결과 자료형">
     <div className="flow-col wide">
       <Cell n={beat >= 1 ? 1 : undefined} lines={['print(10 / 2)', 'print(5000 * 0.1)']} out={beat >= 1 ? ['5.0', '500.0'] : [' ', ' ']} on={beat === 1} />
-      <Note tone="info">나누기·소수가 섞인 계산 → float</Note>
     </div>
     <div className="flow-col wide">
       <Cell n={beat >= 2 ? 2 : undefined} lines={['print(3 > 2)', 'print(3 == 4)']} out={beat >= 2 ? ['True', 'False'] : [' ', ' ']} on={beat === 2} />
-      <Note tone="info">비교 → bool</Note>
     </div>
     <Card title="= 와 ==" icon="tag" className="help-card">
       <dl className="anatomy">
@@ -488,6 +486,8 @@ function DivideScene() {
       </dl>
     </Card>
   </Flow>
+    <Note tone="info">나누기·소수가 섞인 계산 → float · 비교 → bool</Note>
+  </>
 }
 
 function VariableScene({ step }: { step: number }) {

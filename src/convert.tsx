@@ -93,7 +93,7 @@ const conversions = [
 
 function FloatStrScene() {
   const [beat, ref] = useBeat(4, 1500)
-  return <Flow beatRef={ref} label="자료형 이름으로 값을 바꾸고 문장을 만드는 두 방법">
+  return <><Flow beatRef={ref} label="자료형 이름으로 값을 바꾸고 문장을 만드는 두 방법">
     <Card title="자료형 이름 = 바꾸는 함수" icon="loop" tone="blue" className="help-card">
       <table className="op-table convert-table"><tbody>{conversions.map(({ code, out, kind }, index) => <tr key={code} data-on={beat === index}>
         <td><code>{code}</code></td><td>→</td><td><code>{out}</code></td><td>{kind}</td>
@@ -102,9 +102,10 @@ function FloatStrScene() {
     <Arrow on={beat === 3} tone="result" label="문장 만들기" />
     <div className="flow-col wide">
       <Cell n={4} lines={['price = 4500', 'print("가격: " + str(price) + "원")', 'print(f"가격: {price}원")']} out={['가격: 4500원', '가격: 4500원']} mark={beat === 3 ? [1, 2] : []} on={beat === 3} />
-      <Note tone="info">두 줄의 결과는 같음 · f-string 뒤에도 price는 int</Note>
     </div>
   </Flow>
+    <Note tone="info">두 줄의 결과는 같음 · f-string 뒤에도 price는 int</Note>
+  </>
 }
 
 /* 2-4 · step 4: values int() cannot read. */
@@ -124,7 +125,6 @@ function ValueErrorScene() {
     <Flow label="변환할 수 없는 값과 두 에러 비교">
       <div className="flow-col wide">
         <Cell key={pick} n={5} lines={[item.code]} out={'out' in item ? [item.out] : undefined} error={'error' in item ? [item.error] : undefined} errorMark={0} on />
-        <Note tone={'error' in item ? 'warn' : 'good'}>{item.note}</Note>
       </div>
       <Card title="두 에러 구분" icon="alert" className="help-card">
         <dl className="anatomy">
@@ -133,6 +133,7 @@ function ValueErrorScene() {
         </dl>
       </Card>
     </Flow>
+    <Note tone={'error' in item ? 'warn' : 'good'}>{item.note}</Note>
   </>
 }
 
@@ -181,7 +182,7 @@ function TwoMenuScene() {
   return <Flow label="입력받은 수량으로 두 메뉴 영수증을 출력하는 흐름">
     <div className="dense-code"><CodeWindow file="2-5_종합_실습.ipynb" compact lines={receiptCode} tags={receiptTags} mark={typed === null ? [7] : []} on /></div>
     <Arrow on={typed !== null} tone="result" label="실행" />
-    <div className="flow-col">
+    <div className="flow-col wide">
       {typed === null
         ? <InputPrompt prompt="아메리카노는 몇 잔인가요?" placeholder="예: 2" onSubmit={setTyped} />
         : <div className="chapter-switches center"><button type="button" className="quiet" onClick={() => setTyped(null)}>다시 실행</button></div>}
@@ -239,10 +240,9 @@ function QtyRefundScene() {
 /* 2-5 · step 2: float results and int() cutting off. */
 function DecimalScene() {
   const [beat, ref] = useBeat(3, 1500)
-  return <Flow beatRef={ref} label="소수가 섞인 계산과 int()의 버림">
+  return <><Flow beatRef={ref} label="소수가 섞인 계산과 int()의 버림">
     <div className="flow-col wide">
       <Cell n={beat >= 1 ? 1 : undefined} lines={['amount = 9000', 'vat = amount * 0.1', 'print(vat)', 'print(int(vat))']} out={beat >= 1 ? ['900.0', beat >= 2 ? '900' : ' '] : [' ', ' ']} mark={beat === 1 ? [1, 2] : beat === 2 ? [3] : []} on={beat > 0} />
-      <Note tone="info">int × float → float · 부가세 10% 예제</Note>
     </div>
     <Card title="버림과 반올림" icon="calculator" className="help-card">
       <table className="op-table convert-table"><tbody>
@@ -253,6 +253,8 @@ function DecimalScene() {
       <Note tone="warn">반올림할지 버릴지는 따로 정하는 처리 규칙</Note>
     </Card>
   </Flow>
+    <Note tone="info">int × float → float · 부가세 10% 예제</Note>
+  </>
 }
 
 /* 2-5 · step 3: where the program stops and where the mistake was made. */
@@ -283,17 +285,13 @@ function ErrorTraceScene() {
   const tags = item.lines.map((_, index) => index === item.stop && index === item.mistake ? '실수·멈춤' : index === item.stop ? '멈춤' : index === item.mistake ? '실수' : '')
   return <>
     <Choice label="실행해 볼 경우" value={which} onChange={setWhich} options={(Object.keys(traceCases) as (keyof typeof traceCases)[]).map(key => ({ value: key, label: traceCases[key].label }))} />
-    <div className="flow-stack" role="group" aria-label="에러가 난 줄에서 값의 출처를 거슬러 올라가기">
-      <div className="flow-row-center">
+    <div className="trace-stack" role="group" aria-label="에러가 난 줄에서 값의 출처를 거슬러 올라가기">
+      <div>
         <CodeWindow file="2-5 · 8~13번째 줄" start={8} lines={item.lines} tags={tags} mark={item.mistake >= 0 && item.mistake !== item.stop ? [item.mistake] : []} bad={item.stop >= 0 ? [item.stop] : []} on />
       </div>
-      <div className="flow-row-center top">
-        {item.error ? <ErrorOut lines={item.error} mark={3} /> : <Note tone="good">오류 없이 합계 14000</Note>}
-        <div className="trace-wrap">
-          <TraceTable caption="거슬러 올라가기 · 줄마다 담긴 값과 자료형" rows={item.rows} />
-          <Note tone={item.error ? 'warn' : 'good'}>{item.note}</Note>
-        </div>
-      </div>
+      {item.error ? <ErrorOut lines={item.error} mark={3} /> : <Note tone="good">오류 없이 합계 14000</Note>}
+      <TraceTable caption="거슬러 올라가기 · 줄마다 담긴 값과 자료형" rows={item.rows} />
+      <Note tone={item.error ? 'warn' : 'good'}>{item.note}</Note>
     </div>
   </>
 }

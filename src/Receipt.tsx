@@ -30,10 +30,9 @@ const operators = [['+', '더하기', '4500 + 5000'], ['-', '빼기', '20000 - 1
 
 function Calculator() {
   const [beat, ref] = useBeat(3)
-  return <Flow beatRef={ref} label="셀에 계산식을 쓰고 실행하면 14000이 나오는 그림">
+  return <><Flow beatRef={ref} label="셀에 계산식을 쓰고 실행하면 14000이 나오는 그림">
     <div className="flow-col wide">
       <Cell n={beat >= 1 ? 1 : undefined} lines={['4500 * 2 + 5000']} out={[beat >= 1 ? '14000' : ' ']} on={beat >= 1} />
-      <Note tone="info">아메리카노 4,500원 2잔 + 카페라테 5,000원 1잔</Note>
     </div>
     <Card title="계산 기호" icon="calculator" className="help-card">
       <table className="op-table"><tbody>{operators.map(([sign, name, example]) => <tr key={sign}>
@@ -42,6 +41,8 @@ function Calculator() {
       <Note tone="warn">곱하기는 x가 아니라 <code className="inline-code keep">*</code> · 숫자에 쉼표 없이 <code className="inline-code keep">4500</code></Note>
     </Card>
   </Flow>
+    <Note tone="info">아메리카노 4,500원 2잔 + 카페라테 5,000원 1잔</Note>
+  </>
 }
 
 function PrintReceipt() {
@@ -51,7 +52,7 @@ function PrintReceipt() {
   return <Flow beatRef={ref} label="print 네 줄이 영수증 네 줄로 출력되는 그림">
     <CodeWindow file="ch1_hello.ipynb" lines={lines} mark={beat >= 1 && beat <= 4 ? [beat - 1] : []} on={beat >= 1 && beat <= 4} />
     <Arrow on={beat >= 1 && beat <= 4} tone="result" label="한 줄씩 출력" />
-    <div className="flow-col">
+    <div className="flow-col wide">
       <ReceiptPaper lines={receiptText(initial)} shown={shown} on={beat >= 1 && beat <= 4} />
       <Note tone="info">쉼표로 이은 값은 한 칸씩 띄어 출력</Note>
     </div>

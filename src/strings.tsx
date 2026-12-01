@@ -74,9 +74,9 @@ function IndexScene() {
       <Arrow on tone={error ? 'error' : 'result'} label="꺼내기" />
       <div className="flow-col wide">
         <Cell key={pick} n={3} lines={[`print(${item.code})`]} out={'out' in item ? [item.out] : undefined} error={error ? [item.error] : undefined} errorMark={0} on />
-        <Note tone={error ? 'warn' : 'good'}>{error ? '5글자의 마지막 번호는 4 · 5번 칸은 없음' : item.car === -1 ? '글자 수(길이)는 5' : `${item.car}번 칸 → ${item.out}`}</Note>
       </div>
     </Flow>
+    <Note tone={error ? 'warn' : 'good'}>{error ? '5글자의 마지막 번호는 4 · 5번 칸은 없음' : item.car === -1 ? '글자 수(길이)는 5' : `${item.car}번 칸 → ${item.out}`}</Note>
   </>
 }
 
@@ -118,9 +118,9 @@ function SliceScene() {
       <Arrow on tone="result" label="자르기" />
       <div className="flow-col wide">
         <Cell key={date + '-' + pick} n={4} lines={[`today = "${text}"`, `print(today${range.code})`]} out={[result || ' ']} on />
-        <Note tone={odd ? 'warn' : result ? 'good' : 'warn'}>{result ? `${from}번 칼집과 ${to}번 칼집 사이 → "${result}"` : '두 칼집 사이에 글자가 없음 → 빈 문자열 ""'}{odd ? ' · 자리가 바뀌어 원하는 값이 아님' : ''}</Note>
       </div>
     </Flow>
+    <Note tone={odd ? 'warn' : result ? 'good' : 'warn'}>{result ? `${from}번 칼집과 ${to}번 칼집 사이 → "${result}"` : '두 칼집 사이에 글자가 없음 → 빈 문자열 ""'}{odd ? ' · 자리가 바뀌어 원하는 값이 아님' : ''}</Note>
     {why && <ol className="why-cut" aria-label="슬라이싱이 끝 번호 앞까지 자르는 이유">
       <li><b>번호는 글자 사이를 가리킴</b><span>{from}번과 {to}번 칼집 사이에는 <code>[{from}]</code>{to - from > 1 ? <>~<code>[{to - 1}]</code></> : ''} 글자만 있음. <code>[{to}]</code> 글자는 {to}번 칼집 오른쪽이라 빠짐</span></li>
       <li><b>글자 수 = 끝 − 시작</b><span><code>{to} - {from} = {to - from}</code>글자 · 세지 않아도 길이가 바로 나옴</span></li>
@@ -178,19 +178,19 @@ function MethodChain({ which }: { which: keyof typeof chains }) {
   const [beat, ref] = useBeat(chain.steps.length + 1, 1500)
   return <>
     <div className="flow-stack" ref={ref}>
-      <div className="method-chain" role="group" aria-label="메서드를 차례로 적용하는 흐름">
-        <div className="method-value" data-on={beat === 0}><small>{chain.name}</small><Str text={chain.start} /></div>
-        {chain.steps.map((step, index) => <div key={step.call} className="method-step" data-on={beat === index + 1} data-done={beat > index}>
-          <span className="method-call"><code>{step.call}</code><small>{step.what}</small></span>
-          <span className="method-arrow" aria-hidden="true">→</span>
-          <div className="method-value" data-on={beat === index + 1}><Str text={beat > index ? step.value : '…'} /></div>
-        </div>)}
+      <div className="flow-row-center match">
+        <ValueButtons buttons={['strip()', 'replace()', 'split()', 'lower()']} pressed={beat === 0 ? -1 : chain.press[beat - 1]} screen={(beat === 0 ? chain.start : chain.steps[beat - 1].value).replaceAll(' ', '␣')} />
+        <ol className="method-table" aria-label="메서드를 차례로 적용한 결과">
+          <li data-on={beat === 0} data-done="true"><code className="mt-call">{chain.name}</code><span className="mt-what">처음 값</span><span className="mt-value"><Str text={chain.start} /></span></li>
+          {chain.steps.map((step, index) => <li key={step.call} data-on={beat === index + 1} data-done={beat > index}>
+            <code className="mt-call">{step.call}</code><span className="mt-what">{step.what}</span><span className="mt-value">{beat > index ? <Str text={step.value} /> : '…'}</span>
+          </li>)}
+        </ol>
       </div>
       <div className="flow-row-center">
-        <ValueButtons buttons={['strip()', 'replace()', 'split()', 'lower()']} pressed={beat === 0 ? -1 : chain.press[beat - 1]} screen={(beat === 0 ? chain.start : chain.steps[beat - 1].value).replaceAll(' ', '␣')} />
         <Cell n={6} lines={[`${chain.result} = ${chain.name}${chain.steps.map(step => step.call).join('')}`, chain.finish[0]]} out={beat === chain.steps.length ? [chain.finish[1]] : [' ']} on={beat === chain.steps.length} />
-        <Note tone={which === 'amount' ? 'warn' : 'info'}>{which === 'amount' ? '모양은 숫자처럼 바뀌었지만 자료형은 그대로 str' : '점으로 이으면 왼쪽 결과에 다음 기능을 적용'}</Note>
       </div>
+      <Note tone={which === 'amount' ? 'warn' : 'info'}>{which === 'amount' ? '모양은 숫자처럼 바뀌었지만 자료형은 그대로 str' : '점으로 이으면 왼쪽 결과에 다음 기능을 적용'}</Note>
       <div className="chip-row" aria-label="자주 쓰는 문자열 메서드">{[['strip()', '앞뒤 공백 정리'], ['replace(A, B)', 'A를 B로'], ['split("-")', '기준으로 나누기 → [\'2026\', \'09\', \'25\']'], ['lower() / upper()', '소문자 / 대문자']].map(([code, what]) =>
         <span key={code} className="chip method-chip"><code>{code}</code> {what}</span>)}</div>
     </div>

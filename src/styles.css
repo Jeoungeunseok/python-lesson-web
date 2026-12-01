@@ -1111,3 +1111,38 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .why-cut b { color: #152441; font-size: .88rem; }
 .why-cut code { color: #152441; font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
 @container scene (max-width: 600px) { .why-cut { grid-template-columns: 1fr; } }
+
+/* Boxes side by side line up top and bottom. In a row, cards and wide columns take the row's full
+   height, and the main box of a wide column (cell, code window, terminal, receipt) grows to fill it,
+   so a cell beside a card ends where the card ends. Arrows, variable boxes and speech bubbles stay centred. */
+.flow > .flow-card, .flow > .flow-col.wide { align-self: stretch; }
+.flow > .flow-arrow, .flow > .var-box, .flow > .flow-bubble, .flow > .file-doc { align-self: center; }
+.flow-col.wide { display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; }
+.flow-col.wide > :is(.nb-cell, .code-window, .term, .receipt-paper) { flex: 1 1 auto; }
+.flow-col.wide > .nb-cell { align-content: start; }
+.flow-row-center.match { align-items: stretch; }
+.flow-row-center.match > * { align-self: stretch; }
+/* Alignment pass: boxes in a row share top and bottom edges; head-only cards stay centred. */
+.flow > :is(.code-window, .term, .receipt-paper) { align-self: stretch; }
+.flow > .flow-col:not(.wide) { align-self: stretch; align-content: start; }
+.flow > .flow-card:has(> .flow-card-head:only-child) { align-self: center; }
+.flow-col.wide > .receipt-paper { min-height: 0; }
+.compare-rows { width: 100%; max-width: 760px; margin: 0 auto; }
+.compare-row { grid-template-columns: 9.5em minmax(0, 1fr) 12em; justify-content: stretch; }
+.method-table { display: grid; gap: 4px; margin: 0; padding: 8px; border: 2px solid #152441; border-radius: 12px; background: #fff; list-style: none; min-width: 0; }
+.method-table li { display: grid; grid-template-columns: minmax(7.5em, auto) minmax(6em, auto) minmax(8em, 1fr); align-items: center; gap: 10px; padding: 4px 8px; border-radius: 7px; transition: background .3s, opacity .3s; }
+.method-table li[data-done="false"] { opacity: .5; }
+.method-table li[data-on="true"] { background: #fff1c2; }
+.mt-call { color: #23358f; font: 800 .86rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.mt-what { color: #4d607a; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.mt-value { color: #152441; font-weight: 800; white-space: nowrap; }
+.trace-stack { display: grid; grid-template-columns: minmax(0, 640px); justify-content: center; gap: 8px; }
+.trace-stack > * { min-width: 0; }
+.trace-stack .code-window { width: 100%; }
+.compare-row { grid-template-columns: 8.5em max-content 10.5em; justify-content: center; }
+.compare-rows { max-width: none; }
+@container scene (max-width: 600px) { .compare-row { grid-template-columns: minmax(0, 1fr); } }
+/* 2-1 two places: one grid for both rows so the two cells share the same width and left edge. */
+.compare-rows { display: grid; grid-template-columns: 8.5em max-content 10.5em; justify-content: center; align-items: center; gap: 10px 12px; }
+.compare-row { display: contents; }
+@container scene (max-width: 600px) { .compare-rows { grid-template-columns: minmax(0, 1fr); } }
