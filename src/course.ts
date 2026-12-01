@@ -79,6 +79,7 @@ export const twelfthLecture = [
   { id: 'array-select', no: '12-1-4', part: 0, title: '고르기 — 자리로, 조건으로' },
   { id: 'numpy-movies', no: '12-1-5', part: 0, title: 'NumPy 실습 — 영화 관객 수 분석' },
   { id: 'series', no: '12-2-1', part: 1, title: 'Series — 이름표가 붙은 한 줄' },
+  { id: 'dataframe', no: '12-2-2', part: 1, title: 'DataFrame — 행과 열이 있는 표' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }

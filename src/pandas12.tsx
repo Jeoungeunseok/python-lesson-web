@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Arrow, Card, Cell, Flow, Note, useBeat } from './flow'
 import { Choice, ErrorOut } from './parts'
 import { DictBox, DrawerColumn, Frame, type FrameValue } from './frame12'
+import { ArrayGrid } from './data12'
 
 /* Lecture 12 · part 12-2 pandas scenes (chapters 12-2-1 to 12-2-4). Printed results are the
    notebook outputs from the Notion original, completed with pandas 2.2.3 where Notion cut them
@@ -293,4 +294,250 @@ export function SeriesScene({ step }: { step: number }) {
   return <EditSeries />
 }
 
-export type { ReactNode }
+/* ---------- 12-2-2 DataFrame ---------- */
+
+const y2020 = [9668465, 3391946, 2942828, 1450062]
+const y2015 = [10312545, 3567910, 2758296, 1454636]
+const y2010 = [9762546, 3512547, 2517680, 1456016]
+const two: FrameValue[][] = cities.map((_, row) => [y2020[row], y2015[row]])
+const three: FrameValue[][] = cities.map((_, row) => [y2020[row], y2015[row], y2010[row]])
+const years3 = ['2020', '2015', '2010']
+
+/** One line of DataFrame output shown as a table, because Korean labels break pandas' text alignment. */
+function Shown({ children }: { children: ReactNode }) {
+  return <div className="flow-col">{children}<p className="shown-note">출력 · 같은 값을 표로</p></div>
+}
+
+
+function FrameMeaning() {
+  const [beat, ref] = useBeat(3, 1800)
+  return <div className="flow-stack meaning" ref={ref} role="group" aria-label="DataFrame의 정의와 서랍장 비유">
+    <Card title="DataFrame (데이터프레임)" sub="IT 용어로서의 뜻" icon="book" className="define-card">
+      <dl className="define">
+        <div><dt>정의</dt><dd><b>index</b>(행 이름표)·<b>columns</b>(열 이름표)·<b>values</b>로 이루어진 pandas의 <b>2차원 표</b></dd></div>
+        <div><dt>파이썬에서</dt><dd><code className="inline-code keep">pd.DataFrame(딕셔너리, index=…)</code></dd></div>
+        <div><dt>특징</dt><dd>열 하나하나가 Series · 모든 열이 같은 index · 열마다 자료형이 달라도 됨</dd></div>
+      </dl>
+    </Card>
+    <div className="analogy">
+      <p className="analogy-title">비유 · 서랍장(엑셀 시트)</p>
+      <Flow label="Series 두 줄이 나란히 서서 표가 되기">
+        <Frame index={cities} rows={y2020.map(value => [value])} valueLabel="2020" markCols={beat === 0 ? ['2020'] : []} caption="Series 한 줄" small />
+        <Frame index={cities} rows={y2015.map(value => [value])} valueLabel="2015" markCols={beat === 1 ? ['2015'] : []} caption="또 한 줄" small />
+        <Arrow on={beat === 2} tone="result" label="나란히" />
+        <Frame index={cities} rows={two} columns={['2020', '2015']} markCols={beat === 2 ? ['2020', '2015'] : []} markIndex={beat === 2} caption="df · 같은 index를 함께 씀" small />
+      </Flow>
+    </div>
+  </div>
+}
+
+function FromList() {
+  const [bad, setBad] = useState(false)
+  return <>
+    <Choice label="열 이름" value={bad ? 1 : 0} onChange={value => setBad(value === 1)} options={[{ value: 0, label: '열 이름 3개' }, { value: 1, label: '열 이름 2개만' }]} />
+    <div className="flow-stack">
+      <Flow label="2차원 리스트로 DataFrame 만들기">
+        {bad
+          ? <Cell key="bad" n={2} lines={['pd.DataFrame([[10, 20, 30], [40, 50, 60]],', '             columns=["1번째 열", "2번째 열"])']} error={['ValueError: 2 columns passed, passed data had 3 columns']} on />
+          : <Cell key="ok" n={2} lines={['table = pd.DataFrame([[10, 20, 30], [40, 50, 60]],', '                     index=["1번째 행", "2번째 행"],', '                     columns=["1번째 열", "2번째 열", "3번째 열"])', 'print(table)']} on />}
+      </Flow>
+      <Flow label="안쪽 리스트가 행이 되기">
+        <ArrayGrid data={[[10, 20, 30], [40, 50, 60]]} label="[[10, 20, 30], [40, 50, 60]]" caption="안쪽 리스트 하나 = 한 행" />
+        <Arrow on tone={bad ? 'error' : 'result'} label={bad ? '열은 3칸, 이름은 2개' : '이름표 붙이기'} />
+        {bad
+          ? <Frame index={['0', '1']} rows={[[10, 20, 30], [40, 50, 60]]} columns={['1번째 열', '2번째 열', '?']} markCols={['?']} tone="warn" caption="이름이 모자란 열" />
+          : <Shown><Frame index={['1번째 행', '2번째 행']} rows={[[10, 20, 30], [40, 50, 60]]} columns={['1번째 열', '2번째 열', '3번째 열']} markIndex markCols={['1번째 열', '2번째 열', '3번째 열']} /></Shown>}
+      </Flow>
+    </div>
+    <Note tone={bad ? 'warn' : 'info'}>{bad ? '이름표 개수는 행 수·열 수와 같아야 합니다.' : 'index=는 행 이름표, columns=는 열 이름표 · 딕셔너리로 만들면 키가 열 이름이 됩니다.'}</Note>
+  </>
+}
+
+const checkCases = [
+  { label: 'shape', out: ['(4, 2)'], note: '(행 수, 열 수)' },
+  { label: 'index', out: ["Index(['서울', '부산', '인천', '광주'], dtype='object')"], note: '행 이름표', index: true },
+  { label: 'columns', out: ["Index(['2020', '2015'], dtype='object')"], note: '열 이름표', cols: true },
+  { label: 'values', out: ['[[ 9668465 10312545]', ' [ 3391946  3567910]', ' [ 2942828  2758296]', ' [ 1450062  1454636]]'], note: '값만 담은 2차원 NumPy 배열', values: true },
+  { label: 'dtypes', out: ['2020    int64', '2015    int64', 'dtype: object'], note: '열마다 자료형 — 끝에 s', cols: true },
+  { label: 'mixed.dtypes', out: ['도시     object', '인구      int64', '광역시      bool', 'dtype: object'], note: '열마다 자료형이 달라도 됨 · 글자 열은 object' },
+] as const
+
+function CheckFrame() {
+  const [pick, setPick] = useState(0)
+  const item = checkCases[pick]
+  const mixed = pick === 5
+  return <>
+    <Choice label="먼저 확인" value={pick} onChange={setPick} options={checkCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <div className="flow-stack">
+    <Flow label="표를 받으면 먼저 확인하기">
+      {mixed
+        ? <Frame index={[0, 1, 2]} rows={[['서울', 9668465, false], ['부산', 3391946, true], ['광주', 1450062, true]]} columns={['도시', '인구', '광역시']} markCols={['도시', '인구', '광역시']} caption="mixed · object · int64 · bool" />
+        : <Frame index={cities} rows={two} columns={['2020', '2015']} markIndex={'index' in item} markCols={'cols' in item || 'values' in item ? ['2020', '2015'] : []} caption={pick === 0 ? 'df · 4행 × 2열' : 'df'} />}
+      </Flow>
+    <Flow label="코드 셀">
+      <div className="flow-col wide">
+        <Note tone="info">{item.note}</Note>
+        <Cell key={pick} n={pick + 4} lines={mixed ? ['mixed = pd.DataFrame({"도시": ["서울", "부산", "광주"],', '                      "인구": [9668465, 3391946, 1450062],', '                      "광역시": [False, True, True]})', 'print(mixed.dtypes)'] : [`print(df.${item.label})`]} out={item.out} on />
+      </div>
+    </Flow>
+    </div>
+  </>
+}
+
+const editCases = [
+  { label: '열 추가', code: ['df["2010"] = [9762546, 3512547, 2517680, 1456016]'] },
+  { label: '값 3개로 추가', code: ['temp = df.copy()', 'temp["2005"] = [9820171, 3523582, 2531280]'], error: 'ValueError: Length of values (3) does not match length of index (4)' },
+  { label: 'del', code: ['temp = df.copy()', 'del temp["2010"]', 'print("원본 df의 열:", list(df.columns))'], out: ["원본 df의 열: ['2020', '2015', '2010']"] },
+  { label: 'drop axis=0', code: ['print(df.drop("인천", axis=0))'] },
+  { label: 'drop axis=1', code: ['print(df.drop("2015", axis=1))'] },
+  { label: 'axis 없이 열 지우기', code: ['df.drop("2015")'], error: `KeyError: "['2015'] not found in axis"` },
+] as const
+
+function AddDrop() {
+  const [pick, setPick] = useState(0)
+  const item = editCases[pick]
+  const columns = pick === 4 ? ['2020', '2010'] : pick === 2 ? ['2020', '2015'] : years3
+  const shownRows = pick === 3 ? cities.filter(city => city !== '인천') : cities
+  const rows = shownRows.map(city => {
+    const row = cities.indexOf(city)
+    return columns.map(year => year === '2020' ? y2020[row] : year === '2015' ? y2015[row] : y2010[row])
+  })
+  return <>
+    <Choice label="추가 · 삭제" value={pick} onChange={setPick} options={editCases.map((item, index) => ({ value: index, label: item.label }))} />
+    <div className="flow-stack">
+    <Flow label="열 추가와 삭제 코드">
+      <div className="flow-col wide">
+        <Cell key={pick} n={pick + 10} lines={item.code} out={'out' in item ? item.out : undefined} error={'error' in item ? [item.error] : undefined} on />
+        {pick >= 3 && <div className="axis-card" aria-label="axis 방향">
+          <p data-on={pick === 3}><b>axis=0</b> → 행 이름표(index)에서 찾기</p>
+          <p data-on={pick === 4}><b>axis=1</b> → 열 이름표(columns)에서 찾기</p>
+          <p data-on={pick === 5}><b>axis 없음</b> → axis=0(행)에서 “2015” 찾기 → 없음</p>
+        </div>}
+      </div>
+    </Flow>
+    <Flow label="열 추가와 삭제 결과">
+      {'error' in item
+        ? <Frame index={cities} rows={three} columns={years3} markIndex={pick === 5} markCols={pick === 5 ? ['2015'] : []} tone="warn" caption={pick === 1 ? '행은 4개인데 값은 3개' : '행 이름표에 “2015”가 없음'} small />
+        : <Shown><Frame index={shownRows} rows={rows} columns={columns} hitCols={pick === 0 ? ['2010'] : []} caption={pick === 0 ? 'df · 2010 열 추가 (값 4개 = 행 수)' : pick === 2 ? 'temp · 2010 열을 지움 · df는 그대로' : '새 결과 · 원본 모양 (4, 3) 그대로'} small /></Shown>}
+    </Flow>
+    </div>
+  </>
+}
+
+const pickColCases = [
+  { label: 'df["2020"]', type: "<class 'pandas.core.series.Series'>", cols: ['2020'], result: 'series', note: '한 겹 → Series(한 줄)' },
+  { label: 'df[["2020"]]', type: "<class 'pandas.core.frame.DataFrame'>", cols: ['2020'], result: 'frame', note: '두 겹 → 열 하나짜리 DataFrame' },
+  { label: 'df[["2010", "2020"]]', cols: ['2010', '2020'], result: 'frame', note: '적은 순서대로 두 열' },
+  { label: 'df["서울":"부산"]', rows: ['서울', '부산'], result: 'rows', note: '대괄호 하나에 범위 → 행이 잘림' },
+  { label: 'df["2020":"2015"]', error: "KeyError: '2020'", note: '열 범위를 자르려 함 → 행 이름표에서 찾다가 실패' },
+] as const
+
+function OneTwoBrackets() {
+  const [pick, setPick] = useState(0)
+  const item = pickColCases[pick]
+  const cols = 'cols' in item ? item.cols : []
+  return <>
+    <Choice label="대괄호" value={pick} onChange={setPick} options={pickColCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <div className="flow-stack">
+    <Flow label="한 겹과 두 겹, 대괄호 하나의 범위">
+      <Frame index={cities} rows={three} columns={years3} markCols={cols} mark={'rows' in item ? item.rows : []} tone={'error' in item ? 'warn' : undefined} caption="df" small />
+      <Arrow on tone={'error' in item ? 'error' : 'result'} label={item.note} />
+      {'error' in item
+        ? <ErrorOut lines={[item.error]} />
+        : item.result === 'series'
+          ? <Frame index={cities} rows={y2020.map(value => [value])} name="2020, dtype: int64" caption="Series · 메모장 한 줄" small />
+          : item.result === 'rows'
+            ? <Frame index={['서울', '부산']} rows={three.slice(0, 2)} columns={years3} hit={['서울', '부산']} caption="행 두 개" small />
+            : <Frame index={cities} rows={cities.map((_, row) => cols.map(col => col === '2020' ? y2020[row] : y2010[row]))} columns={[...cols]} hitCols={[...cols]} caption={cols.length === 1 ? 'DataFrame · 1칸짜리 표' : 'DataFrame'} small />}
+      </Flow>
+    <Flow label="코드 셀">
+      <div className="flow-col wide">
+        <Cell key={pick} n={pick + 16} lines={'type' in item ? [`print(type(${item.label}))`] : [`print(${item.label})`]} out={'type' in item ? [item.type] : undefined} error={'error' in item ? [item.error] : undefined} on />
+        {'type' in item && <Note>출력의 끝 단어 — <b>{item.result === 'series' ? 'Series' : 'DataFrame'}</b></Note>}
+      </div>
+    </Flow>
+    </div>
+  </>
+}
+
+const locCases = [
+  { label: 'df.loc["서울":"부산", "2020":"2015"]', rows: ['서울', '부산'], cols: ['2020', '2015'], note: 'loc · 이름 · 끝(부산, 2015) 포함' },
+  { label: 'df.iloc[0:2, 0:2]', rows: ['서울', '부산'], cols: ['2020', '2015'], note: 'iloc · 위치 · 끝(2) 포함하지 않음', pos: true },
+  { label: 'df.iloc[2:, 1]', rows: ['인천', '광주'], cols: ['2015'], out: ['인천    2758296', '광주    1454636', 'Name: 2015, dtype: int64'], note: '2번 행부터 끝까지, 1번 열', pos: true },
+  { label: 'df.loc["광주"]', rows: ['광주'], cols: years3, out: ['2020    1450062', '2015    1454636', '2010    1456016', 'Name: 광주, dtype: int64'], note: '광주 행 전체 → Series' },
+  { label: 'df.loc[:, "2020"]', rows: [...cities], cols: ['2020'], out: ['서울    9668465', '부산    3391946', '인천    2942828', '광주    1450062', 'Name: 2020, dtype: int64'], note: '모든 행의 2020 열' },
+  { label: 'df.loc["서울", 0]', error: 'KeyError: 0', note: '틀린 예 ① loc에 열 번호' },
+  { label: 'df.iloc["서울", 0]', error: 'ValueError: Location based indexing can only have [integer, integer slice (START point is INCLUDED, END point is EXCLUDED), listlike of integers, boolean array] types', note: '틀린 예 ② iloc에 행 이름' },
+] as const
+
+function LocIloc() {
+  const [pick, setPick] = useState(0)
+  const item = locCases[pick]
+  const cells = 'rows' in item ? item.rows.flatMap(row => item.cols.map(col => row + '|' + col)) : []
+  return <>
+    <Choice label="loc · iloc" value={pick} onChange={setPick} options={locCases.map((item, index) => ({ value: index, label: <code>{item.label.replace('df.', '')}</code> }))} />
+    <div className="flow-stack">
+    <Flow label="loc은 이름, iloc은 위치">
+      <Frame index={cities} rows={three} columns={years3} positions colPositions hitCells={cells} markIndex={'error' in item && pick === 6} tone={'error' in item ? 'warn' : undefined} caption={'pos' in item ? 'df · 회색 숫자가 위치(iloc)' : 'df · 이름표가 기준(loc)'} />
+      </Flow>
+    <Flow label="코드 셀">
+      <div className="flow-col wide">
+        <Note tone={'error' in item ? 'warn' : 'info'}>{item.note}</Note>
+        <Cell key={pick} n={pick + 21} lines={[`print(${item.label})`]} out={'out' in item ? item.out : undefined} error={'error' in item ? [item.error] : undefined} on />
+        {'error' in item
+          ? <Note tone="info">고친 코드: <code>{pick === 5 ? 'df.loc["서울", "2020"]' : 'df.iloc[0, 0]'}</code> → 9668465 · loc은 이름끼리, iloc은 번호끼리</Note>
+          : !('out' in item) && <Note tone="good">결과는 초록 칸 · 행 [ , ] 열 순서</Note>}
+      </div>
+    </Flow>
+    </div>
+  </>
+}
+
+const keyCases = [
+  { label: '기준 열 2020 ≥ 300만', code: ['bool1 = df["2020"] >= 3000000', 'print(df[bool1])'], mask: [true, true, false, false], col: '2020' },
+  { label: '기준 열 2015 ≥ 1000만', code: ['bool2 = df["2015"] >= 10000000', 'print(df[bool2])'], mask: [true, false, false, false], col: '2015' },
+  { label: '기준 열 없이', code: ['print(df[df > 3400000])'] },
+  { label: '두 열 묶기', code: ['bool3 = (df["2020"] >= 3000000) & (df["2010"] < 5000000)', 'print(df[bool3])'], mask: [false, true, false, false], col: '2020 & 2010' },
+] as const
+
+const nanRows: FrameValue[][] = [['9668465.0', '10312545.0', '9762546.0'], [null, '3567910.0', '3512547.0'], [null, null, null], [null, null, null]]
+
+function KeyColumn() {
+  const [pick, setPick] = useState(0)
+  const item = keyCases[pick]
+  const picked = 'mask' in item ? cities.filter((_, row) => item.mask[row]) : []
+  return <>
+    <Choice label="조건" value={pick} onChange={setPick} options={keyCases.map((item, index) => ({ value: index, label: item.label }))} />
+    <div className="flow-stack">
+    <Flow label="기준 열로 행 전체 고르기">
+      {'mask' in item
+        ? <>
+          <Frame index={cities} rows={cities.map((_, row) => [...three[row], item.mask[row]])} columns={[...years3, '체']} markCols={item.col.includes('&') ? ['2020', '2010'] : [item.col]} hitCols={['체']} small caption="df · 행마다 칩 하나" />
+          <Arrow on tone="result" label="True 행 전체" />
+          <Frame index={picked} rows={picked.map(city => three[cities.indexOf(city)])} columns={years3} hit={picked} small caption={`${picked.length}행`} />
+        </>
+        : <>
+          <Frame index={cities} rows={cities.map((_, row) => three[row].map(value => (value as number) > 3400000))} columns={years3} small caption="df > 3400000 · 칸마다 비교" tone="warn" />
+          <Arrow on tone="error" label="행이 아니라 칸을 거름" />
+          <Frame index={cities} rows={nanRows} columns={years3} small caption="False 칸이 NaN인 표" tone="warn" />
+        </>}
+      </Flow>
+    <Flow label="코드 셀">
+      <div className="flow-col wide">
+        <Cell key={pick} n={pick + 28} lines={item.code} on />
+        <Note tone={'mask' in item ? 'good' : 'warn'}>{'mask' in item ? '기준 열 하나를 비교하면 행마다 True·False 하나 → 행 전체를 고름' : '에러 없음 — 행을 고르지 않고 칸마다 걸러 NaN 표가 됨. 기준 열을 정합니다.'}</Note>
+      </div>
+    </Flow>
+    </div>
+  </>
+}
+
+export function DataFrameScene({ step }: { step: number }) {
+  if (step === 0) return <FrameMeaning />
+  if (step === 1) return <FromList />
+  if (step === 2) return <CheckFrame />
+  if (step === 3) return <AddDrop />
+  if (step === 4) return <OneTwoBrackets />
+  if (step === 5) return <LocIloc />
+  return <KeyColumn />
+}

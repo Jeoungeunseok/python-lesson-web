@@ -8,7 +8,7 @@ export type FrameValue = string | number | boolean | null
 
 const show = (value: FrameValue) => value === null ? 'NaN' : value === true ? 'True' : value === false ? 'False' : String(value)
 
-export function Frame({ index, rows, columns, indexName, name, positions = false, valueLabel = 'value', mark = [], hit = [], dim = [], markCols = [], hitCols = [], markIndex = false, markName = false, caption, on = false, small = false, tone }: {
+export function Frame({ index, rows, columns, indexName, name, positions = false, valueLabel = 'value', mark = [], hit = [], dim = [], markCols = [], hitCols = [], markIndex = false, markName = false, hitCells = [], colPositions = false, caption, on = false, small = false, tone }: {
   index: readonly (string | number)[]
   /** One array of values per row. A Series has one value per row. */
   rows: readonly (readonly FrameValue[])[]
@@ -30,6 +30,10 @@ export function Frame({ index, rows, columns, indexName, name, positions = false
   markIndex?: boolean
   /** Lights the Name line and the index name. */
   markName?: boolean
+  /** Single cells to light, as "row|column". */
+  hitCells?: readonly string[]
+  /** Shows column position numbers above the column names (for iloc). */
+  colPositions?: boolean
   caption?: ReactNode
   on?: boolean
   small?: boolean
@@ -41,6 +45,11 @@ export function Frame({ index, rows, columns, indexName, name, positions = false
     {caption && <figcaption className="frame-caption">{caption}</figcaption>}
     <table>
       <thead>
+        {colPositions && <tr className="frame-colpos">
+          {positions && <th className="frame-pos" />}
+          <th className="frame-pos" />
+          {heads.map((head, column) => <th key={head} className="frame-pos">{column}</th>)}
+        </tr>}
         <tr>
           {positions && <th className="frame-pos" scope="col"><span>위치</span></th>}
           <th className="frame-index-head" scope="col" data-mark={markIndex || (markName && !!indexName)}>{indexName ?? <span className="frame-faint">index</span>}</th>
@@ -54,7 +63,7 @@ export function Frame({ index, rows, columns, indexName, name, positions = false
             {positions && <td className="frame-pos">{rowNo}</td>}
             <th scope="row" data-mark={markIndex}>{index[rowNo]}</th>
             {values.map((value, column) => <td key={column} data-nan={value === null} data-bool={typeof value === 'boolean' ? String(value) : undefined}
-              data-mark={markCols.includes(heads[column])} data-hit={hitCols.includes(heads[column])}>{show(value)}</td>)}
+              data-mark={markCols.includes(heads[column])} data-hit={hitCols.includes(heads[column]) || hitCells.includes(key + '|' + heads[column])}>{show(value)}</td>)}
           </tr>
         })}
       </tbody>

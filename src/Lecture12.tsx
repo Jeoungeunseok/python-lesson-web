@@ -5,7 +5,7 @@ import { lectureParts, twelfthLecture } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
-import { SeriesScene } from './pandas12'
+import { DataFrameScene, SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
@@ -67,7 +67,17 @@ const series = [
   { label: '추가·수정·삭제', title: '추가·수정·삭제는 딕셔너리와 같아요', aim: '대입·del·drop 구분하기', paragraphs: ['**없는 이름표에 대입하면 추가, 있는 이름표에 대입하면 수정**입니다. 딕셔너리와 같습니다. 원본을 남기려고 `copy()`로 만든 복사본 `menu`에서 연습합니다.', '`del menu["계란말이"]`는 menu에서 바로 지웁니다. `menu.drop("치킨")`은 **지운 결과를 새로 돌려줄 뿐** menu는 그대로라서 새 변수에 받거나 같은 변수에 다시 담습니다.', '교본처럼 `inplace=True`를 주면 원본에서 바로 지우지만, 결과를 다시 받는 쪽이 어떤 변수가 바뀌는지 읽기 쉽습니다.'], takeaway: '`drop` 결과는 6개, `menu`는 여전히 7개입니다. 다음은 Series 여러 줄을 나란히 세운 표, DataFrame입니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [library, array, arrayMath, select, numpyMovies, series]
+const dataframe = [
+  { label: '표란?', title: 'DataFrame은 무엇일까요?', aim: 'DataFrame의 뜻과 Series와의 관계 알기', paragraphs: ['**DataFrame**은 **index**(행 이름표)·**columns**(열 이름표)·**values**(값)로 이루어진 pandas의 **2차원 표**입니다. 열 하나하나가 Series이고, 모든 열이 같은 index를 함께 씁니다. 배열과 달리 **열마다 자료형이 달라도 됩니다**.', '서랍장(엑셀 시트)과 같습니다. 12-2-1의 서랍장 한 줄(Series)을 여러 줄 나란히 세우고 줄마다 열 이름표를 붙인 모습입니다. 딕셔너리로 만들면 **키가 열 이름**이 됩니다.', '표에서 쓰는 방법은 두 가지로 나뉩니다. ⚡는 Series에서 배운 것과 같고, ⭐는 행과 열이 함께 있는 표에서만 새로 생기는 규칙입니다.'], takeaway: 'DataFrame = 같은 이름표를 쓰는 Series 여러 줄' },
+  { label: '2차원 리스트로', title: '2차원 리스트로도 표를 만들어요', aim: 'index=·columns=로 이름표 붙이기', paragraphs: ['`pd.DataFrame(2차원 리스트, index=행 이름표, columns=열 이름표)`로 만듭니다. **안쪽 리스트 하나가 한 행**입니다(12-1-2의 배열과 같은 규칙).', '이름표 개수는 행 수·열 수와 같아야 합니다. 값은 3칸인데 열 이름을 2개만 주면 `ValueError: 2 columns passed, passed data had 3 columns`가 납니다.'], takeaway: 'index=는 행 이름표, columns=는 열 이름표' },
+  { label: '먼저 확인', title: '표를 받으면 먼저 확인해요', aim: 'shape·index·columns·values·dtypes 확인하기', paragraphs: ['배열에서 네 가지를 확인했듯 표도 먼저 확인합니다. `shape`(행 수, 열 수), `index`(행 이름표), `columns`(열 이름표), `values`(값만 담은 2차원 배열), `dtypes`(열마다 자료형)입니다.', 'Series의 `dtype`과 달리 표는 열마다 자료형이 있어 `dtypes`(끝에 s)입니다. 도시 이름·인구·광역시 여부를 담은 `mixed` 표는 열마다 `object`(글자)·`int64`·`bool`입니다.'], takeaway: '계산 전에 모양과 이름표부터 — 12-2-4 실습에서 문제를 찾는 열쇠가 됩니다.' },
+  { label: '열 추가·삭제와 axis', title: '열을 더하고 지울 때는 방향을 정해요', aim: '열 추가, del과 drop, axis 구분하기', paragraphs: ['⚡ 없는 열 이름에 리스트를 대입하면 열이 추가됩니다. 값의 개수는 **행 수와 같아야** 합니다. `del`은 원본에서 바로 지우고, `drop`은 지운 결과를 새로 돌려줍니다.', '⭐ 표에서 `drop`은 이름을 **어느 쪽 이름표에서 찾을지** 정해야 합니다. `axis=0`은 행 이름표(index), `axis=1`은 열 이름표(columns)입니다.', '`axis`를 빼면 행 이름표에서 찾기 때문에 열 이름 “2015”를 찾지 못해 `KeyError: "[\'2015\'] not found in axis"`가 납니다.'], takeaway: 'axis=0 행 쪽, axis=1 열 쪽' },
+  { label: '한 겹과 두 겹', title: '대괄호를 한 겹 쓰는지 두 겹 쓰는지 봐요', aim: '열 고르기와 대괄호 하나의 함정 알기', paragraphs: ['`df["2020"]`처럼 **한 겹이면 Series**(한 줄), `df[["2020"]]`처럼 **두 겹이면 DataFrame**(열 하나짜리 표)입니다. `type()` 출력의 끝 단어로 확인합니다. 두 겹 안에 열 이름을 여러 개 쓰면 적은 순서대로 고릅니다.', '대괄호 하나에 **범위**를 쓰면 열이 아니라 **행**이 잘립니다. `df["서울":"부산"]`은 서울·부산 행입니다. 그래서 `df["2020":"2015"]`처럼 열 범위를 쓰면 행 이름표에서 “2020”을 찾다가 `KeyError`가 납니다.'], takeaway: '이름 하나 → 열, 범위 → 행. 헷갈리면 loc·iloc을 씁니다.' },
+  { label: 'loc과 iloc', title: 'loc은 이름으로, iloc은 위치로 골라요', aim: '행과 열을 한 번에 고르기', paragraphs: ['`df.loc[행, 열]`은 **이름**으로, `df.iloc[행, 열]`은 **위치 번호**로 고릅니다. 12-1-4의 `[행, 열]`과 같은 순서이고, 콜론(`:`)만 쓰면 그 방향 전체입니다.', '끝 처리는 12-2-1과 같습니다. **loc은 끝 포함, iloc은 끝 미포함**입니다. `loc["서울":"부산", "2020":"2015"]`와 `iloc[0:2, 0:2]`는 같은 네 칸입니다.', '둘을 섞으면 오류입니다. `loc`에 열 번호를 쓰면 `KeyError: 0`, `iloc`에 행 이름을 쓰면 `ValueError`입니다.'], takeaway: 'loc = 이름(끝 포함), iloc = 위치(끝 미포함)' },
+  { label: '기준 열로 행 고르기', title: '기준 열을 정해 행 전체를 골라요', aim: '조건으로 행 고르기', paragraphs: ['⚡ 체는 Series와 같습니다. ⭐ 표에서는 **기준 열**을 정합니다. `df["2020"] >= 3000000`은 행마다 True·False 하나를 만들고, `df[체]`가 True인 **행 전체**를 고릅니다.', '기준 열 없이 `df[df > 3400000]`처럼 표 전체를 비교하면 행을 고르지 않고 칸마다 걸러 **오류 없이 NaN 표**가 나옵니다. NaN은 “값이 없음”이라는 표시입니다.', '다른 열의 조건도 12-2-1처럼 괄호와 `&`로 묶습니다. 2020년 300만 명 이상이면서 2010년 500만 명 미만인 도시는 부산입니다.'], takeaway: '기준 열 하나 → 행마다 칩 하나 → 행 전체. 다음은 표를 파일에서 읽어 계산합니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe]
 
 /* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
@@ -96,6 +106,11 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: "KeyError: '마라탕'", steps: ['이름표 목록에 없는 이름입니다. `print(food_data.index)`로 실제 이름표를 확인합니다.', '철자와 띄어쓰기를 한 글자씩 비교합니다.'] },
     { q: '조건으로 골랐는데 아무것도 안 나와요', steps: ['`~`를 괄호 안에 썼는지 봅니다. `~food_data >= 400`은 오류 없이 빈 결과입니다.', '`~(food_data >= 400)`처럼 괄호 바깥에 붙이고, 고른 개수가 예상과 맞는지 확인합니다.'] },
   ],
+  [
+    { q: 'KeyError: "[\'2015\'] not found in axis"', steps: ['열을 지우려면 `axis=1`을 줍니다. ``df.drop("2015", axis=1)``', '`axis`를 빼면 행 이름표(index)에서 찾습니다.'] },
+    { q: "KeyError: '2020' (열 범위를 잘랐어요)", steps: ['대괄호 하나에 범위를 쓰면 행이 잘립니다.', '열 범위는 ``df.loc[:, "2020":"2015"]``처럼 loc으로 씁니다.'] },
+    { q: '조건으로 골랐더니 NaN이 가득해요', steps: ['기준 열 없이 `df[df > 3400000]`처럼 표 전체를 비교했는지 봅니다.', '``df[df["2020"] > 3400000]``처럼 기준 열을 정합니다.'] },
+  ],
 ]
 
 const deeper: readonly (readonly HelpItem[])[] = [
@@ -105,6 +120,7 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [{ q: '2차원 배열의 합계를 행마다, 열마다 구하려면? (axis)', steps: ['`axis=0`은 위→아래로 접어 **열마다** 하나, `axis=1`은 왼→오른쪽으로 접어 **행마다** 하나를 남깁니다.', '`arr7.sum(axis=0)`은 `[5 7 9]`(3개), `arr7.sum(axis=1)`은 `[ 6 15]`(2개)입니다.', '방향은 결과 개수로 확인합니다. 12-2-3의 표 계산에서 다시 씁니다.'] }],
   [{ q: '가장 큰 값이 있는 위치를 찾으려면? (argmax)', steps: ['`np.argmax(배열)`은 가장 큰 값이 있는 **위치 번호**, `np.argmin`은 가장 작은 값의 위치 번호를 돌려줍니다.', '값이 아니라 번호이므로 그 번호로 줄을 다시 고릅니다. 달별 합계는 2026년 8월(19,327,775명)이 가장 크고 2025년 11월(1,033,041명)이 가장 작습니다.'] }],
   [{ q: 'drop에 inplace=True를 주면?', steps: ['`menu.drop("치킨", inplace=True)`는 결과를 돌려주지 않고 menu에서 바로 지웁니다(돌려주는 값은 None).', '그래서 `menu = menu.drop("치킨", inplace=True)`라고 쓰면 menu가 None이 됩니다. 이 강의에서는 결과를 다시 받는 쪽을 씁니다.'] }],
+  [{ q: '행과 열을 바꾸려면? (전치 .T)', steps: ['`df.T`는 행 이름표와 열 이름표를 맞바꾼 새 표를 돌려줍니다.', '도시가 열, 연도가 행이 됩니다. 원본 df는 그대로입니다.'] }],
 ]
 
 const goals = [
@@ -115,11 +131,11 @@ const goals = [
 ]
 
 /* The preview line each chapter looks at closely (Notion 🔗). */
-const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined]
+const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]']
 /* The six-part map position of each chapter (② 숫자 판 for 12-1 after the first, ③ 표 for 12-2-1). */
-const sixPosition = [0, 1, 1, 1, 1, 2]
+const sixPosition = [0, 1, 1, 1, 1, 2, 2]
 
-const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', undefined]
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', undefined, undefined]
 
 export function Lecture12({ index, go }: { index: number; go: (index: number) => void }) {
   const chapter = twelfthLecture[index]
@@ -149,6 +165,7 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
       if (index === 2) return <ArrayMathScene step={step} />
       if (index === 3) return <SelectScene step={step} />
       if (index === 4) return <NumpyMoviesScene step={step} />
-      return <SeriesScene step={step} />
+      if (index === 5) return <SeriesScene step={step} />
+      return <DataFrameScene step={step} />
     })()}</FitScene>} />
 }

@@ -1493,3 +1493,13 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @container scene (min-width: 601px) {
   .lecture-12 .flow > :is(.frame, .dict-box, .symbol-table, .rule-list) { flex-shrink: 0; }
 }
+.frame-colpos .frame-pos { border-bottom: 1px dashed #c3cfe0; background: #fbfcfe; text-align: right; }
+.shown-note { margin: 0; color: #7d8ca3; font-size: .72rem; font-weight: 700; text-align: center; white-space: nowrap; }
+.map-card { display: grid; gap: 6px; margin: 0; padding: 8px 12px; border: 1.5px solid #c3cfe0; border-radius: 10px; background: #fff; font-size: .82rem; }
+.map-card p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
+.map-card b { min-width: 9.5em; color: #152441; }
+.map-card span { padding: 1px 8px; border-radius: 999px; background: #eef2f9; color: #33465f; font-weight: 650; white-space: nowrap; }
+.axis-card { display: grid; gap: 4px; padding: 8px 12px; border: 1.5px dashed #9fb0ca; border-radius: 10px; background: #fff; font-size: .84rem; }
+.axis-card p { margin: 0; padding: 2px 6px; border-radius: 6px; color: #33465f; white-space: nowrap; transition: background .3s; }
+.axis-card p[data-on="true"] { background: #fff1c2; color: #152441; }
+.lecture-12 .meaning .analogy:has(.map-card) { flex-direction: column; align-items: stretch; }
