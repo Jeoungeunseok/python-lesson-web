@@ -1,0 +1,127 @@
+import { ChapterFrame, type ChapterScene } from './IntroLesson'
+import { Rich } from './rich'
+import { HelpList, type HelpItem } from './help'
+import { lectureParts, twelfthLecture } from './course'
+import { FitScene } from './flow'
+import { SixParts } from './data12'
+import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
+
+/* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
+   Chapter docs: docs/chapters/chapter-12.md. Definitions come first and comparisons after (CLAUDE.md). */
+
+const library = [
+  { label: 'for로 구하면', title: '관람등급별 관객 수를 for로 구하면?', aim: '반복문으로 등급별 합계 구하기', paragraphs: ['2026년 8월 영화 4편의 기록입니다(KOBIS 자료). Chapter 7·8에서 지출 합계를 구했던 것처럼 반복문과 딕셔너리로 **관람등급별 관객 수 합계**를 구합니다.', '한 편씩 꺼내 등급을 보고, 그 등급의 칸이 없으면 0으로 만든 뒤 관객 수를 더합니다. 결과는 12세이상관람가 7,322,787명, 15세이상관람가 9,690,158명입니다.', '이 결과를 표로 보고, 100만 명 넘는 영화만 고르고, 파일로 저장하고, 막대그래프까지 그리려면 반복문·조건문·파일 쓰기가 또 필요합니다.'], takeaway: '이런 일을 대신해 주는 도구가 **라이브러리**입니다.' },
+  { label: '라이브러리란?', title: '라이브러리는 무엇일까요?', aim: '라이브러리의 뜻과 비유 알기', paragraphs: ['**라이브러리**(library)는 자주 쓰는 기능을 다른 개발자들이 미리 만들어 **모아 둔 코드 묶음**입니다. 설치한 뒤 `import`로 가져오고, `이름.도구(재료)` 모양으로 씁니다. Chapter 9에서 쓴 `json`도 라이브러리입니다.', '공구가 가득 든 공구함과 같습니다. Chapter 8의 함수가 레시피 카드 한 장, Chapter 10의 모듈이 카드를 모은 파일이라면, 라이브러리는 공구함입니다. 공구를 직접 깎아 만들지 않고 꺼내 씁니다.', '이번 강의의 세 공구함은 맡는 일이 다릅니다. **NumPy**는 숫자를 한꺼번에 계산하고, **pandas**는 이름표가 붙은 표를 다루고, **Matplotlib**은 그래프를 그립니다.'], takeaway: '라이브러리로 하는 일은 늘 두 가지, **가져오기**(`import`)와 **쓰기**(`이름.도구(재료)`)입니다.' },
+  { label: '완성품 미리 보기', title: '완성품을 먼저 실행해 볼까요?', aim: '세 라이브러리를 쓴 완성 코드 보기', paragraphs: ['이번 강의를 마치면 쓸 수 있게 될 코드입니다. 지금은 문법을 몰라도 됩니다.', '실행하기 전에 예상해 보세요. 출력이 몇 가지 나올까요? 등급별 합계는 앞 장면의 for 결과와 같을까요?', '실행하면 만 명 단위 관객 수, 100만 명이 넘는 두 편, 등급별 합계, 막대그래프가 차례로 나오고, 현재 작업 폴더에 `ch12_preview.csv` 파일이 생깁니다.'], takeaway: 'for 7줄로 구한 합계와 같은 값을 라이브러리가 구했습니다. 새로 배우는 것은 **도구 이름과 쓰는 법**입니다.' },
+  { label: '여섯 칸', title: '완성품을 여섯 칸으로 나눠 봐요', aim: '미리 보기 코드의 여섯 칸 알기', paragraphs: ['방금 실행한 코드를 하는 일에 따라 여섯 칸으로 나눕니다. ① 도구 꺼내기 ② 숫자 판 ③ 표 ④ 파일 ⑤ 묶기 ⑥ 그림입니다. 칸을 누르면 코드의 해당 줄이 표시됩니다.', '지금부터는 칸을 하나씩 떼어 부품을 익히고, 마지막 12-3-3에서 영화 2,000행으로 다시 조립합니다. 부품을 익힐 때는 결과를 눈으로 확인하기 쉬운 작은 예제(숫자 몇 개, 도시 4곳 인구, 반별 점수)를 씁니다.', '②번 숫자 판만 챕터가 다섯 개입니다. 표의 값도, 그래프에 넘기는 값도 결국 숫자 판이라서 나머지 칸이 모두 이 칸 위에서 돌아가기 때문입니다.'], takeaway: '`records` 리스트와 딕셔너리, `>= 1000000` 비교는 이미 아는 코드입니다.' },
+  { label: '설치와 import', title: '설치와 import는 다른 일이에요', aim: '설치와 가져오기 구분하기', paragraphs: ['**설치**는 도구를 컴퓨터(환경)에 준비하는 일로, 한 번만 합니다. Jupyter에서는 `%pip install` 명령으로 설치합니다. **import**는 이번 실행에서 그 도구를 사용할 이름을 준비하는 일로, 노트북을 실행할 때마다 합니다.', '공구함을 사 와서 창고에 두는 것이 설치, 작업할 때마다 공구함을 여는 것이 import입니다. **이미 설치된 라이브러리만 import할 수 있습니다.**', 'Restart한 뒤 import 셀을 건너뛰고 아래 셀만 실행하면 `NameError`가 납니다. 커널이 `np`라는 이름을 잊었기 때문입니다.'], takeaway: '도구를 쓰려면 먼저 꺼내야 합니다. Restart 후에는 import 셀부터 다시 실행합니다.' },
+  { label: 'import 두 모양', title: '가져오는 모양은 두 가지예요', aim: 'import의 두 모양과 별명 읽기', paragraphs: ['`import 공구함.칸 as 별명`과 `from 공구함 import 칸 as 별명`은 같은 도구를 가져옵니다. 교재나 검색 결과에서 두 모양을 모두 만나니 둘 다 읽을 수 있으면 됩니다.', '`np.array`에서 `np`는 numpy의 별명, `array`는 목록을 배열로 만드는 함수 이름입니다. “numpy를 앞으로 np라고 부를게”라고 선언한 덕분에 짧게 씁니다.', '`plt`는 Matplotlib의 그래프용 칸 `pyplot`에 붙이는 별명입니다. `np`·`pd`·`plt`는 많은 사람이 쓰는 약속이라 그대로 따릅니다.'], takeaway: '라이브러리 이름 뒤의 점(`.`)은 “공구함 안의”라는 뜻입니다.' },
+] satisfies ChapterScene[]
+
+const array = [
+  { label: '배열이란?', title: '배열은 무엇일까요?', aim: 'NumPy와 배열의 뜻 알기', paragraphs: ['**NumPy**(Numerical Python)는 다차원 배열과 수치 연산을 효율적으로 처리하는 라이브러리입니다. 숫자를 많이, 빠르게 계산하려고 씁니다.', '**배열**(array)은 같은 자료형의 값을 일정한 모양(행·열)으로 늘어놓은 NumPy의 자료형입니다. 리스트와 비슷하지만 for 없이 칸마다 한 번에 계산할 수 있습니다.', '칸 크기가 일정한 달걀판과 같습니다. 칸마다 숫자 하나가 들어가고, 줄 수와 칸 수(모양)가 정해져 있으며, 한 판에는 같은 종류의 달걀만 담습니다.'], takeaway: '배열 = 모양이 정해진 판 + 한 종류의 값' },
+  { label: '리스트에서 배열로', title: '리스트로 배열을 만들어요', aim: 'np.array로 1차원·2차원 배열 만들기', paragraphs: ['`np.array(리스트)`가 리스트를 받아 배열을 돌려줍니다. 리스트를 변수에 담아 넘겨도 되고, 괄호 안에 바로 써도 됩니다.', '출력에 쉼표가 없다는 점이 리스트와 다릅니다. `[1, 2, 3, 4, 5]`는 리스트, `[1 2 3 4 5]`는 배열입니다.', '바깥 리스트 안에 같은 길이의 리스트 두 개를 넣으면 2줄 × 3칸 배열이 됩니다. 안쪽 리스트 하나가 **한 줄(행)**입니다.'], takeaway: '안쪽 리스트 하나 = 배열의 한 줄' },
+  { label: '차원', title: '차원은 번호가 몇 개 필요한지예요', aim: '차원과 shape 읽기', paragraphs: ['**차원**은 숫자를 늘어놓은 방향의 수입니다. 어느 칸인지 말할 때 **번호가 몇 개 필요한지** 세면 됩니다. 0차원은 번호가 필요 없고, 1차원은 `[칸]`, 2차원은 `[줄, 칸]`, 3차원은 `[판, 줄, 칸]`입니다.', '달걀 하나, 달걀 한 줄, 달걀 한 판, 판을 쌓은 상자로 떠올리면 됩니다.', '차원 수는 맨 앞 여는 괄호 `[`의 겹 수나 shape 괄호 안 숫자의 개수로 셉니다. shape는 바깥 → 안쪽으로 읽고, `(2, 2, 3)`은 “판 2개, 판마다 줄 2개, 줄마다 칸 3개”이며 원소 수는 2 × 2 × 3 = 12입니다.'], takeaway: '차원 수 = 칸을 말할 때 필요한 번호의 수' },
+  { label: '먼저 네 가지', title: '배열을 받으면 먼저 네 가지를 확인해요', aim: 'shape·ndim·size·dtype 확인하기', paragraphs: ['자료를 계산하기 전에 **어떻게 생겼는지부터** 봅니다. 모양(`shape`), 차원 수(`ndim`), 원소 수(`size`), 자료형(`dtype`)입니다. 넷 다 괄호 없이 읽는 속성입니다.', '앞으로 파일을 읽을 때도 매번 이 순서로 확인합니다.', '배열을 고르고, 네 가지를 예상한 뒤 결과를 공개해 보세요. `(5,)`처럼 숫자가 하나면 1차원이고, 끝의 쉼표는 Chapter 5에서 본 튜플 표시입니다.'], takeaway: '계산보다 확인이 먼저입니다. 모양·차원 수·원소 수·자료형' },
+  { label: 'arange와 reshape', title: '만들고, 같은 달걀을 다른 판에 담아요', aim: 'arange로 만들고 reshape로 모양 바꾸기', paragraphs: ['`np.arange(시작, 끝)`(array + range)은 for로 리스트에 담던 연속된 숫자를 한 줄로 만듭니다. `range`처럼 끝값은 포함하지 않습니다.', '`reshape(모양)`은 값과 순서는 그대로 두고 **모양만 바꾼 새 배열**을 돌려줍니다. 달걀 12개를 한 줄로 늘어놓았다가 3줄 × 4칸 판이나 2판 × 2줄 × 3칸 상자에 다시 담는 것과 같습니다.', '**원소 수가 맞아야** 다시 담을 수 있습니다. 바꾸기 전에 shape의 숫자를 곱해 원소 수와 같은지 확인합니다.'], takeaway: '`reshape(5, 3)`은 15칸이라 달걀 12개로 채울 수 없어 `ValueError`가 납니다.' },
+  { label: '자료형 맞추기', title: '한 판에는 한 종류만 담겨요', aim: '자료형이 맞춰지는 규칙과 astype 알기', paragraphs: ['한 판에는 한 종류만 담기 때문에, 섞어 넣으면 더 넓은 쪽으로 맞춰집니다(**문자열 > 실수 > 정수** 순). 오류 없이 바뀌므로 자료형을 확인하는 습관이 중요합니다.', '만들 때 `dtype`으로 정할 수 있고, 이미 만든 배열은 `astype(자료형)`으로 바꾼 **새 배열**을 받습니다. 원본은 그대로라서 새 변수나 같은 변수에 다시 담아야 바뀐 배열을 쓸 수 있습니다.', '실수를 정수로 바꾸면 반올림하지 않고 소수점 아래를 버립니다.'], takeaway: '`astype`은 새 배열을 돌려줍니다. 결과를 변수에 담아야 남습니다.' },
+] satisfies ChapterScene[]
+
+const arrayMath = [
+  { label: '같은 * 2', title: '같은 * 2, 결과는 달라요', aim: '리스트 연산과 배열 연산 비교하기', paragraphs: ['리스트 곱하기(`list1 * 2`)는 같은 줄을 하나 더 **이어 붙이고**, 배열 곱하기(`arr1 * 2`)는 칸마다 든 숫자를 **두 배로** 바꿉니다.', '리스트는 숫자와 더할 수도 없습니다. `list1 + 10`은 `TypeError`입니다. 배열은 산술 연산을 모두 지원합니다.', '리스트 계산은 달걀을 하나씩 꺼내 손질하는 일, 배열 계산은 판째로 한 번에 씻는 일입니다.'], takeaway: '배열의 진짜 힘은 **for 없이 모든 칸을 한 번에 계산**하는 것입니다.' },
+  { label: '배열과 숫자', title: '숫자 하나가 모든 칸에 적용돼요', aim: '배열과 숫자의 계산 결과 예상하기', paragraphs: ['배열과 숫자를 계산하면 더하기·나누기·비교가 **모든 칸에** 일어납니다.', '나누기 결과는 실수(`float64`)입니다. 비교하면 칸마다 `True`·`False`가 나오고, 이 결과는 12-1-4에서 원하는 칸만 고르는 체로 씁니다.'], takeaway: '배열 + 숫자 = 칸마다 같은 계산' },
+  { label: '배열끼리', title: '배열끼리는 같은 자리끼리 계산해요', aim: '같은 자리끼리 계산하기', paragraphs: ['리스트끼리 `+`는 이어 붙이기였지만, 배열끼리는 **같은 번호의 칸끼리** 짝을 지어 계산합니다. 모양이 같아야 짝을 지을 수 있습니다.', '2차원 배열도 같은 규칙입니다. 모양만 같다면 같은 `[줄, 칸]` 자리끼리 계산되고, 숫자와 계산하면 모든 칸에 적용됩니다.'], takeaway: '배열끼리 계산 = 같은 자리끼리 짝짓기' },
+  { label: '상대경로', title: '파일이 어디 있는지 알려 줘요', aim: '상대경로와 절대경로 구분하기', paragraphs: ['파일을 읽으려면 **경로**(파일이 있는 위치)를 알려 줘야 합니다. **절대경로**는 처음부터 끝까지 적은 전체 위치이고, **상대경로**는 **현재 작업 폴더**에서 출발하는 위치입니다. Jupyter(VS Code)는 노트북 파일이 있는 폴더를 현재 작업 폴더로 씁니다.', '절대경로는 “광주광역시 광산구 ○○로 12, 3층 data 방” 같은 전체 주소이고, 상대경로는 “이 방에서 data 방으로 들어가서 세 번째 서랍” 같은 길 안내입니다.', '`data/`는 현재 폴더 안의 data 폴더, `./`는 현재 폴더, `../`는 한 단계 바깥 폴더입니다. 폴더 사이는 `/`로 나누며 Windows에서도 쓸 수 있습니다. 노트북과 `data` 폴더를 함께 옮기면 다른 컴퓨터에서도 그대로 동작하는 쪽은 상대경로입니다.'], takeaway: '읽기 전에 `os.path.exists(경로)`로 파일이 있는지 먼저 확인합니다.' },
+  { label: '파일 읽기', title: '숫자 파일을 배열로 읽어요', aim: 'loadtxt로 텍스트 파일 읽고 확인하기', paragraphs: ['`height_weight.txt`는 10명의 키와 몸무게를 숫자만 쉼표로 나누어 적은 텍스트 파일입니다. **1행은 키(cm), 2행은 몸무게(kg)**, 열 하나가 한 사람입니다.', '`np.loadtxt(경로, delimiter=",")`는 텍스트 파일의 숫자를 배열로 읽습니다. `delimiter`는 숫자 사이를 나누는 기호(구분자)입니다.', '읽었으면 계산 전에 네 가지부터 확인합니다. 2줄 × 10칸, 실수(`float64`)입니다. `data[0]`은 첫 줄(키), `data[1]`은 둘째 줄(몸무게)입니다.'], takeaway: 'NumPy가 읽었으니 결과는 바로 배열입니다.' },
+  { label: 'BMI 한 번에', title: '10명의 BMI를 공식 한 번으로 구해요', aim: '배열 연산으로 BMI 계산하기', paragraphs: ['BMI는 **몸무게(kg) ÷ 키(m)²**입니다. 키가 cm로 적혀 있으니 먼저 100으로 나눠 m로 바꿉니다.', '10명의 BMI를 for로 구하면 반복이 10번 돕니다. 배열은 공식을 한 번 쓰면 10명이 한꺼번에 계산됩니다. `height_meter ** 2`로 써도 같습니다.', '`np.round(배열, 2)`는 칸마다 소수 둘째 자리까지 반올림합니다.'], takeaway: '공식 한 줄 = 10칸 계산. 칸이 2,000개여도 코드는 같습니다.' },
+] satisfies ChapterScene[]
+
+const select = [
+  { label: '[행, 열]', title: '2차원 배열은 [행, 열]로 골라요', aim: '자리 번호로 칸 고르기', paragraphs: ['1차원 배열은 리스트처럼 고릅니다. 번호는 0부터, 슬라이싱 끝 번호는 포함하지 않습니다.', '2차원 배열은 `arr7[0][1]`처럼 두 번 골라도 되지만, `arr7[0, 1]`처럼 **행 먼저, 열 다음**을 한 대괄호에 씁니다. 극장 좌석표에서 “0행 1번”을 찾는 것과 같습니다.', '**번호 개수 = 차원 수**입니다. 번호를 덜 쓰면 그만큼 차원이 남은 묶음이 나옵니다. `cube[1, 0, 2]`는 값 하나, `cube[1, 0]`은 한 줄, `cube[1]`은 판 하나입니다.'], takeaway: '줄 먼저, 칸 다음' },
+  { label: '번호판 범위', title: '번호판에서 범위로 골라요', aim: '행 범위와 열 범위로 고르기', paragraphs: ['`np.arange(50).reshape(5, 10)`은 0~49를 5행 10열로 배치한 연습용 번호판입니다. **값 = 행 번호 × 10 + 열 번호**라서 고른 결과를 눈으로 확인하기 쉽습니다.', '범위는 `[행 범위, 열 범위]`로 씁니다. 열을 생략하면 모든 열, 콜론(`:`)만 쓰면 그 방향 전체입니다.', '연습 문제는 실행 전에 행·열 번호를 먼저 말한 뒤 정답을 보세요.'], takeaway: '`arr8[2:4, 5]`는 2~3행의 5열입니다.' },
+  { label: '조건으로 고르기', title: '조건에 맞는 칸만 체로 걸러요', aim: '불리언 색인으로 고르기', paragraphs: ['**불리언 색인**은 비교로 만든 `True`·`False` 배열을 대괄호에 넣어 **True 자리의 값만 남기는** 방법입니다.', '체로 거르는 것과 같습니다. 비교(`score >= 60`)가 체를 만들고, `score[체]`가 체로 거릅니다.', 'Chapter 6 방식이라면 for와 if로 하나씩 검사합니다. 불리언 색인은 한 줄입니다.'], takeaway: '비교 → True·False 배열(체) → 대괄호에 넣어 거르기' },
+  { label: '같은 체 다른 배열', title: '같은 체를 다른 배열에도 써요', aim: '칸 수가 같은 배열에 체 쓰기', paragraphs: ['고를 배열과 **칸 수가 같은** True·False 배열을 넣으면 True인 번호의 값만 나옵니다. 그래서 같은 자리를 가진 다른 배열에도 같은 체를 쓸 수 있습니다.', '점수로 만든 체를 이름 배열에 쓰면 60점 이상인 사람의 이름이 나옵니다.', '`<U2`의 U는 유니코드(문자열), 2는 최대 글자 수입니다. 숫자 배열과 마찬가지로 한 가지 자료형만 담습니다.'], takeaway: '자리가 같으면 체를 나눠 씁니다.' },
+  { label: '칸 바꾸기', title: '조건에 맞는 칸에 새 값을 넣어요', aim: '조건으로 고른 칸에 대입하기', paragraphs: ['체로 고른 자리에 `=`로 값을 넣으면 그 칸들만 바뀝니다. 짝수인 칸은 “2로 나눈 나머지가 0”(`% 2 == 0`)입니다.', '원본을 남기려면 `copy()`로 복사본을 만든 뒤 바꿉니다.'], takeaway: '바꾸기 전에 `copy()` — 원본은 그대로 둡니다.' },
+  { label: '계산 함수', title: '자주 쓰는 계산 함수를 알아봐요', aim: 'sum·mean·sqrt·abs·max·min 쓰기', paragraphs: ['`np.sum`은 합계, `np.mean`은 평균, `np.max`·`np.min`은 가장 큰·작은 값, `np.abs`는 칸마다 절댓값(부호 떼기), `np.sqrt`는 칸마다 제곱근입니다. `arr9.sum()`처럼 배열 뒤에 붙여 써도 같습니다.', '음수의 제곱근은 실수로 나타낼 수 없어 그 자리가 `nan`이 되고 `RuntimeWarning`(경고)이 나옵니다. `nan`은 “숫자가 아님(Not a Number)”이라는 빈 값입니다.', '경고를 숨기지 말고 자료를 확인합니다. 절댓값을 먼저 구한 뒤 제곱근을 구하면 경고가 나지 않습니다.'], takeaway: '경고는 고장이 아니라 자료를 다시 보라는 신호입니다.' },
+] satisfies ChapterScene[]
+
+const numpyMovies = [
+  { label: 'CSV를 바로 읽으면?', title: '원본 CSV를 NumPy로 바로 읽으면?', aim: 'NumPy가 읽을 수 있는 파일 구분하기', paragraphs: ['12-1-2~12-1-4에서 배운 NumPy만으로 실제 자료를 분석합니다. 자료는 KOBIS 박스오피스 영화정보(한국문화정보원 제공, 원출처 영화진흥위원회) 2025년 1월~2026년 8월, 달마다 100편씩 2,000행입니다.', '**목표 질문:** 달마다 영화 한 편당 평균 관객 수는 얼마이고, 전체 평균보다 관객이 많이 든 달은 언제일까요?', '원본 CSV 첫 줄에는 `BASE_MONTH` 같은 열 이름이, 다른 열에는 영화 제목 같은 글자가 섞여 있습니다. 배열은 **한 가지 자료형의 숫자 판**이라 그대로 담지 못하고 `ValueError`가 납니다. Chapter 11의 `try`·`except`로 감싸 멈추지 않게 확인합니다.'], takeaway: '숫자 열만 뽑은 `kobis_numbers.txt`를 씁니다. 글자가 섞인 표 전체는 pandas가 맡습니다.' },
+  { label: '숫자 파일 확인', title: '숫자 파일을 읽고 먼저 확인해요', aim: '실제 자료의 모양 확인하기', paragraphs: ['`dtype="int64"`를 주면 처음부터 정수로 읽습니다. 읽었으면 네 가지부터 확인합니다.', '2,000줄 × 4칸, 숫자 8,000개입니다. 0번 열은 기준월, 1번 열은 그달 목록 안의 순위 번호, 2번 열은 스크린 수, 3번 열은 관객 수입니다.', '첫 줄은 “2025년 1월 목록의 1번 영화, 스크린 2,125개, 관객 2,068,565명”입니다.'], takeaway: '열 번호와 뜻을 표로 적어 두고 시작합니다.' },
+  { label: '전체 평균과 기준월', title: '전체 평균과 기준월 목록을 구해요', aim: '열을 꺼내 평균 내고 unique로 목록 뽑기', paragraphs: ['관객 수는 3번 열입니다. `data[:, 3]`은 “모든 행의 3열”입니다. 평균은 합계 ÷ 개수로 직접 구해도 되고 `np.mean`으로 구해도 같습니다. 영화 한 편(한 달 기록)당 평균 약 **91,114명**입니다.', '0번 열에는 같은 달이 100번씩 반복됩니다. `np.unique`는 중복을 빼고 한 번씩만 작은 값부터 돌려줍니다. 20개월이 나옵니다.'], takeaway: '전체 평균 91,114명을 기준으로 달마다 많았는지 적었는지 비교합니다.' },
+  { label: '한 달에서 달마다', title: '한 달로 연습한 뒤 20개월을 반복해요', aim: '조건과 for로 달별 평균 구하기', paragraphs: ['for를 쓰기 전에 한 달로 연습합니다. “0번 열이 202608인 줄”이라는 체를 만들어 그 줄들만 고르면 100행이 나오고, 2026년 8월 평균은 193,277.75명입니다.', '같은 일을 `months`의 20개 달에 차례로 적용합니다. 결과는 `[기준월, 평균]` 짝을 리스트에 모읍니다.'], takeaway: '한 번 해 보고 → 반복으로 넓힙니다.' },
+  { label: '평균보다 많은 달', title: '전체 평균보다 관객이 많은 달은 언제일까요?', aim: '배열로 바꿔 조건으로 고르기', paragraphs: ['리스트는 칸마다 계산·비교가 안 되므로 배열로 바꾸고 반올림합니다. 그러면 기준월이 `202501.`처럼 실수로 보입니다. 평균(실수)과 한 판에 담기면서 **더 넓은 자료형으로 맞춰졌기** 때문입니다. `astype`으로 정수 배열로 바꿉니다.', '평균 열이 `avg`보다 큰지 체를 만들고 그 체로 줄을 고르면, 20개월 중 **9개월**이 전체 평균보다 높고 2026년 8월이 약 19만 3천 명으로 가장 높습니다.', '**해석 주의:** 달마다 제공된 100편의 평균이지 그달 극장 전체의 관객 수가 아닙니다.'], takeaway: '결과를 말할 때는 자료의 범위를 함께 말합니다.' },
+  { label: '저장하고 다시 읽기', title: '결과를 저장하고 다시 읽어 확인해요', aim: 'savetxt로 저장하고 확인하기', paragraphs: ['`np.savetxt(경로, 배열, delimiter=",", fmt="%d")`로 저장합니다. `%d`는 정수로 적으라는 뜻입니다. 경로에 파일 이름만 쓰면 **현재 작업 폴더**에 저장되고, 입력 자료가 든 `data/`는 건드리지 않습니다.', '저장했으면 다시 읽어 모양이 같은지 확인합니다. 9개월 × 2칸, `(9, 2)`입니다.', '기준월 202608이 “2026년 8월”이라는 것, 3번 열이 “관객 수”라는 것을 계속 기억해야 했습니다. 번호 대신 **이름표**로 찾을 수는 없을까요? 다음 파트 pandas가 그 일을 합니다.'], takeaway: 'NumPy 파트를 마쳤습니다. 읽기 → 확인 → 고르기·계산 → 저장 → 다시 읽기' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [library, array, arrayMath, select, numpyMovies]
+
+/* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
+const stuck: readonly (readonly HelpItem[])[] = [
+  [
+    { q: "ModuleNotFoundError: No module named 'numpy'", steps: ['설치한 파이썬과 지금 노트북의 커널이 같은지 확인합니다(1-4 커널 고르기).', '노트북 첫 셀에서 설치합니다. ``%pip install numpy pandas matplotlib``', '설치 후 Restart하고 import 셀부터 다시 실행합니다. 이름 오타(`nunpy`)도 확인합니다.'] },
+    { q: "NameError: name 'np' is not defined", steps: ['Restart 후 import 셀을 실행했는지 확인합니다.', '각 노트북은 필요한 import를 따로 해야 합니다. 다른 노트북에서 가져온 이름은 공유되지 않습니다.'] },
+  ],
+  [
+    { q: 'ValueError: cannot reshape array of size 12 into shape (5,3)', steps: ['바꾸기 전 원소 수(`size`)를 확인합니다.', '새 모양의 숫자를 곱해 같은지 봅니다. 5 × 3 = 15라 12개를 담을 수 없습니다.'] },
+    { q: 'NameError가 나요 (list3이 없대요)', steps: ['리스트 변수 이름과 `np.array(...)` 안에 넣는 이름이 같은지 봅니다(`lis3`와 `list3`).', '위 셀을 실행했는지 확인합니다.'] },
+  ],
+  [
+    { q: '파일을 찾지 못해요 (FileNotFoundError, exists가 False)', steps: ['준비 셀이 출력한 현재 작업 폴더를 확인합니다.', '`data` 폴더가 노트북 옆에 있는지 봅니다.', '파일 이름을 한 글자씩 비교합니다. 경로는 맞는데 이름이 다른 경우가 많습니다.'] },
+    { q: 'loadtxt ValueError: could not convert string', steps: ['파일에 글자나 열 이름이 섞여 있는지 봅니다.', '`loadtxt`는 숫자 파일만 읽습니다. 글자가 섞인 표는 pandas의 `read_csv`로 읽습니다(12-2-3).'] },
+  ],
+  [
+    { q: '행·열 선택 결과가 예상과 달라요', steps: ['`[행, 열]` 순서인지 봅니다. 행이 먼저입니다.', '범위의 끝 번호는 포함하지 않습니다(`[2:4]`는 2·3).'] },
+    { q: 'RuntimeWarning: invalid value encountered in sqrt', steps: ['음수의 제곱근을 구했는지 확인합니다.', '경고를 숨기지 말고 자료를 확인합니다. 필요하면 `np.abs`를 먼저 적용합니다.'] },
+  ],
+  [
+    { q: '기준월이 202501. 처럼 보여요', steps: ['실수 평균과 한 배열에 담겨 넓은 쪽(실수)으로 맞춰진 것입니다.', '반올림한 뒤 `astype("int64")`로 정수 배열로 바꿉니다.'] },
+    { q: '저장한 파일이 어디 있나요?', steps: ['파일 이름만 쓰면 현재 작업 폴더에 저장됩니다.', '준비 셀이 출력한 현재 작업 폴더를 열어 봅니다. 같은 이름으로 다시 저장하면 덮어씁니다.'] },
+  ],
+]
+
+const deeper: readonly (readonly HelpItem[])[] = [
+  [],
+  [{ q: '같은 값이나 무작위 값으로 채운 판도 만들 수 있나요?', steps: ['모양을 먼저 정하고 채웁니다. `np.zeros((2, 4))`는 0, `np.ones((3, 2))`는 1, `np.full((2, 5), 2)`는 2로 채운 판입니다.', '`np.random.randint(1, 11, size=(2, 2))`는 1~10 중 무작위 정수입니다. 주사위처럼 실행할 때마다 달라지고, 끝값은 포함하지 않습니다.'] }],
+  [{ q: '지금 읽은 파일의 절대경로를 보려면?', steps: ['``print(os.path.abspath(path))``', '사용자 이름·폴더 위치가 들어가서 컴퓨터마다 다르게 나옵니다.'] }],
+  [{ q: '2차원 배열의 합계를 행마다, 열마다 구하려면? (axis)', steps: ['`axis=0`은 위→아래로 접어 **열마다** 하나, `axis=1`은 왼→오른쪽으로 접어 **행마다** 하나를 남깁니다.', '`arr7.sum(axis=0)`은 `[5 7 9]`(3개), `arr7.sum(axis=1)`은 `[ 6 15]`(2개)입니다.', '방향은 결과 개수로 확인합니다. 12-2-3의 표 계산에서 다시 씁니다.'] }],
+  [{ q: '가장 큰 값이 있는 위치를 찾으려면? (argmax)', steps: ['`np.argmax(배열)`은 가장 큰 값이 있는 **위치 번호**, `np.argmin`은 가장 작은 값의 위치 번호를 돌려줍니다.', '값이 아니라 번호이므로 그 번호로 줄을 다시 고릅니다. 달별 합계는 2026년 8월(19,327,775명)이 가장 크고 2025년 11월(1,033,041명)이 가장 작습니다.'] }],
+]
+
+const goals = [
+  'NumPy 배열을 만들고 모양부터 확인한 뒤, for 없이 계산하고 자리·조건으로 고릅니다.',
+  'pandas로 표를 만들어 이름(`loc`)·위치(`iloc`)·조건으로 고르고, CSV를 읽어 계산·저장합니다.',
+  'Matplotlib·Seaborn으로 선·막대 그래프를 그리고 제목·축 이름·범례를 붙입니다.',
+  '오늘의 결과물: KOBIS 영화 자료 2,000행을 세 라이브러리로 읽고·고르고·묶고·그리기',
+]
+
+/* The preview line each chapter looks at closely (Notion 🔗). */
+const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined]
+/* The six-part map position of each chapter (② 숫자 판 for all of 12-1 after the first). */
+const sixPosition = [0, 1, 1, 1, 1]
+
+export function Lecture12({ index, go }: { index: number; go: (index: number) => void }) {
+  const chapter = twelfthLecture[index]
+  const scenes = chapterScenes[index]
+  const part = lectureParts[chapter.part]
+  const opening = index === 0
+    ? <section className="panel intro-goals">
+      <h2>강의 전체 목표</h2>
+      <ul>{goals.map(goal => <li key={goal}><Rich text={goal} /></li>)}</ul>
+    </section>
+    : <SixParts current={sixPosition[index]} line={previewLines[index]} />
+  const help = () => <>
+    {stuck[index].length > 0 && <HelpList title="막혔을 때" items={stuck[index]} />}
+    {deeper[index].length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeper[index]} />}
+  </>
+  return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
+    scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
+    nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
+    renderScene={step => <FitScene key={index + '-' + step} min={0.68}>{(() => {
+      if (index === 0) return <LibraryScene step={step} />
+      if (index === 1) return <ArrayScene step={step} />
+      if (index === 2) return <ArrayMathScene step={step} />
+      if (index === 3) return <SelectScene step={step} />
+      return <NumpyMoviesScene step={step} />
+    })()}</FitScene>} />
+}

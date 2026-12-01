@@ -181,11 +181,14 @@ const aiMetrics = [
   ],
 ] as const
 
-export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter }: {
+export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', part, scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter }: {
   title: string
-  number: number
+  /** The chapter's place in the lecture: 2 gives 챕터 1-2; a full label such as '12-1-1' is shown as is. */
+  number: number | string
   lecture?: number
   lectureName?: string
+  /** For lectures split into parts, the part this chapter belongs to ('12-1 NumPy'). */
+  part?: string
   scenes: readonly ChapterScene[]
   stageTitles: readonly string[]
   renderScene: (step: number) => ReactNode
@@ -246,7 +249,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   return <>
     <main id="main" className="main-content intro-lesson">
       <div className="page-heading"><div>
-        <p className="eyebrow">강의 {String(lecture).padStart(2, '0')} · {lectureName} <span>/</span> 챕터 {lecture}-{number}</p>
+        <p className="eyebrow">강의 {String(lecture).padStart(2, '0')} · {lectureName} {part && <><span>/</span> {part} </>}<span>/</span> 챕터 {typeof number === 'string' ? number : `${lecture}-${number}`}</p>
         <h1 tabIndex={-1}>{title}</h1>
       </div></div>
       {step === 0 && opening}

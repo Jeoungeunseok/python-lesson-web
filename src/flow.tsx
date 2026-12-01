@@ -186,7 +186,7 @@ function zoomCeiling() {
     at which nothing is taller than the stage, wider than the stage, or cut off inside a code box.
     The zoom is fitted again when the stage is resized; while the scene plays it may only shrink,
     so beats never make the picture jump. Scenes reserve space for results that appear later. */
-export function FitScene({ children }: { children: ReactNode }) {
+export function FitScene({ children, min }: { children: ReactNode; /** Smallest zoom allowed; defaults to 0.75 on desktop and 0.85 on phones. */ min?: number }) {
   const outer = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -210,7 +210,7 @@ export function FitScene({ children }: { children: ReactNode }) {
       return true
     }
     const fit = (upTo: number) => {
-      let low = upTo > 1 ? 0.75 : 0.85, high = upTo
+      let low = Math.min(min ?? (upTo > 1 ? 0.75 : 0.85), upTo), high = upTo
       if (fits(high)) low = high
       else for (let i = 0; i < 7; i++) {
         const middle = (low + high) / 2

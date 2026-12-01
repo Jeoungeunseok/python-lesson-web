@@ -1,0 +1,902 @@
+import { useState, type ReactNode } from 'react'
+import { Arrow, Card, Cell, CodeWindow, FileDoc, Flow, Note, useBeat } from './flow'
+import { Choice, ErrorOut } from './parts'
+import { ArrayGrid, BarChart, FolderTree, ListBox, Mask, Toolbox, sixPartData, type ArrayData, type TreeRow } from './data12'
+
+/* Lecture 12 · part 12-1 NumPy scenes (chapters 12-1-1 to 12-1-5). Every printed result is the
+   notebook's expected output from the Notion original (checked against the data on 2026-12-01). */
+
+const won = (value: number) => value.toLocaleString('ko-KR')
+
+function Out({ lines, title }: { lines: readonly string[]; title?: string }) {
+  return <div className="nb-cell output-only">{title && <p className="output-title">{title}</p>}<pre className="nb-out">{lines.join('\n')}</pre></div>
+}
+
+function Dimmed({ children, dim }: { children: ReactNode; dim: boolean }) {
+  return <div className="cell-wrap" data-dim={dim}>{children}</div>
+}
+
+/* ---------- 12-1-1 라이브러리 ---------- */
+
+export const records = [
+  { title: '오디세이', rating: '15세이상관람가', audience: 9010125 },
+  { title: '스파이더맨: 브랜드 뉴 데이', rating: '12세이상관람가', audience: 6916620 },
+  { title: '호프', rating: '15세이상관람가', audience: 680033 },
+  { title: '명탐정 코난: 하이웨이의 타천사', rating: '12세이상관람가', audience: 406167 },
+] as const
+
+const forCode = [
+  'totals = {}',
+  'for record in records:',
+  '    rating = record["rating"]',
+  '    if rating not in totals:',
+  '        totals[rating] = 0',
+  '    totals[rating] += record["audience"]',
+  'print(totals)',
+]
+
+function ForLoopScene() {
+  const [beat, ref] = useBeat(6, 1500)
+  const done = Math.min(beat, 4)
+  const totals: [string, number][] = []
+  records.slice(0, done).forEach(record => {
+    const found = totals.find(([key]) => key === record.rating)
+    if (found) found[1] += record.audience
+    else totals.push([record.rating, record.audience])
+  })
+  const printed = beat >= 5
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="영화 4편의 관람등급별 합계를 for로 구하기">
+      <Card title="records" sub="2026년 8월 영화 4편 · KOBIS" icon="table" className="records-card">
+        <table className="mini-table">
+          <thead><tr><th scope="col">title</th><th scope="col">rating</th><th scope="col">audience</th></tr></thead>
+          <tbody>{records.map((record, index) => <tr key={record.title} data-on={index === done - 1 && !printed} data-done={index < done}>
+            <td>{record.title}</td><td>{record.rating}</td><td>{record.audience}</td>
+          </tr>)}</tbody>
+        </table>
+      </Card>
+      <Arrow on={!printed} tone="data" label="한 편씩" />
+      <div className="flow-col wide">
+        <Cell n={printed ? 1 : '*'} lines={forCode} mark={printed ? [6] : done > 0 ? [1, 5] : [0]} out={[printed ? "{'15세이상관람가': 9690158, '12세이상관람가': 7322787}" : ' ']} on />
+        <div className="dict-box" aria-label="totals 딕셔너리">
+          <span className="dict-name">totals</span>
+          {totals.length === 0 ? <code>{'{}'}</code> : totals.map(([key, value]) => <code key={key}>{key}: {value}</code>)}
+        </div>
+      </div>
+    </Flow>
+    <div className="chip-row question-chips" data-on={printed}>
+      <span>이 결과를</span><b className="chip">표로 보기</b><b className="chip">100만 명 넘는 영화만</b><b className="chip">파일로 저장</b><b className="chip">막대그래프</b><span>까지 하려면?</span>
+    </div>
+  </div>
+}
+
+const toolboxParts = [
+  { thing: '공구함 사 오기', means: '설치 · 한 번', code: '%pip install numpy' },
+  { thing: '공구함 열기', means: '가져오기 · 실행할 때마다', code: 'import numpy' },
+  { thing: '짧은 이름표', means: '별명', code: 'as np' },
+  { thing: '공구 꺼내 쓰기', means: '도구 사용', code: 'np.array([...])' },
+] as const
+
+function LibraryMeaning() {
+  const [beat, ref] = useBeat(4, 1700)
+  return <div className="flow-stack meaning" ref={ref} role="group" aria-label="라이브러리의 정의와 공구함 비유">
+    <Card title="라이브러리 (library)" sub="IT 용어로서의 뜻" icon="book" className="define-card">
+      <dl className="define">
+        <div><dt>정의</dt><dd>자주 쓰는 기능을 미리 만들어 <b>모아 둔 코드 묶음</b></dd></div>
+        <div><dt>파이썬에서</dt><dd>설치한 뒤 <code className="inline-code keep">import</code>로 가져와 <code className="inline-code keep">이름.도구(재료)</code>로 씀</dd></div>
+        <div><dt>특징</dt><dd>함수·모듈을 여러 개 담고 있고, 다른 개발자가 만든 것을 그대로 씀</dd></div>
+      </dl>
+    </Card>
+    <div className="analogy">
+      <p className="analogy-title">비유 · 공구가 든 공구함</p>
+      <Toolbox on={beat} />
+      <div className="analogy-side">
+        <ol className="analogy-map">{toolboxParts.map(({ thing, means, code }, index) => <li key={thing} data-on={beat === index}>
+          <span className="analogy-no">{index + 1}</span><b>{thing}</b><span>→ {means}</span><code>{code}</code>
+        </li>)}</ol>
+        <p className="size-strip"><span>함수<small>레시피 카드 한 장</small></span><span>모듈<small>카드를 모은 파일</small></span><span>라이브러리<small>공구함</small></span></p>
+      </div>
+    </div>
+  </div>
+}
+
+export const previewCode = [
+  'import numpy as np',
+  'import pandas as pd',
+  'import matplotlib.pyplot as plt',
+  'audience = np.array([9010125, 6916620, 680033, 406167])',
+  'print(audience / 10000)',
+  'df = pd.DataFrame(records)',
+  'big = df.loc[df["audience"] >= 1000000]',
+  'print(big)',
+  'df.to_csv("ch12_preview.csv", index=False, encoding="utf-8-sig")',
+  'saved = pd.read_csv("ch12_preview.csv", encoding="utf-8-sig")',
+  'summary = saved.groupby("rating")["audience"].sum()',
+  'print(summary)',
+  'plt.figure(figsize=(5, 3))',
+  'plt.bar(summary.index, summary.values / 10000)',
+  'plt.title("관람등급별 관객 수 합계")',
+  'plt.ylabel("관객 수 (만 명)")',
+  'plt.show()',
+]
+export const previewParts = [[0, 1, 2], [3, 4], [5, 6, 7], [8, 9], [10, 11], [12, 13, 14, 15, 16]]
+const previewTags = previewCode.map((_, line) => {
+  const part = previewParts.findIndex(lines => lines[0] === line)
+  return part >= 0 ? sixPartData[part].no : ''
+})
+const previewOut = [
+  '[901.0125 691.662   68.0033  40.6167]',
+  '         title             rating     audience',
+  '0        오디세이          15세이상관람가   9010125',
+  '1  스파이더맨: 브랜드 뉴 데이  12세이상관람가   6916620',
+  'rating',
+  '12세이상관람가    7322787',
+  '15세이상관람가    9690158',
+  'Name: audience, dtype: int64',
+]
+const ratingBars = [{ label: '12세이상관람가', value: 732.2787 }, { label: '15세이상관람가', value: 969.0158 }]
+
+function PreviewRun() {
+  const [run, setRun] = useState(false)
+  return <>
+    <Choice label="미리 보기 실행" value={run ? 1 : 0} onChange={value => setRun(value === 1)} options={[{ value: 0, label: '실행 전 · 코드와 예상' }, { value: 1, label: '실행 결과 보기' }]} />
+    {run
+      ? <Flow label="완성품 코드의 실행 결과">
+        <div className="flow-col wide"><Cell n={1} lines={['# 미리 보기 코드 17줄 실행 (앞 화면과 같은 코드)']} out={previewOut} on /></div>
+        <Arrow on tone="result" label="⑥ 그림" />
+        <BarChart title="관람등급별 관객 수 합계" unit="만 명" bars={ratingBars} format={value => (Math.round(value * 10) / 10).toLocaleString('ko-KR')} height={150} />
+      </Flow>
+      : <Flow label="완성품 코드와 예상">
+        <div className="dense-code"><CodeWindow file="미리 보기 · 여섯 칸" lines={previewCode} tags={previewTags} compact on /></div>
+        <div className="predict-card">
+          <p><b>실행하기 전에 예상해 보세요</b></p>
+          <ul><li>출력이 몇 가지 나올까요?</li><li>등급별 합계는 for 7줄의<br />결과와 같을까요?</li><li>지금은 문법을 몰라도 됩니다.</li></ul>
+        </div>
+      </Flow>}
+    <Note tone={run ? 'good' : undefined}>{run ? '12세이상관람가 7322787 · 15세이상관람가 9690158 — for 결과와 같음, ch12_preview.csv 파일도 생김' : '①~⑥ 표시는 코드가 하는 일에 따라 나눈 여섯 칸입니다.'}</Note>
+  </>
+}
+
+function SixPartsScene() {
+  const [pick, setPick] = useState(0)
+  return <Flow label="여섯 칸과 미리 보기 코드">
+    <div className="six-grid" role="group" aria-label="여섯 칸 고르기">
+      {sixPartData.map((part, index) => <button type="button" key={part.no} className="six-card" aria-pressed={pick === index} onClick={() => setPick(index)}>
+        <span className="six-no">{part.no}</span><b>{part.name}</b><small>{part.like}</small><span className="six-where">챕터 {part.where}</span>
+      </button>)}
+    </div>
+    <div className="flow-col wide">
+      <div className="dense-code"><CodeWindow file="미리 보기 · 여섯 칸" lines={previewCode} mark={previewParts[pick]} tags={previewTags} compact on /></div>
+      <Note tone="info">{sixPartData[pick].no} {sixPartData[pick].name} · <code>{sixPartData[pick].code}</code> · 12-3-3에서 여섯 칸을 다시 조립합니다.</Note>
+    </div>
+  </Flow>
+}
+
+function InstallScene() {
+  const [restart, setRestart] = useState(false)
+  return <>
+    <Choice label="실행 방법" value={restart ? 1 : 0} onChange={value => setRestart(value === 1)} options={[{ value: 0, label: '위에서부터 실행' }, { value: 1, label: 'Restart 후 아래 셀만 실행' }]} />
+    <div className="flow-stack">
+      <Flow label="설치와 가져오기">
+        <Card title="설치" sub="컴퓨터(환경)에 한 번" icon="download" tone="slate">
+          <code className="code-line-block">%pip install numpy pandas matplotlib</code>
+          <small className="card-note">공구함을 사 와서 창고에 둡니다.</small>
+        </Card>
+        <Card title="가져오기" sub="노트북을 실행할 때마다" icon="package" tone="blue" on={!restart}>
+          <code className="code-line-block">import numpy as np</code>
+          <small className="card-note">이번 실행에서 쓸 공구함을 엽니다.</small>
+        </Card>
+      </Flow>
+      <Flow label="노트북 셀 실행">
+        <div className="flow-col wide">
+          <Dimmed dim={restart}><Cell n={restart ? undefined : 1} lines={['import numpy as np']} /></Dimmed>
+          <Cell n={restart ? 1 : 2} lines={['arr1 = np.array([1, 2, 3, 4, 5])', 'print(arr1)']} on
+            out={restart ? undefined : ['[1 2 3 4 5]']}
+            error={restart ? ['NameError                                 Traceback (most recent call last)', 'Cell In[1], line 1', '----> 1 arr1 = np.array([1, 2, 3, 4, 5])', '      2 print(arr1)', '', "NameError: name 'np' is not defined"] : undefined}
+            errorMark={restart ? 5 : undefined} />
+        </div>
+      </Flow>
+    </div>
+    <Note tone={restart ? 'warn' : 'good'}>{restart ? 'Restart하면 커널이 가져온 이름을 잊습니다 → import 셀부터 다시 실행' : '이미 설치된 라이브러리만 import할 수 있습니다.'}</Note>
+  </>
+}
+
+const npArrayParts = [
+  { code: 'np', means: 'numpy 공구함의 별명' },
+  { code: '.', means: '공구함 안의' },
+  { code: 'array', means: '도구(함수) 이름 · 목록을 배열로' },
+  { code: '([1, 2, 3, 4, 5])', means: '도구에 맡기는 재료' },
+] as const
+
+function ImportScene() {
+  const [beat, ref] = useBeat(4, 1500)
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="import의 두 모양">
+      <div className="flow-col wide">
+        <Cell n={3} lines={['import pandas as pd', 'import matplotlib.pyplot as plt          # 방법 1', 'from matplotlib import pyplot as plt     # 방법 2 — 위와 같은 도구', 'print(pd.__name__, plt.__name__)']} out={['pandas matplotlib.pyplot']} mark={[1, 2]} on />
+        <Note>두 모양 모두 <code>matplotlib</code> 공구함의 <code>pyplot</code> 칸을 <code>plt</code>로 가져옵니다.</Note>
+      </div>
+    </Flow>
+    <Flow label="np.array 나누어 읽기">
+      <Card title="np.array([1, 2, 3, 4, 5]) 나누어 읽기" icon="search" className="read-card">
+        <dl className="anatomy read-row">{npArrayParts.map((part, index) => <div key={part.code} data-on={beat === index}>
+          <dt><code>{part.code}</code></dt><dd>{part.means}</dd>
+        </div>)}</dl>
+      </Card>
+    </Flow>
+  </div>
+}
+
+export function LibraryScene({ step }: { step: number }) {
+  if (step === 0) return <ForLoopScene />
+  if (step === 1) return <LibraryMeaning />
+  if (step === 2) return <PreviewRun />
+  if (step === 3) return <SixPartsScene />
+  if (step === 4) return <InstallScene />
+  return <ImportScene />
+}
+
+/* ---------- 12-1-2 배열 ---------- */
+
+const eggParts = [
+  { thing: '달걀 하나', means: '원소(값 하나)', code: 'arr2[0, 0]', mark: ['0,0'] },
+  { thing: '한 줄', means: '행', code: '[1, 2, 3]', mark: ['0,0', '0,1', '0,2'] },
+  { thing: '판의 모양', means: '모양(shape)', code: '(2, 3)', mark: ['0,0', '0,1', '0,2', '1,0', '1,1', '1,2'] },
+  { thing: '한 종류 달걀', means: '자료형(dtype)', code: 'int64', mark: [] as string[] },
+] as const
+
+function ArrayMeaning() {
+  const [beat, ref] = useBeat(4, 1700)
+  return <div className="flow-stack meaning" ref={ref} role="group" aria-label="배열의 정의와 달걀판 비유">
+    <Card title="배열 (array)" sub="NumPy의 자료형" icon="grid" className="define-card">
+      <dl className="define">
+        <div><dt>정의</dt><dd>같은 자료형의 값을 <b>일정한 모양</b>(행·열)으로 늘어놓은 NumPy의 자료형</dd></div>
+        <div><dt>파이썬에서</dt><dd><code className="inline-code keep">np.array(리스트)</code>로 만들고, 출력에 쉼표가 없음</dd></div>
+        <div><dt>특징</dt><dd>한 배열에는 한 가지 자료형만, for 없이 칸마다 한 번에 계산</dd></div>
+      </dl>
+    </Card>
+    <div className="analogy">
+      <p className="analogy-title">비유 · 칸 크기가 일정한 달걀판</p>
+      <ArrayGrid data={[[1, 2, 3], [4, 5, 6]]} mark={eggParts[beat].mark} hit={beat === 3 ? ['0,0', '0,1', '0,2', '1,0', '1,1', '1,2'] : []} caption={beat === 3 ? '모두 정수(int64)' : 'arr2 · 2줄 × 3칸'} />
+      <ol className="analogy-map">{eggParts.map(({ thing, means, code }, index) => <li key={thing} data-on={beat === index}>
+        <span className="analogy-no">{index + 1}</span><b>{thing}</b><span>→ {means}</span><code>{code}</code>
+      </li>)}</ol>
+    </div>
+  </div>
+}
+
+function ListToArray() {
+  const [two, setTwo] = useState(false)
+  const [beat, ref] = useBeat(2, 1500)
+  return <>
+    <Choice label="차원" value={two ? 1 : 0} onChange={value => setTwo(value === 1)} options={[{ value: 0, label: '리스트 → 1차원 배열' }, { value: 1, label: '리스트 안의 리스트 → 2차원 배열' }]} />
+    <Flow beatRef={ref} label="리스트로 배열 만들기">
+      <div className="flow-col wide">
+        {two
+          ? <Cell n={2} lines={['list2 = [[1, 2, 3], [4, 5, 6]]', 'arr2 = np.array(list2)', 'print(arr2)']} out={['[[1 2 3]', ' [4 5 6]]']} on />
+          : <Cell n={1} lines={['list1 = [1, 2, 3, 4, 5]', 'arr1 = np.array(list1)', 'print(list1)', 'print(arr1)', 'print(np.array([1, 2, 3, 4, 5]))']} out={['[1, 2, 3, 4, 5]', '[1 2 3 4 5]', '[1 2 3 4 5]']} on />}
+      </div>
+      <Arrow on tone="data" label="변환" />
+      <div className="flow-col">
+        {two
+          ? <><ListBox label="list2 · 안쪽 리스트 두 개" values={['[1, 2, 3]', '[4, 5, 6]']} />
+            <ArrayGrid data={[[1, 2, 3], [4, 5, 6]]} index mark={[0, 1, 2].map(c => beat + ',' + c)} label="arr2" caption={`안쪽 리스트 ${beat + 1}번째 → ${beat}행`} /></>
+          : <><ListBox label="list1 · 리스트" values={[1, 2, 3, 4, 5]} />
+            <ArrayGrid data={[1, 2, 3, 4, 5]} label="arr1 · 배열" caption="출력에 쉼표가 없으면 배열" /></>}
+      </div>
+    </Flow>
+  </>
+}
+
+const dims = [
+  { name: '0차원', like: '달걀 하나', pick: '필요 없음', data: 7 as ArrayData, code: ['one = np.array(7)', 'print(one)', 'print("모양:", one.shape)', 'print("차원 수:", one.ndim)'], out: ['7', '모양: ()', '차원 수: 0'], shape: '()', brackets: '없음' },
+  { name: '1차원', like: '달걀 한 줄', pick: '[칸] 1개', data: [1, 2, 3] as ArrayData, code: ['line = np.array([1, 2, 3])', 'print(line)', 'print("모양:", line.shape)', 'print("차원 수:", line.ndim)'], out: ['[1 2 3]', '모양: (3,)', '차원 수: 1'], shape: '(3,)', brackets: '[' },
+  { name: '2차원', like: '달걀 한 판', pick: '[줄, 칸] 2개', data: [[1, 2, 3], [4, 5, 6]] as ArrayData, code: ['arr2 = np.array([[1, 2, 3], [4, 5, 6]])', 'print(arr2)', 'print("모양:", arr2.shape)', 'print("차원 수:", arr2.ndim)'], out: ['[[1 2 3]', ' [4 5 6]]', '모양: (2, 3)', '차원 수: 2'], shape: '(2, 3)', brackets: '[[' },
+  { name: '3차원', like: '판을 쌓은 상자', pick: '[판, 줄, 칸] 3개', data: [[[1, 2, 3], [4, 5, 6]], [[7, 8, 9], [10, 11, 12]]] as ArrayData, code: ['cube = np.array([[[1, 2, 3], [4, 5, 6]],', '                 [[7, 8, 9], [10, 11, 12]]])', 'print("모양:", cube.shape)', 'print("차원 수:", cube.ndim)', 'print("원소 수:", cube.size)'], out: ['모양: (2, 2, 3)', '차원 수: 3', '원소 수: 12'], shape: '(2, 2, 3)', brackets: '[[[' },
+] as const
+
+function Dimensions() {
+  const [pick, setPick] = useState(2)
+  const dim = dims[pick]
+  return <>
+    <Choice label="차원 고르기" value={pick} onChange={setPick} options={dims.map((item, index) => ({ value: index, label: item.name }))} />
+    <div className="flow-stack">
+    <Flow label="차원별 배열 모양">
+      <Card title={dim.name} sub={dim.like} icon="egg" className="help-card">
+        <dl className="anatomy facts">
+          <div><dt>칸을 말하는 번호</dt><dd><code>{dim.pick}</code></dd></div>
+          <div><dt>모양(shape)</dt><dd><code>{dim.shape}</code> · 숫자 {pick}개</dd></div>
+          <div><dt>맨 앞 여는 괄호</dt><dd><code>{dim.brackets}</code> · {pick}겹</dd></div>
+        </dl>
+        <Note>차원 수 = 칸을 말할 때 필요한 번호의 수</Note>
+      </Card>
+      <ArrayGrid data={dim.data} label={dim.like} caption={pick === 3 ? '2 × 2 × 3 = 12개' : undefined} />
+    </Flow>
+    <Flow label="차원 확인 코드">
+      <div className="flow-col wide">
+        <Cell key={pick} n={pick + 1} lines={dim.code} out={dim.out} on />
+      </div>
+    </Flow>
+    </div>
+  </>
+}
+
+const checkTargets = [
+  { name: 'arr1', code: 'arr1 = np.array([1, 2, 3, 4, 5])', data: [1, 2, 3, 4, 5] as ArrayData, values: ['(5,)', '1', '5', 'int64'] },
+  { name: 'arr2', code: 'arr2 = np.array([[1, 2, 3], [4, 5, 6]])', data: [[1, 2, 3], [4, 5, 6]] as ArrayData, values: ['(2, 3)', '2', '6', 'int64'] },
+  { name: 'arr3', code: 'arr3 = np.array([1.0, 2.0, 3.0])', data: ['1.', '2.', '3.'] as ArrayData, values: ['(3,)', '1', '3', 'float64'] },
+] as const
+const checkRows = [['모양', 'shape', '판이 몇 줄 × 몇 칸인가'], ['차원 수', 'ndim', '몇 방향으로 늘어놓았나'], ['원소 수', 'size', '달걀이 모두 몇 개인가'], ['자료형', 'dtype', '어떤 종류의 달걀인가']] as const
+
+function FourChecks() {
+  const [pick, setPick] = useState(1)
+  const [shown, setShown] = useState(false)
+  const target = checkTargets[pick]
+  return <>
+    <div className="chapter-switches center">
+      <Choice label="확인할 배열" value={pick} onChange={value => { setPick(value); setShown(false) }} options={checkTargets.map((item, index) => ({ value: index, label: <code>{item.name}</code> }))} />
+      <button type="button" className="primary" onClick={() => setShown(value => !value)}>{shown ? '다시 예상하기' : '결과 공개'}</button>
+    </div>
+    <Flow label="배열을 받으면 먼저 확인하는 네 가지">
+      <div className="flow-col">
+        <ArrayGrid data={target.data} label={<code>{target.code}</code>} />
+      </div>
+      <table className="trace-table check-table">
+        <thead><tr><th scope="col">확인</th><th scope="col">코드</th><th scope="col">달걀판 비유</th><th scope="col">{target.name}</th></tr></thead>
+        <tbody>{checkRows.map(([what, attr, like], index) => <tr key={attr}>
+          <td>{what}</td><td><code>{target.name}.{attr}</code></td><td>{like}</td><td><code className="reveal" data-shown={shown}>{shown ? target.values[index] : '?'}</code></td>
+        </tr>)}</tbody>
+      </table>
+    </Flow>
+    <Note tone={pick === 2 && shown ? 'info' : undefined}>{pick === 2 && shown ? '소수점이 있으면 실수(float64)' : <><code>(5,)</code>처럼 숫자가 하나면 1차원 — 끝의 쉼표는 튜플 표시</>}</Note>
+  </>
+}
+
+const reshapeCases = [
+  { label: 'np.arange(12)', code: ['twelve = np.arange(12)', 'print(twelve, twelve.shape)'], out: ['[ 0  1  2  3  4  5  6  7  8  9 10 11] (12,)'], data: Array.from({ length: 12 }, (_, i) => i) as ArrayData, note: 'arange(시작, 끝)은 range처럼 끝값을 포함하지 않음', tone: 'info' },
+  { label: '.reshape(3, 4)', code: ['tray = twelve.reshape(3, 4)', 'print(tray)', 'print("모양:", tray.shape, "차원 수:", tray.ndim)'], out: ['[[ 0  1  2  3]', ' [ 4  5  6  7]', ' [ 8  9 10 11]]', '모양: (3, 4) 차원 수: 2'], data: [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]] as ArrayData, note: '3 × 4 = 12 — 원소 수가 같아서 다시 담을 수 있음', tone: 'good' },
+  { label: '.reshape(2, 2, 3)', code: ['box = twelve.reshape(2, 2, 3)', 'print("모양:", box.shape, "차원 수:", box.ndim)'], out: ['모양: (2, 2, 3) 차원 수: 3'], data: [[[0, 1, 2], [3, 4, 5]], [[6, 7, 8], [9, 10, 11]]] as ArrayData, note: '2 × 2 × 3 = 12 — 값과 순서는 그대로, 모양만 바뀐 새 배열', tone: 'good' },
+  { label: '.reshape(5, 3)', code: ['twelve.reshape(5, 3)'], error: ['ValueError                                Traceback (most recent call last)', 'Cell In[4], line 1', '----> 1 twelve.reshape(5, 3)', '', 'ValueError: cannot reshape array of size 12 into shape (5,3)'], data: [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]] as ArrayData, empty: 3, note: '5 × 3 = 15 ≠ 12 — 달걀 12개로 15칸 판은 못 채움', tone: 'warn' },
+] as const
+
+function ArangeReshape() {
+  const [pick, setPick] = useState(1)
+  const item = reshapeCases[pick]
+  return <>
+    <Choice label="만들기와 모양 바꾸기" value={pick} onChange={setPick} options={reshapeCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <Flow label="arange로 만들고 reshape로 모양 바꾸기">
+      <div className="flow-col wide">
+        <Cell key={pick} n={pick + 1} lines={item.code} out={'out' in item ? item.out : undefined} error={'error' in item ? item.error : undefined} errorMark={'error' in item ? 4 : undefined} on />
+        {pick === 0 && <Card title="for로 담기와 비교" icon="loop" className="mini-compare">
+          <code className="code-line-block">{'list4 = []\nfor i in range(0, 50):\n    list4.append(i)\narr5 = np.array(list4)'}</code>
+          <code className="code-line-block">arr6 = np.arange(0, 50)</code>
+        </Card>}
+      </div>
+      <Arrow on tone={'error' in item ? 'error' : 'result'} />
+      <ArrayGrid data={item.data} empty={'empty' in item ? item.empty : 0} small={pick === 0} label={pick === 0 ? '한 줄 12칸' : pick === 1 ? '3줄 × 4칸 판' : pick === 2 ? '2줄 × 3칸 판 2개' : '5줄 × 3칸 판'} />
+    </Flow>
+    <Note tone={item.tone}>{item.note}</Note>
+  </>
+}
+
+const dtypeCases = [
+  { label: '정수 + 실수', code: ['print(np.array([1, 2.5, 3]))'], out: ['[1.  2.5 3. ]'], before: [1, 2.5, 3], after: ['1.', '2.5', '3.'], kind: 'float64 · 모두 실수', note: '섞어 넣으면 넓은 쪽으로 맞춰짐 — 오류 없음', tone: 'warn' },
+  { label: '문자열 섞임', code: ['print(np.array([1, "2", 3.0]))'], out: ["['1' '2' '3.0']"], before: [1, '"2"', 3.0], after: ["'1'", "'2'", "'3.0'"], kind: '<U32 · 모두 문자열', note: '문자열 > 실수 > 정수 순으로 넓음', tone: 'warn' },
+  { label: 'astype', code: ['arr7 = np.array([1, 2, 3], dtype="float64")', 'arr7_int = arr7.astype("int32")', 'print(arr7, arr7.dtype)', 'print(arr7_int, arr7_int.dtype)', 'print("원본 자료형:", arr7.dtype)'], out: ['[1. 2. 3.] float64', '[1 2 3] int32', '원본 자료형: float64'], before: ['1.', '2.', '3.'], after: [1, 2, 3], kind: 'arr7_int · int32', note: 'astype은 새 배열을 돌려줌 — 원본 arr7은 그대로', tone: 'good' },
+  { label: '소수 버림', code: ['floats = np.array([1.5, 2.5, 3.9])', 'print(floats.astype("int64"))'], out: ['[1 2 3]'], before: ['1.5', '2.5', '3.9'], after: [1, 2, 3], kind: 'int64 · 소수점 아래 버림', note: '반올림이 아니라 버림 — 3.9도 3', tone: 'warn' },
+] as const
+
+function DtypeScene() {
+  const [pick, setPick] = useState(0)
+  const item = dtypeCases[pick]
+  return <>
+    <Choice label="자료형 사례" value={pick} onChange={setPick} options={dtypeCases.map((item, index) => ({ value: index, label: item.label }))} />
+    <Flow label="배열의 자료형이 정해지고 바뀌는 모습">
+      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={item.code} out={item.out} on /></div>
+      <div className="flow-col">
+        {pick < 2 ? <ListBox label="넣은 값" values={item.before} /> : <ArrayGrid data={item.before} label={pick === 2 ? 'arr7 · float64 (그대로)' : 'floats · float64'} />}
+        <p className="down-label">↓ {pick < 2 ? 'np.array' : 'astype'}</p>
+        <ArrayGrid data={item.after} hit={['0', '1', '2']} label={item.kind} />
+      </div>
+    </Flow>
+    <Note tone={item.tone}>{item.note}</Note>
+  </>
+}
+
+export function ArrayScene({ step }: { step: number }) {
+  if (step === 0) return <ArrayMeaning />
+  if (step === 1) return <ListToArray />
+  if (step === 2) return <Dimensions />
+  if (step === 3) return <FourChecks />
+  if (step === 4) return <ArangeReshape />
+  return <DtypeScene />
+}
+
+/* ---------- 12-1-3 배열 연산과 숫자 파일 ---------- */
+
+function TimesTwo() {
+  const [plus, setPlus] = useState(false)
+  return <>
+    <Choice label="계산" value={plus ? 1 : 0} onChange={value => setPlus(value === 1)} options={[{ value: 0, label: <code>* 2</code> }, { value: 1, label: <code>+ 10</code> }]} />
+    <div className="compare-stack">
+      <div className="compare-line">
+        <p className="compare-head"><b>리스트</b><small>Chapter 5</small></p>
+        <ListBox values={[1, 2, 3]} label="list1" />
+        <Arrow on tone={plus ? 'error' : 'data'} label={plus ? '+ 10' : '* 2'} />
+        {plus ? <ErrorOut lines={['TypeError: can only concatenate list (not "int") to list']} mark={0} /> : <ListBox values={[1, 2, 3, 1, 2, 3]} label="이어 붙이기" tone="warn" />}
+        <Cell n={1} lines={[plus ? 'print(list1 + 10)' : 'print(list1 * 2)']} out={plus ? undefined : ['[1, 2, 3, 1, 2, 3]']} />
+      </div>
+      <div className="compare-line">
+        <p className="compare-head"><b>배열</b><small>NumPy</small></p>
+        <ArrayGrid data={[1, 2, 3]} label="arr1" />
+        <Arrow on tone="result" label={plus ? '+ 10' : '* 2'} />
+        <ArrayGrid data={plus ? [11, 12, 13] : [2, 4, 6]} hit={['0', '1', '2']} label="칸마다 계산" />
+        <Cell n={2} lines={[plus ? 'print(arr1 + 10)' : 'print(arr1 * 2)']} out={[plus ? '[11 12 13]' : '[2 4 6]']} on />
+      </div>
+    </div>
+    <Note tone="info">리스트는 달걀을 하나씩 꺼내 손질하고, 배열은 판째로 한 번에 씻습니다.</Note>
+  </>
+}
+
+const numberOps = [
+  { op: '+ 10', after: [11, 12, 13], out: '[11 12 13]' },
+  { op: '/ 2', after: ['0.5', '1.', '1.5'], out: '[0.5 1.  1.5]' },
+  { op: '>= 2', after: ['False', 'True', 'True'], out: '[False  True  True]' },
+] as const
+
+function ArrayNumber() {
+  const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(2, 1400)
+  const item = numberOps[pick]
+  return <>
+    <Choice label="배열과 숫자의 계산" value={pick} onChange={setPick} options={numberOps.map((item, index) => ({ value: index, label: <code>arr1 {item.op}</code> }))} />
+    <Flow beatRef={ref} label="배열과 숫자의 계산이 모든 칸에 적용되는 모습">
+      <ArrayGrid data={[1, 2, 3]} label="arr1" mark={beat === 1 ? ['0', '1', '2'] : []} />
+      <Arrow on={beat === 1} tone="result" label={item.op} />
+      <ArrayGrid data={beat === 1 ? item.after : ['', '', '']} hit={beat === 1 ? ['0', '1', '2'] : []} label="결과 · 세 칸 동시에" />
+      <div className="flow-col wide"><Cell n={pick + 1} lines={[`print(arr1 ${item.op})`]} out={[beat === 1 ? item.out : ' ']} on /></div>
+    </Flow>
+    <Note tone={pick === 2 ? 'info' : undefined}>{pick === 2 ? '비교하면 칸마다 True·False — 12-1-4에서 체로 씁니다' : pick === 1 ? '나누기 결과는 실수(float64)' : '숫자 하나가 모든 칸에 적용'}</Note>
+  </>
+}
+
+const pairOps = [
+  { label: 'arr1 + arr2', a: [1, 2, 3], b: [4, 5, 6], sign: '+', c: [5, 7, 9], out: ['[5 7 9]'] },
+  { label: 'arr2 - arr1', a: [4, 5, 6], b: [1, 2, 3], sign: '-', c: [3, 3, 3], out: ['[3 3 3]'] },
+  { label: 'arr1 * arr2', a: [1, 2, 3], b: [4, 5, 6], sign: '*', c: [4, 10, 18], out: ['[ 4 10 18]'] },
+  { label: 'arr1 == arr2', a: [1, 2, 3], b: [4, 5, 6], sign: '==', c: ['False', 'False', 'False'], out: ['[False False False]'] },
+  { label: '2차원 arr3 + arr4', a: [[1, 2, 3], [4, 5, 6]], b: [[7, 8, 9], [10, 11, 12]], sign: '+', c: [[8, 10, 12], [14, 16, 18]], out: ['[[ 8 10 12]', ' [14 16 18]]'] },
+  { label: '2차원 arr3 + 2', a: [[1, 2, 3], [4, 5, 6]], b: 2, sign: '+', c: [[3, 4, 5], [6, 7, 8]], out: ['[[3 4 5]', ' [6 7 8]]'] },
+] as const
+
+function ArrayArray() {
+  const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(3, 1200)
+  const item = pairOps[pick]
+  const two = Array.isArray(item.a[0])
+  const lit = two ? ['0,' + beat, '1,' + beat] : [String(beat)]
+  return <>
+    <Choice label="배열끼리 계산" value={pick} onChange={setPick} options={pairOps.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <Flow beatRef={ref} label="같은 자리끼리 계산하는 모습">
+      <ArrayGrid data={item.a as ArrayData} mark={lit} label="왼쪽" />
+      <span className="op-sign">{item.sign}</span>
+      {typeof item.b === 'number' ? <ArrayGrid data={item.b} mark={['']} label="숫자" /> : <ArrayGrid data={item.b as ArrayData} mark={lit} label="오른쪽" />}
+      <span className="op-sign">=</span>
+      <ArrayGrid data={item.c as ArrayData} hit={lit} label="같은 자리끼리" />
+      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={[`print(${item.label.replace('2차원 ', '')})`]} out={item.out} on /></div>
+    </Flow>
+    <Note>리스트끼리 <code>+</code>는 이어 붙이기(<code>[1, 2, 3, 4, 5, 6]</code>), 배열끼리는 같은 번호의 칸끼리 — 모양이 같아야 짝을 지을 수 있습니다.</Note>
+  </>
+}
+
+const treeRows: TreeRow[] = [
+  { key: 'root', name: '절별_실습/', level: 0, kind: 'folder' },
+  { key: 'nb', name: '12-1-3_배열_연산과_숫자_파일.ipynb', level: 1, kind: 'notebook' },
+  { key: 'data', name: 'data/', level: 1, kind: 'folder' },
+  { key: 'file', name: 'height_weight.txt', level: 2, kind: 'file' },
+  { key: 'teacher', name: '강사용/', level: 1, kind: 'folder' },
+  { key: 'tnb', name: '12-1-3_배열_연산과_숫자_파일.ipynb', level: 2, kind: 'notebook' },
+]
+const pathCases = [
+  { label: 'data/height_weight.txt', here: 'root', path: ['root', 'data', 'file'], steps: ['현재 작업 폴더(절별_실습)에서', 'data 폴더로 들어가', 'height_weight.txt'], exists: ['True', 'data/height_weight.txt', 'True'] },
+  { label: './data/height_weight.txt', here: 'root', path: ['root', 'data', 'file'], steps: ['. = 현재 폴더(절별_실습)', 'data 폴더로 들어가', 'height_weight.txt'], exists: ['True', './data/height_weight.txt', 'True'] },
+  { label: '../data/height_weight.txt', here: 'teacher', path: ['teacher', 'root', 'data', 'file'], steps: ['강사용/에서 .. = 한 단계 바깥(절별_실습)', 'data 폴더로 들어가', 'height_weight.txt'], exists: ['True', '../data/height_weight.txt', 'True'] },
+] as const
+
+function RelativePath() {
+  const [pick, setPick] = useState(0)
+  const item = pathCases[pick]
+  return <>
+    <Choice label="상대경로" value={pick} onChange={setPick} options={pathCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <Flow label="현재 작업 폴더에서 출발하는 길 안내">
+      <Card title="폴더 구조" icon="folder" className="tree-card">
+        <FolderTree rows={treeRows} here={item.here} path={item.path} target="file" />
+      </Card>
+      <div className="flow-col wide">
+        <ol className="path-steps">{item.steps.map(step => <li key={step}>{step}</li>)}</ol>
+        <Cell key={pick} n={1} lines={[`folder = "${item.label.replace('height_weight.txt', '')}"`, 'path = folder + "height_weight.txt"', 'print("data 폴더가 있나:", os.path.exists(folder))', 'print("읽을 파일:", path)', 'print("파일이 있나:", os.path.exists(path))']}
+          out={['data 폴더가 있나: ' + item.exists[0], '읽을 파일: ' + item.exists[1], '파일이 있나: ' + item.exists[2]]} on />
+        <Card title="절대경로" sub="전체 주소 · 컴퓨터마다 다름" icon="globe" tone="amber" className="abs-card">
+          <code className="code-line-block">/Users/이름/Desktop/…/절별_실습/data/height_weight.txt</code>
+        </Card>
+      </div>
+    </Flow>
+  </>
+}
+
+const heights = [175.2, 180.3, 175, 169.2, 185.2, 188.0, 177.6, 178.2, 177, 179.0]
+const weights = [58.2, 69.8, 72.5, 98.7, 121.2, 81.9, 160.8, 51.8, 109.6, 43.7]
+const fmt1 = (value: number) => Number.isInteger(value) ? value + '.' : String(value)
+
+function LoadTxt() {
+  const [beat, ref] = useBeat(2, 1600)
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="텍스트 파일을 배열로 읽기">
+      <FileDoc name="height_weight.txt" sub="메모장으로 연 모습 · 쉼표로 나눔" on={beat === 0}>
+        <pre className="memo">{'175.2,180.3,175,169.2,…\n58.2,69.8,72.5,98.7,…'}</pre>
+      </FileDoc>
+      <Arrow on tone="data" label="loadtxt" />
+      <ArrayGrid data={[heights.map(fmt1), weights.map(fmt1)]} index names={['0 키', '1 몸무게']} small on={beat === 1} label="data · 2줄 × 10칸" />
+    </Flow>
+    <Flow label="읽은 배열 확인하기">
+      <div className="flow-col wide">
+        <Cell n={2} lines={['data = np.loadtxt(path, delimiter=",")', 'print("모양:", data.shape)', 'print("차원 수:", data.ndim)', 'print("자료형:", data.dtype)']} out={['모양: (2, 10)', '차원 수: 2', '자료형: float64']} on={beat === 1} />
+      </div>
+    </Flow>
+  </div>
+}
+
+const meters = ['1.752', '1.803', '1.75', '1.692', '1.852', '1.88', '1.776', '1.782', '1.77', '1.79']
+const bmis = ['18.96', '21.47', '23.67', '34.48', '35.34', '23.17', '50.98', '16.31', '34.98', '13.64']
+
+function Bmi() {
+  const [beat, ref] = useBeat(3, 1600)
+  const all = meters.map((_, index) => String(index))
+  return <div className="flow-stack" ref={ref}>
+    <div className="bmi-rows">
+      <ArrayGrid data={meters} small label={<>키(m) <code>height_meter = data[0] / 100</code></>} hit={beat >= 0 ? all : []} mark={beat === 0 ? all : []} />
+      <ArrayGrid data={weights.map(fmt1)} small label={<>몸무게(kg) <code>weight = data[1]</code></>} mark={beat === 1 ? all : []} />
+      <ArrayGrid data={beat === 2 ? bmis : bmis.map(() => '')} small label={<>BMI <code>weight / (height_meter * height_meter)</code></>} hit={beat === 2 ? all : []} />
+    </div>
+    <Flow label="BMI 계산 코드">
+      <div className="flow-col wide">
+        <Cell n={3} lines={['height_meter = data[0] / 100', 'weight = data[1]', 'BMI = weight / (height_meter * height_meter)', 'print("BMI:", np.round(BMI, 2))']} mark={[beat]}
+          out={[beat === 2 ? 'BMI: [18.96 21.47 23.67 34.48 35.34 23.17 50.98 16.31 34.98 13.64]' : ' ']} on />
+      </div>
+    </Flow>
+    <Note tone="info">for라면 10명에 반복 10번 · 배열은 공식 한 번으로 10칸을 한꺼번에 · <code>np.round(배열, 2)</code>는 칸마다 소수 둘째 자리까지</Note>
+  </div>
+}
+
+export function ArrayMathScene({ step }: { step: number }) {
+  if (step === 0) return <TimesTwo />
+  if (step === 1) return <ArrayNumber />
+  if (step === 2) return <ArrayArray />
+  if (step === 3) return <RelativePath />
+  if (step === 4) return <LoadTxt />
+  return <Bmi />
+}
+
+/* ---------- 12-1-4 고르기 ---------- */
+
+const cube = [[[1, 2, 3], [4, 5, 6]], [[7, 8, 9], [10, 11, 12]]]
+const rowColCases = [
+  { label: 'arr7[0][1]', data: [[1, 2, 3], [4, 5, 6]], mark: ['0,1'], out: ['2'], note: '0행을 꺼낸 뒤 그 안에서 1번 — 리스트 방식' },
+  { label: 'arr7[0, 1]', data: [[1, 2, 3], [4, 5, 6]], mark: ['0,1'], out: ['2'], note: '[행, 열]을 한 대괄호에 — 결과는 같음' },
+  { label: 'cube[1, 0, 2]', data: cube, mark: ['1,0,2'], out: ['9'], note: '번호 3개 → 값 하나 (0차원)' },
+  { label: 'cube[1, 0]', data: cube, mark: ['1,0,0', '1,0,1', '1,0,2'], out: ['[7 8 9]'], note: '번호 2개 → 한 줄 (1차원)' },
+  { label: 'cube[1].shape', data: cube, mark: ['1,0,0', '1,0,1', '1,0,2', '1,1,0', '1,1,1', '1,1,2'], out: ['(2, 3)'], note: '번호 1개 → 판 하나 (2차원)' },
+] as const
+
+function RowCol() {
+  const [pick, setPick] = useState(1)
+  const item = rowColCases[pick]
+  return <>
+    <Choice label="자리로 고르기" value={pick} onChange={setPick} options={rowColCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <Flow label="행과 열 번호로 칸 고르기">
+      <Card title="극장 좌석표" sub="줄(행) 먼저, 칸(열) 다음" icon="grid" className="help-card">
+        <dl className="anatomy facts">
+          <div><dt>1차원</dt><dd><code>[칸]</code></dd></div>
+          <div><dt>2차원</dt><dd><code>[줄, 칸]</code></dd></div>
+          <div><dt>3차원</dt><dd><code>[판, 줄, 칸]</code></dd></div>
+        </dl>
+        <Note>번호 개수 = 차원 수, 덜 쓰면 차원이 남은 묶음</Note>
+      </Card>
+      <ArrayGrid data={item.data as ArrayData} index={pick < 2} mark={item.mark} label={pick < 2 ? 'arr7' : 'cube'} />
+      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={[`print(${item.label})`]} out={item.out} on /><Note tone="info">{item.note}</Note></div>
+    </Flow>
+  </>
+}
+
+const board = Array.from({ length: 5 }, (_, r) => Array.from({ length: 10 }, (_, c) => r * 10 + c))
+const cells = (rows: readonly number[], cols: readonly number[]) => rows.flatMap(r => cols.map(c => r + ',' + c))
+const range = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => from + i)
+const boardCases = [
+  { label: 'arr8[0:2]', mark: cells([0, 1], range(0, 10)), out: ['[[ 0  1  2  3  4  5  6  7  8  9]', ' [10 11 12 13 14 15 16 17 18 19]]'], ask: '0~1행, 모든 열' },
+  { label: 'arr8[2:4, 5]', mark: cells([2, 3], [5]), out: ['[25 35]'], ask: '2~3행의 5열' },
+  { label: 'arr8[:, 0]', mark: cells(range(0, 5), [0]), out: ['[ 0 10 20 30 40]'], ask: '모든 행의 0열' },
+  { label: 'arr8[2, 5]', mark: cells([2], [5]), out: ['25'], ask: '연습 1 · 25 한 개' },
+  { label: 'arr8[1, 3:6]', mark: cells([1], [3, 4, 5]), out: ['[13 14 15]'], ask: '연습 2 · 13, 14, 15' },
+  { label: 'arr8[2, 6:8]', mark: cells([2], [6, 7]), out: ['[26 27]'], ask: '연습 3 · 26, 27' },
+  { label: 'arr8[2:4, 1]', mark: cells([2, 3], [1]), out: ['[21 31]'], ask: '연습 4 · 21, 31' },
+  { label: 'arr8[[2, 3], [1, 2]]', mark: ['2,1', '3,2'], out: ['[21 32]'], ask: '(선택) 떨어진 칸 두 개' },
+] as const
+
+function Board() {
+  const [pick, setPick] = useState(0)
+  const [shown, setShown] = useState(true)
+  const item = boardCases[pick]
+  return <>
+    <div className="chapter-switches center">
+      <Choice label="번호판에서 고르기" value={pick} onChange={value => { setPick(value); setShown(value < 3) }} options={boardCases.map((item, index) => ({ value: index, label: <code>{index >= 3 && index < 7 ? '연습 ' + (index - 2) : item.label}</code> }))} />
+      {pick >= 3 && <button type="button" className="primary" onClick={() => setShown(value => !value)}>{shown ? '숨기기' : '정답 보기'}</button>}
+    </div>
+    <Flow label="5행 10열 번호판에서 범위로 고르기">
+      <ArrayGrid data={board} index mark={shown ? item.mark : []} small label="arr8 = np.arange(50).reshape(5, 10) · 값 = 행 × 10 + 열" />
+      <div className="flow-col wide">
+        <p className="ask-line">{item.ask}</p>
+        <Cell key={pick + String(shown)} n={pick + 1} lines={[shown ? `print(${item.label})` : 'print(arr8[ ?, ? ])']} out={shown ? item.out : [' ']} on />
+        <Note>콜론(<code>:</code>)만 쓰면 그 방향 전체, 열을 생략하면 모든 열</Note>
+      </div>
+    </Flow>
+  </>
+}
+
+const score = [30, 40, 70, 60, 85]
+const passMask = score.map(value => value >= 60)
+
+function Sieve() {
+  const [beat, ref] = useBeat(3, 1700)
+  return <Flow beatRef={ref} label="조건으로 고르기, 불리언 색인">
+    <div className="flow-col sieve">
+      <ArrayGrid data={score} label="score" mark={beat === 0 ? ['0', '1', '2', '3', '4'] : []} />
+      <Mask values={beat >= 1 ? passMask : score.map(() => false)} label={<>체 · <code>score &gt;= 60</code></>} />
+      <ArrayGrid data={beat === 2 ? [70, 60, 85] : ['', '', '']} hit={beat === 2 ? ['0', '1', '2'] : []} label={<>통과 · <code>score[bool1]</code></>} />
+    </div>
+    <div className="flow-col wide">
+      <Cell n={1} lines={['bool1 = score >= 60', 'print(bool1)', 'print(score[bool1])', 'print(score[score >= 60])']} mark={[beat === 0 ? 0 : beat === 1 ? 1 : 2]}
+        out={beat === 2 ? ['[False False  True  True  True]', '[70 60 85]', '[70 60 85]'] : [' ', ' ', ' ']} on />
+      <Card title="for + if로 하면" icon="loop" className="mini-compare">
+        <code className="code-line-block">{'for s in score:\n    if s >= 60:\n        print(s)'}</code>
+      </Card>
+    </div>
+  </Flow>
+}
+
+const names = ['민지', '서준', '하은', '도윤', '지아']
+const nameCases = [
+  { label: 'names[bool2]', mask: [false, true, true, true, false], out: ["['서준' '하은' '도윤']"], note: '직접 만든 True·False 배열' },
+  { label: 'names[names == "민지"]', mask: [true, false, false, false, false], out: ["['민지']"], note: '이름 배열 자신으로 만든 체' },
+  { label: 'names[score >= 60]', mask: passMask, out: ["['하은' '도윤' '지아']"], note: '점수로 만든 체를 이름 배열에 — 칸 수가 같아서 가능' },
+] as const
+
+function SameSieve() {
+  const [pick, setPick] = useState(2)
+  const item = nameCases[pick]
+  const lit = item.mask.flatMap((value, index) => value ? [String(index)] : [])
+  return <>
+    <Choice label="체 고르기" value={pick} onChange={setPick} options={nameCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <Flow label="같은 체를 다른 배열에 쓰기">
+      <div className="flow-col sieve">
+        {pick === 2 && <ArrayGrid data={score} label="score" mark={lit} />}
+        <Mask values={item.mask} label="체" />
+        <ArrayGrid data={names} hit={lit} label={<>names · <code>{'<U2'}</code></>} />
+      </div>
+      <div className="flow-col wide">
+        <Cell key={pick} n={pick + 1} lines={[`print(${item.label})`]} out={item.out} on />
+        <Note tone="info">{item.note}</Note>
+        <Note><code>{'<U2'}</code> — 두 글자까지 담는 문자열(U = 유니코드)</Note>
+      </div>
+    </Flow>
+  </>
+}
+
+const original = [[6, 1, 6, 8, 7], [2, 7, 9, 1, 5]]
+const evenKeys = original.flatMap((row, r) => row.flatMap((value, c) => value % 2 === 0 ? [r + ',' + c] : []))
+
+function Replace() {
+  const [beat, ref] = useBeat(3, 1700)
+  return <Flow beatRef={ref} label="조건에 맞는 칸에 새 값 넣기">
+    <div className="flow-col">
+      <ArrayGrid data={original} label="arr · 원본" />
+      <ArrayGrid data={beat === 2 ? original.map(row => row.map(value => value % 2 === 0 ? 0 : value)) : original} mark={beat === 1 ? evenKeys : []} hit={beat === 2 ? evenKeys : []} label="even_zero = arr.copy()" />
+    </div>
+    <div className="flow-col wide">
+      <Cell n={1} lines={['even_zero = arr.copy()', 'even_zero[even_zero % 2 == 0] = 0', 'print(even_zero)', 'print(arr)']} mark={[beat === 0 ? 0 : 1]}
+        out={beat === 2 ? ['[[0 1 0 0 7]', ' [0 7 9 1 5]]', '[[6 1 6 8 7]', ' [2 7 9 1 5]]'] : [' ', ' ', ' ', ' ']} on />
+      <Note tone="good">짝수 = 2로 나눈 나머지가 0 · 원본은 copy() 덕분에 그대로</Note>
+    </div>
+  </Flow>
+}
+
+const arr9 = [10, -20, 30, -20, 50]
+const funcCases = [
+  { label: 'np.sum', out: ['합계: 50'], result: '50' },
+  { label: 'np.mean', out: ['평균: 10.0'], result: '10.0' },
+  { label: 'np.max · np.min', out: ['최댓값: 50', '최솟값: -20'], result: '50 · -20' },
+  { label: 'np.abs', out: ['절댓값: [10 20 30 20 50]'], grid: [10, 20, 30, 20, 50] },
+  { label: 'np.sqrt', out: ['제곱근: [3.16227766        nan 5.47722558        nan 7.07106781]'], warn: 'RuntimeWarning: invalid value encountered in sqrt', grid: ['3.16', 'nan', '5.48', 'nan', '7.07'] },
+  { label: 'abs 다음 sqrt', out: ['절댓값의 제곱근: [3.16 4.47 5.48 4.47 7.07]'], grid: ['3.16', '4.47', '5.48', '4.47', '7.07'] },
+] as const
+
+function Functions() {
+  const [pick, setPick] = useState(4)
+  const item = funcCases[pick]
+  const code = pick === 0 ? 'print("합계:", np.sum(arr9))' : pick === 1 ? 'print("평균:", np.mean(arr9))' : pick === 2 ? 'print("최댓값:", np.max(arr9))\nprint("최솟값:", np.min(arr9))' : pick === 3 ? 'print("절댓값:", np.abs(arr9))' : pick === 4 ? 'print("제곱근:", np.sqrt(arr9))' : 'print("절댓값의 제곱근:", np.round(np.sqrt(np.abs(arr9)), 2))'
+  return <>
+    <Choice label="계산 함수" value={pick} onChange={setPick} options={funcCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <div className="flow-stack">
+    <Flow label="자주 쓰는 계산 함수">
+      <ArrayGrid data={arr9} label="arr9" mark={pick === 4 ? ['1', '3'] : []} />
+      <Arrow on tone={pick === 4 ? 'error' : 'result'} label={item.label} />
+      {'grid' in item
+        ? <ArrayGrid data={item.grid} hit={['0', '1', '2', '3', '4']} dim={pick === 4 ? ['1', '3'] : []} label="칸마다" />
+        : <div className="big-output">{item.result}</div>}
+    </Flow>
+    <Flow label="계산 함수 실행 결과">
+      <div className="flow-col wide">
+        <Cell key={pick} n={pick + 1} lines={code.split('\n')} out={item.out} error={'warn' in item ? [item.warn] : undefined} errorMark={0} on />
+      </div>
+    </Flow>
+    </div>
+    <Note tone={pick === 4 ? 'warn' : undefined}>{pick === 4 ? '음수의 제곱근은 실수로 나타낼 수 없어 nan(숫자가 아님) — 경고를 숨기지 말고 자료를 확인' : '배열 뒤에 붙여 arr9.sum()처럼 써도 같습니다.'}</Note>
+  </>
+}
+
+export function SelectScene({ step }: { step: number }) {
+  if (step === 0) return <RowCol />
+  if (step === 1) return <Board />
+  if (step === 2) return <Sieve />
+  if (step === 3) return <SameSieve />
+  if (step === 4) return <Replace />
+  return <Functions />
+}
+
+/* ---------- 12-1-5 NumPy 실습 — 영화 관객 수 ---------- */
+
+function CsvFail() {
+  const [beat, ref] = useBeat(2, 1800)
+  return <>
+    <div className="flow-stack" ref={ref}>
+    <Flow label="원본 CSV 파일">
+      <FileDoc name="kobis_monthly_202501_202608.csv" sub="원본 · 글자 열과 열 이름이 섞인 표" on={beat === 0}>
+        <pre className="memo"><span className="memo-bad">BASE_MONTH</span>{',NO,MOVIE_NM,…\n2025-01,1,하얼빈,…\n2025-01,2,히트맨2,…'}</pre>
+      </FileDoc>
+      <Note>첫 줄은 열 이름,<br />제목·장르 열은 글자</Note>
+    </Flow>
+    <Flow label="글자가 섞인 CSV를 NumPy로 읽으면">
+      <div className="flow-col wide">
+        <Cell n={1} lines={['csv_path = data_dir + "kobis_monthly_202501_202608.csv"', 'try:', '    np.loadtxt(csv_path, delimiter=",", encoding="utf-8-sig")', 'except ValueError as error:', '    print("읽기 실패:", error)']}
+          out={[beat === 1 ? "읽기 실패: could not convert string 'BASE_MONTH' to float64 at row 0, column 1." : ' ']} mark={[2]} on />
+      </div>
+    </Flow>
+    </div>
+    <Note tone="info">배열은 한 가지 자료형의 숫자 판 → 숫자 열만 뽑은 kobis_numbers.txt를 쓰고, 글자가 섞인 표는 pandas(12-2)가 맡습니다.</Note>
+  </>
+}
+
+const numberColumns = [['0', '기준월', '202608 = 2026년 8월'], ['1', '순위 번호', '그달 목록 안의 번호'], ['2', '스크린 수', '개'], ['3', '관객 수', '명']] as const
+
+function NumbersCheck() {
+  const [beat, ref] = useBeat(4, 1500)
+  return <Flow beatRef={ref} wrap label="숫자 파일을 읽고 먼저 확인하기">
+    <div className="flow-col">
+      <table className="trace-table col-table">
+        <caption>kobis_numbers.txt · 열 번호</caption>
+        <thead><tr><th scope="col">열</th><th scope="col">뜻</th><th scope="col">단위·예</th></tr></thead>
+        <tbody>{numberColumns.map(([no, name, unit], index) => <tr key={no} data-on={beat === index}><td>{no}</td><td>{name}</td><td>{unit}</td></tr>)}</tbody>
+      </table>
+      <p className="ask-line">첫 줄: 2025년 1월 목록의 1번 영화 · 스크린 2,125개 · 관객 2,068,565명</p>
+    </div>
+    <div className="flow-col wide">
+      <Cell n={2} lines={['path = data_dir + "kobis_numbers.txt"', 'data = np.loadtxt(path, delimiter=",", dtype="int64")', 'print("모양:", data.shape)', 'print("원소 수:", data.size)', 'print("자료형:", data.dtype)', 'print(data[:3])']}
+        out={['모양: (2000, 4)', '원소 수: 8000', '자료형: int64', '[[ 202501       1    2125 2068565]', ' [ 202501       2    1507 1654428]', ' [ 202501       3    1662 1267798]]']} on />
+      <Note>2,000줄 × 4칸, 숫자 8,000개 · 달마다 100편씩 20개월</Note>
+    </div>
+  </Flow>
+}
+
+function MeanMonths() {
+  const [beat, ref] = useBeat(3, 1700)
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="전체 평균 구하기">
+      <div className="flow-col wide">
+        <Cell n={3} lines={['audience = data[:, 3]', 'print("합계 ÷ 개수:", np.sum(audience) / audience.size)', 'avg = np.mean(audience)', 'print("전체 평균 관객 수:", np.round(avg))']}
+          out={beat >= 1 ? ['합계 ÷ 개수: 91113.993', '전체 평균 관객 수: 91114.0'] : [' ', ' ']} on={beat === 1} />
+        <Note tone={beat >= 1 ? 'good' : undefined}><code>data[:, 3]</code> = 모든 행의 3열(관객 수) · 한 편당 평균 약 91,114명</Note>
+      </div>
+    </Flow>
+    <Flow label="기준월 목록 뽑기">
+      <div className="flow-col wide">
+        <Cell n={4} lines={['months = np.unique(data[:, 0])', 'print(months)', 'print("개월 수:", months.size)']}
+          out={beat >= 2 ? ['[202501 202502 202503 202504 202505 202506 202507 202508 202509 202510', ' 202511 202512 202601 202602 202603 202604 202605 202606 202607 202608]', '개월 수: 20'] : [' ', ' ', ' ']} on={beat === 2} />
+        <Note tone={beat >= 2 ? 'good' : undefined}><code>np.unique</code> — 같은 달 100번 → 중복 없이 한 번씩, 작은 값부터</Note>
+      </div>
+    </Flow>
+  </div>
+}
+
+export const monthMeans = [86419, 52726, 61737, 52387, 83163, 74062, 115210, 132165, 70227, 95107, 10330, 135162, 79657, 119455, 111217, 62110, 103849, 77050, 106968, 193278]
+export const monthNames = monthMeans.map((_, index) => {
+  const year = index < 12 ? 25 : 26
+  const month = index < 12 ? index + 1 : index - 11
+  return `${year}.${String(month).padStart(2, '0')}`
+})
+
+function MonthLoop() {
+  const [loop, setLoop] = useState(false)
+  const [beat, ref] = useBeat(21, 350)
+  return <>
+    <Choice label="한 달 또는 달마다" value={loop ? 1 : 0} onChange={value => setLoop(value === 1)} options={[{ value: 0, label: '한 달만 먼저' }, { value: 1, label: 'for로 20개월' }]} />
+    <Flow beatRef={ref} label="조건으로 한 달을 고르고 for로 반복하기">
+      <div className="flow-col wide">
+        {loop
+          ? <Cell n={6} lines={['month_mean = []', 'for month in months:', '    mask = data[:, 0] == month', '    this_month = data[mask]', '    mean = this_month[:, 3].mean()', '    month_mean.append([month, mean])', 'print("모은 달 수:", len(month_mean))']}
+            out={[beat === 20 ? '모은 달 수: 20' : ' ']} mark={beat < 20 ? [2, 3, 4, 5] : [6]} on />
+          : <Cell n={5} lines={['mask = data[:, 0] == 202608', 'one_month = data[mask]', 'print("고른 모양:", one_month.shape)', 'print("2026년 8월 평균 관객 수:", one_month[:, 3].mean())']}
+            out={['고른 모양: (100, 4)', '2026년 8월 평균 관객 수: 193277.75']} on />}
+      </div>
+      <div className="flow-col">
+        <div className="month-chips" aria-label="반복한 달">
+          {monthNames.map((name, index) => <span key={name} className="chip" data-on={loop ? index === beat : index === 19} data-hit={loop ? index < beat : false}>{name}</span>)}
+        </div>
+        <Note tone="info">{loop ? (beat < 20 ? `${monthNames[beat]} — 체로 100행을 고르고 평균을 짝으로 모음` : '20개월의 [기준월, 평균] 짝이 모였습니다') : '체 하나로 2,000행 중 100행만 통과'}</Note>
+      </div>
+    </Flow>
+  </>
+}
+
+const aboveCases = [
+  { label: '배열로 바꾸고 반올림', code: ['arr_mean = np.round(np.array(month_mean), 0)', 'print(arr_mean[:3])', 'print("자료형:", arr_mean.dtype)'], out: ['[[202501.  86419.]', ' [202502.  52726.]', ' [202503.  61737.]]', '자료형: float64'], note: '기준월이 202501.로 보임 — 실수 평균과 한 판에 담겨 넓은 쪽(실수)으로 맞춰짐', tone: 'warn' },
+  { label: 'astype으로 정수', code: ['arr_mean = arr_mean.astype("int64")', 'print(arr_mean[:3])'], out: ['[[202501  86419]', ' [202502  52726]', ' [202503  61737]]'], note: '반올림했으니 정수 배열로 바꿈', tone: 'good' },
+  { label: '평균보다 많은 달', code: ['bool1 = arr_mean[:, 1] > avg', 'result = arr_mean[bool1]', 'print("전체 평균보다 많은 달:", result[:, 0])'], out: ['전체 평균보다 많은 달: [202507 202508 202510 202512 202602 202603 202605 202607 202608]'], note: '20개월 중 9개월 · 2026년 8월이 약 19만 3천 명으로 가장 높음', tone: 'good' },
+] as const
+
+function AboveAverage() {
+  const [pick, setPick] = useState(2)
+  const item = aboveCases[pick]
+  const avg = 91114
+  return <>
+    <Choice label="단계" value={pick} onChange={setPick} options={aboveCases.map((item, index) => ({ value: index, label: item.label }))} />
+    <div className="flow-stack above-stack">
+      <BarChart compact height={130} title="달별 한 편당 평균 관객 수" unit="명" line={{ value: avg, label: '전체 평균 91,114' }}
+        bars={monthMeans.map((value, index) => ({ label: monthNames[index], value, on: pick === 2 && value > avg }))} format={value => won(Math.round(value / 1000)) + '천'} />
+      <Flow label="달별 평균을 배열로 바꾸고 고르기">
+        <div className="flow-col wide"><Cell key={pick} n={7 + pick} lines={item.code} out={item.out} on /></div>
+      </Flow>
+    </div>
+    <Note tone={item.tone}>{item.note}</Note>
+    <Note tone="warn">해석 주의 · 달마다 제공된 100편의 평균이지 그달 극장 전체의 관객 수가 아닙니다.</Note>
+  </>
+}
+
+function SaveLoad() {
+  const [beat, ref] = useBeat(3, 1700)
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="결과를 텍스트 파일로 저장하기">
+      <div className="flow-col wide">
+        <Cell n={10} lines={['np.savetxt("ch12_month_result.txt", result, delimiter=",", fmt="%d")']} on={beat === 0} />
+      </div>
+      <Arrow on={beat <= 1} tone="result" label="저장" />
+      <FileDoc name="ch12_month_result.txt" sub="현재 작업 폴더 · 9줄" on={beat === 1} ghost={beat === 0}>
+        <pre className="memo">{'202507,115210\n202508,132165\n202510,95107\n…\n202608,193278'}</pre>
+      </FileDoc>
+    </Flow>
+    <Flow label="저장한 파일을 다시 읽어 확인하기">
+      <div className="flow-col wide">
+        <Cell n={11} lines={['saved = np.loadtxt("ch12_month_result.txt", delimiter=",", dtype="int64")', 'print("저장한 모양:", saved.shape)', 'print(saved[:2])']}
+          out={beat === 2 ? ['저장한 모양: (9, 2)', '[[202507 115210]', ' [202508 132165]]'] : [' ', ' ', ' ']} on={beat === 2} />
+      </div>
+    </Flow>
+    <Note tone={beat === 2 ? 'good' : undefined}>저장한 뒤 다시 읽어 모양이 같은지 확인 · <code>%d</code>는 정수로 적기</Note>
+  </div>
+}
+
+export function NumpyMoviesScene({ step }: { step: number }) {
+  if (step === 0) return <CsvFail />
+  if (step === 1) return <NumbersCheck />
+  if (step === 2) return <MeanMonths />
+  if (step === 3) return <MonthLoop />
+  if (step === 4) return <AboveAverage />
+  return <SaveLoad />
+}

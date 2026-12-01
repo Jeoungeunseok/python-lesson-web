@@ -42,6 +42,8 @@ const paths = {
   grid: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
   copy: 'M9 9h11v12H9z M5 15H4V3h11v2',
   download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
+  folder: 'M3 6h6l2 2h10v11H3z',
+  egg: 'M12 3c3.5 0 6 6 6 10a6 6 0 0 1-12 0c0-4 2.5-10 6-10z',
 } as const
 export type IconName = keyof typeof paths
 

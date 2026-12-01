@@ -9,12 +9,13 @@ export const lessons = [
 
 export const chapters = [
   '파이썬 시작하기', '변수와 자료형', '연산자', '조건문', '리스트와 튜플',
-  '반복문', '딕셔너리', '함수', '파일', '모듈과 클래스', '예외 처리',
+  '반복문', '딕셔너리', '함수', '파일', '모듈과 클래스', '예외 처리', '파이썬 라이브러리',
 ]
 export const chapterActions = [
   '금액을 계산하고 출력하기', '이름과 금액 기억하기', '금액 더하기와 비교하기',
   '식비만 고르기', '지출 내역 묶기', '내역을 하나씩 처리하기', '날짜·항목·금액에 이름 붙이기',
   '합계 계산을 다시 사용하기', '지출 내역 읽고 저장하기', '관련 정보와 동작 묶기', '빠지거나 잘못된 값에 대응하기',
+  '배열·표·그래프로 자료 다루기',
 ]
 
 export const problems = [
@@ -64,20 +65,41 @@ export const secondLecture = [
   { id: 'receipt-tool', title: '종합 실습 — 지난 영수증을 입력받는 도구로 바꾸기' },
 ] as const
 
-export const lectureGroups = [
-  { name: 'AI와 코딩', chapters: lessons },
-  { name: chapters[0], chapters: firstLecture },
-  { name: chapters[1], chapters: secondLecture },
+/* Lecture 12 is split into parts (12-1 NumPy …); its chapters are numbered 12-n-m. */
+export const lectureParts = [
+  { no: '12-1', name: 'NumPy' },
+  { no: '12-2', name: 'pandas' },
+  { no: '12-3', name: 'Matplotlib + Seaborn' },
 ] as const
+
+export const twelfthLecture = [
+  { id: 'library', no: '12-1-1', part: 0, title: '라이브러리 — 남이 만든 공구함 꺼내 쓰기' },
+  { id: 'array', no: '12-1-2', part: 0, title: '배열 — 숫자 판 만들고 먼저 확인하기' },
+  { id: 'array-math', no: '12-1-3', part: 0, title: '배열 연산 — 칸마다 계산하고 숫자 파일 읽기' },
+  { id: 'array-select', no: '12-1-4', part: 0, title: '고르기 — 자리로, 조건으로' },
+  { id: 'numpy-movies', no: '12-1-5', part: 0, title: 'NumPy 실습 — 영화 관객 수 분석' },
+] as const
+
+type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
+export type LectureNumber = 0 | 1 | 2 | 12
+export const lectureGroups: readonly { number: LectureNumber; name: string; chapters: readonly ChapterItem[] }[] = [
+  { number: 0, name: 'AI와 코딩', chapters: lessons },
+  { number: 1, name: chapters[0], chapters: firstLecture },
+  { number: 2, name: chapters[1], chapters: secondLecture },
+  { number: 12, name: chapters[11], chapters: twelfthLecture },
+]
+export const lectureGroup = (number: LectureNumber) => lectureGroups.find(group => group.number === number)!
 
 export const setupPaths = ['vscode', 'anaconda', 'colab'] as const
 export type SetupPath = typeof setupPaths[number]
-export type Route = { lecture: 0 | 1 | 2; index: number; path?: SetupPath }
+export type Route = { lecture: LectureNumber; index: number; path?: SetupPath }
 
 export function getRoute(hash: string): Route {
   const [pathname, query] = hash.split('?', 2)
   const id = pathname.startsWith('#/lecture/') ? pathname.slice(10) : ''
   const intro = lessons.findIndex(item => item.id === id)
+  const twelfth = twelfthLecture.findIndex(item => item.id === id)
+  if (twelfth >= 0) return { lecture: 12, index: twelfth }
   const second = secondLecture.findIndex(item => item.id === id)
   if (second >= 0) return { lecture: 2, index: second }
   const index = firstLecture.findIndex(item => item.id === id)
@@ -90,6 +112,6 @@ export function getRoute(hash: string): Route {
 }
 
 export function routeHash(route: Route) {
-  const { id } = lectureGroups[route.lecture].chapters[route.index]
+  const { id } = lectureGroup(route.lecture).chapters[route.index]
   return '#/lecture/' + id + (route.path && (id === 'setup' || id === 'run') ? '?path=' + route.path : '')
 }
