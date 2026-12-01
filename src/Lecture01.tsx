@@ -2,9 +2,9 @@ import { useState, type ReactNode } from 'react'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { Icon } from './icons'
 import { Rich } from './rich'
-import { LessonDetail } from './Lecture'
 import { Receipt } from './Receipt'
-import { pathNames, Setup, Troubleshooting } from './Setup'
+import { pathNames, Setup, troubleItems } from './Setup'
+import { HelpList } from './help'
 import { firstLecture, type SetupPath } from './course'
 import { Legend, MetricRow } from './iso'
 import { Arrow, Binary, Bubble, Card, Cell, CodeWindow, FileDoc, FitScene, Flow, Note, PyLine, Terminal, useBeat } from './flow'
@@ -37,10 +37,6 @@ const receipt = [
   { label: '에러 세 개', title: '세 가지 에러를 직접 구분해요', aim: '문법·이름·들여쓰기 오류 구분하기', paragraphs: ['예제의 줄을 읽고 오류 유형을 골라 보세요. 들여쓰기가 필요한데 비었을 때도, 필요 없는 곳에 들어갔을 때도 오류가 납니다.'], takeaway: '실행이 멈춘 줄과 에러 이름을 함께 확인하세요.' },
   { label: '셀 번호와 Restart', title: '셀 번호는 실행한 순서입니다', aim: '재시작 후 셀 번호 확인하기', paragraphs: ['같은 셀을 다시 실행해도 번호가 커집니다. `Restart` 뒤에는 첫 실행이 `[1]`입니다.'], takeaway: '수정한 노트북을 저장하며 강의 01을 마무리합니다.' },
 ] satisfies ChapterScene[]
-
-function Code({ children }: { children: ReactNode }) {
-  return <pre className="chapter-code"><code>{children}</code></pre>
-}
 
 const on = (beat: number, ...beats: number[]) => beats.includes(beat)
 
@@ -80,6 +76,11 @@ function TranslateScene() {
     </div>
   </div>
 }
+
+const deeper = [
+  { q: '파이썬도 번역을 하긴 하나요?', steps: ['실행 직전에 파일 전체를 훑어 **바이트코드**라는 중간 형태로 정리합니다.', '다만 C처럼 기계어 번역본을 남기지 않아서, 실행할 때마다 통역사(파이썬)가 필요합니다.'] },
+  { q: '에러마다 멈추는 때가 왜 다른가요?', steps: ['문법이 틀리면 훑어보는 단계에서 걸려 한 줄도 실행되지 않습니다(`SyntaxError`).', '문법이 맞으면 실행을 시작하고, 모르는 이름을 만난 그 줄에서 멈춥니다(`NameError`).'] },
+] as const
 
 const program = ['print("1번째 줄")', 'print("2번째 줄")', 'print("3번째 줄")']
 const printed = ['1번째 줄', '2번째 줄', '3번째 줄']
@@ -121,7 +122,6 @@ function LanguageScene({ step }: { step: number }) {
     <div className="chapter-switches" role="group" aria-label="번역 방식 고르기">
       <button className="quiet" aria-pressed={compiled} onClick={() => setCompiled(true)}>컴파일 방식 (번역본)</button>
       <button className="quiet" aria-pressed={!compiled} onClick={() => setCompiled(false)}>인터프리터 방식 (동시통역)</button>
-      <LessonDetail label="한 걸음 더"><p>파이썬도 실행 직전에 파일 전체를 훑어 <b>바이트코드</b>라는 중간 형태로 정리합니다. 다만 C와 달리 기계어 번역본을 남기지 않아서, 실행할 때 통역사(파이썬)가 꼭 필요합니다.</p><p>그래서 문법이 틀리면 한 줄도 실행되지 않고(<code>SyntaxError</code>), 문법이 맞으면 실행하다가 모르는 이름을 만난 줄에서 멈춥니다(<code>NameError</code>).</p></LessonDetail>
     </div>
     <MetricRow metrics={compiled
       ? [{ label: '결과가 나오는 때', value: '번역이 끝난 뒤 한꺼번에', icon: 'book' }, { label: '남는 것', value: '번역본 파일(app.exe)', icon: 'file', tone: 'info' }, { label: '이런 언어', value: 'C, C++, Go', icon: 'code' }]
@@ -365,14 +365,22 @@ export function Lecture01({ index, path, choosePath, go }: {
       <li>오늘의 결과물: 누리 카페 영수증 · 합계 14000 원</li>
     </ul>
   </section> : undefined
-  const details = index === 3 ? (step: number) => <div className="chapter-switches"><Troubleshooting path={path} run />
-    {step >= 3 && <LessonDetail label="AI에게 물어보기"><p>실행한 코드, 기대한 결과, 에러 전문을 함께 전달하세요.</p><Code>{'실행한 코드: prnt("안녕하세요")\n기대한 결과: 안녕하세요가 출력됩니다.\n에러 전문: 셀에 보이는 Traceback 전체를 붙입니다.'}</Code></LessonDetail>}
-  </div> : undefined
+  const help = index === 3
+    ? (step: number) => <>
+      <HelpList title="실행이 막혔을 때" items={troubleItems(path)} />
+      {step >= 3 && <HelpList title="AI에게 물어보기" icon="chat" items={[{ q: '무엇을 함께 보내야 하나요?', steps: [
+        '실행한 코드, 기대한 결과, 에러 전문 세 가지를 함께 붙여 넣습니다.',
+        '이렇게 보내면 됩니다. ``실행한 코드: prnt("안녕하세요")\n기대한 결과: 안녕하세요가 출력됩니다.\n에러 전문: (셀에 보이는 Traceback 전체)``',
+      ] }]} />}
+    </>
+    : index === 0
+      ? (step: number) => step === 2 ? <HelpList title="한 걸음 더" icon="search" items={deeper} /> : null
+      : undefined
 
   return <ChapterFrame lecture={1} lectureName="파이썬 시작하기" number={index + 1} title={firstLecture[index].title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening}
     nextChapter={index < firstLecture.length - 1 ? () => go(index + 1) : undefined}
-    details={details}
+    help={help}
     renderScene={step => <FitScene key={index + '-' + step}>{(() => {
       if (index === 0) return <LanguageScene step={step} />
       if (index === 1) return <PythonScene step={step} />

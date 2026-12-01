@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
-import { LessonDetail } from './Lecture'
+import { HelpList, type HelpItem } from './help'
 import { Arrow, brandUrl, Card, Cell, FitScene, Flow, Note, Terminal, useBeat } from './flow'
 import { Rich } from './rich'
 import { firstLecture, setupPaths, type SetupPath } from './course'
@@ -45,16 +45,21 @@ const setupContent: Record<SetupPath, readonly SetupStep[]> = {
   ],
 }
 
-export function Troubleshooting({ path, run = false }: { path: SetupPath; run?: boolean }) {
-  const rows = [
-    ['버전이 나오지 않아요', path === 'colab' ? '원격 실행 환경을 연결한 뒤 코드 셀에서 `import sys`와 `print(sys.version)`을 실행하세요.' : path === 'anaconda' ? 'Windows는 Anaconda Prompt를 엽니다. Mac은 Anaconda가 초기화된 터미널을 엽니다. `conda activate python-class`를 실행한 뒤 `python --version`으로 해당 환경의 버전을 확인하세요.' : '터미널을 새로 열고 Windows는 `python --version`, Mac은 `python3 --version`으로 버전을 확인하세요.'],
-    ['실행할 환경이 없어요', path === 'vscode' ? 'Python과 Jupyter 확장을 확인하세요. `Select Kernel`에 원하는 환경이 없으면 `Select Another Kernel… → Python Environments`에서 찾으세요.' : path === 'anaconda' ? 'Navigator에서 `python-class`를 선택한 뒤 해당 환경에서 Jupyter Notebook을 실행하세요.' : 'Colab에서 연결을 누르고, 오류가 나면 실행 환경에 다시 연결하세요.'],
-    ['출력이 보이지 않아요', '실행하려는 코드 셀을 선택한 뒤 `Shift + Enter`를 누르고 아래의 오류 또는 출력을 확인하세요.'],
+/* What to check when installing or running does not work, per path (Notion 1-3·1-4 '설치·실행이 안 될 때'). */
+export function troubleItems(path: SetupPath): HelpItem[] {
+  return [
+    { q: '버전이 나오지 않아요', steps: path === 'colab'
+      ? ['오른쪽 위 `연결`로 실행 환경을 연결합니다.', '코드 셀에 아래 두 줄을 넣고 실행합니다. ``import sys`` ``print(sys.version)``']
+      : path === 'anaconda'
+        ? ['Windows는 Anaconda Prompt를, Mac은 Anaconda가 초기화된 터미널을 엽니다.', '수업용 환경을 켭니다. ``conda activate python-class``', '그 환경의 버전을 확인합니다. ``python --version``']
+        : ['열려 있던 터미널을 닫고 새로 엽니다.', 'Windows는 아래 명령으로 확인합니다. ``python --version``', 'Mac은 아래 명령으로 확인합니다. ``python3 --version``'] },
+    { q: '실행할 환경이 없어요', steps: path === 'vscode'
+      ? ['`Extensions`에서 `Python`과 `Jupyter` 확장이 설치됐는지 확인합니다.', '노트북 오른쪽 위 `Select Kernel`을 누릅니다.', '원하는 환경이 없으면 `Select Another Kernel… → Python Environments`에서 찾습니다.']
+      : path === 'anaconda'
+        ? ['Navigator `Home`의 환경 목록에서 `python-class`를 선택합니다.', '그 환경에서 Jupyter Notebook을 실행합니다.']
+        : ['오른쪽 위 `연결`을 누릅니다.', '오류가 나면 실행 환경에 다시 연결합니다.'] },
+    { q: '출력이 보이지 않아요', steps: ['실행하려는 코드 셀을 클릭해 선택합니다.', '`Shift + Enter`를 누릅니다.', '셀 바로 아래에 나온 출력이나 오류를 확인합니다.'] },
   ]
-  return <LessonDetail label={run ? '실행이 안 될 때' : '설치가 안 될 때'}>
-    <table className="chapter-table"><thead><tr><th>증상</th><th>확인할 곳</th></tr></thead><tbody>{rows.map(([problem, fix]) =>
-      <tr key={problem}><th scope="row">{problem}</th><td><Rich text={fix} /></td></tr>)}</tbody></table>
-  </LessonDetail>
 }
 
 /* Instructions read as numbered step cards; a command to type sits on its own line with a copy button. */
@@ -119,10 +124,8 @@ export function Setup({ path, choosePath, nextChapter }: { path: SetupPath; choo
         </div>}
       </header>
       <Steps steps={content[step].byOS ? content[step].byOS[mac ? 1 : 0] : content[step].steps} />
-      <footer className="setup-foot">
-        {content[step].source && <a className="text-link" href={content[step].source[1]} target="_blank" rel="noreferrer">{content[step].source[0]} ↗</a>}
-        <Troubleshooting path={path} />
-      </footer>
+      {content[step].source && <a className="text-link setup-source" href={content[step].source[1]} target="_blank" rel="noreferrer">{content[step].source[0]} ↗</a>}
+      <HelpList title="설치가 막혔을 때" items={troubleItems(path)} />
     </section>}
   />
 }
