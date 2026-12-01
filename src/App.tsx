@@ -12,8 +12,8 @@ const chapterIcons: IconName[] = ['terminal', 'tag', 'calculator', 'fork', 'list
    the full title is the page heading. */
 const shortTitle = (title: string) => title.split(' — ')[0]
 /* One list in course order (00-12). Lectures that have pages are always shown and open to their
-   chapters; lectures without pages are listed by name, and when folded only the first five stay,
-   with a line in their place saying which lectures are folded. */
+   chapters; lectures without pages are listed by name, and when folded only the first five stay.
+   The fold button sits at the end of the list, so it never splits the lectures apart. */
 const openedNumbers = new Set<number>(lectureGroups.map(group => group.number))
 const unopened = chapters.map((title, index) => ({ title, number: index + 1 })).filter(item => !openedNumbers.has(item.number))
 const pad = (number: number) => String(number).padStart(2, '0')
@@ -94,17 +94,15 @@ export function App() {
             {Array.from({ length: chapters.length + 1 }, (_, number) => {
               const group = lectureGroups.find(item => item.number === number)
               if (group) return renderGroup(group)
-              if (hiddenNumbers.has(number)) return number === hidden[0].number
-                ? <button key="more" className="quiet expand" type="button" aria-expanded={false} onClick={() => setShowChapters(true)}>
-                  강의 {pad(hidden[0].number)}~{pad(hidden[hidden.length - 1].number)} · {hidden.length}개 더 보기
-                </button>
-                : null
+              if (hiddenNumbers.has(number)) return null
               const item = unopened.find(entry => entry.number === number)!
               return <ol className="chapters" key={number}><li>
                 <span className="chapter"><Icon name={chapterIcons[number - 1]} /><small>{pad(number)}</small><span>{item.title}</span></span>
               </li></ol>
             })}
-            {showChapters && <button className="quiet expand" type="button" aria-expanded onClick={() => setShowChapters(false)}>목차 접기</button>}
+            {(showChapters || hidden.length > 0) && <button className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => setShowChapters(value => !value)}>
+              {showChapters ? '목차 접기' : `강의 ${pad(hidden[0].number)}~${pad(hidden[hidden.length - 1].number)} · ${hidden.length}개 더 보기`}
+            </button>}
           </nav>
         </aside>
         {route.lecture === 12
