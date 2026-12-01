@@ -97,15 +97,21 @@ function Indented({ code }: { code: string }) {
   return <>{indent && <span className="code-indent" title={indent.length + '칸 들여쓰기'}>{indent}</span>}<PyLine code={code.slice(indent.length)} />{code === '' ? ' ' : ''}</>
 }
 
-/** An editor window: file name, line numbers, highlighted lines. */
-export function CodeWindow({ file, lines, mark = [], on = false, compact = false }: {
-  file?: string; lines: readonly string[]; mark?: readonly number[]; on?: boolean; compact?: boolean
+/** An editor window: file name, line numbers, highlighted lines. `bad` marks lines in the error colour,
+    `tags` puts a short badge after a line (①, '멈춤'), `start` is the number of the first line shown. */
+export function CodeWindow({ file, lines, mark = [], bad = [], tags, start = 1, on = false, compact = false, onPick }: {
+  file?: string; lines: readonly string[]; mark?: readonly number[]; bad?: readonly number[]; tags?: readonly ReactNode[]; start?: number; on?: boolean; compact?: boolean
+  /** Makes each line a button, for scenes where the student picks a line. */
+  onPick?: (index: number) => void
 }) {
   return <div className="code-window" data-on={on} data-compact={compact}>
     <div className="code-window-bar" aria-hidden="true"><i /><i /><i />{file && <span>{file}</span>}</div>
-    <pre><code>{lines.map((line, index) => <span key={index} className="code-row" data-mark={mark.includes(index)}>
-      <span className="code-no" aria-hidden="true">{index + 1}</span><span className="code-text"><Indented code={line} /></span>
-    </span>)}</code></pre>
+    <pre><code>{lines.map((line, index) => {
+      const body = <><span className="code-no" aria-hidden="true">{index + start}</span><span className="code-text"><Indented code={line} /></span>{tags?.[index] && <span className="code-tag">{tags[index]}</span>}</>
+      return onPick && line
+        ? <button type="button" key={index} className="code-row code-pick" data-mark={mark.includes(index)} data-bad={bad.includes(index)} aria-pressed={mark.includes(index)} onClick={() => onPick(index)}>{body}</button>
+        : <span key={index} className="code-row" data-mark={mark.includes(index)} data-bad={bad.includes(index)}>{body}</span>
+    })}</code></pre>
   </div>
 }
 
