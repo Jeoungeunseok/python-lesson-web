@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { HelpList, type HelpItem } from './help'
+import { NotebookLink } from './notebooks'
 import { Arrow, brandUrl, Card, Cell, FitScene, Flow, Note, Terminal, useBeat } from './flow'
 import { Rich } from './rich'
 import { firstLecture, setupPaths, type SetupPath } from './course'
@@ -109,6 +110,7 @@ export function Setup({ path, choosePath, nextChapter }: { path: SetupPath; choo
   const [mac, setMac] = useState(() => typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent))
   return <ChapterFrame lecture={1} lectureName="파이썬 시작하기" title={firstLecture[2].title} number={3} scenes={scenes}
     stageTitles={content.map(item => item.label)} nextChapter={nextChapter}
+    help={step => step === content.length - 1 ? <NotebookLink notebook="setup" note="설치가 끝났다면 첫 노트북으로 버전과 연결을 확인합니다." /> : null}
     renderScene={step => <FitScene key={path + step + mac}>
       {step === 0 && <div className="chapter-switches" role="group" aria-label="설치 경로">
         {setupPaths.map(option => <button key={option} className="quiet path-button" type="button" aria-pressed={path === option} onClick={() => choosePath(option)}><img src={brandUrl(option)} alt="" />{pathNames[option]}</button>)}

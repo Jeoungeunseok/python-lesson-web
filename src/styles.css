@@ -822,6 +822,15 @@ summary { cursor: pointer; font-weight: 700; }
 
 /* "막혔을 때" help (src/help.tsx): one question per line, opened in place with numbered steps. */
 .help-panel { display: grid; gap: 14px; }
+.notebook-link { display: grid; gap: 7px; padding: 12px; border: 1px solid #b9d7cf; border-radius: 10px; background: #f2faf7; }
+.notebook-link h3 { display: flex; align-items: center; gap: 6px; margin: 0; color: #152441; font-size: .95rem; font-weight: 800; }
+.notebook-link h3 svg { color: #08796e; }
+.notebook-file { margin: 0; font-family: ui-monospace, monospace; font-size: .84rem; font-weight: 700; color: #0b5d55; overflow-wrap: anywhere; }
+.notebook-note, .notebook-hint { margin: 0; font-size: .84rem; line-height: 1.5; }
+.notebook-hint { color: var(--muted); font-size: .78rem; }
+.notebook-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.notebook-actions a { flex: 1 1 auto; text-decoration: none; }
+.notebook-actions img { width: 18px; height: 18px; object-fit: contain; }
 .help-list { display: grid; gap: 6px; }
 .help-list h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: #152441; font-size: .95rem; font-weight: 800; }
 .help-list h3 svg { color: #b0581c; }

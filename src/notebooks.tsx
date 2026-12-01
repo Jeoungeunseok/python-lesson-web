@@ -1,0 +1,32 @@
+import { brandUrl } from './flow'
+import { Icon } from './icons'
+
+/* Student practice notebooks for lecture 01, kept in the course Google Drive
+   (chapter1/절별_실습). Only the student copies are linked here; the 강사용 folder
+   is never linked from the public site. Replacing a file in Drive gives it a new
+   id, so update the id here when a notebook is uploaded again. */
+export const lecture01Notebooks = {
+  setup: { file: '1-3_설치_확인.ipynb', id: '1yUtvftfHxPqIroRFtFWv32prbXy02xCP' },
+  run: { file: '1-4_첫_실행.ipynb', id: '1Z-Ms-jHGyKMxGoo0mnhV56iQW_EchozP' },
+  receipt: { file: '1-5_영수증_종합실습.ipynb', id: '1mBYE0GYlbUqbrSuewOD_Z5ViyDCkszIL' },
+} as const
+
+export type NotebookKey = keyof typeof lecture01Notebooks
+
+export function NotebookLink({ notebook, note }: { notebook: NotebookKey; note?: string }) {
+  const { file, id } = lecture01Notebooks[notebook]
+  return <section className="notebook-link" aria-label="실습 노트북">
+    <h3><Icon name="notebook" size={17} />노트북으로 직접 해 보기</h3>
+    <p className="notebook-file">{file}</p>
+    <p className="notebook-note">{note ?? '화면에서 본 내용을 노트북 빈칸에 직접 써서 실행합니다.'}</p>
+    <div className="notebook-actions">
+      <a className="quiet" href={`https://colab.research.google.com/drive/${id}`} target="_blank" rel="noreferrer">
+        <img src={brandUrl('colab')} alt="" />Colab에서 열기
+      </a>
+      <a className="quiet" href={`https://drive.google.com/uc?export=download&id=${id}`} target="_blank" rel="noreferrer">
+        <Icon name="download" size={16} />내려받기
+      </a>
+    </div>
+    <p className="notebook-hint">VS Code·Anaconda는 내려받은 파일을 <code className="inline-code keep">python-class</code> 폴더에 넣고 엽니다.</p>
+  </section>
+}

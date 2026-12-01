@@ -5,6 +5,7 @@ import { Rich } from './rich'
 import { Receipt } from './Receipt'
 import { pathNames, Setup, troubleItems } from './Setup'
 import { HelpList } from './help'
+import { NotebookLink } from './notebooks'
 import { ErrorPromptScene } from './askAi'
 import { firstLecture, type SetupPath } from './course'
 import { Legend, MetricRow } from './iso'
@@ -368,9 +369,12 @@ export function Lecture01({ index, path, choosePath, go }: {
     </ul>
   </section> : undefined
   const help = index === 3
-    ? (step: number) => <>
+    ? () => <>
+      <NotebookLink notebook="run" />
       <HelpList title="실행이 막혔을 때" items={troubleItems(path)} />
     </>
+    : index === 4
+      ? () => <NotebookLink notebook="receipt" note="이번에는 혼자서 합니다. 막히면 1-4 노트북을 다시 봅니다." />
     : index === 0
       ? (step: number) => step === 2 ? <HelpList title="한 걸음 더" icon="search" items={deeper} /> : null
       : undefined
