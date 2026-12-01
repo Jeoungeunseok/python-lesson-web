@@ -7,6 +7,9 @@ import { chapters, getRoute, lectureGroups, routeHash, type Route, type SetupPat
 import { Icon, type IconName } from './icons'
 
 const chapterIcons: IconName[] = ['terminal', 'tag', 'calculator', 'fork', 'list', 'loop', 'book', 'terminal', 'file', 'book', 'fork']
+/* The outline shows a chapter's name without its subtitle ("변수 — 데이터에 이름표 붙이기" → "변수");
+   the full title is the page heading. */
+const shortTitle = (title: string) => title.split(' — ')[0]
 /* Lectures that already have pages; the rest of the course is listed by name only. */
 const opened = lectureGroups.length - 1
 
@@ -61,7 +64,7 @@ export function App() {
                 </a>
                 {current && <ul className="lesson-list">{group.chapters.map((item, index) =>
                   <li key={item.id}><a href={routeHash(number === 1 ? firstRoute(index) : { lecture: number, index })} aria-current={route.index === index ? 'page' : undefined}>
-                    <small className="chapter-label">챕터 {number}-{index + 1}</small><span>{item.title}</span>
+                    <small className="chapter-label">챕터 {number}-{index + 1}</small><span title={item.title}>{shortTitle(item.title)}</span>
                   </a></li>
                 )}</ul>}
               </div>
