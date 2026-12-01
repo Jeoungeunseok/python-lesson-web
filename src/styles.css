@@ -1420,3 +1420,35 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .part-result.p2 { grid-area: p2; } .part-result.p3 { grid-area: p3; justify-self: center; } .part-result.p4 { grid-area: p4; } .part-result.p5 { grid-area: p5; } .part-result.p6 { grid-area: p6; }
 }
 @container scene (max-width: 480px) { .flow.part-results { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; } .part-result.p2, .part-result.p3, .part-result.p4, .part-result.p5, .part-result.p6 { grid-area: auto; } .part-result { min-width: 0; overflow-x: auto; } }
+/* Alignment: rows that are compared share one grid, so their labels, boxes and cells start at the same edges. */
+.flow.why-table { display: grid; flex: none; grid-template-columns: 8.5em max-content; justify-content: center; align-items: stretch; gap: 10px 12px; }
+.why-row, .compare-line { display: contents; }
+.why-table .why-head { display: grid; align-content: center; gap: 2px; width: auto; margin: 0; padding: 8px 10px; border: 2px solid #c3d2e8; border-radius: 10px; background: #fff; }
+.why-table .why-head[data-kind="lib"] { border-color: #17a58f; background: #f2faf7; }
+.why-body { display: grid; justify-items: start; align-content: start; gap: 4px; }
+.why-body .nb-cell { min-width: max-content; width: 100%; }
+.why-body .flow-note { text-align: left; }
+.why-body .bar-chart svg { max-width: 200px; }
+.flow.compare-grid { display: grid; flex: none; grid-template-columns: repeat(5, max-content); justify-content: center; align-items: center; gap: 12px 10px; }
+.compare-grid .compare-head { display: grid; margin: 0; }
+.compare-grid .compare-head small { color: var(--muted); font-size: .74rem; }
+.compare-grid > .compare-line > :is(.list-box, .array-grid, .error-only) { justify-self: start; }
+.compare-grid .nb-cell { min-width: 190px; }
+@container scene (max-width: 600px) {
+  .flow.why-table { grid-template-columns: minmax(0, 1fr); }
+  .why-body .nb-cell { min-width: 0; }
+  .flow.compare-grid { grid-template-columns: repeat(4, max-content); }
+  .compare-grid .nb-cell { grid-column: 2 / -1; min-width: 0; }
+}
+@container scene (max-width: 480px) {
+  .flow.compare-grid { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .compare-grid .nb-cell { grid-column: auto; }
+}
+/* Stacked rows in one scene share a left edge; the block as a whole stays centred. */
+@container scene (min-width: 601px) {
+  .lecture-12 .fit-inner > .flow-stack:not(.meaning) { align-self: center; width: fit-content; max-width: 100%; }
+  .lecture-12 .flow-stack:not(.meaning) > .flow { justify-content: flex-start; }
+}
+@container scene (min-width: 601px) {
+  .lecture-12 .flow-stack:not(.meaning) .flow-col.wide > .flow-note { text-align: left; }
+}

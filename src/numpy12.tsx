@@ -101,22 +101,22 @@ function WhyLibrary() {
   const item = handCases[pick]
   return <>
     <Choice label="하고 싶은 일" value={pick} onChange={setPick} options={handCases.map((item, index) => ({ value: index, label: item.label }))} />
-    <div className="flow-stack why-stack">
-      <Flow label="직접 짠 코드">
+    <div className="flow why-table" role="group" aria-label="직접 짠 코드와 라이브러리 코드 비교">
+      <div className="why-row">
         <p className="why-head" data-kind="hand"><b>직접 짜기</b><small>Chapter 6~9 문법<br />{item.hand.length}줄</small></p>
-        <div className="flow-col wide">
+        <div className="why-body">
           <Cell key={'h' + pick} n={2} lines={item.hand} out={'handOut' in item ? item.handOut : undefined} />
           <Note tone="warn">{item.handNote}</Note>
         </div>
-      </Flow>
-      <Flow label="라이브러리로 쓴 코드">
+      </div>
+      <div className="why-row">
         <p className="why-head" data-kind="lib"><b>라이브러리</b><small>{item.lib.length}줄</small></p>
-        <div className="flow-col wide">
+        <div className="why-body">
           <Cell key={'l' + pick} n={3} lines={item.lib} on />
+          {pick === 2 && <BarChart bars={[{ label: '12세이상관람가', value: 732.2787 }, { label: '15세이상관람가', value: 969.0158 }]} unit="만 명" height={60} format={value => String(Math.round(value))} />}
           <Note tone="good">{item.libNote}</Note>
         </div>
-        {pick === 2 && <BarChart bars={[{ label: '12세이상관람가', value: 732.2787 }, { label: '15세이상관람가', value: 969.0158 }]} unit="만 명" height={60} format={value => String(Math.round(value))} />}
-      </Flow>
+      </div>
     </div>
     <ul className="why-reasons">
       <li><b>짧다</b> 자주 하는 일이 함수 한 줄</li>
@@ -487,7 +487,7 @@ function TimesTwo() {
   const [plus, setPlus] = useState(false)
   return <>
     <Choice label="계산" value={plus ? 1 : 0} onChange={value => setPlus(value === 1)} options={[{ value: 0, label: <code>* 2</code> }, { value: 1, label: <code>+ 10</code> }]} />
-    <div className="compare-stack">
+    <div className="flow compare-grid" role="group" aria-label="리스트와 배열의 같은 계산 비교">
       <div className="compare-line">
         <p className="compare-head"><b>리스트</b><small>Chapter 5</small></p>
         <ListBox values={[1, 2, 3]} label="list1" />
