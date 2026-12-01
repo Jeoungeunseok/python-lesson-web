@@ -172,39 +172,45 @@ function Marker({ x, y, n, on }: { x: number; y: number; n: number; on: boolean 
   </g>
 }
 
-/** 라이브러리 = a toolbox: ① bring it home (install), ② open it (import), ③ a short name tag (as np),
-    ④ take one tool out and use it (np.array). */
+/** 라이브러리 = a toolbox, drawn as four beats: ① it arrives (install), ② the lid opens (import),
+    ③ a short name tag goes on (as np), ④ one tool comes out to be used (np.array). Each beat keeps
+    what the earlier beats did, and the scene's beat clock (useBeat) moves it on. */
 export function Toolbox({ on }: { on: number }) {
   const lit = (part: number) => on === part ? hot : ink
   const width = (part: number) => on === part ? 3.4 : 2.4
-  return <svg className="illo illo-toolbox" viewBox="0 0 300 230" role="img" aria-label="공구가 든 공구함 그림">
-    {/* ① delivered: a parcel arrow coming in */}
-    <path d="M14 196 H58" stroke={lit(0)} strokeWidth={width(0)} strokeDasharray="6 5" fill="none" />
-    <path d="M50 187 L62 196 L50 205" stroke={lit(0)} strokeWidth={width(0)} fill="none" strokeLinejoin="round" />
-    {/* ② open lid */}
-    <polygon points="78,118 238,118 254,72 94,72" fill="#9fb4e8" stroke={lit(1)} strokeWidth={width(1)} strokeLinejoin="round" />
-    <path d="M148 72 q18 -26 36 0" fill="none" stroke={ink} strokeWidth={3} />
-    {/* tools inside */}
-    <rect x="98" y="96" width="10" height="44" rx="3" fill="#e0a21b" stroke={ink} strokeWidth={2} />
-    <rect x="94" y="88" width="18" height="12" rx="3" fill="#7d8fab" stroke={ink} strokeWidth={2} />
-    <rect x="128" y="100" width="8" height="40" rx="3" fill="#17a58f" stroke={ink} strokeWidth={2} />
-    {/* ④ the tool being taken out */}
-    <g stroke={lit(3)} strokeWidth={width(3)}>
-      <path d="M196 28 l20 -14 l8 10 l-20 14 z" fill="#fff" />
-      <path d="M204 38 L176 98" fill="none" strokeLinecap="round" />
+  const open = on >= 1
+  const tagged = on >= 2
+  const out = on >= 3
+  return <svg className="illo illo-toolbox" viewBox="0 0 300 240" role="img" aria-label={['공구함이 배달되는 그림', '공구함 뚜껑이 열리는 그림', '공구함에 np 이름표를 붙이는 그림', '공구함에서 공구 하나를 꺼내는 그림'][on] ?? '공구함 그림'}>
+    {/* ① arrival: the whole box slides in along the dashed path */}
+    <path d="M8 214 H70" stroke={lit(0)} strokeWidth={width(0)} strokeDasharray="6 5" fill="none" />
+    <path d="M62 205 L74 214 L62 223" stroke={lit(0)} strokeWidth={width(0)} fill="none" strokeLinejoin="round" />
+    <g className="tb-box" data-arrive={on === 0}>
+      {/* ④ the tool: drawn before the front so it sits inside until it rises */}
+      <g className="tb-tool" data-out={out}>
+        <rect x="162" y="134" width="10" height="70" rx="3" fill="#e0a21b" stroke={lit(3)} strokeWidth={width(3)} />
+        <path d="M152 126 h30 v16 h-30 z" fill="#7d8fab" stroke={lit(3)} strokeWidth={width(3)} strokeLinejoin="round" />
+      </g>
+      <rect x="112" y="127" width="8" height="40" rx="3" fill="#17a58f" stroke={ink} strokeWidth={2} />
+      <rect x="200" y="126" width="9" height="44" rx="3" fill="#d4553f" stroke={ink} strokeWidth={2} />
+      {/* box front */}
+      <rect x="84" y="132" width="160" height="84" rx="8" fill="#4f67e0" stroke={ink} strokeWidth={2.4} />
+      <path d="M84 152 H244" stroke={ink} strokeWidth={2} opacity={0.45} />
+      {/* ② lid, hinged at the back edge */}
+      <g className="tb-lid" data-open={open}>
+        <rect x="80" y="122" width="168" height="14" rx="5" fill="#9fb4e8" stroke={lit(1)} strokeWidth={width(1)} />
+        <path d="M146 122 q18 -18 36 0" fill="none" stroke={ink} strokeWidth={3} />
+      </g>
+      {/* ③ name tag */}
+      <g className="tb-tag" data-on={tagged}>
+        <rect x="126" y="166" width="76" height="32" rx="7" fill="#fff" stroke={lit(2)} strokeWidth={width(2)} />
+        <text x="164" y="188" textAnchor="middle" fontSize={18} fontWeight={800} fill={ink} fontFamily="ui-monospace, monospace">np</text>
+      </g>
     </g>
-    <path d="M222 54 q22 -2 30 -24" stroke={lit(3)} strokeWidth={width(3)} strokeDasharray="5 4" fill="none" />
-    {/* box */}
-    <rect x="78" y="118" width="160" height="82" rx="8" fill="#4f67e0" stroke={ink} strokeWidth={2.4} />
-    <path d="M78 140 H238" stroke={ink} strokeWidth={2} opacity={0.5} />
-    {/* ③ name tag */}
-    <g stroke={lit(2)} strokeWidth={width(2)}>
-      <rect x="120" y="154" width="76" height="32" rx="7" fill="#fff" />
-    </g>
-    <text x="158" y="176" textAnchor="middle" fontSize={18} fontWeight={800} fill={ink} fontFamily="ui-monospace, monospace">np</text>
-    <Marker x={36} y={176} n={1} on={on === 0} />
-    <Marker x={262} y={96} n={2} on={on === 1} />
-    <Marker x={210} y={154} n={3} on={on === 2} />
-    <Marker x={262} y={24} n={4} on={on === 3} />
+    <text className="tb-say" data-on={out} x="206" y="18" textAnchor="middle" fontSize={13} fontWeight={800} fill={hot} fontFamily="ui-monospace, monospace">np.array(…)</text>
+    <Marker x={30} y={192} n={1} on={on === 0} />
+    <Marker x={56} y={104} n={2} on={on === 1} />
+    <Marker x={220} y={168} n={3} on={on === 2} />
+    <Marker x={268} y={56} n={4} on={on === 3} />
   </svg>
 }

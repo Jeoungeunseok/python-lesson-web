@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Arrow, Card, Cell, CodeWindow, FileDoc, Flow, Note, useBeat } from './flow'
 import { Choice, ErrorOut } from './parts'
+import { Icon } from './icons'
 import { ArrayGrid, BarChart, FolderTree, ListBox, Mask, Toolbox, sixPartData, type ArrayData, type TreeRow } from './data12'
 
 /* Lecture 12 · part 12-1 NumPy scenes (chapters 12-1-1 to 12-1-5). Every printed result is the
@@ -70,6 +71,61 @@ function ForLoopScene() {
   </div>
 }
 
+const handCases = [
+  {
+    label: '100만 명 넘는 영화만',
+    hand: ['big = []', 'for record in records:', '    if record["audience"] >= 1000000:', '        big.append(record)'],
+    handNote: '딕셔너리 두 개가 든 리스트 · 표로 보려면 출력 코드가 또 필요',
+    lib: ['big = df.loc[df["audience"] >= 1000000]'],
+    libNote: '조건 한 줄 · 결과가 바로 표(DataFrame)',
+  },
+  {
+    label: '파일로 저장',
+    hand: ['with open("ch12_big.csv", "w", encoding="utf-8-sig") as f:', '    f.write("title,rating,audience\\n")', '    for r in big:', '        f.write(f\'{r["title"]},{r["rating"]},{r["audience"]}\\n\')'],
+    handNote: '열 이름·쉼표·줄바꿈을 직접 적음 · 제목에 쉼표가 있으면 칸이 밀림',
+    lib: ['big.to_csv("ch12_big.csv", index=False, encoding="utf-8-sig")'],
+    libNote: '쉼표나 따옴표가 든 값도 pandas가 알아서 감쌈',
+  },
+  {
+    label: '막대그래프',
+    hand: ['for rating, total in totals.items():', '    print(rating, "■" * (total // 1000000))'],
+    handOut: ['15세이상관람가 ■■■■■■■■■', '12세이상관람가 ■■■■■■■'],
+    handNote: '글자로 흉내 낸 막대 · 백만 명 아래는 버려짐',
+    lib: ['summary = df.groupby("rating")["audience"].sum()', 'plt.bar(summary.index, summary.values)'],
+    libNote: '묶어서 합계 → 진짜 그래프',
+  },
+] as const
+
+function WhyLibrary() {
+  const [pick, setPick] = useState(0)
+  const item = handCases[pick]
+  return <>
+    <Choice label="하고 싶은 일" value={pick} onChange={setPick} options={handCases.map((item, index) => ({ value: index, label: item.label }))} />
+    <div className="flow-stack why-stack">
+      <Flow label="직접 짠 코드">
+        <p className="why-head" data-kind="hand"><b>직접 짜기</b><small>Chapter 6~9 문법<br />{item.hand.length}줄</small></p>
+        <div className="flow-col wide">
+          <Cell key={'h' + pick} n={2} lines={item.hand} out={'handOut' in item ? item.handOut : undefined} />
+          <Note tone="warn">{item.handNote}</Note>
+        </div>
+      </Flow>
+      <Flow label="라이브러리로 쓴 코드">
+        <p className="why-head" data-kind="lib"><b>라이브러리</b><small>{item.lib.length}줄</small></p>
+        <div className="flow-col wide">
+          <Cell key={'l' + pick} n={3} lines={item.lib} on />
+          <Note tone="good">{item.libNote}</Note>
+        </div>
+        {pick === 2 && <BarChart bars={[{ label: '12세이상관람가', value: 732.2787 }, { label: '15세이상관람가', value: 969.0158 }]} unit="만 명" height={60} format={value => String(Math.round(value))} />}
+      </Flow>
+    </div>
+    <ul className="why-reasons">
+      <li><b>짧다</b> 자주 하는 일이 함수 한 줄</li>
+      <li><b>믿을 만하다</b> 많은 사람이 써 보며 예외를 고쳐 둠</li>
+      <li><b>빠르다</b> 무거운 계산은 C로 만든 부분이 맡음</li>
+    </ul>
+  </>
+}
+
 const toolboxParts = [
   { thing: '공구함 사 오기', means: '설치 · 한 번', code: '%pip install numpy' },
   { thing: '공구함 열기', means: '가져오기 · 실행할 때마다', code: 'import numpy' },
@@ -124,28 +180,38 @@ const previewTags = previewCode.map((_, line) => {
   const part = previewParts.findIndex(lines => lines[0] === line)
   return part >= 0 ? sixPartData[part].no : ''
 })
-const previewOut = [
-  '[901.0125 691.662   68.0033  40.6167]',
-  '         title             rating     audience',
-  '0        오디세이          15세이상관람가   9010125',
-  '1  스파이더맨: 브랜드 뉴 데이  12세이상관람가   6916620',
-  'rating',
-  '12세이상관람가    7322787',
-  '15세이상관람가    9690158',
-  'Name: audience, dtype: int64',
-]
 const ratingBars = [{ label: '12세이상관람가', value: 732.2787 }, { label: '15세이상관람가', value: 969.0158 }]
+
+/* What each part of the preview prints or makes, labelled with the part and the line that made it. */
+function PartResult({ part, line, children }: { part: number; line: string; children: ReactNode }) {
+  return <section className={'part-result p' + (part + 1)}>
+    <p className="part-result-head"><span className="part-badge">{sixPartData[part].no}</span><span>{sixPartData[part].name}</span><code>{line}</code></p>
+    {children}
+  </section>
+}
 
 function PreviewRun() {
   const [run, setRun] = useState(false)
   return <>
-    <Choice label="미리 보기 실행" value={run ? 1 : 0} onChange={value => setRun(value === 1)} options={[{ value: 0, label: '실행 전 · 코드와 예상' }, { value: 1, label: '실행 결과 보기' }]} />
+    <Choice label="미리 보기 실행" value={run ? 1 : 0} onChange={value => setRun(value === 1)} options={[{ value: 0, label: '실행 전 · 코드와 예상' }, { value: 1, label: '실행 결과 · 칸별로 보기' }]} />
     {run
-      ? <Flow label="완성품 코드의 실행 결과">
-        <div className="flow-col wide"><Cell n={1} lines={['# 미리 보기 코드 17줄 실행 (앞 화면과 같은 코드)']} out={previewOut} on /></div>
-        <Arrow on tone="result" label="⑥ 그림" />
-        <BarChart title="관람등급별 관객 수 합계" unit="만 명" bars={ratingBars} format={value => (Math.round(value * 10) / 10).toLocaleString('ko-KR')} height={150} />
-      </Flow>
+      ? <div className="flow part-results" role="group" aria-label="미리 보기 코드의 칸별 실행 결과">
+        <PartResult part={1} line="print(audience / 10000)"><pre className="nb-out">[901.0125 691.662   68.0033  40.6167]</pre><small className="part-note">관객 수를 만 명 단위로 · 네 칸을 한 번에</small></PartResult>
+        <PartResult part={2} line="print(big)">
+          <table className="out-table"><thead><tr><th /><th>title</th><th>rating</th><th>audience</th></tr></thead>
+            <tbody><tr><th>0</th><td>오디세이</td><td>15세이상관람가</td><td>9010125</td></tr><tr><th>1</th><td>스파이더맨: 브랜드 뉴 데이</td><td>12세이상관람가</td><td>6916620</td></tr></tbody></table>
+          <small className="part-note">100만 명 넘는 두 편</small>
+        </PartResult>
+        <PartResult part={3} line='df.to_csv("ch12_preview.csv", …)'><p className="part-file"><Icon name="file" size={18} />ch12_preview.csv<small>현재 작업 폴더에 생김 · 화면 출력은 없음</small></p></PartResult>
+        <PartResult part={4} line="print(summary)">
+          <table className="out-table"><thead><tr><th>rating</th><th /></tr></thead>
+            <tbody><tr><th>12세이상관람가</th><td>7322787</td></tr><tr><th>15세이상관람가</th><td>9690158</td></tr></tbody></table>
+          <small className="part-note">for 7줄의 결과와 같은 합계</small>
+        </PartResult>
+        <PartResult part={5} line="plt.bar(…) · plt.show()">
+          <BarChart title="관람등급별 관객 수 합계" unit="만 명" bars={ratingBars} format={value => (Math.round(value * 10) / 10).toLocaleString('ko-KR')} height={90} />
+        </PartResult>
+      </div>
       : <Flow label="완성품 코드와 예상">
         <div className="dense-code"><CodeWindow file="미리 보기 · 여섯 칸" lines={previewCode} tags={previewTags} compact on /></div>
         <div className="predict-card">
@@ -153,7 +219,7 @@ function PreviewRun() {
           <ul><li>출력이 몇 가지 나올까요?</li><li>등급별 합계는 for 7줄의<br />결과와 같을까요?</li><li>지금은 문법을 몰라도 됩니다.</li></ul>
         </div>
       </Flow>}
-    <Note tone={run ? 'good' : undefined}>{run ? '12세이상관람가 7322787 · 15세이상관람가 9690158 — for 결과와 같음, ch12_preview.csv 파일도 생김' : '①~⑥ 표시는 코드가 하는 일에 따라 나눈 여섯 칸입니다.'}</Note>
+    <Note tone={run ? 'good' : undefined}>{run ? '화면에 나오는 출력은 세 가지(②③⑤), 파일 하나(④), 그래프 하나(⑥) · ① 도구 꺼내기는 출력이 없음' : '①~⑥ 표시는 코드가 하는 일에 따라 나눈 여섯 칸입니다.'}</Note>
   </>
 }
 
@@ -201,38 +267,41 @@ function InstallScene() {
   </>
 }
 
-const npArrayParts = [
-  { code: 'np', means: 'numpy 공구함의 별명' },
-  { code: '.', means: '공구함 안의' },
-  { code: 'array', means: '도구(함수) 이름 · 목록을 배열로' },
-  { code: '([1, 2, 3, 4, 5])', means: '도구에 맡기는 재료' },
+const aliasReads = [
+  { alias: 'pd', box: 'pandas', tool: 'read_csv', does: '파일을 표로 읽기', stuff: '("ch12_preview.csv")', where: '12-2-3' },
+  { alias: 'plt', box: 'matplotlib.pyplot', tool: 'bar', does: '막대그래프 그리기', stuff: '(x, y)', where: '12-3-1' },
+  { alias: 'np', box: 'numpy', tool: 'array', does: '목록을 배열로', stuff: '([1, 2, 3, 4, 5])', where: '12-1-2' },
 ] as const
 
 function ImportScene() {
-  const [beat, ref] = useBeat(4, 1500)
+  const [beat, ref] = useBeat(3, 1800)
   return <div className="flow-stack" ref={ref}>
     <Flow label="import의 두 모양">
       <div className="flow-col wide">
-        <Cell n={3} lines={['import pandas as pd', 'import matplotlib.pyplot as plt          # 방법 1', 'from matplotlib import pyplot as plt     # 방법 2 — 위와 같은 도구', 'print(pd.__name__, plt.__name__)']} out={['pandas matplotlib.pyplot']} mark={[1, 2]} on />
-        <Note>두 모양 모두 <code>matplotlib</code> 공구함의 <code>pyplot</code> 칸을 <code>plt</code>로 가져옵니다.</Note>
+        <Cell n={3} lines={['import pandas as pd', 'import matplotlib.pyplot as plt          # 방법 1', 'from matplotlib import pyplot as plt     # 방법 2 — 위와 같은 도구', 'print(pd.__name__, plt.__name__)']} out={['pandas matplotlib.pyplot']} mark={[beat === 0 ? 0 : 1, beat === 0 ? 0 : 2]} on />
       </div>
     </Flow>
-    <Flow label="np.array 나누어 읽기">
-      <Card title="np.array([1, 2, 3, 4, 5]) 나누어 읽기" icon="search" className="read-card">
-        <dl className="anatomy read-row">{npArrayParts.map((part, index) => <div key={part.code} data-on={beat === index}>
-          <dt><code>{part.code}</code></dt><dd>{part.means}</dd>
-        </div>)}</dl>
-      </Card>
-    </Flow>
+    <Card title="가져온 별명으로 도구 꺼내 쓰기" sub="별명 · 점(공구함 안의) · 도구 이름 · 재료" icon="search" className="read-card">
+      <table className="alias-table">
+        <tbody>{aliasReads.map((row, index) => <tr key={row.alias} data-on={beat === index}>
+          <td><code className="alias">{row.alias}</code><small>{row.box}</small></td>
+          <td><code>.</code></td>
+          <td><code className="tool">{row.tool}</code><small>{row.does}</small></td>
+          <td><code>{row.stuff}</code><small>재료</small></td>
+          <td className="alias-where">챕터 {row.where}</td>
+        </tr>)}</tbody>
+      </table>
+    </Card>
   </div>
 }
 
 export function LibraryScene({ step }: { step: number }) {
   if (step === 0) return <ForLoopScene />
-  if (step === 1) return <LibraryMeaning />
-  if (step === 2) return <PreviewRun />
-  if (step === 3) return <SixPartsScene />
-  if (step === 4) return <InstallScene />
+  if (step === 1) return <WhyLibrary />
+  if (step === 2) return <LibraryMeaning />
+  if (step === 3) return <PreviewRun />
+  if (step === 4) return <SixPartsScene />
+  if (step === 5) return <InstallScene />
   return <ImportScene />
 }
 
@@ -776,24 +845,26 @@ function CsvFail() {
 }
 
 const numberColumns = [['0', '기준월', '202608 = 2026년 8월'], ['1', '순위 번호', '그달 목록 안의 번호'], ['2', '스크린 수', '개'], ['3', '관객 수', '명']] as const
+const firstRows = [[202501, 1, 2125, 2068565], [202501, 2, 1507, 1654428], [202501, 3, 1662, 1267798]]
 
 function NumbersCheck() {
-  const [beat, ref] = useBeat(4, 1500)
-  return <Flow beatRef={ref} wrap label="숫자 파일을 읽고 먼저 확인하기">
-    <div className="flow-col">
-      <table className="trace-table col-table">
-        <caption>kobis_numbers.txt · 열 번호</caption>
-        <thead><tr><th scope="col">열</th><th scope="col">뜻</th><th scope="col">단위·예</th></tr></thead>
-        <tbody>{numberColumns.map(([no, name, unit], index) => <tr key={no} data-on={beat === index}><td>{no}</td><td>{name}</td><td>{unit}</td></tr>)}</tbody>
-      </table>
-      <p className="ask-line">첫 줄: 2025년 1월 목록의 1번 영화 · 스크린 2,125개 · 관객 2,068,565명</p>
-    </div>
-    <div className="flow-col wide">
-      <Cell n={2} lines={['path = data_dir + "kobis_numbers.txt"', 'data = np.loadtxt(path, delimiter=",", dtype="int64")', 'print("모양:", data.shape)', 'print("원소 수:", data.size)', 'print("자료형:", data.dtype)', 'print(data[:3])']}
-        out={['모양: (2000, 4)', '원소 수: 8000', '자료형: int64', '[[ 202501       1    2125 2068565]', ' [ 202501       2    1507 1654428]', ' [ 202501       3    1662 1267798]]']} on />
-      <Note>2,000줄 × 4칸, 숫자 8,000개 · 달마다 100편씩 20개월</Note>
-    </div>
-  </Flow>
+  const [beat, ref] = useBeat(4, 1600)
+  return <div className="flow-stack" ref={ref}>
+    <table className="data-table" aria-label="kobis_numbers.txt의 열 번호와 앞의 세 줄">
+      <caption>kobis_numbers.txt · 열 번호와 앞의 세 줄</caption>
+      <thead>
+        <tr>{numberColumns.map(([no, name, unit], index) => <th key={no} scope="col" data-on={beat === index}><span className="col-no">{no}번 열</span><b>{name}</b><small>{unit}</small></th>)}</tr>
+      </thead>
+      <tbody>{firstRows.map(row => <tr key={row[1]}>{row.map((value, index) => <td key={index} data-on={beat === index}>{value}</td>)}</tr>)}</tbody>
+      <tfoot><tr><td colSpan={4}>… 모두 2,000줄 · 달마다 100편씩 20개월</td></tr></tfoot>
+    </table>
+    <Flow label="숫자 파일을 읽고 먼저 확인하기">
+      <div className="flow-col wide">
+        <Cell n={2} lines={['path = data_dir + "kobis_numbers.txt"', 'data = np.loadtxt(path, delimiter=",", dtype="int64")', 'print("모양:", data.shape)', 'print("원소 수:", data.size)', 'print("자료형:", data.dtype)', 'print(data[:3])']}
+          out={['모양: (2000, 4)', '원소 수: 8000', '자료형: int64', '[[ 202501       1    2125 2068565]', ' [ 202501       2    1507 1654428]', ' [ 202501       3    1662 1267798]]']} on />
+      </div>
+    </Flow>
+  </div>
 }
 
 function MeanMonths() {
