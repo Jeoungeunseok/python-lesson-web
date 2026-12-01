@@ -5,6 +5,7 @@ import { lectureParts, twelfthLecture } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
+import { NotebookLink, type NotebookKey } from './notebooks'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
    Chapter docs: docs/chapters/chapter-12.md. Definitions come first and comparisons after (CLAUDE.md). */
@@ -101,6 +102,8 @@ const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 1
 /* The six-part map position of each chapter (② 숫자 판 for all of 12-1 after the first). */
 const sixPosition = [0, 1, 1, 1, 1]
 
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies']
+
 export function Lecture12({ index, go }: { index: number; go: (index: number) => void }) {
   const chapter = twelfthLecture[index]
   const scenes = chapterScenes[index]
@@ -111,7 +114,12 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
       <ul>{goals.map(goal => <li key={goal}><Rich text={goal} /></li>)}</ul>
     </section>
     : <SixParts current={sixPosition[index]} line={previewLines[index]} />
-  const help = () => <>
+  /* Practice notebooks are offered once, on the chapter's first scene. 12-1-1 also
+     offers the one-time install check. Parts 12-2·12-3 have no notebooks yet. */
+  const notebook = chapterNotebooks[index]
+  const help = (step: number) => <>
+    {step === 0 && index === 0 && <NotebookLink notebook="install12" note="처음 한 번 실행해 라이브러리 설치와 버전을 확인합니다. Colab은 건너뛰어도 됩니다." />}
+    {step === 0 && notebook && <NotebookLink notebook={notebook} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 12-1-2~12-1-4 노트북을 다시 봅니다.' : undefined} />}
     {stuck[index].length > 0 && <HelpList title="막혔을 때" items={stuck[index]} />}
     {deeper[index].length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeper[index]} />}
   </>

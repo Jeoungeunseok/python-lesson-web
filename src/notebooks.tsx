@@ -1,8 +1,8 @@
 import { brandUrl } from './flow'
 import { Icon } from './icons'
 
-/* Student practice notebooks kept in the course Google Drive (lecture 01:
-   chapter1/절별_실습_1201, lecture 02: chapter2/절별_실습_1201). Only the student
+/* Student practice notebooks kept in the course Google Drive (chapter1, chapter2 and
+   chapter12, each in 절별_실습_1201; lecture 12 also keeps its data/ there). Only the student
    copies are linked here; the 강사용 folder is never linked from the public site.
    Replacing a file in Drive gives it a new id, so update the id here when a
    notebook is uploaded again. */
@@ -15,6 +15,12 @@ export const notebooks = {
   strings: { file: '2-3_문자열_다루기.ipynb', id: '1VBANXl0MsYeUl818XvjtSVFQlwQJZqP3' },
   convert: { file: '2-4_형변환.ipynb', id: '1rr41X6SVMDenNxreTJhTAZQF0V0puEIj' },
   receiptTool: { file: '2-5_종합_실습.ipynb', id: '1P27ovhmQZSjfyOhb7not26UZwX8SpHO2' },
+  install12: { file: '12-0_설치_확인.ipynb', id: '1U08F0Rdxlzws_0AlD1yA8MD0wS5eLB1D' },
+  library: { file: '12-1-1_라이브러리_가져오기.ipynb', id: '1-SGDqYkc8-T6ybgS49tA038OxuBO54Vr' },
+  array: { file: '12-1-2_배열_만들고_확인하기.ipynb', id: '1bLQTmIL1sXUjleobzOW9KJeYXoDwGa7n' },
+  arrayMath: { file: '12-1-3_배열_연산과_숫자_파일.ipynb', id: '1xeeKCU3RRrzcIUrp4tC6aNxksseNNyJp' },
+  arraySelect: { file: '12-1-4_자리와_조건으로_고르기.ipynb', id: '1KiduorxsJjKpVcg41sRso3apnjh0tcro' },
+  numpyMovies: { file: '12-1-5_NumPy_실습_영화_관객_수.ipynb', id: '1XchYCaclbs0hjBJ6O9aWoWOeyVYW8IQ0' },
 } as const
 
 export type NotebookKey = keyof typeof notebooks
