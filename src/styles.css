@@ -846,3 +846,31 @@ summary { cursor: pointer; font-weight: 700; }
 .command-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
 .command-line .code-line-block { max-width: 100%; }
 .cmd-word { white-space: nowrap; }
+
+/* Prompt lab (src/promptLab.tsx): rule switches build the prompt; the AI's answer and its assumptions follow. */
+.prompt-lab { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.prompt-lab .flow { align-items: stretch; }
+.prompt-card, .answer-card { flex: 1 1 0; align-content: start; }
+.prompt-lab .flow-arrow { align-self: center; }
+.rule-switches { display: flex; flex-wrap: wrap; gap: 6px; }
+.rule-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 11px; border: 1.5px solid #b9c7de; border-radius: 999px; background: #fff; color: #33465f; font-size: .86rem; font-weight: 750; cursor: pointer; }
+.rule-chip[aria-pressed="true"] { border-color: #4156cc; background: #4156cc; color: #fff; }
+.rule-chip:focus-visible { outline: 3px solid #4156cc66; outline-offset: 2px; }
+.prompt-text { margin: 0; padding: 9px 11px; border: 1.5px solid #152441; border-radius: 4px 12px 12px 12px; background: #fff; color: #152441; font-size: .92rem; font-weight: 650; line-height: 1.6; }
+.prompt-text mark { background: #e3e9fb; color: #23358f; border-radius: 3px; }
+.prompt-attach { font-size: .82rem; color: #33465f; }
+.prompt-attach summary { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; cursor: pointer; font-weight: 700; }
+.prompt-attach pre { margin: 4px 0 0; padding: 7px 9px; border-radius: 8px; background: #f4f7fc; font: 600 .8rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; }
+.copy-text { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
+.answer-body { display: grid; gap: 8px; animation: answer-in .35s ease-out; }
+@keyframes answer-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.answer-text p { margin: 0; color: #152441; font-size: .92rem; line-height: 1.6; }
+.answer-table { width: 100%; border-collapse: collapse; font-size: .84rem; background: #fff; border-radius: 8px; overflow: hidden; }
+.answer-table td { padding: 3px 8px; border-bottom: 1px solid #e1e8f3; color: #33465f; }
+.answer-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.answer-sum td { color: #0b5e55; font-weight: 800; border-bottom: 0; }
+.assumptions { display: grid; gap: 4px; padding: 8px 10px; border: 1px dashed #e0a21b; border-radius: 9px; background: #fff8e8; }
+.assumptions strong { display: flex; align-items: center; gap: 5px; color: #8a4a12; font-size: .82rem; }
+.assumptions ul { display: grid; gap: 2px; margin: 0; padding-left: 1.1em; color: #6b3a10; font-size: .82rem; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .answer-body { animation: none; } }
+@container scene (max-width: 600px) { .prompt-card, .answer-card { flex: none; } }

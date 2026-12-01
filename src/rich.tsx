@@ -30,3 +30,15 @@ function CommandLine({ command }: { command: string }) {
     <button type="button" className="copy-button" onClick={copy} aria-label={copied ? '복사됨' : command + ' 복사'} title={copied ? '복사됨' : '복사'}><Icon name={copied ? 'check' : 'copy'} size={15} /></button>
   </span>
 }
+
+/** Copies any text, such as a finished prompt, and confirms for a moment. */
+export function CopyButton({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false)
+  function copy() {
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    }, () => undefined)
+  }
+  return <button type="button" className="quiet copy-text" onClick={copy}><Icon name={copied ? 'check' : 'copy'} size={15} />{copied ? '복사했어요' : label}</button>
+}
