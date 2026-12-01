@@ -56,19 +56,30 @@ export const firstLecture = [
   { id: 'receipt', title: '종합 실습 — 연습장 손에 익히기' },
 ] as const
 
+export const secondLecture = [
+  { id: 'variable', title: '변수 — 데이터에 이름표 붙이기' },
+  { id: 'types', title: '자료형 — 데이터에도 종류가 있습니다' },
+  { id: 'strings', title: '문자열 다루기 — 영수증에 쓸 글자 준비하기' },
+  { id: 'convert', title: '형변환 — 준비한 문자열을 계산에 쓰기' },
+  { id: 'receipt-tool', title: '종합 실습 — 지난 영수증을 입력받는 도구로 바꾸기' },
+] as const
+
 export const lectureGroups = [
   { name: 'AI와 코딩', chapters: lessons },
   { name: chapters[0], chapters: firstLecture },
+  { name: chapters[1], chapters: secondLecture },
 ] as const
 
 export const setupPaths = ['vscode', 'anaconda', 'colab'] as const
 export type SetupPath = typeof setupPaths[number]
-export type Route = { lecture: 0 | 1; index: number; path?: SetupPath }
+export type Route = { lecture: 0 | 1 | 2; index: number; path?: SetupPath }
 
 export function getRoute(hash: string): Route {
   const [pathname, query] = hash.split('?', 2)
   const id = pathname.startsWith('#/lecture/') ? pathname.slice(10) : ''
   const intro = lessons.findIndex(item => item.id === id)
+  const second = secondLecture.findIndex(item => item.id === id)
+  if (second >= 0) return { lecture: 2, index: second }
   const index = firstLecture.findIndex(item => item.id === id)
   if (index < 0) return { lecture: 0, index: Math.max(intro, 0) }
   const requested = new URLSearchParams(query).get('path')

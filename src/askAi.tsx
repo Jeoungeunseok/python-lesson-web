@@ -77,3 +77,47 @@ export function ErrorPromptScene() {
   return <PromptLab label="코드, 기대한 결과, 에러 전문을 넣을 때마다 AI의 답이 바뀌는 실험" request="에러가 났어요. 고쳐 주세요." rules={errorRules}
     assumptionTitle="AI가 모르는 것" answer={errorAnswer} />
 }
+
+/* 2-5 · ask AI why the receipt stops on the sum line (the int() line was removed). Besides the code,
+   the error and the goal, the student can ask the AI to trace where each value came from, or to
+   ask questions instead of handing over the fixed code. */
+const receiptRules: readonly PromptRule[] = [
+  { id: 'code', label: '실행한 코드', sentence: '[코드] americano_qty = input("아메리카노는 몇 잔인가요? ") / americano_amount = americano_price * americano_qty / amount = americano_amount + latte_amount', assumption: '어떤 코드를 실행했는지 몰라요.' },
+  { id: 'error', label: '에러 전문', sentence: '[에러] 13번째 줄 TypeError: can only concatenate str (not "int") to str', assumption: '어떤 에러가 어느 줄에서 났는지 몰라요.' },
+  { id: 'goal', label: '하려던 것', sentence: '수량을 입력받아 영수증 합계를 계산하려고 합니다.', assumption: '무엇을 계산하려던 것인지 몰라요.' },
+  { id: 'trace', label: '값 추적', sentence: '에러 줄에 쓰인 변수가 어느 줄에서 만들어졌고 그때 자료형이 무엇이었는지 줄마다 표로 보여 주세요.', assumption: '설명 방식을 정하지 않아 결론만 말해요.' },
+  { id: 'coach', label: '정답 대신 질문', sentence: '정답 코드는 먼저 주지 말고, 제가 원인을 찾도록 질문해 주세요.', assumption: '고친 코드를 바로 줘서 내가 생각할 틈이 없어요.' },
+]
+
+const receiptTrace = <table className="answer-table"><tbody>
+  <tr><td>8</td><td>americano_qty</td><td>"2" · str</td></tr>
+  <tr><td>11</td><td>americano_amount</td><td>"222…2" · str</td></tr>
+  <tr><td>12</td><td>latte_amount</td><td>5000 · int</td></tr>
+  <tr className="answer-sum"><td>13</td><td>amount</td><td>str + int → TypeError</td></tr>
+</tbody></table>
+
+function receiptAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const code = on.has('code'), error = on.has('error'), goal = on.has('goal'), trace = on.has('trace'), coach = on.has('coach')
+  if (code && error && coach) return {
+    verdict: trace ? '질문으로 안내 · 값 추적' : '질문으로 안내', tone: 'good',
+    text: <><p>원인을 함께 찾아볼게요. 아래 질문에 먼저 답해 보세요.</p><ol className="answer-questions">
+      <li><code className="inline-code keep">americano_qty</code>에는 <code className="inline-code keep">input()</code>이 돌려준 값이 들어 있어요. 그 값의 자료형은 무엇일까요?</li>
+      <li>그 값에 4500을 곱하면 어떤 값이 될까요?</li>
+      <li>13번째 줄에서 <code className="inline-code keep">+</code> 양쪽의 자료형은 각각 무엇일까요?</li>
+    </ol>{trace && <p>답을 적은 뒤 아래 표와 비교해 보세요.</p>}</>,
+    detail: trace ? receiptTrace : undefined,
+  }
+  if (code && error) return {
+    verdict: goal ? '정확한 해결' : '해결', tone: goal ? 'good' : 'info',
+    text: <p>13번째 줄에서 문자열과 정수를 더해 <code className="inline-code keep">TypeError</code>가 났지만, 원인은 위쪽입니다. <code className="inline-code keep">input()</code>은 문자열을 돌려주므로 <code className="inline-code keep">americano_qty</code>는 <code className="inline-code keep">"2"</code>이고, 4500을 곱하면 계산이 아니라 <code className="inline-code keep">"2"</code>를 4,500번 반복한 글자가 됩니다. {goal ? '합계를 계산하려면 입력 바로 다음 줄에서 정수로 바꾸세요.' : '아마 계산을 하려던 것 같아 정수로 바꾸는 줄을 넣었어요.'}</p>,
+    detail: <>{trace && receiptTrace}<Cell n={1} lines={['americano_qty = input("아메리카노는 몇 잔인가요? ")', 'americano_qty = int(americano_qty)']} /></>,
+  }
+  if (code) return { verdict: '추측', tone: 'warn', text: <p><code className="inline-code keep">input()</code>으로 받은 값을 <code className="inline-code keep">int()</code>로 바꾸지 않은 것 같아요. 에러 메시지가 없어서 어느 줄에서 멈췄는지는 확인하지 못했어요.</p> }
+  if (error) return { verdict: '추측', tone: 'warn', text: <p>문자열과 정수를 <code className="inline-code keep">+</code>로 더한 곳이 있어요. 입력값을 숫자로 바꾸지 않았을 가능성이 높아요. 코드를 보여 주시면 정확히 확인할게요.</p> }
+  return { verdict: '되물음', tone: 'warn', text: <p>{goal ? '영수증 합계를 계산하려다 에러가 났군요. ' : ''}어떤 코드를 실행했고 어떤 에러가 났는지 보여 주세요. 그래야 원인을 찾을 수 있어요.</p> }
+}
+
+export function ReceiptPromptScene() {
+  return <PromptLab label="코드, 에러, 하려던 것, 값 추적, 질문 방식을 넣을 때마다 AI의 답이 바뀌는 실험" request="이 코드를 실행하면 에러가 나요. 왜 그런가요?" rules={receiptRules}
+    assumptionTitle="AI가 모르거나 대신 정한 것" answer={receiptAnswer} />
+}
