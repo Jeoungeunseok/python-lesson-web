@@ -5,7 +5,7 @@ import { lectureParts, twelfthLecture } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
-import { DataFrameScene, SeriesScene } from './pandas12'
+import { CsvScene, DataFrameScene, SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
@@ -77,7 +77,16 @@ const dataframe = [
   { label: '기준 열로 행 고르기', title: '기준 열을 정해 행 전체를 골라요', aim: '조건으로 행 고르기', paragraphs: ['⚡ 체는 Series와 같습니다. ⭐ 표에서는 **기준 열**을 정합니다. `df["2020"] >= 3000000`은 행마다 True·False 하나를 만들고, `df[체]`가 True인 **행 전체**를 고릅니다.', '기준 열 없이 `df[df > 3400000]`처럼 표 전체를 비교하면 행을 고르지 않고 칸마다 걸러 **오류 없이 NaN 표**가 나옵니다. NaN은 “값이 없음”이라는 표시입니다.', '다른 열의 조건도 12-2-1처럼 괄호와 `&`로 묶습니다. 2020년 300만 명 이상이면서 2010년 500만 명 미만인 도시는 부산입니다.'], takeaway: '기준 열 하나 → 행마다 칩 하나 → 행 전체. 다음은 표를 파일에서 읽어 계산합니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe]
+const csv = [
+  { label: 'CSV 읽기', title: 'CSV 파일을 표로 읽어요', aim: 'read_csv와 index_col, encoding 알기', paragraphs: ['실무 자료는 손으로 치지 않고 파일로 받습니다. **CSV**(Comma-Separated Values)는 값을 쉼표로 나눠 적은 텍스트 표입니다. 메모장으로 열면 줄마다 쉼표로 나뉜 글자이고, 엑셀로 열면 표로 보입니다.', '장부 파일과 같습니다. 칸을 쉼표로 구분해 적어 두면 어떤 프로그램이든 같은 표로 읽을 수 있습니다. `pd.read_csv(경로)`가 이 텍스트를 DataFrame으로 읽습니다.', '`index_col=0`은 0번 열(과목)을 **행 이름표**로 씁니다. 빼면 과목이 그냥 열이 되고 0~4 번호가 붙습니다. `encoding`은 한글을 저장한 방식으로, 이 파일은 `utf-8-sig`, 공공기관 파일은 `euc-kr`인 경우가 많습니다.'], takeaway: '읽으면 먼저 모양 — 과목 5개 × 반 4개, `(5, 4)`' },
+  { label: '열마다 계산', title: '표의 계산은 기본이 열마다예요', aim: '반별 합계 구하고 정렬하기', paragraphs: ['`score.sum()`의 결과가 몇 개일지 먼저 예상해 보세요. 표의 계산 함수(`sum`·`mean`·`max` …)는 **기본이 열마다**입니다. 위에서 아래로 접어 열마다 하나를 남기므로 반별 4개가 나옵니다.', '`sort_values(ascending=False)`는 값이 큰 순서로 정렬합니다. 2반이 388점으로 가장 높습니다.'], takeaway: '열마다 계산 → 열 수만큼 결과' },
+  { label: '행마다 계산', title: '행마다 계산해서 새 열을 붙여요', aim: 'axis=1로 과목별 합계 구하기', paragraphs: ['`axis=1`을 주면 왼쪽에서 오른쪽으로 접어 **행마다** 하나를 남깁니다. 과목별 합계 5개가 나오고, 행 수와 같으니 새 열로 붙일 수 있습니다.', '**방향은 결과 개수로 고릅니다.** 접히는 쪽이 사라지고 남는 쪽의 개수만큼 결과가 나옵니다. 12-2-2의 `drop`에서 본 `axis`와 같은 숫자입니다.'], takeaway: '`axis=0` 열마다(반별 4개), `axis=1` 행마다(과목별 5개)' },
+  { label: '일부 열만 평균', title: '평균은 계산할 열을 정해서 구해요', aim: 'loc 범위로 일부 열만 계산하기', paragraphs: ['과목별 평균을 `score.mean(axis=1)`로 구하면 방금 붙인 **합계 열까지 섞여** 파이썬이 80.4점이 됩니다. 오류가 나지 않아서 확인하지 않으면 틀린 줄 모릅니다.', '`score.loc[:, "1반":"4반"]`으로 네 반만 고른 뒤 평균을 구합니다. loc의 이름 범위는 끝(4반)을 포함합니다. 파이썬은 50.25점입니다.'], takeaway: '새 열을 붙인 뒤에는 계산할 범위를 정해서 씁니다.' },
+  { label: '새 행과 NaN', title: '새 행을 붙이면 NaN을 만나요', aim: '새 행 추가와 NaN, 자료형 변화 알기', paragraphs: ['`score.loc["반별 평균"] = …`처럼 없는 행 이름에 대입하면 행이 붙습니다. 네 반의 평균만 넣었기 때문에 합계·평균 열에는 값이 없고, 그 칸은 **NaN**(값이 없음)이 됩니다.', '반별 평균(54.2 같은 실수)이 들어온 열은 열 전체가 실수로 바뀌어 45가 45.0으로 보입니다. 한 열은 한 가지 자료형이라 넓은 쪽으로 맞춰지기 때문입니다(12-1-2).'], takeaway: 'NaN과 45.0은 오류가 아니라 표가 알려 주는 정보입니다.' },
+  { label: '저장하고 다시 읽기', title: '저장한 뒤 다시 읽어 확인해요', aim: 'to_csv로 저장하고 모양 확인하기', paragraphs: ['`to_csv(경로, encoding="utf-8-sig")`로 저장합니다. 행 이름표(과목)가 정보이므로 그대로 저장하고, 엑셀에서 한글이 깨지지 않게 `utf-8-sig`를 씁니다.', '**저장한 뒤 다시 읽어 모양을 확인합니다.** 읽을 때도 `index_col=0`을 주어야 과목이 다시 행 이름표가 되어 `(7, 6)`으로 같아집니다.'], takeaway: '읽기 → 계산 → 저장 → 다시 읽기. 다음은 실제 통계 자료로 이 과정을 해 봅니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv]
 
 /* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
@@ -111,6 +120,10 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: "KeyError: '2020' (열 범위를 잘랐어요)", steps: ['대괄호 하나에 범위를 쓰면 행이 잘립니다.', '열 범위는 ``df.loc[:, "2020":"2015"]``처럼 loc으로 씁니다.'] },
     { q: '조건으로 골랐더니 NaN이 가득해요', steps: ['기준 열 없이 `df[df > 3400000]`처럼 표 전체를 비교했는지 봅니다.', '``df[df["2020"] > 3400000]``처럼 기준 열을 정합니다.'] },
   ],
+  [
+    { q: 'UnicodeDecodeError가 나요', steps: ['파일을 저장한 방식과 `encoding`이 다릅니다.', '`encoding="utf-8-sig"`로 안 되면 `encoding="euc-kr"`(또는 `cp949`)로 읽습니다.'] },
+    { q: '과목이 열로 들어가고 0~4 번호가 붙어요', steps: ['`index_col=0`을 빠뜨렸습니다.', '다시 읽을 때도 `index_col=0`을 줍니다. 저장한 파일을 읽을 때 빠뜨리면 모양이 `(7, 7)`이 됩니다.'] },
+  ],
 ]
 
 const deeper: readonly (readonly HelpItem[])[] = [
@@ -121,6 +134,7 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [{ q: '가장 큰 값이 있는 위치를 찾으려면? (argmax)', steps: ['`np.argmax(배열)`은 가장 큰 값이 있는 **위치 번호**, `np.argmin`은 가장 작은 값의 위치 번호를 돌려줍니다.', '값이 아니라 번호이므로 그 번호로 줄을 다시 고릅니다. 달별 합계는 2026년 8월(19,327,775명)이 가장 크고 2025년 11월(1,033,041명)이 가장 작습니다.'] }],
   [{ q: 'drop에 inplace=True를 주면?', steps: ['`menu.drop("치킨", inplace=True)`는 결과를 돌려주지 않고 menu에서 바로 지웁니다(돌려주는 값은 None).', '그래서 `menu = menu.drop("치킨", inplace=True)`라고 쓰면 menu가 None이 됩니다. 이 강의에서는 결과를 다시 받는 쪽을 씁니다.'] }],
   [{ q: '행과 열을 바꾸려면? (전치 .T)', steps: ['`df.T`는 행 이름표와 열 이름표를 맞바꾼 새 표를 돌려줍니다.', '도시가 열, 연도가 행이 됩니다. 원본 df는 그대로입니다.'] }],
+  [{ q: '열마다 최고점 행을 붙이려면?', steps: ['``score.loc["최고점"] = score.max()``', '`max()`도 기본이 열마다라서 열마다 하나씩, 새 행으로 붙습니다. 1반 92, 2반 92, 3반 85, 4반 69입니다.'] }],
 ]
 
 const goals = [
@@ -131,11 +145,11 @@ const goals = [
 ]
 
 /* The preview line each chapter looks at closely (Notion 🔗). */
-const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]']
+const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]', 'df.to_csv(…) · pd.read_csv(…)']
 /* The six-part map position of each chapter (② 숫자 판 for 12-1 after the first, ③ 표 for 12-2-1). */
-const sixPosition = [0, 1, 1, 1, 1, 2, 2]
+const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3]
 
-const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', undefined, undefined]
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', undefined, undefined, undefined]
 
 export function Lecture12({ index, go }: { index: number; go: (index: number) => void }) {
   const chapter = twelfthLecture[index]
@@ -166,6 +180,7 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
       if (index === 3) return <SelectScene step={step} />
       if (index === 4) return <NumpyMoviesScene step={step} />
       if (index === 5) return <SeriesScene step={step} />
-      return <DataFrameScene step={step} />
+      if (index === 6) return <DataFrameScene step={step} />
+      return <CsvScene step={step} />
     })()}</FitScene>} />
 }

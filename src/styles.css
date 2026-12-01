@@ -1503,3 +1503,8 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .axis-card p { margin: 0; padding: 2px 6px; border-radius: 6px; color: #33465f; white-space: nowrap; transition: background .3s; }
 .axis-card p[data-on="true"] { background: #fff1c2; color: #152441; }
 .lecture-12 .meaning .analogy:has(.map-card) { flex-direction: column; align-items: stretch; }
+.symbol-table tr[data-on="true"] > * { background: #fff1c2; }
+.file-text { margin: 4px 0 0; color: #33465f; font: 650 .74rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; text-align: left; white-space: pre; }
+.small-button { align-self: flex-start; min-height: 30px; padding: 4px 10px; font-size: .8rem; }
+.fold-pic { display: grid; place-items: center; width: 44px; height: 44px; border: 2px dashed #4156cc; border-radius: 10px; color: #4156cc; font-size: 1.4rem; font-weight: 800; }
+.lecture-12 .big-output[data-on="true"] { color: #0b5e55; }

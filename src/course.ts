@@ -80,6 +80,7 @@ export const twelfthLecture = [
   { id: 'numpy-movies', no: '12-1-5', part: 0, title: 'NumPy 실습 — 영화 관객 수 분석' },
   { id: 'series', no: '12-2-1', part: 1, title: 'Series — 이름표가 붙은 한 줄' },
   { id: 'dataframe', no: '12-2-2', part: 1, title: 'DataFrame — 행과 열이 있는 표' },
+  { id: 'csv', no: '12-2-3', part: 1, title: 'CSV — 읽고 계산해서 다시 저장하기' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
