@@ -695,3 +695,171 @@ export function CsvScene({ step }: { step: number }) {
   if (step === 4) return <NewRow />
   return <SaveReload />
 }
+
+/* ---------- 12-2-4 pandas 실습 — 결혼 건수 증감률 ---------- */
+
+const toyRows: FrameValue[][] = [['청년', 10], ['중장년', 4], ['청년', 7], ['청소년', 1], ['중장년', 3]]
+const bands = ['청소년', '청년', '중장년'] as const
+const bandTone = { 청소년: 'teen', 청년: 'young', 중장년: 'middle' } as const
+
+function Envelope({ name, items, total, on }: { name: string; items: readonly number[]; total?: number; on: boolean }) {
+  return <div className="envelope" data-band={bandTone[name as keyof typeof bandTone]} data-on={on}>
+    <b>{name}</b>
+    <span className="envelope-items">{items.length ? items.join(' + ') : ' '}</span>
+    <span className="envelope-total">{total !== undefined ? '= ' + total : ''}</span>
+  </div>
+}
+
+function GroupbyToy() {
+  const [beat, ref] = useBeat(toyRows.length + 1, 1300)
+  const into = (band: string) => toyRows.flatMap((row, index) => index < beat && row[0] === band ? [row[1] as number] : [])
+  const done = beat === toyRows.length
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="같은 값끼리 봉투에 묶기">
+      <Frame index={[0, 1, 2, 3, 4]} rows={toyRows} columns={['연령대', '건수']} mark={beat < toyRows.length ? [String(beat)] : []} small caption="toy" />
+      <Arrow on tone="data" label='groupby("연령대")' />
+      <div className="envelopes">{['중장년', '청년', '청소년'].map(band => <Envelope key={band} name={band} items={into(band)} total={done ? into(band).reduce((a, b) => a + b, 0) : undefined} on={!done && toyRows[beat]?.[0] === band} />)}</div>
+    </Flow>
+    <Flow label="groupby 셀">
+      <Cell n={1} lines={['toy.groupby("연령대")["건수"].sum()']} out={done ? ['연령대', '중장년     7', '청년     17', '청소년     1', 'Name: 건수, dtype: int64'] : [' ']} on />
+      <Note tone="info">groupby = 같은 값끼리 봉투에 모아 봉투마다 계산 · 결과는 이름 순서</Note>
+    </Flow>
+  </div>
+}
+
+const yearFiles = [
+  { year: '2020', shape: '(61, 2)', dtype: 'int64', tail: '73 74 75' },
+  { year: '2021', shape: '(62, 2)', dtype: 'object', tail: "'74' '75' '미상'", odd: true },
+  { year: '2022', shape: '(61, 2)', dtype: 'int64', tail: '73 74 75' },
+] as const
+
+function FindProblem() {
+  const [beat, ref] = useBeat(3, 1800)
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="세 해 파일 읽기">
+      {yearFiles.map(file => <FileDoc key={file.year} name={file.year + '.csv'} sub="euc-kr · 연령별, 남편, 아내" on={beat === 0} />)}
+    </Flow>
+    <table className="data-table" aria-label="세 표의 모양과 이름표 자료형">
+      <caption>계산 전에 모양과 이름표</caption>
+      <thead><tr><th scope="col"><b>파일</b></th><th scope="col"><b>shape</b></th><th scope="col"><b>index.dtype</b></th><th scope="col"><b>끝 세 이름표</b></th></tr></thead>
+      <tbody>{yearFiles.map(file => <tr key={file.year}>
+        <td>{file.year}.csv</td>
+        <td data-on={'odd' in file && beat >= 1}>{file.shape}</td>
+        <td data-on={'odd' in file && beat >= 1}>{file.dtype}</td>
+        <td data-on={'odd' in file && beat === 2}>{file.tail}</td>
+      </tr>)}</tbody>
+    </table>
+    <Flow label="확인 셀">
+      <Cell n={3} lines={['data2021 = pd.read_csv(data_dir + "2021.csv", encoding="euc-kr", index_col="연령별")', 'print(data2020.shape, data2021.shape, data2022.shape)', 'print(data2020.index.dtype, data2021.index.dtype, data2022.index.dtype)', 'print(data2021.index[-3:])']} mark={[beat === 0 ? 0 : beat === 1 ? 2 : 3]}
+        out={beat >= 1 ? ['(61, 2) (62, 2) (61, 2)', 'int64 object int64', ...(beat === 2 ? ["Index(['74', '75', '미상'], dtype='object', name='연령별')"] : [])] : [' ']} on />
+    </Flow>
+    <Note tone="warn">2021만 한 행이 더 있고 이름표가 글자(object) — 원인은 맨 끝의 ‘미상’ 행</Note>
+  </div>
+}
+
+const cleanSteps = [
+  { label: '① 무엇을 지우는지 보기', code: ['print(data2021.loc["미상"])'], out: ['남편    0', '아내    0', 'Name: 미상, dtype: int64'], note: '남편·아내 모두 0건 — 지워도 합계가 바뀌지 않음' },
+  { label: '② drop', code: ['data2021 = data2021.drop("미상", axis=0)', 'print("정리 후 모양:", data2021.shape)'], out: ['정리 후 모양: (61, 2)'], note: 'drop은 새 결과 → 같은 변수에 다시 담음' },
+  { label: '③ astype', code: ['data2021.index = data2021.index.astype("int64")'], note: '글자 이름표 "15" → 숫자 15' },
+  { label: '④ 세 해 이름표 비교', code: ['print(np.unique(data2020.index == data2021.index))', 'print(np.unique(data2020.index == data2022.index))'], out: ['[ True]', '[ True]'], note: '칸마다 비교한 True·False를 unique로 → True 하나뿐이면 모두 같음' },
+] as const
+
+function CleanMatch() {
+  const [beat, ref] = useBeat(4, 2200)
+  const step = cleanSteps[beat]
+  return <div className="flow-stack" ref={ref}>
+    <ol className="step-strip" aria-label="정리 순서">{cleanSteps.map((item, index) => <li key={item.label} data-on={beat === index} data-done={index < beat}>{item.label}</li>)}</ol>
+    <Flow label="정리하고 맞추기">
+      <Frame index={['…', '73', '74', '75', ...(beat === 0 ? ['미상'] : [])]} rows={[['…', '…'], [184, 95], [152, 97], [114, 59], ...(beat === 0 ? [[0, 0]] : [])]} columns={['남편', '아내']} indexName={beat >= 2 ? '연령별 (int64)' : '연령별 (object)'} mark={beat === 0 ? ['미상'] : []} markIndex={beat >= 2} small caption={`data2021 · ${beat === 0 ? '(62, 2)' : '(61, 2)'}`} />
+      <div className="flow-col wide">
+        <Cell key={beat} n={beat + 4} lines={step.code} out={'out' in step ? step.out : undefined} on />
+        <Note tone={beat === 3 ? 'good' : 'info'}>{step.note}</Note>
+      </div>
+    </Flow>
+  </div>
+}
+
+const ages = Array.from({ length: 61 }, (_, index) => index + 15)
+
+function AgeBands() {
+  const [wide, setWide] = useState(false)
+  const [sumWay, setSumWay] = useState(0)
+  const band = (age: number) => age <= 19 ? 'teen' : age <= 40 ? 'young' : age <= 100 ? 'middle' : 'none'
+  return <>
+    <Choice label="나이" value={wide ? 1 : 0} onChange={value => setWide(value === 1)} options={[{ value: 0, label: '15~75세' }, { value: 1, label: '+ 101세라면?' }]} />
+    <div className="flow-stack">
+      <div className="age-line" aria-label="나이 줄을 경계 -1, 19, 40, 100으로 나눈 상자">
+        {[['teen', '청소년', '(-1, 19]', '15~19세'], ['young', '청년', '(19, 40]', '20~40세'], ['middle', '중장년', '(40, 100]', '41~75세']].map(([tone, name, range, real]) => <div key={tone} className="age-box" data-band={tone}>
+          <b>{name}</b><small>{range}</small><span className="age-real">{real} · {ages.filter(age => band(age) === tone).length}개</span>
+          <span className="age-dots">{ages.filter(age => band(age) === tone).map(age => <i key={age} title={String(age)} />)}</span>
+        </div>)}
+        {wide && <div className="age-box" data-band="none"><b>NaN</b><small>상자 밖</small><span className="age-real">101세</span><span className="age-dots"><i title="101" /></span></div>}
+      </div>
+      <Flow label="pd.cut 셀">
+        <div className="flow-col wide">
+          <Cell n={8} lines={['cuts = pd.cut(data2020.index, bins=[-1, 19, 40, 100],', '              labels=["청소년", "청년", "중장년"])', 'data2020["연령대"] = cuts']} on />
+          <Note tone={wide ? 'warn' : 'info'}>{wide ? '경계 밖의 값은 어느 상자에도 들어가지 않아 NaN — 경계가 자료 범위를 덮는지 확인' : '상자 = 앞 경계 초과 ~ 뒤 경계 이하 · 19세는 청소년, 20세부터 청년'}</Note>
+        </div>
+      </Flow>
+      <Flow label="합계 열 두 방법">
+        <Choice label="합계 열" value={sumWay} onChange={setSumWay} options={[{ value: 0, label: 'sum(axis=1)' }, { value: 1, label: '남편 + 아내' }]} />
+        <Cell key={sumWay} n={9} lines={[sumWay === 0 ? 'data2020["합계"] = data2020.sum(axis=1)' : 'data2020["합계"] = data2020["남편"] + data2020["아내"]']} out={['15세 17 · 16세 37 · 17세 98 (같은 결과)']} on />
+      </Flow>
+    </div>
+  </>
+}
+
+const sums = { 2020: [1797, 355586, 68635], 2021: [1030, 317026, 65932], 2022: [1252, 312035, 69001] } as const
+const rate2021 = ['-42.68', '-10.84', '-3.94']
+const rate2022 = ['21.55', '-1.57', '4.65']
+
+function GroupRate() {
+  const [beat, ref] = useBeat(3, 2000)
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="연도별 봉투 합계">
+      {(['2020', '2021'] as const).map((year, index) => <Frame key={year} index={[...bands]} rows={sums[year].map(value => [value])} valueLabel={year + ' 합계'} indexName="연령대" mark={beat === 1 ? [bands[0]] : []} small caption={`s${year}`} on={beat >= index} />)}
+      <Arrow on={beat >= 1} tone="result" label="(올해 − 작년) ÷ 작년 × 100" />
+      <Frame index={[...bands]} rows={rate2021.map(value => [beat === 2 || beat === 1 ? value : ''])} valueLabel="증감률(%)" indexName="연령대" hit={beat === 2 ? [...bands] : beat === 1 ? [bands[0]] : []} small caption="같은 이름표끼리 계산" />
+    </Flow>
+    <Flow label="증감률 셀">
+      <div className="flow-col wide">
+        <Cell n={10} lines={['s2020 = data2020.groupby("연령대", observed=True).sum()["합계"]', 's2021 = data2021.groupby("연령대", observed=True).sum()["합계"]', 'married_2020_2021 = (s2021 - s2020) / s2020 * 100', 'print(married_2020_2021.round(2))']} mark={[beat === 0 ? 0 : beat === 1 ? 2 : 3]}
+          out={beat === 2 ? ['연령대', '청소년   -42.68', '청년    -10.84', '중장년    -3.94', 'Name: 합계, dtype: float64'] : [' ']} on />
+        <Note>{beat === 1 ? '청소년: (1030 − 1797) ÷ 1797 × 100 = −42.68' : 'observed=True — 실제로 있는 연령대만 묶음'}</Note>
+      </div>
+    </Flow>
+  </div>
+}
+
+const resultColumns = ['2020년도 합계', '2020_2021 결혼 증감률', '2021년도 합계', '2021_2022 결혼 증감률', '2022년도 합계']
+const resultRows: FrameValue[][] = bands.map((_, row) => [sums[2020][row], rate2021[row], sums[2021][row], rate2022[row], sums[2022][row]])
+
+function ConcatSave() {
+  const [view, setView] = useState(0)
+  return <>
+    <Choice label="결과 읽기" value={view} onChange={setView} options={[{ value: 0, label: 'concat 결과 표' }, { value: 1, label: '비율과 건수' }, { value: 2, label: '증감률을 더하면?' }, { value: 3, label: '저장하고 다시 읽기' }]} />
+    <div className="flow-stack">
+      <Flow label="다섯 Series를 옆으로 붙인 표">
+        <Frame index={[...bands]} rows={resultRows} columns={resultColumns} indexName="연령대" hitCells={view === 1 ? ['청소년|2021_2022 결혼 증감률'] : view === 2 ? ['청소년|2020_2021 결혼 증감률', '청소년|2021_2022 결혼 증감률'] : []}
+          markCols={view === 0 ? resultColumns : view === 1 ? ['2021년도 합계', '2022년도 합계'] : []} small caption={view === 3 ? 'result · 저장 후 다시 읽어 (3, 5) ✓' : 'result · name이 열 이름'} />
+      </Flow>
+      <Flow label="결과 셀">
+        <div className="flow-col wide">
+          {view === 0 && <Cell key="c" n={13} lines={['s2020.name = "2020년도 합계"   # … 다섯 개 모두 name', 'result = pd.concat([s2020, married_2020_2021, s2021,', '                    married_2021_2022, s2022], axis=1)']} on />}
+          {view === 1 && <Note tone="warn">청소년 +21.55%는 1030건 → 1252건, 222건 늘어난 것입니다. 청년 −1.57%는 4,991건 줄었습니다. <b>비율과 건수는 따로 봅니다.</b></Note>}
+          {view === 2 && <Note tone="warn">−42.68 + 21.55 = −21.13이지만 실제 2020→2022는 (1252 − 1797) ÷ 1797 × 100 = <b>−30.33%</b>. 증감률은 기준(작년)이 달라 더할 수 없습니다.</Note>}
+          {view === 3 && <Cell key="s" n={14} lines={['result.to_csv("ch12_marriage_change.csv", encoding="utf-8-sig")', 'check = pd.read_csv("ch12_marriage_change.csv", index_col=0, encoding="utf-8-sig")', 'print(check.shape)']} out={['(3, 5)']} on />}
+        </div>
+      </Flow>
+    </div>
+  </>
+}
+
+export function MarriageScene({ step }: { step: number }) {
+  if (step === 0) return <GroupbyToy />
+  if (step === 1) return <FindProblem />
+  if (step === 2) return <CleanMatch />
+  if (step === 3) return <AgeBands />
+  if (step === 4) return <GroupRate />
+  return <ConcatSave />
+}

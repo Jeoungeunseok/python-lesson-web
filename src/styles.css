@@ -1508,3 +1508,30 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .small-button { align-self: flex-start; min-height: 30px; padding: 4px 10px; font-size: .8rem; }
 .fold-pic { display: grid; place-items: center; width: 44px; height: 44px; border: 2px dashed #4156cc; border-radius: 10px; color: #4156cc; font-size: 1.4rem; font-weight: 800; }
 .lecture-12 .big-output[data-on="true"] { color: #0b5e55; }
+.envelopes { display: grid; gap: 8px; }
+.envelope { display: grid; grid-template-columns: 4.5em minmax(7em, auto) 4em; align-items: center; gap: 8px; padding: 6px 12px; border: 2px solid #9fb0ca; border-radius: 4px 4px 12px 12px; background: #fff; color: #152441; font-size: .86rem; transition: background .3s, border-color .3s; }
+.envelope[data-on="true"] { border-color: #e0a21b; background: #fff8dd; }
+.envelope b { font-weight: 800; }
+.envelope-items { color: #4d607a; font: 700 .84rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.envelope-total { color: #0b5e55; font: 800 .9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.envelope[data-band="teen"], .age-box[data-band="teen"] { --band: #e9a23b; }
+.envelope[data-band="young"], .age-box[data-band="young"] { --band: #4156cc; }
+.envelope[data-band="middle"], .age-box[data-band="middle"] { --band: #0b8a72; }
+.age-box[data-band="none"] { --band: #c2410c; }
+.envelope b { color: var(--band); }
+.step-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.step-strip li { padding: 4px 10px; border: 1.5px solid #c3cfe0; border-radius: 999px; background: #fff; color: #4d607a; font-size: .82rem; font-weight: 750; white-space: nowrap; transition: background .3s, border-color .3s; }
+.step-strip li[data-done="true"] { border-color: #8fd3bd; background: #effaf6; color: #0b5e55; }
+.step-strip li[data-on="true"] { border-color: #e0a21b; background: #fff1c2; color: #152441; }
+.age-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.age-box { display: grid; justify-items: center; gap: 3px; padding: 8px 10px; border: 2px solid var(--band); border-radius: 10px; background: #fff; }
+.age-box b { color: var(--band); font-size: .9rem; }
+.age-box small { color: #4d607a; font: 700 .76rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.age-dots { display: flex; flex-wrap: wrap; gap: 2px; max-width: 150px; justify-content: center; }
+.age-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--band); }
+.age-real { color: #152441; font-size: .78rem; font-weight: 750; white-space: nowrap; }
+@container scene (max-width: 600px) {
+  .lecture-12 :is(.frame, .data-table, .symbol-table, .envelopes, .age-line, .dict-box) { max-width: 100%; }
+  .lecture-12 .frame table, .lecture-12 .symbol-table, .lecture-12 .data-table { display: block; max-width: 100%; overflow-x: auto; }
+  .lecture-12 :is(.rule-list li, .axis-card p, .map-card span, .step-strip li) { white-space: normal; }
+}

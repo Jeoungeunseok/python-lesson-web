@@ -81,6 +81,7 @@ export const twelfthLecture = [
   { id: 'series', no: '12-2-1', part: 1, title: 'Series — 이름표가 붙은 한 줄' },
   { id: 'dataframe', no: '12-2-2', part: 1, title: 'DataFrame — 행과 열이 있는 표' },
   { id: 'csv', no: '12-2-3', part: 1, title: 'CSV — 읽고 계산해서 다시 저장하기' },
+  { id: 'marriage', no: '12-2-4', part: 1, title: 'pandas 실습 — 결혼 건수 증감률' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
