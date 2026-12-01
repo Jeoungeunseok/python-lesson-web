@@ -5,6 +5,7 @@ import { lectureParts, twelfthLecture } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
+import { SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
@@ -56,7 +57,17 @@ const numpyMovies = [
   { label: '저장하고 다시 읽기', title: '결과를 저장하고 다시 읽어 확인해요', aim: 'savetxt로 저장하고 확인하기', paragraphs: ['`np.savetxt(경로, 배열, delimiter=",", fmt="%d")`로 저장합니다. `%d`는 정수로 적으라는 뜻입니다. 경로에 파일 이름만 쓰면 **현재 작업 폴더**에 저장되고, 입력 자료가 든 `data/`는 건드리지 않습니다.', '저장했으면 다시 읽어 모양이 같은지 확인합니다. 9개월 × 2칸, `(9, 2)`입니다.', '기준월 202608이 “2026년 8월”이라는 것, 3번 열이 “관객 수”라는 것을 계속 기억해야 했습니다. 번호 대신 **이름표**로 찾을 수는 없을까요? 다음 파트 pandas가 그 일을 합니다.'], takeaway: 'NumPy 파트를 마쳤습니다. 읽기 → 확인 → 고르기·계산 → 저장 → 다시 읽기' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [library, array, arrayMath, select, numpyMovies]
+const series = [
+  { label: 'Series란?', title: 'Series는 무엇일까요?', aim: 'pandas와 Series의 뜻 알기', paragraphs: ['**pandas**는 표 자료를 다루는 파이썬 데이터 분석 라이브러리입니다. 1차원 **Series**와, Series를 여러 개 나란히 세운 2차원 표 **DataFrame** 두 자료형을 줍니다. 둘 다 NumPy 배열 위에 만들어져 배열처럼 계산됩니다.', '**Series**는 **index**(이름표)와 **value**(값)로 이루어진 1차원 자료형입니다. 값은 NumPy 배열이라 한 가지 자료형만 담고, 이름표는 값마다 하나씩 붙어 값을 찾는 열쇠가 됩니다. 주지 않으면 0부터 번호가 자동으로 붙습니다.', '서랍장 한 줄과 같습니다. 서랍 앞 이름표가 index, 서랍 안 물건이 value입니다. “세 번째 서랍”(위치)으로도, “인천 서랍”(이름표)으로도 열 수 있습니다.'], takeaway: '배열은 위치 번호로만, Series는 **위치 번호와 이름표 둘 다**로 찾습니다.' },
+  { label: '만들고 살펴보기', title: 'Series를 만들고 속을 들여다봐요', aim: '리스트·딕셔너리로 만들고 values·index·dtype 보기', paragraphs: ['`pd.Series(값 리스트, index=이름표 리스트)`로 만듭니다. 값과 이름표는 **개수가 같아야** 순서대로 짝을 짓고, 다르면 `ValueError`가 납니다. 출력의 왼쪽 열이 index, 오른쪽 열이 value, 마지막 줄 `dtype`이 값의 자료형입니다.', 'Chapter 7의 딕셔너리를 넘기면 **키는 index, 값은 value**가 됩니다. 딕셔너리(키·값)와 Series(index·value)는 같은 짝 구조입니다.', '`values`(값만 담은 NumPy 배열), `index`(이름표 목록), `dtype`(자료형)은 괄호 없이 읽는 속성입니다. `name`은 Series 전체의 이름, `index.name`은 이름표 목록의 제목입니다.'], takeaway: '딕셔너리의 키 = Series의 index' },
+  { label: '계산과 요약', title: '값에만 계산하고 한 번에 요약해요', aim: 'Series 계산과 요약 통계 구하기', paragraphs: ['계산은 **value에만** 적용되고 index는 그대로 따라옵니다. 12-1-3의 배열처럼 모든 값에 한 번에 계산됩니다.', '음식 7가지의 칼로리 `food_data`로 요약합니다. `sum`(합계)·`mean`(평균)·`max`(최댓값)·`min`(최솟값)·`count`(값의 개수)입니다.', '`describe()`는 이 값들과 사분위수(25%·50%·75% 지점의 값), 표준편차(`std`, 평균에서 퍼진 정도)를 한 번에 보여 줍니다. 처음 받은 숫자 자료를 훑어볼 때 씁니다.'], takeaway: '인구를 백만 명 단위로 나누어도 이름표는 그대로 따라옵니다.' },
+  { label: '이름·위치로 고르기', title: '이름표로도, 위치로도 골라요', aim: '이름과 위치로 고르고 자르기', paragraphs: ['`food_data["삼겹살"]`은 이름표로, `food_data.iloc[2]`는 위치 번호로 하나를 고릅니다. 이름을 여러 개 고르려면 리스트로 감싸 `food_data[["우유", "치킨", "공기밥"]]`처럼 쓰고, 결과는 적은 순서대로 나옵니다.', '범위로 자를 때는 끝 처리가 다릅니다. **위치 슬라이싱은 끝을 포함하지 않고**(리스트처럼), **이름 슬라이싱은 끝을 포함합니다**. 이름에는 “그다음 번호”라는 개념이 없기 때문입니다.', '이름표 목록에 없는 이름(`food_data["마라탕"]`)을 쓰면 `KeyError`가 납니다.'], takeaway: '`[1:4]`와 `["닭갈비":"공기밥"]`은 같은 세 음식입니다. 끝을 쓰는 법이 다릅니다.' },
+  { label: '조건으로 고르기', title: '조건에 맞는 값만 체로 걸러요', aim: '불리언 색인 두 단계 알기', paragraphs: ['**불리언 색인**은 True·False로 이루어진 Series를 대괄호에 넣어 **True 자리의 값만 남기는** 방법입니다. 12-1-4의 체와 같습니다.', '두 단계로 계산됩니다. ① **비교** — `food_data >= 400`은 값 7개를 하나씩 비교해 같은 index를 가진 True·False Series(체)를 만듭니다. ② **고르기** — `food_data[체]`가 True인 이름표의 값만 남깁니다.', '실행 전에 400kcal 이상이 몇 개인지 먼저 세어 보세요. True는 1로 세어지므로 `sum()`으로 개수를 확인합니다.'], takeaway: '비교 → True·False Series(체) → 대괄호에 넣어 거르기' },
+  { label: '조건 두 개 묶기', title: '조건 두 개는 괄호와 기호로 묶어요', aim: '&·|·~와 계산 순서 알기', paragraphs: ['표 자료에서는 `and`·`or`·`not` 대신 `&`(그리고)·`|`(또는)·`~`(아니다)를 씁니다. 기호는 **같은 이름표끼리 짝을 지어 칸마다** True·False를 계산합니다.', '`(food_data >= 200) & (food_data <= 500)`은 괄호 ①과 ②를 먼저 계산하고, 같은 이름표끼리 둘 다 True인 자리만 True로 만든 뒤 고릅니다.', '틀린 이유는 하나로 모입니다. 파이썬은 `~`·`&`·`|`를 **비교보다 먼저** 계산하고, `and`·`or`·`not`은 True·False **하나**를 원합니다. 셋은 `ValueError`가 나지만 `~food_data >= 400`은 **오류 없이 빈 결과**라 가장 위험합니다.'], takeaway: '조건마다 괄호, 기호 사용, `~`는 괄호 바깥 — 고른 뒤에는 개수를 확인합니다.' },
+  { label: '추가·수정·삭제', title: '추가·수정·삭제는 딕셔너리와 같아요', aim: '대입·del·drop 구분하기', paragraphs: ['**없는 이름표에 대입하면 추가, 있는 이름표에 대입하면 수정**입니다. 딕셔너리와 같습니다. 원본을 남기려고 `copy()`로 만든 복사본 `menu`에서 연습합니다.', '`del menu["계란말이"]`는 menu에서 바로 지웁니다. `menu.drop("치킨")`은 **지운 결과를 새로 돌려줄 뿐** menu는 그대로라서 새 변수에 받거나 같은 변수에 다시 담습니다.', '교본처럼 `inplace=True`를 주면 원본에서 바로 지우지만, 결과를 다시 받는 쪽이 어떤 변수가 바뀌는지 읽기 쉽습니다.'], takeaway: '`drop` 결과는 6개, `menu`는 여전히 7개입니다. 다음은 Series 여러 줄을 나란히 세운 표, DataFrame입니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [library, array, arrayMath, select, numpyMovies, series]
 
 /* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
@@ -80,6 +91,11 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: '기준월이 202501. 처럼 보여요', steps: ['실수 평균과 한 배열에 담겨 넓은 쪽(실수)으로 맞춰진 것입니다.', '반올림한 뒤 `astype("int64")`로 정수 배열로 바꿉니다.'] },
     { q: '저장한 파일이 어디 있나요?', steps: ['파일 이름만 쓰면 현재 작업 폴더에 저장됩니다.', '준비 셀이 출력한 현재 작업 폴더를 열어 봅니다. 같은 이름으로 다시 저장하면 덮어씁니다.'] },
   ],
+  [
+    { q: 'ValueError: The truth value of a Series is ambiguous', steps: ['`and`·`or`·`not`이나 `200 <= food_data <= 500`처럼 이어진 비교를 썼는지 봅니다.', '조건마다 괄호로 감싸고 `&`·`|`·`~`로 묶습니다. ``food_data[(food_data >= 200) & (food_data <= 500)]``'] },
+    { q: "KeyError: '마라탕'", steps: ['이름표 목록에 없는 이름입니다. `print(food_data.index)`로 실제 이름표를 확인합니다.', '철자와 띄어쓰기를 한 글자씩 비교합니다.'] },
+    { q: '조건으로 골랐는데 아무것도 안 나와요', steps: ['`~`를 괄호 안에 썼는지 봅니다. `~food_data >= 400`은 오류 없이 빈 결과입니다.', '`~(food_data >= 400)`처럼 괄호 바깥에 붙이고, 고른 개수가 예상과 맞는지 확인합니다.'] },
+  ],
 ]
 
 const deeper: readonly (readonly HelpItem[])[] = [
@@ -88,6 +104,7 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [{ q: '지금 읽은 파일의 절대경로를 보려면?', steps: ['``print(os.path.abspath(path))``', '사용자 이름·폴더 위치가 들어가서 컴퓨터마다 다르게 나옵니다.'] }],
   [{ q: '2차원 배열의 합계를 행마다, 열마다 구하려면? (axis)', steps: ['`axis=0`은 위→아래로 접어 **열마다** 하나, `axis=1`은 왼→오른쪽으로 접어 **행마다** 하나를 남깁니다.', '`arr7.sum(axis=0)`은 `[5 7 9]`(3개), `arr7.sum(axis=1)`은 `[ 6 15]`(2개)입니다.', '방향은 결과 개수로 확인합니다. 12-2-3의 표 계산에서 다시 씁니다.'] }],
   [{ q: '가장 큰 값이 있는 위치를 찾으려면? (argmax)', steps: ['`np.argmax(배열)`은 가장 큰 값이 있는 **위치 번호**, `np.argmin`은 가장 작은 값의 위치 번호를 돌려줍니다.', '값이 아니라 번호이므로 그 번호로 줄을 다시 고릅니다. 달별 합계는 2026년 8월(19,327,775명)이 가장 크고 2025년 11월(1,033,041명)이 가장 작습니다.'] }],
+  [{ q: 'drop에 inplace=True를 주면?', steps: ['`menu.drop("치킨", inplace=True)`는 결과를 돌려주지 않고 menu에서 바로 지웁니다(돌려주는 값은 None).', '그래서 `menu = menu.drop("치킨", inplace=True)`라고 쓰면 menu가 None이 됩니다. 이 강의에서는 결과를 다시 받는 쪽을 씁니다.'] }],
 ]
 
 const goals = [
@@ -98,11 +115,11 @@ const goals = [
 ]
 
 /* The preview line each chapter looks at closely (Notion 🔗). */
-const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined]
-/* The six-part map position of each chapter (② 숫자 판 for all of 12-1 after the first). */
-const sixPosition = [0, 1, 1, 1, 1]
+const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined]
+/* The six-part map position of each chapter (② 숫자 판 for 12-1 after the first, ③ 표 for 12-2-1). */
+const sixPosition = [0, 1, 1, 1, 1, 2]
 
-const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies']
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', undefined]
 
 export function Lecture12({ index, go }: { index: number; go: (index: number) => void }) {
   const chapter = twelfthLecture[index]
@@ -131,6 +148,7 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
       if (index === 1) return <ArrayScene step={step} />
       if (index === 2) return <ArrayMathScene step={step} />
       if (index === 3) return <SelectScene step={step} />
-      return <NumpyMoviesScene step={step} />
+      if (index === 4) return <NumpyMoviesScene step={step} />
+      return <SeriesScene step={step} />
     })()}</FitScene>} />
 }

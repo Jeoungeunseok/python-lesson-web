@@ -2,7 +2,7 @@
 
 공통 규칙은 [CLAUDE.md](../../CLAUDE.md)를 따른다. 이 문서에는 강의 12에만 해당하는 내용, 주소, 장면 구성을 적는다.
 
-> 상태: 설계 승인(2026-12-01). 12-1 NumPy 웹 구현과 실습 노트북(12-0, 12-1-1~12-1-5) 연결(2026-12-01). 12-2 pandas·12-3 Matplotlib+Seaborn 웹과 실습 노트북은 아직 만들지 않았다. 파트별로 구현한다(12-1 NumPy → 12-2 pandas → 12-3 Matplotlib+Seaborn).
+> 상태: 설계 승인(2026-12-01). 12-1 NumPy 웹 구현과 실습 노트북(12-0, 12-1-1~12-1-5) 연결(2026-12-01). 12-2 pandas 웹 구현 중(12-2-1 완료). 12-2 실습 노트북과 12-3 Matplotlib+Seaborn은 아직 만들지 않았다. 파트별로 구현한다(12-1 NumPy → 12-2 pandas → 12-3 Matplotlib+Seaborn).
 
 ## 범위와 원본
 
@@ -156,5 +156,6 @@
 - `src/Lecture12.tsx`: 장면 설명 데이터, '막혔을 때'·'한 걸음 더', 챕터 연결(`Lecture12`)
 - `src/numpy12.tsx`: 12-1 NumPy 장면
 - `src/data12.tsx`: 강의 12 공통 부품(`SixParts`, `ArrayGrid` 달걀판, `ListBox`, `Mask`, `BarChart`, `FolderTree`, `Toolbox` 공구함 그림)
-- 예정: `src/pandas12.tsx`(12-2), `src/charts12.tsx`(12-3), `src/askAi.tsx`의 `KobisPromptScene`(12-3-3)
+- `src/pandas12.tsx`: 12-2 장면. `src/frame12.tsx`: pandas 표 부품(`Frame` — Series는 이름표 열과 값 열 하나, DataFrame은 열 이름표를 더함 · `DictBox` · 서랍장 그림 `DrawerColumn`)
+- 예정: `src/charts12.tsx`(12-3), `src/askAi.tsx`의 `KobisPromptScene`(12-3-3)
 - `src/course.ts`, `src/App.tsx`, `src/IntroLesson.tsx`(`ChapterFrame`), `src/flow.tsx`(`FitScene`의 `min`), `src/icons.tsx`(`folder`, `egg`)

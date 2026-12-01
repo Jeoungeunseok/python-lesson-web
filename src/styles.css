@@ -1452,3 +1452,44 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @container scene (min-width: 601px) {
   .lecture-12 .flow-stack:not(.meaning) .flow-col.wide > .flow-note { text-align: left; }
 }
+
+/* ---------- Lecture 12 · part 12-2 pandas tables (frame12.tsx) ---------- */
+.frame { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; }
+.frame-caption { color: #152441; font-size: .84rem; font-weight: 800; white-space: nowrap; }
+.frame table { border-collapse: separate; border-spacing: 0; border: 2px solid #152441; border-radius: 10px; background: #fff; overflow: hidden; }
+.frame th, .frame td { padding: 4px 10px; border-bottom: 1px solid #e1e8f3; color: #152441; font: 700 .9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; transition: background .3s, color .3s, opacity .3s; }
+.frame thead th { border-bottom: 2px solid #152441; background: #e7edf7; font-family: inherit; font-size: .8rem; font-weight: 800; text-align: right; }
+.frame tbody tr:last-child > * { border-bottom: 0; }
+.frame tbody th { border-right: 1.5px solid #9fb0ca; background: #f6f8fc; font-family: inherit; text-align: left; }
+.frame td { text-align: right; }
+.frame .frame-index-head { border-right: 1.5px solid #9fb0ca; text-align: left; }
+.frame .frame-pos { padding: 4px 6px; border-right: 1px dashed #c3cfe0; background: #fbfcfe; color: #8292a9; font: 700 .74rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; }
+.frame .frame-pos span { font-family: inherit; }
+.frame-faint { color: #7d8ca3; font-weight: 700; }
+.frame-name { margin: 0; color: #4d607a; font: 700 .78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; transition: background .3s; }
+.frame-name[data-mark="true"] { padding: 0 6px; border-radius: 6px; background: #fff1c2; color: #152441; }
+.frame tr[data-mark="true"] > *, .frame [data-mark="true"]:is(th, td) { background: #fff1c2; }
+.frame tr[data-hit="true"] > :not(.frame-pos) { background: #c9eee3; }
+.frame tr[data-dim="true"] > * { background: #fde3dc; color: #9a2f1c; text-decoration: line-through; }
+.frame td[data-hit="true"] { background: #c9eee3; }
+.frame td[data-nan="true"] { color: #b4521d; }
+.frame td[data-bool="true"] { color: #0b5e55; }
+.frame td[data-bool="false"] { color: #9aa7ba; }
+.frame.small th, .frame.small td { padding: 3px 8px; font-size: .82rem; }
+.frame.small thead th { font-size: .74rem; }
+.frame[data-tone="warn"] table { border-color: #c2410c; }
+.dict-box { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; }
+.dict-pairs { display: grid; gap: 2px; padding: 8px 12px; border: 1.6px solid #152441; border-radius: 10px; background: #fffdf6; color: #152441; font: 700 .84rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.dict-pairs b { color: #0b5e55; }
+.symbol-table { border-collapse: collapse; border: 1.6px solid #152441; border-radius: 8px; background: #fff; font-size: .84rem; }
+.symbol-table th, .symbol-table td { padding: 3px 10px; border-bottom: 1px solid #e1e8f3; color: #152441; text-align: left; white-space: nowrap; }
+.symbol-table th { background: #e7edf7; font-weight: 800; }
+.symbol-table code { font-weight: 800; }
+.rule-list { display: grid; gap: 6px; margin: 0; padding: 10px 14px 10px 32px; border: 1.6px solid #0b5e55; border-radius: 10px; background: #effaf6; color: #152441; font-size: .9rem; }
+.rule-list li { white-space: nowrap; }
+.card-text { margin: 0; max-width: 260px; color: #33465f; font-size: .86rem; line-height: 1.5; }
+.illo-drawers { width: 220px; flex: none; }
+.meaning .analogy .illo-drawers { width: 220px; }
+@container scene (min-width: 601px) {
+  .lecture-12 .flow > :is(.frame, .dict-box, .symbol-table, .rule-list) { flex-shrink: 0; }
+}
