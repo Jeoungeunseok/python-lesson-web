@@ -128,7 +128,7 @@ function NamePosition() {
   const [beat, ref] = useBeat(2, 2400)
   const item = pickCases[pick]
   return <>
-    <Choice label="고르기" value={pick} onChange={setPick} options={pickCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <Choice label="고르기" value={pick} onChange={setPick} options={pickCases.map((item, index) => ({ value: index, label: <code>{item.label.replace('food_data', '')}</code> }))} />
     <div className="flow-stack" ref={ref}>
       <Flow label="이름과 위치로 고르기">
         <MovingTable key={pick + '-' + beat} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" positions series
@@ -404,7 +404,7 @@ function OneTwoBrackets() {
   const on = beat === 1
   const cols = 'cols' in item ? item.cols : []
   return <>
-    <Choice label="대괄호" value={pick} onChange={setPick} options={pickColCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
+    <Choice label="대괄호" value={pick} onChange={setPick} options={pickColCases.map((item, index) => ({ value: index, label: <code>{item.label.replace(/^df/, '')}</code> }))} />
     <div className="flow-stack" ref={ref}>
       <Flow label="한 겹과 두 겹, 대괄호 하나의 범위">
         <MovingTable key={pick + '-' + beat} index={[...cities]} columns={years3} values={three} indexName="도시" hitCols={on ? [...cols] : []}
@@ -441,7 +441,7 @@ function LocIloc() {
   const item = locCases[pick]
   const done = beat === 3
   return <>
-    <Choice label="loc · iloc" value={pick} onChange={setPick} options={locCases.map((item, index) => ({ value: index, label: <code>{item.label.replace('df.', '')}</code> }))} />
+    <Choice label="loc · iloc" value={pick} onChange={setPick} options={locCases.map((item, index) => ({ value: index, label: 'error' in item ? `틀린 예 ${'①②'[index - 5]}` : <code>{item.label.replace('df.', '')}</code> }))} />
     <div className="flow-stack" ref={ref}>
       <Flow wrap label="loc은 이름, iloc은 위치">
         <MovingTable key={pick + '-' + Math.min(beat, 2)} index={[...cities]} columns={years3} values={three} indexName="도시" positions colPositions

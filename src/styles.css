@@ -1591,3 +1591,10 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 /* Lecture 12 · roomier scenes (2026-12-02): a long error in the list/array comparison wraps
    instead of widening the row. */
 .lecture-12 .compare-line > .error-only { width: 19em; min-width: 0 !important; max-width: 19em; }
+
+/* Lecture 12 · switch rows stay on one line (2026-12-02 lecture owner request): compact buttons,
+   no wrapping, and the row is as wide as its buttons so FitScene zooms the scene to fit it. */
+.lecture-12 .fit-layer .chapter-switches { flex: none; flex-wrap: nowrap; width: max-content; max-width: none; gap: 6px; }
+.lecture-12 .fit-layer .chapter-switches.center { align-self: center; }
+.lecture-12 .fit-layer .chapter-switches button { flex: none; padding: 5px 9px; white-space: nowrap; }
+.lecture-12 .fit-layer .chapter-switches button code { font-size: .8rem; }
