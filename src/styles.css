@@ -1587,3 +1587,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .lecture-12 .wrong-stack .mini-compare .card-text { white-space: normal; }
 /* The first scene of a chapter has the six-parts strip above it, so its block picture is lower. */
 .lecture-12:has(.six-parts) .block-scene .block-iso .iso-svg { height: 220px; }
+
+/* Lecture 12 · roomier scenes (2026-12-02): a long error in the list/array comparison wraps
+   instead of widening the row. */
+.lecture-12 .compare-line > .error-only { width: 19em; min-width: 0 !important; max-width: 19em; }

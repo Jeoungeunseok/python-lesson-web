@@ -433,7 +433,7 @@ function ArangeReshape() {
   const item = reshapeCases[pick]
   return <>
     <Choice label="만들기와 모양 바꾸기" value={pick} onChange={setPick} options={reshapeCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <Flow label="arange로 만들고 reshape로 모양 바꾸기">
+    <Flow wrap label="arange로 만들고 reshape로 모양 바꾸기">
       <div className="flow-col wide">
         <Cell key={pick} n={pick + 1} lines={item.code} out={'out' in item ? item.out : undefined} error={'error' in item ? item.error : undefined} errorMark={'error' in item ? 4 : undefined} on />
         {pick === 0 && <Card title="for로 담기와 비교" icon="loop" className="mini-compare">
@@ -441,7 +441,6 @@ function ArangeReshape() {
           <code className="code-line-block">arr6 = np.arange(0, 50)</code>
         </Card>}
       </div>
-      <Arrow on tone={'error' in item ? 'error' : 'result'} />
       <ArrayGrid data={item.data} empty={'empty' in item ? item.empty : 0} small={pick === 0} label={pick === 0 ? '한 줄 12칸' : pick === 1 ? '3줄 × 4칸 판' : pick === 2 ? '2줄 × 3칸 판 2개' : '5줄 × 3칸 판'} />
     </Flow>
     <Note tone={item.tone}>{item.note}</Note>
@@ -546,7 +545,7 @@ function ArrayArray() {
   const lit = two ? ['0,' + beat, '1,' + beat] : [String(beat)]
   return <>
     <Choice label="배열끼리 계산" value={pick} onChange={setPick} options={pairOps.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <Flow beatRef={ref} label="같은 자리끼리 계산하는 모습">
+    <Flow beatRef={ref} wrap label="같은 자리끼리 계산하는 모습">
       <ArrayGrid data={item.a as ArrayData} mark={lit} label="왼쪽" />
       <span className="op-sign">{item.sign}</span>
       {typeof item.b === 'number' ? <ArrayGrid data={item.b} mark={['']} label="숫자" /> : <ArrayGrid data={item.b as ArrayData} mark={lit} label="오른쪽" />}
@@ -605,12 +604,12 @@ function LoadTxt() {
         <pre className="memo">{'175.2,180.3,175,169.2,…\n58.2,69.8,72.5,98.7,…'}</pre>
       </FileDoc>
       <Arrow on tone="data" label="loadtxt" />
-      <ArrayGrid data={[heights.map(fmt1), weights.map(fmt1)]} index names={['0 키', '1 몸무게']} small on={beat === 1} label="data · 2줄 × 10칸" />
-    </Flow>
-    <Flow label="읽은 배열 확인하기">
       <div className="flow-col wide">
         <Cell n={2} lines={['data = np.loadtxt(path, delimiter=",")', 'print("모양:", data.shape)', 'print("차원 수:", data.ndim)', 'print("자료형:", data.dtype)']} out={['모양: (2, 10)', '차원 수: 2', '자료형: float64']} on={beat === 1} />
       </div>
+    </Flow>
+    <Flow label="읽은 배열">
+      <ArrayGrid data={[heights.map(fmt1), weights.map(fmt1)]} index names={['0 키', '1 몸무게']} small on={beat === 1} label="data · 2줄 × 10칸" />
     </Flow>
   </div>
 }
@@ -662,7 +661,7 @@ function RowCol() {
   const item = rowColCases[pick]
   return <>
     <Choice label="자리로 고르기" value={pick} onChange={setPick} options={rowColCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <Flow label="행과 열 번호로 칸 고르기">
+    <Flow wrap label="행과 열 번호로 칸 고르기">
       <Card title="극장 좌석표" sub="줄(행) 먼저, 칸(열) 다음" icon="grid" className="help-card">
         <dl className="anatomy facts">
           <div><dt>1차원</dt><dd><code>[칸]</code></dd></div>
@@ -700,7 +699,7 @@ function Board() {
       <Choice label="번호판에서 고르기" value={pick} onChange={value => { setPick(value); setShown(value < 3) }} options={boardCases.map((item, index) => ({ value: index, label: <code>{index >= 3 && index < 7 ? '연습 ' + (index - 2) : item.label}</code> }))} />
       {pick >= 3 && <button type="button" className="primary" onClick={() => setShown(value => !value)}>{shown ? '숨기기' : '정답 보기'}</button>}
     </div>
-    <Flow label="5행 10열 번호판에서 범위로 고르기">
+    <Flow wrap label="5행 10열 번호판에서 범위로 고르기">
       <ArrayGrid data={board} index mark={shown ? item.mark : []} small label="arr8 = np.arange(50).reshape(5, 10) · 값 = 행 × 10 + 열" />
       <div className="flow-col wide">
         <p className="ask-line">{item.ask}</p>
@@ -899,7 +898,7 @@ function MonthLoop() {
   const [beat, ref] = useBeat(21, 350)
   return <>
     <Choice label="한 달 또는 달마다" value={loop ? 1 : 0} onChange={value => setLoop(value === 1)} options={[{ value: 0, label: '한 달만 먼저' }, { value: 1, label: 'for로 20개월' }]} />
-    <Flow beatRef={ref} label="조건으로 한 달을 고르고 for로 반복하기">
+    <Flow beatRef={ref} wrap label="조건으로 한 달을 고르고 for로 반복하기">
       <div className="flow-col wide">
         {loop
           ? <Cell n={6} lines={['month_mean = []', 'for month in months:', '    mask = data[:, 0] == month', '    this_month = data[mask]', '    mean = this_month[:, 3].mean()', '    month_mean.append([month, mean])', 'print("모은 달 수:", len(month_mean))']}
@@ -946,7 +945,7 @@ function SaveLoad() {
   return <div className="flow-stack" ref={ref}>
     <Flow label="결과를 텍스트 파일로 저장하기">
       <div className="flow-col wide">
-        <Cell n={10} lines={['np.savetxt("ch12_month_result.txt", result, delimiter=",", fmt="%d")']} on={beat === 0} />
+        <Cell n={10} lines={['np.savetxt("ch12_month_result.txt", result,', '           delimiter=",", fmt="%d")']} on={beat === 0} />
       </div>
       <Arrow on={beat <= 1} tone="result" label="저장" />
       <FileDoc name="ch12_month_result.txt" sub="현재 작업 폴더 · 9줄" on={beat === 1} ghost={beat === 0}>
@@ -955,7 +954,7 @@ function SaveLoad() {
     </Flow>
     <Flow label="저장한 파일을 다시 읽어 확인하기">
       <div className="flow-col wide">
-        <Cell n={11} lines={['saved = np.loadtxt("ch12_month_result.txt", delimiter=",", dtype="int64")', 'print("저장한 모양:", saved.shape)', 'print(saved[:2])']}
+        <Cell n={11} lines={['saved = np.loadtxt("ch12_month_result.txt",', '                   delimiter=",", dtype="int64")', 'print("저장한 모양:", saved.shape)', 'print(saved[:2])']}
           out={beat === 2 ? ['저장한 모양: (9, 2)', '[[202507 115210]', ' [202508 132165]]'] : [' ', ' ', ' ']} on={beat === 2} />
       </div>
     </Flow>

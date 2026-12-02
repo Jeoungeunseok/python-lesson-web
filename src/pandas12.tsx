@@ -156,7 +156,7 @@ function SeriesSieve() {
   return <>
     <Choice label="400kcal 이상은 몇 개?" value={guess} onChange={setGuess} options={[{ value: 0, label: '먼저 세어 보기' }, { value: 2, label: '2개' }, { value: 3, label: '3개' }, { value: 4, label: '4개' }]} />
     <div className="flow-stack" ref={ref}>
-      <Flow label="비교로 체를 만들고 체로 거르기">
+      <Flow wrap label="비교로 체를 만들고 체로 거르기">
         <MovingTable key={String(shown)} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
           chips={shown && beat >= 1 ? kcalMask : null} chipLabel="bool1" hitRows={shown && beat === 2 ? passRows : []} dimRows={shown && beat === 2 ? failRows : []}
           caption={shown ? (beat === 0 ? 'food_data' : beat === 1 ? '① 비교 — 행마다 True·False' : '② 고르기 — True 행만') : 'food_data'} />
@@ -368,7 +368,7 @@ function AddDrop() {
   return <>
     <Choice label="추가 · 삭제" value={pick} onChange={setPick} options={editCases.map((item, index) => ({ value: index, label: item.label }))} />
     <div className="flow-stack" ref={ref}>
-      <Flow label="열 추가와 삭제, axis">
+      <Flow wrap label="열 추가와 삭제, axis">
         <MovingTable key={pick} index={[...cities]} columns={cols} values={base} indexName="도시"
           extraCol={pick === 0 ? { label: '2010', values: y2010, on } : null}
           removeRow={pick === 2 && on ? 2 : null} removeCol={pick === 3 && on ? 1 : null}
@@ -394,7 +394,7 @@ const pickColCases = [
   { label: 'df[["2020"]]', type: "<class 'pandas.core.frame.DataFrame'>", cols: [0], result: 'frame', note: '두 겹 → 열 하나짜리 DataFrame' },
   { label: 'df[["2010", "2020"]]', cols: [2, 0], result: 'frame', note: '적은 순서대로 두 열' },
   { label: 'df["서울":"부산"]', band: { from: 0, to: 2, end: 'in', note: '대괄호 하나에 범위 → 행이 잘림' }, result: 'rows', note: '대괄호 하나에 범위 → 행' },
-  { label: 'df["2020":"2015"]', error: "KeyError: '2020'", note: '열 범위를 자르려 함 → 행 이름표에서 “2020”을 찾다가 실패' },
+  { label: 'df["2020":"2015"]', error: "KeyError: '2020'", note: '행 이름표에서 “2020”을 찾다 실패' },
 ] as const
 
 function OneTwoBrackets() {
@@ -443,7 +443,7 @@ function LocIloc() {
   return <>
     <Choice label="loc · iloc" value={pick} onChange={setPick} options={locCases.map((item, index) => ({ value: index, label: <code>{item.label.replace('df.', '')}</code> }))} />
     <div className="flow-stack" ref={ref}>
-      <Flow label="loc은 이름, iloc은 위치">
+      <Flow wrap label="loc은 이름, iloc은 위치">
         <MovingTable key={pick + '-' + Math.min(beat, 2)} index={[...cities]} columns={years3} values={three} indexName="도시" positions colPositions
           markIndex={!('pos' in item)} markCols={!('pos' in item) && !('error' in item) ? [0, 1, 2] : []}
           rowBand={'rows' in item && beat >= 1 ? item.rows as Band : null} colBand={'cols' in item && beat >= 2 ? item.cols as Band : null}
@@ -770,7 +770,7 @@ function ConcatSave() {
           {view === 0 && <Cell key="c" n={13} lines={['s2020.name = "2020년도 합계"   # … 다섯 개 모두 name', 'result = pd.concat([s2020, married_2020_2021, s2021,', '                    married_2021_2022, s2022], axis=1)']} on />}
           {view === 1 && <Note tone="warn">청소년 +21.55%는 1030건 → 1252건, 222건 늘어난 것입니다. 청년 −1.57%는 4,991건 줄었습니다. <b>비율과 건수는 따로 봅니다.</b></Note>}
           {view === 2 && <Note tone="warn">−42.68 + 21.55 = −21.13이지만 실제 2020→2022는 (1252 − 1797) ÷ 1797 × 100 = <b>−30.33%</b>. 증감률은 기준(작년)이 달라 더할 수 없습니다.</Note>}
-          {view === 3 && <Cell key="s" n={14} lines={['result.to_csv("ch12_marriage_change.csv", encoding="utf-8-sig")', 'check = pd.read_csv("ch12_marriage_change.csv", index_col=0, encoding="utf-8-sig")', 'print(check.shape)']} out={['(3, 5)']} on />}
+          {view === 3 && <Cell key="s" n={14} lines={['result.to_csv("ch12_marriage_change.csv", encoding="utf-8-sig")', 'check = pd.read_csv("ch12_marriage_change.csv", index_col=0,', '                    encoding="utf-8-sig")', 'print(check.shape)']} out={['(3, 5)']} on />}
         </div>
       </Flow>
     </div>
