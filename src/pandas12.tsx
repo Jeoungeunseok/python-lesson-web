@@ -467,7 +467,7 @@ function LocWhy({ pos, error }: { pos: boolean; error?: string }) {
     <dl>
       <div><dt>받는 것</dt><dd>{pos ? '0부터 센 번호만' : '이름표(index·columns)만'}</dd></div>
       <div><dt>범위의 끝</dt><dd>{pos ? '미포함 — 리스트 슬라이싱과 같음' : '포함 — 적은 마지막 이름까지'}</dd></div>
-      <div><dt>{error ? '오류 이유' : '왜 따로?'}</dt><dd>{error ?? '이름표가 숫자일 수도 있어 0이 이름인지 자리인지 헷갈림'}</dd></div>
+      <div><dt>{error ? '오류 이유' : '왜 따로?'}</dt><dd>{error ?? '숫자 이름표(0, 1, 2…)는 정렬하면 자리와 어긋남'}</dd></div>
     </dl>
   </div>
 }
