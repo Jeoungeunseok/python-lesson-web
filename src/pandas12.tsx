@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Arrow, Card, Cell, FileDoc, Flow, Note, useBeat } from './flow'
 import { Choice, ErrorOut } from './parts'
 import { DrawerColumn, Frame, type FrameValue } from './frame12'
@@ -639,6 +639,43 @@ const readFlow: BlockFlowSpec = {
   note: <><code>index_col=0</code>을 빼면 과목이 그냥 열이 되고 0~4 번호가 붙어 <code>(5, 5)</code></>,
 }
 
+/* The same score.csv opened two ways: a text editor shows lines of comma-separated text, a
+   spreadsheet cuts the text at each comma (column) and each line break (row) and shows a grid.
+   That shared rule is why any program, read_csv included, gets the same table. */
+const csvRows = csvText.map(line => line.split(','))
+const sheetCols = ['A', 'B', 'C', 'D', 'E']
+const csvNotes = ['메모장: 줄마다 쉼표로 나눈 글자', '쉼표 = 칸 경계 · 줄바꿈 = 행 경계', '엑셀: 같은 규칙으로 잘라 칸에 넣어 표로 보여 줌', '첫 줄 = 열 이름 · A열 과목 = read_csv의 index_col=0']
+
+function CsvViews() {
+  const [beat, ref] = useBeat(4, 2000)
+  const split = beat >= 1, filled = beat >= 2, named = beat === 3
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="같은 score.csv를 메모장과 엑셀로 열기">
+      <div className="csv-win" data-app="text">
+        <div className="csv-bar"><b>score.csv</b> — 메모장</div>
+        <pre className="csv-text">{csvRows.map((cells, r) => <span key={r} className="csv-line" data-send={filled} style={{ animationDelay: filled ? `${r * 160}ms` : undefined }}>
+          {cells.map((cell, c) => <Fragment key={c}>{c > 0 && <span className="csv-comma" data-on={split}>,</span>}<span>{cell}</span></Fragment>)}
+          <span className="csv-break" data-on={split}>↵</span>{'\n'}
+        </span>)}</pre>
+      </div>
+      <Arrow on={filled} label="같은 파일" />
+      <div className="csv-win" data-app="sheet">
+        <div className="csv-bar"><b>score.csv</b> — 엑셀</div>
+        <div className="csv-grid">
+          <span className="csv-corner" />
+          {sheetCols.map(col => <span key={col} className="csv-colhead">{col}</span>)}
+          {csvRows.map((cells, r) => <Fragment key={r}>
+            <span className="csv-rowhead">{r + 1}</span>
+            {cells.map((cell, c) => <span key={c} className="csv-cell" data-on={filled} data-num={r > 0 && c > 0} data-head={named && r === 0} data-index={named && r > 0 && c === 0}
+              ><i style={{ transitionDelay: filled && !named ? `${r * 160 + c * 50}ms` : undefined }}>{cell}</i></span>)}
+          </Fragment>)}
+        </div>
+      </div>
+    </Flow>
+    <Note tone={named ? 'good' : 'info'}>{csvNotes[beat]}</Note>
+  </div>
+}
+
 function ReadCsv() {
   return <BlockFlow spec={readFlow} label="score.csv 텍스트가 read_csv를 지나 과목이 행 이름표인 표가 되는 그림" />
 }
@@ -751,11 +788,12 @@ function SaveReload() {
 }
 
 export function CsvScene({ step }: { step: number }) {
-  if (step === 0) return <ReadCsv />
-  if (step === 1) return <ByColumn />
-  if (step === 2) return <ByRow />
-  if (step === 3) return <SomeColumns />
-  if (step === 4) return <NewRow />
+  if (step === 0) return <CsvViews />
+  if (step === 1) return <ReadCsv />
+  if (step === 2) return <ByColumn />
+  if (step === 3) return <ByRow />
+  if (step === 4) return <SomeColumns />
+  if (step === 5) return <NewRow />
   return <SaveReload />
 }
 

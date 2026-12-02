@@ -1742,3 +1742,28 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .loc-why .ba-code small { color: var(--muted); font-size: .78rem; font-weight: 700; }
 .loc-sort { margin-left: 4px; padding: 1px 8px; border: 1.5px solid #3f51c9; border-radius: 999px; background: #eef1ff; color: #2b3c9c; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
 .loc-sort:hover { background: #dfe4ff; }
+
+/* 12-2-3 · the same CSV in a text editor and in a spreadsheet */
+.csv-win { flex: 0 0 auto; align-self: center; display: grid; align-content: start; border: 1.6px solid #152441; border-radius: 10px; background: #fff; overflow: hidden; min-width: max-content; }
+.csv-bar { padding: 5px 12px; border-bottom: 1px solid #d6dfec; background: #eef2f8; color: #33465f; font-size: .78rem; font-weight: 700; }
+.csv-bar b { color: #152441; }
+.csv-win[data-app="sheet"] .csv-bar { background: #e3f3ea; }
+.csv-text { margin: 0; padding: 10px 14px; color: #152441; font: 700 .9rem/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.csv-line { border-radius: 4px; transition: background .35s; }
+.csv-line[data-send="true"] { animation: csv-send .9s ease-out both; }
+@keyframes csv-send { 0% { background: transparent; } 40% { background: #dcf4ed; } 100% { background: transparent; } }
+.csv-comma { border-radius: 3px; transition: background .3s, color .3s; }
+.csv-comma[data-on="true"] { background: #ffe1c7; color: #b4521d; }
+.csv-break { margin-left: 4px; color: transparent; font-size: .75rem; transition: color .3s; }
+.csv-break[data-on="true"] { color: #b4521d; }
+.csv-grid { display: grid; grid-template-columns: 26px repeat(5, auto); margin: 8px 10px 10px; border-left: 1px solid #d6dfec; border-top: 1px solid #d6dfec; font-size: .86rem; }
+.csv-grid > span { min-height: 28px; padding: 0 9px; border-right: 1px solid #d6dfec; border-bottom: 1px solid #d6dfec; display: flex; align-items: center; white-space: nowrap; }
+.csv-corner, .csv-colhead, .csv-rowhead { background: #f3f5f9; color: #8292a9; font: 700 .74rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; justify-content: center; }
+.csv-cell { font-weight: 800; transition: background .35s; }
+.csv-cell > i { display: inline-block; font-style: normal; color: transparent; transform: translateX(-14px); transition: color .4s, transform .5s cubic-bezier(.3, .7, .2, 1); }
+.csv-cell[data-num="true"] { justify-content: flex-end; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.csv-cell[data-on="true"] > i { color: #152441; transform: none; }
+.csv-cell[data-head="true"] { background: #e8ecff; }
+.csv-cell[data-head="true"] > i { color: #2b3c9c; }
+.csv-cell[data-index="true"] { background: #fff1c2; }
+@media (prefers-reduced-motion: reduce) { .csv-cell, .csv-cell > i, .csv-comma, .csv-break, .csv-line { transition: none; animation: none; } }
