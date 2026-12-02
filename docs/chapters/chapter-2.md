@@ -79,11 +79,11 @@
 
 | 챕터 | 실습용 파일 | 웹 연결 key | Drive id |
 |---|---|---|---|
-| 2-1 | 2-1_변수.ipynb | `variable` | `1APz2QjgXsey3xxbUCBPu_dtuVwEdRoim` |
-| 2-2 | 2-2_자료형.ipynb | `types` | `1IHercm_hRGTt9jBWjixkC4kwxlPH-AZ6` |
-| 2-3 | 2-3_문자열_다루기.ipynb | `strings` | `1VBANXl0MsYeUl818XvjtSVFQlwQJZqP3` |
-| 2-4 | 2-4_형변환.ipynb | `convert` | `1rr41X6SVMDenNxreTJhTAZQF0V0puEIj` |
-| 2-5 | 2-5_종합_실습.ipynb | `receiptTool` | `1P27ovhmQZSjfyOhb7not26UZwX8SpHO2` |
+| 2-1 | 2-1_변수.ipynb | `variable` | `1RhPPzNcJ1hAf2ko9GmJqvypU6R4JmmWH` |
+| 2-2 | 2-2_자료형.ipynb | `types` | `1w50a_062Y9-3Wk2cCEZOVjerJyypnJwu` |
+| 2-3 | 2-3_문자열_다루기.ipynb | `strings` | `1oBCzCpwuuCPths435UbkY1Vm83ZipBiU` |
+| 2-4 | 2-4_형변환.ipynb | `convert` | `1rVz1mWz3SpXCL2R_k04UB0kRxPuKjO0a` |
+| 2-5 | 2-5_종합_실습.ipynb | `receiptTool` | `1IlM-Z26dOL6Fbwx3Xf69TXAI2Vdxa9AT` |
 
 - 웹과 맞춘 값(강사용 실행 확인, Python 3.13): 2-1 문구만 3잔 → `합계: 14000 원`, `count` → `2`, `1st_place`·`user-name` SyntaxError 문구 / 2-2 `bool` 하나만 보임, `"3" + 7` TypeError / 2-3 `"2026-9-5"` → `9-`·빈 문자열, `f` 빼면 중괄호 그대로 / 2-4 `9000원`, `"4500"`·500원 → `4000원`, `int("두잔")`·`int("3.5")` ValueError / 2-5 2잔 `14000`, 3잔 `18500`, 3잔·환불 5000 `13500`, `900.0`·`900`, 변환 줄 삭제 → 합산 줄 TypeError, `10월 15일 식비 12000원`.
 

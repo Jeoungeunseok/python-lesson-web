@@ -141,16 +141,16 @@
 
 | 챕터 | 실습용 파일 | 웹 연결 key | Drive id |
 |---|---|---|---|
-| (설치) | 12-0_설치_확인.ipynb | `install12` | `1U08F0Rdxlzws_0AlD1yA8MD0wS5eLB1D` |
-| 12-1-1 | 12-1-1_라이브러리_가져오기.ipynb | `library` | `1-SGDqYkc8-T6ybgS49tA038OxuBO54Vr` |
-| 12-1-2 | 12-1-2_배열_만들고_확인하기.ipynb | `array` | `1bLQTmIL1sXUjleobzOW9KJeYXoDwGa7n` |
-| 12-1-3 | 12-1-3_배열_연산과_숫자_파일.ipynb | `arrayMath` | `1xeeKCU3RRrzcIUrp4tC6aNxksseNNyJp` |
-| 12-1-4 | 12-1-4_자리와_조건으로_고르기.ipynb | `arraySelect` | `1KiduorxsJjKpVcg41sRso3apnjh0tcro` |
-| 12-1-5 | 12-1-5_NumPy_실습_영화_관객_수.ipynb | `numpyMovies` | `1XchYCaclbs0hjBJ6O9aWoWOeyVYW8IQ0` |
-| 12-2-1 | 12-2-1_pandas_Series.ipynb | `series` | `1JjKushjCA13ux6yTYIXrUAqB-MDJY-U2` |
-| 12-2-2 | 12-2-2_pandas_DataFrame.ipynb | `dataframe` | `1FrbT7_5J587TC8SbmwG7UFrR7HDr6Sna` |
-| 12-2-3 | 12-2-3_pandas_CSV_읽고_계산하기.ipynb | `csv` | `1P_3Zj8GJEIL0406DEZ-_RRV49LxESo5n` |
-| 12-2-4 | 12-2-4_pandas_실습_결혼_건수_증감률.ipynb | `marriage` | `1BOidQDv08A-fQ0IOQt2lKySPBjoJFN_j` |
+| (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` |
+| 12-1-1 | 12-1-1_라이브러리_가져오기.ipynb | `library` | `1_K5oZDVW0rx2MmUni5R8WG5BiBBw36zY` |
+| 12-1-2 | 12-1-2_배열_만들고_확인하기.ipynb | `array` | `1HWPjhnbswt4N3yF8nGJNik3aCm_ucX1Z` |
+| 12-1-3 | 12-1-3_배열_연산과_숫자_파일.ipynb | `arrayMath` | `1OWhuGPnnY4apCDAYAzxBRsdEmnAcxtGA` |
+| 12-1-4 | 12-1-4_자리와_조건으로_고르기.ipynb | `arraySelect` | `1aG_wfkqccT67k4h084IRh6VdHvT1fXts` |
+| 12-1-5 | 12-1-5_NumPy_실습_영화_관객_수.ipynb | `numpyMovies` | `1W5J3CyUB9ACmXwkuDI5nH7MxNipNnq1q` |
+| 12-2-1 | 12-2-1_pandas_Series.ipynb | `series` | `16pDLNHInMcVmQxY2QMTt3lL421udb_zu` |
+| 12-2-2 | 12-2-2_pandas_DataFrame.ipynb | `dataframe` | `1ixdO-HVulCG5xNP6HR-6oQ0kfkkzzsoX` |
+| 12-2-3 | 12-2-3_pandas_CSV_읽고_계산하기.ipynb | `csv` | `1I_9VNSCQAUK2QNXFoUY1k4scsFkrxptg` |
+| 12-2-4 | 12-2-4_pandas_실습_결혼_건수_증감률.ipynb | `marriage` | `1oMkm_bBeOvj03PjdV_cE7e3R6fCT59j1` |
 
 - 12-2 노트북(2026-12-01): 예전 12-6~12-9의 과제를 웹 장면 순서로 나눴다(12-6 → 12-2-1 … 12-9 → 12-2-4). 오류 없이 이상한 결과가 나오는 틀린 예(`~food_data >= 400`, `df[df > 3400000]`, 합계 열이 섞인 `mean(axis=1)`)는 `[틀린 예]` 표시를 단 셀로 실습용에도 둔다. 12-2-3의 `score.csv`는 링크 공유가 막혀 있어(공유 요청이 거절됨) 준비 셀이 `data/`에 없을 때 같은 내용으로 만든다. 결혼 건수 `2020~2022.csv`는 링크 공유했다(`1sE1gxvreHcjv5hCzVC_BNysyoQglU1q_`, `1tyRPNW-RqX7LXMRzIjFBaA2BDZyHCPdB`, `1Z__lFWKX9yQUF0YxBybX43oPmwz-0bMI`). 강사용은 고정 버전(pandas 2.2.3, numpy 2.3.5)을 설치한 커널로 실행해 확인했다(`KERNEL=pd22 python verify.py`).
 - 웹과 맞춘 값(강사용 실행 확인): 12-1-1 등급별 합계 `{'15세이상관람가': 9690158, '12세이상관람가': 7322787}`, 100만 명 이상 2편, `■` 9개·7개, `pandas matplotlib.pyplot` / 12-1-2 arr1·arr2·arr3 네 가지, `reshape(5, 3)` ValueError, `[1 2 3]` 버림 / 12-1-3 `[1, 2, 3, 1, 2, 3]`·`[2 4 6]`, `(2, 10)` float64, BMI 10명, BMI 25 이상 4명 / 12-1-4 `cube[1, 0, 2]` 9, 연습 네 개, `['하은' '도윤' '지아']`, sqrt `nan`+RuntimeWarning, 100kg 상한 평균 77.66 / 12-1-5 아래 값 확인과 같음, 저장 `(9, 2)`.

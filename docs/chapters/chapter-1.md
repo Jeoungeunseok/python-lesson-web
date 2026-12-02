@@ -74,8 +74,8 @@
   | 파일 | Drive id |
   |---|---|
   | `1-3_설치_확인.ipynb` | `1yUtvftfHxPqIroRFtFWv32prbXy02xCP` |
-  | `1-4_첫_실행.ipynb` | `1Z-Ms-jHGyKMxGoo0mnhV56iQW_EchozP` |
-  | `1-5_영수증_종합실습.ipynb` | `1mBYE0GYlbUqbrSuewOD_Z5ViyDCkszIL` |
+  | `1-4_첫_실행.ipynb` | `19HonPSXHUAJUFTBqFyMDTrX1fGw0WN_V` |
+  | `1-5_영수증_종합실습.ipynb` | `1ZHIsRfFU9fQfgJPPG9LMm0dSQ6KG82EZ` |
 
 - 강의 00의 카페 영수증 실험은 1-5로 옮겼다(`src/Cafe.tsx`는 제거됨). 실습 문제(`src/Practice.tsx`)는 계속 강의 02 후보로 보류한다.
 
