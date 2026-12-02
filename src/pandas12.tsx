@@ -550,27 +550,58 @@ const keyCases = [
 
 const nanRows: FrameValue[][] = [['9668465.0', '10312545.0', '9762546.0'], [null, '3567910.0', '3512547.0'], [null, null, null], [null, null, null]]
 
+/* What goes wrong if the NaN table is used as if rows were chosen: no error, but the row count
+   stays 4, mean() skips NaN so a column average covers fewer cities, and the question (which
+   year decides?) was never fixed. */
+const wideOut = ['4', '2020    9668465.0', '2015    6940227.5', '2010    6637546.5', 'dtype: float64']
+
+function NanWhy() {
+  return <div className="bracket-anatomy loc-why" role="group" aria-label="NaN 표를 그대로 쓰면">
+    <p className="ba-code"><code><span className="ba-outer">NaN 표</span></code> <small>에러 없이 나와서 그대로 쓰면 조용히 틀려요 → 기준 열을 정합니다</small></p>
+    <dl>
+      <div><dt>행 수</dt><dd>4 그대로 — 고른 도시가 줄지 않음</dd></div>
+      <div><dt>평균</dt><dd>NaN을 빼고 계산 — 2015 평균은 서울·부산 2곳 평균</dd></div>
+      <div><dt>자료형</dt><dd>정수 → 실수 (9668465 → 9668465.0)</dd></div>
+      <div><dt>기준</dt><dd>부산은 2015·2010만 340만 초과 — 어느 연도로 고를지 안 정함</dd></div>
+    </dl>
+  </div>
+}
+
 function KeyColumn() {
   const [pick, setPick] = useState(0)
   const [beat, ref] = useBeat(3, 2000)
   const item = keyCases[pick]
   const rows = 'mask' in item ? item.mask.flatMap((value, row) => value ? [row] : []) : []
   const others = 'mask' in item ? item.mask.flatMap((value, row) => value ? [] : [row]) : []
+  const choice = <Choice label="조건" value={pick} onChange={setPick} options={keyCases.map((item, index) => ({ value: index, label: item.label }))} />
+  if (!('mask' in item)) return <>
+    {choice}
+    <div className="flow-stack" ref={ref}>
+      <Flow wrap label="기준 열 없이 표 전체 비교">
+        <MovingTable key={pick + '-' + beat} index={[...cities]} columns={years3} values={beat === 2 ? nanRows : beat === 1 ? three.map(row => row.map(value => (value as number) > 3400000)) : three} indexName="도시" tone={beat >= 1 ? 'warn' : undefined}
+          caption={beat === 0 ? 'df' : beat === 1 ? '칸마다 비교 — 기준 열이 없음' : 'False 칸이 NaN인 표 (에러 없음)'} />
+        <div className="flow-col wide">
+          <Cell key={pick} n={pick + 28} lines={item.code} on />
+          <Cell n={pick + 29} lines={['wide = df[df > 3400000]', 'print(len(wide))', 'print(wide.mean())']} out={beat === 2 ? wideOut : wideOut.map(() => '\u00a0')} on={beat === 2} />
+        </div>
+      </Flow>
+      <Flow label="NaN 표를 그대로 쓰면">
+        <NanWhy />
+      </Flow>
+    </div>
+  </>
   return <>
-    <Choice label="조건" value={pick} onChange={setPick} options={keyCases.map((item, index) => ({ value: index, label: item.label }))} />
+    {choice}
     <div className="flow-stack" ref={ref}>
       <Flow label="기준 열로 행 전체 고르기">
-        {'mask' in item
-          ? <MovingTable key={pick} index={[...cities]} columns={years3} values={three} indexName="도시" markCols={beat >= 1 ? [...item.cols] : []}
-            chips={beat >= 1 ? item.mask : null} hitRows={beat === 2 ? rows : []} dimRows={beat === 2 ? others : []}
-            caption={beat === 0 ? 'df' : beat === 1 ? '① 기준 열 비교 → 행마다 칩 하나' : '② True 행 전체'} />
-          : <MovingTable key={pick + '-' + beat} index={[...cities]} columns={years3} values={beat === 2 ? nanRows : beat === 1 ? three.map(row => row.map(value => (value as number) > 3400000)) : three} indexName="도시" tone={beat >= 1 ? 'warn' : undefined}
-            caption={beat === 0 ? 'df' : beat === 1 ? '칸마다 비교 — 기준 열이 없음' : 'False 칸이 NaN인 표 (에러 없음)'} />}
+        <MovingTable key={pick} index={[...cities]} columns={years3} values={three} indexName="도시" markCols={beat >= 1 ? [...item.cols] : []}
+          chips={beat >= 1 ? item.mask : null} hitRows={beat === 2 ? rows : []} dimRows={beat === 2 ? others : []}
+          caption={beat === 0 ? 'df' : beat === 1 ? '① 기준 열 비교 → 행마다 칩 하나' : '② True 행 전체'} />
       </Flow>
       <Flow label="조건 셀">
         <div className="flow-col wide">
           <Cell key={pick} n={pick + 28} lines={item.code} on />
-          <Note tone={'mask' in item ? 'good' : 'warn'}>{'mask' in item ? '기준 열 하나를 비교하면 행마다 True·False 하나 → 행 전체를 고름' : '에러 없음 — 행을 고르지 않고 칸마다 걸러 NaN 표가 됨. 기준 열을 정합니다.'}</Note>
+          <Note tone="good">기준 열 하나를 비교하면 행마다 True·False 하나 → 행 전체를 고름</Note>
         </div>
       </Flow>
     </div>
