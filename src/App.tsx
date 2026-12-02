@@ -3,6 +3,7 @@ import { Lecture } from './Lecture'
 import { IntroLesson } from './IntroLesson'
 import { Lecture01 } from './Lecture01'
 import { Lecture02 } from './Lecture02'
+import { Lecture03 } from './Lecture03'
 import { Lecture12 } from './Lecture12'
 import { chapters, getRoute, lectureGroups, lectureParts, routeHash, type Route, type SetupPath } from './course'
 import { Icon, type IconName } from './icons'
@@ -89,7 +90,7 @@ export function App() {
         <a className="brand" href={routeHash({ lecture: 0, index: 0 })}><span className="brand-icon"><Icon name="terminal" size={23} /></span><span>파이썬 작업실</span></a>
         <button className="mobile-menu" type="button" aria-expanded={openMenu} aria-controls="course-nav" onClick={() => setOpenMenu(value => !value)}><Icon name="menu" /> 목차</button>
       </header>
-      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 12 ? ' lecture-12' : '')}>
+      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 12 ? ' lecture-12' : '') + (route.lecture === 3 ? ' lecture-03' : '')}>
         <aside className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
             <h2>강의 목차</h2>
@@ -109,6 +110,8 @@ export function App() {
         </aside>
         {route.lecture === 12
           ? <Lecture12 key={route.index} index={route.index} go={index => navigate({ lecture: 12, index })} />
+          : route.lecture === 3
+          ? <Lecture03 key={route.index} index={route.index} go={index => navigate({ lecture: 3, index })} />
           : route.lecture === 2
           ? <Lecture02 key={route.index} index={route.index} go={index => navigate({ lecture: 2, index })} />
           : route.lecture === 1

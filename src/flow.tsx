@@ -78,7 +78,7 @@ function Brand({ logo, icon }: { logo?: string; icon?: IconName }) {
   return icon ? <Icon name={icon} size={20} /> : null
 }
 
-const keywords = /^(if|in|for|def|return|import|from|print|True|False|None|else|elif)$/
+const keywords = /^(if|in|for|def|return|import|from|print|True|False|None|else|elif|and|or|not)$/
 
 /** Small Python highlighter: comments, strings (also unclosed ones), keywords, numbers. */
 export function PyLine({ code }: { code: string }) {

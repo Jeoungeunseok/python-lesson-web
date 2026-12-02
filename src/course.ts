@@ -65,6 +65,15 @@ export const secondLecture = [
   { id: 'receipt-tool', title: '종합 실습 — 지난 영수증을 입력받는 도구로 바꾸기' },
 ] as const
 
+export const thirdLecture = [
+  { id: 'operators', title: '산술 연산자 — 지난 영수증을 나누기' },
+  { id: 'augmented-assignment', title: '복합 대입 연산자 — 계산하고 다시 담기' },
+  { id: 'comparison', title: '비교 연산자 — 합계에 질문하기' },
+  { id: 'logic', title: '논리 연산자 — 질문을 묶기' },
+  { id: 'membership', title: '포함 여부 — 글자 안에 들어 있나?' },
+  { id: 'receipt-operators', title: '종합 실습 — 영수증에 계산과 판단 붙이기' },
+] as const
+
 /* Lecture 12 is split into parts (12-1 NumPy …); its chapters are numbered 12-n-m. */
 export const lectureParts = [
   { no: '12-1', name: 'NumPy' },
@@ -85,11 +94,12 @@ export const twelfthLecture = [
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
-export type LectureNumber = 0 | 1 | 2 | 12
+export type LectureNumber = 0 | 1 | 2 | 3 | 12
 export const lectureGroups: readonly { number: LectureNumber; name: string; chapters: readonly ChapterItem[] }[] = [
   { number: 0, name: 'AI와 코딩', chapters: lessons },
   { number: 1, name: chapters[0], chapters: firstLecture },
   { number: 2, name: chapters[1], chapters: secondLecture },
+  { number: 3, name: chapters[2], chapters: thirdLecture },
   { number: 12, name: chapters[11], chapters: twelfthLecture },
 ]
 export const lectureGroup = (number: LectureNumber) => lectureGroups.find(group => group.number === number)!
@@ -104,6 +114,8 @@ export function getRoute(hash: string): Route {
   const intro = lessons.findIndex(item => item.id === id)
   const twelfth = twelfthLecture.findIndex(item => item.id === id)
   if (twelfth >= 0) return { lecture: 12, index: twelfth }
+  const third = thirdLecture.findIndex(item => item.id === id)
+  if (third >= 0) return { lecture: 3, index: third }
   const second = secondLecture.findIndex(item => item.id === id)
   if (second >= 0) return { lecture: 2, index: second }
   const index = firstLecture.findIndex(item => item.id === id)

@@ -1647,3 +1647,56 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .bracket-anatomy dl > div { display: grid; grid-template-columns: 7.5em max-content; gap: 8px; font-size: .84rem; }
 .bracket-anatomy dt { color: var(--muted); }
 .bracket-anatomy dd { margin: 0; }
+
+/* Lecture 03 shares the probe layout. Its live choices and scene use the same width as the probe copies. */
+.lecture-03 .fit-layer > .chapter-switches { align-self: center; width: max-content; flex-wrap: nowrap; gap: 5px; }
+.lecture-03 .fit-layer > .chapter-switches button { flex: none; padding: 5px 8px; white-space: nowrap; font-size: .82rem; font-weight: 700; }
+.lecture-03 .fit-layer > .chapter-switches [aria-pressed="true"] { color: white; background: #4156cc; border-color: #4156cc; }
+.operator-content { display: grid; align-content: start; gap: 9px; width: min(100%, 35rem); margin-inline: auto; padding-block: 1px 3px; }
+.operator-content .nb-cell { min-width: 0; }
+.operator-content .nb-error { contain: inline-size; }
+.operator-content .code-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.operator-total { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.operator-total p { min-width: 11em; margin: 0; font-size: .9rem; font-weight: 700; }
+.operator-logic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.operator-logic .flow-card { min-width: 0; }
+.operator-logic .flow-card-head { min-width: 0; justify-content: center; }
+.operator-logic .flow-card-title { white-space: normal; }
+.operator-logic code { font-size: 1.05rem; font-weight: 800; }
+
+.operator-boundary { margin: 0; padding: 13px clamp(10px, 3cqi, 22px) 14px; border: 1px solid #bfcde4; border-radius: 12px; background: #fff; }
+.operator-boundary figcaption { margin-bottom: 10px; text-align: center; font-weight: 800; }
+.operator-axis { position: relative; padding-top: 13px; text-align: center; }
+.operator-axis::before, .operator-ray { position: absolute; inset: 7px 3% auto; height: 3px; background: #152441; content: ''; }
+.operator-ray { height: 4px; background: #4156cc; }
+.operator-axis[data-direction="right"] .operator-ray { left: 50%; }
+.operator-axis[data-direction="left"] .operator-ray { right: 50%; }
+.operator-ray::after { position: absolute; top: 50%; transform: translateY(-50%); border: 7px solid transparent; content: ''; }
+.operator-axis[data-direction="right"] .operator-ray::after { right: -9px; border-left-color: #4156cc; }
+.operator-axis[data-direction="left"] .operator-ray::after { left: -9px; border-right-color: #4156cc; }
+.operator-axis ol { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; font-size: .91rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.operator-axis li { position: relative; padding-top: 5px; }
+.operator-axis li::before { position: absolute; left: 50%; top: -12px; width: 2px; height: 13px; transform: translateX(-50%); background: #152441; content: ''; }
+.operator-boundary-point { position: absolute; z-index: 1; top: 8.5px; left: 50%; width: 16px; height: 16px; border: 3px solid #4156cc; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
+.operator-axis[data-inclusive="true"] .operator-boundary-point { background: #4156cc; }
+.boundary-scene .flow-note { min-height: 1.5em; margin-top: 6px; }
+
+.division-trays { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.division-trays > div { display: grid; place-items: center; align-content: center; grid-template-rows: auto 22px auto; min-height: 79px; padding: 4px; border: 1px solid #bfcde4; border-radius: 10px; background: white; text-align: center; }
+.division-trays > div[data-on="true"] { background: #eef1ff; border-color: #4156cc; }
+.division-trays small { font-size: .76rem; }
+.division-trays strong { grid-row: 3; white-space: nowrap; font-size: .85rem; }
+.pizza-pieces { display: flex; gap: 3px; }
+.pizza-pieces i { display: inline-block; width: 17px; height: 18px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: #ec9b39; box-shadow: inset 0 4px #a95020; }
+.operator-letters { display: flex; justify-content: center; gap: 4px; }
+.operator-letters span { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #bfcde4; border-radius: 7px; background: #fff; font-weight: 800; }
+.operator-letters [data-found="true"] { color: #243a9b; background: #eef1ff; border-color: #4156cc; }
+.receipt-operator .flow-card > p { margin: 0; font-size: .83rem; }
+.receipt-operator dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px; margin: 0; }
+.receipt-operator dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; border-top: 1px solid #c9dfd9; padding-top: 4px; }
+.receipt-operator dt, .receipt-operator dd { font-size: .79rem; }
+.receipt-operator dd { margin: 0; color: #0b5e55; font-weight: 800; white-space: nowrap; }
+@container scene (max-width: 450px) {
+  .lecture-03 .fit-layer > .chapter-switches button { padding-inline: 5px; font-size: .76rem; }
+  .receipt-operator dl { grid-template-columns: 1fr; }
+}

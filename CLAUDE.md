@@ -9,6 +9,7 @@
 | 강의 00 · AI와 코딩 (챕터 0-1~0-4) | [docs/chapters/chapter-0.md](docs/chapters/chapter-0.md) |
 | 강의 01 · 파이썬 시작하기 (챕터 1-1~1-5) | [docs/chapters/chapter-1.md](docs/chapters/chapter-1.md) |
 | 강의 02 · 변수와 자료형 (챕터 2-1~2-5) | [docs/chapters/chapter-2.md](docs/chapters/chapter-2.md) |
+| 강의 03 · 연산자 (챕터 3-1~3-6) | [docs/chapters/chapter-03.md](docs/chapters/chapter-03.md) |
 | 강의 12 · 파이썬 라이브러리 (파트 12-1~12-3, 챕터 12-1-1~12-3-3) | [docs/chapters/chapter-12.md](docs/chapters/chapter-12.md) |
 
 - 강의 화면, 교안 내용, 실습 노트북을 수정할 때는 해당 챕터 문서를 먼저 읽는다.
