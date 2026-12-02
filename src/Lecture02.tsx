@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { Rich } from './rich'
-import { HelpList, type HelpItem } from './help'
+import { HelpList, type HelpItem, forScene } from './help'
 import { secondLecture } from './course'
 import { Arrow, Card, Cell, CodeWindow, FitScene, Flow, Note, ReceiptPaper, useBeat } from './flow'
 import { Choice, FourParts, VarBox, partNames } from './parts'
@@ -63,51 +63,51 @@ const chapterScenes = [variable, types, strings, convert, receiptTool]
 /* Notion "이번 챕터에서 자주 만나는 에러" and "📎 더 알아보기", split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
   [
-    { q: "NameError: name '...' is not defined", steps: ['맨 아래 줄에서 모른다는 이름을 확인합니다.', '그 이름을 만든 줄과 **철자를 한 글자씩** 비교합니다. 대문자와 소문자도 다른 글자입니다.', '철자가 맞다면 그 이름을 만드는 **위 셀을 실행했는지** 확인합니다. 노트북을 다시 열었다면 위에서부터 실행하거나 `Run All`을 누릅니다.'] },
-    { q: 'SyntaxError: invalid decimal literal', steps: ['변수 이름이 숫자로 시작했는지 봅니다(`1st_place`).', '`place_1`처럼 문자로 시작하게 바꿉니다.'] },
-    { q: 'SyntaxError: invalid syntax', steps: ['`class`, `if` 같은 예약어를 이름으로 썼는지, 이름에 띄어쓰기가 있는지 봅니다.', '`class_name`, `user_name`처럼 바꿉니다.', '예약어 목록은 다음 두 줄로 볼 수 있습니다. ``import keyword\nprint(keyword.kwlist)``'] },
-    { q: '변수 여러 개를 한 줄에 출력하려면?', steps: ['`print()` 괄호 안에 쉼표로 나열합니다. ``print(item_name, price)``', '값 사이를 한 칸씩 띄어 `아메리카노 4500`처럼 출력합니다.'] },
+    { q: "NameError: name '...' is not defined", at: [3, 6], steps: ['맨 아래 줄에서 모른다는 이름을 확인합니다.', '그 이름을 만든 줄과 **철자를 한 글자씩** 비교합니다. 대문자와 소문자도 다른 글자입니다.', '철자가 맞다면 그 이름을 만드는 **위 셀을 실행했는지** 확인합니다. 노트북을 다시 열었다면 위에서부터 실행하거나 `Run All`을 누릅니다.'] },
+    { q: 'SyntaxError: invalid decimal literal', at: [5], steps: ['변수 이름이 숫자로 시작했는지 봅니다(`1st_place`).', '`place_1`처럼 문자로 시작하게 바꿉니다.'] },
+    { q: 'SyntaxError: invalid syntax', at: [5], steps: ['`class`, `if` 같은 예약어를 이름으로 썼는지, 이름에 띄어쓰기가 있는지 봅니다.', '`class_name`, `user_name`처럼 바꿉니다.', '예약어 목록은 다음 두 줄로 볼 수 있습니다. ``import keyword\nprint(keyword.kwlist)``'] },
+    { q: '변수 여러 개를 한 줄에 출력하려면?', at: [3], steps: ['`print()` 괄호 안에 쉼표로 나열합니다. ``print(item_name, price)``', '값 사이를 한 칸씩 띄어 `아메리카노 4500`처럼 출력합니다.'] },
   ],
   [
-    { q: '결과가 하나만 나와요', steps: ['셀은 **마지막 줄 값만** 자동으로 보여 줍니다. 고장이 아닙니다.', '모두 보려면 줄마다 `print()`로 감쌉니다. ``print(type(3))``'] },
-    { q: "NameError: name 'true' is not defined", steps: ['`True`, `False`는 첫 글자가 대문자입니다.', '`is_login = True`처럼 고칩니다.'] },
-    { q: 'TypeError: can only concatenate str (not "int") to str', steps: ['글자와 숫자를 `+`로 이었는지 봅니다(`"가격: " + 5000`).', '2-4에서 배우는 `int()`·`str()`로 종류를 맞추거나 f-string을 씁니다.'] },
+    { q: '결과가 하나만 나와요', at: [2], steps: ['셀은 **마지막 줄 값만** 자동으로 보여 줍니다. 고장이 아닙니다.', '모두 보려면 줄마다 `print()`로 감쌉니다. ``print(type(3))``'] },
+    { q: "NameError: name 'true' is not defined", at: [1], steps: ['`True`, `False`는 첫 글자가 대문자입니다.', '`is_login = True`처럼 고칩니다.'] },
+    { q: 'TypeError: can only concatenate str (not "int") to str', at: [4], steps: ['글자와 숫자를 `+`로 이었는지 봅니다(`"가격: " + 5000`).', '2-4에서 배우는 `int()`·`str()`로 종류를 맞추거나 f-string을 씁니다.'] },
   ],
   [
-    { q: 'IndexError: string index out of range', steps: ['번호는 0부터 셉니다. 5글자의 마지막 번호는 4입니다.', '길이를 확인하고 그보다 작은 번호를 씁니다. ``len(item_name)``'] },
-    { q: '{name}님이 그대로 출력돼요', steps: ['따옴표 앞에 `f`가 빠졌는지 봅니다.', '`f`를 붙입니다. ``print(f"{name}님")``'] },
-    { q: 'lower()를 했는데 email이 그대로예요', steps: ['메서드는 원본을 바꾸지 않습니다.', '결과를 변수에 다시 담습니다. ``email = email.lower()``'] },
-    { q: "TypeError: 'str' object does not support item assignment", steps: ['`shop_name[0] = "우"`처럼 문자열 일부를 직접 고치려 했는지 봅니다.', '새 문자열을 만들어 통째로 바꿉니다. ``shop_name = "우리" + shop_name[2:]``'] },
+    { q: 'IndexError: string index out of range', at: [1], steps: ['번호는 0부터 셉니다. 5글자의 마지막 번호는 4입니다.', '길이를 확인하고 그보다 작은 번호를 씁니다. ``len(item_name)``'] },
+    { q: '{name}님이 그대로 출력돼요', at: [3], steps: ['따옴표 앞에 `f`가 빠졌는지 봅니다.', '`f`를 붙입니다. ``print(f"{name}님")``'] },
+    { q: 'lower()를 했는데 email이 그대로예요', at: [4, 5], steps: ['메서드는 원본을 바꾸지 않습니다.', '결과를 변수에 다시 담습니다. ``email = email.lower()``'] },
+    { q: "TypeError: 'str' object does not support item assignment", at: [5], steps: ['`shop_name[0] = "우"`처럼 문자열 일부를 직접 고치려 했는지 봅니다.', '새 문자열을 만들어 통째로 바꿉니다. ``shop_name = "우리" + shop_name[2:]``'] },
   ],
   [
-    { q: 'ValueError: invalid literal for int()', steps: ['`int()`에 정수로 읽을 수 없는 글자가 들어갔습니다.', '입력값을 확인합니다. 소수점이 있으면 `float()`를 씁니다.'] },
-    { q: 'TypeError: can only concatenate str (not "int") to str', steps: ['`+` 양쪽의 자료형을 `type()`으로 확인합니다.', '계산하려면 `int()`로 바꾸고, 문장을 만들려면 f-string을 씁니다.'] },
-    { q: '셀이 [*]인 채로 끝나지 않아요', steps: ['`input()`이 입력을 기다리는 중입니다.', 'VS Code는 창 **맨 위 가운데** 입력 칸에 값을 넣고 Enter를 누릅니다.', 'Colab과 Jupyter Notebook은 셀 바로 아래에 입력 칸이 열립니다.'] },
-    { q: "NameError: name 'amount_text' is not defined", steps: ['노트북 맨 위 준비 셀을 실행했는지 확인합니다.', '서로 다른 노트북 파일의 변수는 공유하지 않습니다.'] },
+    { q: 'ValueError: invalid literal for int()', at: [1, 4], steps: ['`int()`에 정수로 읽을 수 없는 글자가 들어갔습니다.', '입력값을 확인합니다. 소수점이 있으면 `float()`를 씁니다.'] },
+    { q: 'TypeError: can only concatenate str (not "int") to str', at: [0], steps: ['`+` 양쪽의 자료형을 `type()`으로 확인합니다.', '계산하려면 `int()`로 바꾸고, 문장을 만들려면 f-string을 씁니다.'] },
+    { q: '셀이 [*]인 채로 끝나지 않아요', at: [2], steps: ['`input()`이 입력을 기다리는 중입니다.', 'VS Code는 창 **맨 위 가운데** 입력 칸에 값을 넣고 Enter를 누릅니다.', 'Colab과 Jupyter Notebook은 셀 바로 아래에 입력 칸이 열립니다.'] },
+    { q: "NameError: name 'amount_text' is not defined", at: [0, 1], steps: ['노트북 맨 위 준비 셀을 실행했는지 확인합니다.', '서로 다른 노트북 파일의 변수는 공유하지 않습니다.'] },
   ],
   [
-    { q: '합산 줄에서 TypeError가 나요', steps: ['수량의 `int()` 변환 줄이 빠졌는지 봅니다.', '변환 줄을 넣고 셀을 다시 실행합니다. ``americano_qty = int(americano_qty)``'] },
-    { q: '수량을 넣었더니 ValueError가 나요', steps: ['수량에 숫자만 넣었는지 확인합니다. `두잔`, `2잔`은 정수로 바꿀 수 없습니다.'] },
-    { q: '셀이 [*]인 채로 끝나지 않아요', steps: ['`input()`이 입력을 기다리는 중입니다.', 'VS Code는 창 **맨 위 가운데** 입력 칸에, Colab과 Jupyter Notebook은 셀 바로 아래 입력 칸에 값을 넣고 Enter를 누릅니다.'] },
-    { q: '값을 바꿨는데 영수증이 그대로예요', steps: ['값을 바꾼 뒤 셀 전체를 다시 실행했는지 확인합니다.'] },
+    { q: '합산 줄에서 TypeError가 나요', at: [0, 3], steps: ['수량의 `int()` 변환 줄이 빠졌는지 봅니다.', '변환 줄을 넣고 셀을 다시 실행합니다. ``americano_qty = int(americano_qty)``'] },
+    { q: '수량을 넣었더니 ValueError가 나요', at: [1], steps: ['수량에 숫자만 넣었는지 확인합니다. `두잔`, `2잔`은 정수로 바꿀 수 없습니다.'] },
+    { q: '셀이 [*]인 채로 끝나지 않아요', at: [0, 1], steps: ['`input()`이 입력을 기다리는 중입니다.', 'VS Code는 창 **맨 위 가운데** 입력 칸에, Colab과 Jupyter Notebook은 셀 바로 아래 입력 칸에 값을 넣고 Enter를 누릅니다.'] },
+    { q: '값을 바꿨는데 영수증이 그대로예요', at: [1, 2], steps: ['값을 바꾼 뒤 셀 전체를 다시 실행했는지 확인합니다.'] },
   ],
 ]
 
 const deeper: readonly (readonly HelpItem[])[] = [
-  [{ q: '상자 여러 개를 한 줄로 만들 수 있나요?', steps: ['왼쪽 순서대로 하나씩 담습니다. `a`에 10, `b`에 20이 들어갑니다. ``a, b = 10, 20``', '두 상자의 내용물을 맞바꿀 수도 있습니다. 이후 `print(a, b)`는 `20 10`입니다. ``a, b = b, a``'] }],
+  [{ q: '상자 여러 개를 한 줄로 만들 수 있나요?', at: [4], steps: ['왼쪽 순서대로 하나씩 담습니다. `a`에 10, `b`에 20이 들어갑니다. ``a, b = 10, 20``', '두 상자의 내용물을 맞바꿀 수도 있습니다. 이후 `print(a, b)`는 `20 10`입니다. ``a, b = b, a``'] }],
   [
-    { q: '0.1 + 0.2는 왜 0.3이 아닌가요?', steps: ['`0.1 + 0.2`의 결과는 `0.30000000000000004`입니다.', '컴퓨터가 소수를 0과 1로 바꾸면서 생기는 아주 작은 오차입니다. 저울 눈금이 아무리 촘촘해도 완벽하지 않은 것과 같고, 파이썬만의 문제가 아닙니다.', '그래서 돈 계산은 보통 원 단위 정수(`int`)로 합니다.'] },
-    { q: 'None은 무엇인가요?', steps: ['“아직 아무것도 없음”을 뜻하는 특별한 값입니다.', '빈 상자라고 생각하면 됩니다. Chapter 5에서 다시 만납니다.'] },
+    { q: '0.1 + 0.2는 왜 0.3이 아닌가요?', at: [5], steps: ['`0.1 + 0.2`의 결과는 `0.30000000000000004`입니다.', '컴퓨터가 소수를 0과 1로 바꾸면서 생기는 아주 작은 오차입니다. 저울 눈금이 아무리 촘촘해도 완벽하지 않은 것과 같고, 파이썬만의 문제가 아닙니다.', '그래서 돈 계산은 보통 원 단위 정수(`int`)로 합니다.'] },
+    { q: 'None은 무엇인가요?', at: [1], steps: ['“아직 아무것도 없음”을 뜻하는 특별한 값입니다.', '빈 상자라고 생각하면 됩니다. Chapter 5에서 다시 만납니다.'] },
   ],
   [
-    { q: '슬라이싱은 왜 끝 번호를 빼나요?', steps: ['번호를 글자가 아니라 글자 사이(칼집)에 매긴다고 보면 됩니다. `[5:7]`은 5번과 7번 칼집 사이, 곧 `[5]`와 `[6]` 두 글자입니다.', '글자 수가 `끝 - 시작`으로 바로 나옵니다. `today[:4]`는 처음 4글자입니다.', '같은 번호에서 이어 자르면 딱 맞습니다. `today[:4] + today[4:]`는 겹치거나 빠지는 글자 없이 원래 문자열입니다. 리스트 슬라이싱(강의 05)과 `range()`(강의 06)도 같은 규칙입니다.'] },
-    { q: '함수와 메서드는 무엇이 다른가요?', steps: ['둘 다 특정 작업을 하는 코드입니다. 차이는 **어떤 대상에 소속되어 호출되는가**입니다. 함수는 `len(문자열)`처럼 값을 맡기고, 메서드는 `문자열.strip()`처럼 그 값이 가진 기능을 부릅니다.', '공용 세탁소에 빨래를 맡기는 것(함수)과 우리 집 세탁기의 버튼을 누르는 것(메서드)의 차이와 같습니다.'] },
-    { q: '다른 문자열 양식도 있나요?', steps: ['`"{}잔".format(qty)`, `"%s잔" % qty`도 값을 넣는 방식입니다.', '기존 코드에서 만나면 뜻을 읽고, 이번 실습은 f-string으로 씁니다.'] },
-    { q: '문자열을 조사하는 기능도 있나요?', steps: ['`"아메리카노".startswith("아")` → `True`', '`"아메리카노".count("아")` → `1`, `"아메리카노".find("카")` → `3`', '필요할 때 찾아 씁니다.'] },
+    { q: '슬라이싱은 왜 끝 번호를 빼나요?', at: [2], steps: ['번호를 글자가 아니라 글자 사이(칼집)에 매긴다고 보면 됩니다. `[5:7]`은 5번과 7번 칼집 사이, 곧 `[5]`와 `[6]` 두 글자입니다.', '글자 수가 `끝 - 시작`으로 바로 나옵니다. `today[:4]`는 처음 4글자입니다.', '같은 번호에서 이어 자르면 딱 맞습니다. `today[:4] + today[4:]`는 겹치거나 빠지는 글자 없이 원래 문자열입니다. 리스트 슬라이싱(강의 05)과 `range()`(강의 06)도 같은 규칙입니다.'] },
+    { q: '함수와 메서드는 무엇이 다른가요?', at: [4], steps: ['둘 다 특정 작업을 하는 코드입니다. 차이는 **어떤 대상에 소속되어 호출되는가**입니다. 함수는 `len(문자열)`처럼 값을 맡기고, 메서드는 `문자열.strip()`처럼 그 값이 가진 기능을 부릅니다.', '공용 세탁소에 빨래를 맡기는 것(함수)과 우리 집 세탁기의 버튼을 누르는 것(메서드)의 차이와 같습니다.'] },
+    { q: '다른 문자열 양식도 있나요?', at: [3], steps: ['`"{}잔".format(qty)`, `"%s잔" % qty`도 값을 넣는 방식입니다.', '기존 코드에서 만나면 뜻을 읽고, 이번 실습은 f-string으로 씁니다.'] },
+    { q: '문자열을 조사하는 기능도 있나요?', at: [4], steps: ['`"아메리카노".startswith("아")` → `True`', '`"아메리카노".count("아")` → `1`, `"아메리카노".find("카")` → `3`', '필요할 때 찾아 씁니다.'] },
   ],
   [
-    { q: 'int(3.9)는 4가 아닌가요?', steps: ['`int(3.9)`는 반올림하지 않고 소수 부분을 버려 `3`입니다.'] },
-    { q: 'bool()로도 바꿀 수 있나요?', steps: ['`bool(0)`과 `bool("")`는 `False`, `bool(1)`과 `bool("0")`은 `True`입니다.', '글자 `"0"`은 비어 있지 않기 때문입니다.'] },
+    { q: 'int(3.9)는 4가 아닌가요?', at: [1], steps: ['`int(3.9)`는 반올림하지 않고 소수 부분을 버려 `3`입니다.'] },
+    { q: 'bool()로도 바꿀 수 있나요?', at: [3], steps: ['`bool(0)`과 `bool("")`는 `False`, `bool(1)`과 `bool("0")`은 `True`입니다.', '글자 `"0"`은 비어 있지 않기 때문입니다.'] },
   ],
   [],
 ]
@@ -530,8 +530,8 @@ export function Lecture02({ index, go }: { index: number; go: (index: number) =>
     : index < 4 ? <FourParts current={index} /> : undefined
   const help = (step: number) => <>
     {step === 0 && <NotebookLink notebook={chapterNotebooks[index]} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 2-1~2-4 노트북을 다시 봅니다.' : undefined} />}
-    {stuck[index].length > 0 && <HelpList title="막혔을 때" items={stuck[index]} />}
-    {deeper[index].length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeper[index]} />}
+    {forScene(stuck[index], step).length > 0 && <HelpList title="막혔을 때" items={forScene(stuck[index], step)} />}
+    {forScene(deeper[index], step).length > 0 && <HelpList title="한 걸음 더" icon="search" items={forScene(deeper[index], step)} />}
   </>
   return <ChapterFrame lecture={2} lectureName="변수와 자료형" number={index + 1} title={secondLecture[index].title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}

@@ -1,6 +1,6 @@
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { Rich } from './rich'
-import { HelpList, type HelpItem } from './help'
+import { HelpList, type HelpItem, forScene } from './help'
 import { lectureParts, twelfthLecture } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
@@ -100,55 +100,55 @@ const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, d
 /* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
   [
-    { q: "ModuleNotFoundError: No module named 'numpy'", steps: ['설치한 파이썬과 지금 노트북의 커널이 같은지 확인합니다(1-4 커널 고르기).', '노트북 첫 셀에서 설치합니다. ``%pip install numpy pandas matplotlib``', '설치 후 Restart하고 import 셀부터 다시 실행합니다. 이름 오타(`nunpy`)도 확인합니다.'] },
-    { q: "NameError: name 'np' is not defined", steps: ['Restart 후 import 셀을 실행했는지 확인합니다.', '각 노트북은 필요한 import를 따로 해야 합니다. 다른 노트북에서 가져온 이름은 공유되지 않습니다.'] },
+    { q: "ModuleNotFoundError: No module named 'numpy'", at: [5], steps: ['설치한 파이썬과 지금 노트북의 커널이 같은지 확인합니다(1-4 커널 고르기).', '노트북 첫 셀에서 설치합니다. ``%pip install numpy pandas matplotlib``', '설치 후 Restart하고 import 셀부터 다시 실행합니다. 이름 오타(`nunpy`)도 확인합니다.'] },
+    { q: "NameError: name 'np' is not defined", at: [5, 6], steps: ['Restart 후 import 셀을 실행했는지 확인합니다.', '각 노트북은 필요한 import를 따로 해야 합니다. 다른 노트북에서 가져온 이름은 공유되지 않습니다.'] },
   ],
   [
-    { q: 'ValueError: cannot reshape array of size 12 into shape (5,3)', steps: ['바꾸기 전 원소 수(`size`)를 확인합니다.', '새 모양의 숫자를 곱해 같은지 봅니다. 5 × 3 = 15라 12개를 담을 수 없습니다.'] },
-    { q: 'NameError가 나요 (list3이 없대요)', steps: ['리스트 변수 이름과 `np.array(...)` 안에 넣는 이름이 같은지 봅니다(`lis3`와 `list3`).', '위 셀을 실행했는지 확인합니다.'] },
+    { q: 'ValueError: cannot reshape array of size 12 into shape (5,3)', at: [4], steps: ['바꾸기 전 원소 수(`size`)를 확인합니다.', '새 모양의 숫자를 곱해 같은지 봅니다. 5 × 3 = 15라 12개를 담을 수 없습니다.'] },
+    { q: 'NameError가 나요 (list3이 없대요)', at: [1], steps: ['리스트 변수 이름과 `np.array(...)` 안에 넣는 이름이 같은지 봅니다(`lis3`와 `list3`).', '위 셀을 실행했는지 확인합니다.'] },
   ],
   [
-    { q: '파일을 찾지 못해요 (FileNotFoundError, exists가 False)', steps: ['준비 셀이 출력한 현재 작업 폴더를 확인합니다.', '`data` 폴더가 노트북 옆에 있는지 봅니다.', '파일 이름을 한 글자씩 비교합니다. 경로는 맞는데 이름이 다른 경우가 많습니다.'] },
-    { q: 'loadtxt ValueError: could not convert string', steps: ['파일에 글자나 열 이름이 섞여 있는지 봅니다.', '`loadtxt`는 숫자 파일만 읽습니다. 글자가 섞인 표는 pandas의 `read_csv`로 읽습니다(12-2-3).'] },
+    { q: '파일을 찾지 못해요 (FileNotFoundError, exists가 False)', at: [3, 4], steps: ['준비 셀이 출력한 현재 작업 폴더를 확인합니다.', '`data` 폴더가 노트북 옆에 있는지 봅니다.', '파일 이름을 한 글자씩 비교합니다. 경로는 맞는데 이름이 다른 경우가 많습니다.'] },
+    { q: 'loadtxt ValueError: could not convert string', at: [4], steps: ['파일에 글자나 열 이름이 섞여 있는지 봅니다.', '`loadtxt`는 숫자 파일만 읽습니다. 글자가 섞인 표는 pandas의 `read_csv`로 읽습니다(12-2-3).'] },
   ],
   [
-    { q: '행·열 선택 결과가 예상과 달라요', steps: ['`[행, 열]` 순서인지 봅니다. 행이 먼저입니다.', '범위의 끝 번호는 포함하지 않습니다(`[2:4]`는 2·3).'] },
-    { q: 'RuntimeWarning: invalid value encountered in sqrt', steps: ['음수의 제곱근을 구했는지 확인합니다.', '경고를 숨기지 말고 자료를 확인합니다. 필요하면 `np.abs`를 먼저 적용합니다.'] },
+    { q: '행·열 선택 결과가 예상과 달라요', at: [0, 1], steps: ['`[행, 열]` 순서인지 봅니다. 행이 먼저입니다.', '범위의 끝 번호는 포함하지 않습니다(`[2:4]`는 2·3).'] },
+    { q: 'RuntimeWarning: invalid value encountered in sqrt', at: [5], steps: ['음수의 제곱근을 구했는지 확인합니다.', '경고를 숨기지 말고 자료를 확인합니다. 필요하면 `np.abs`를 먼저 적용합니다.'] },
   ],
   [
-    { q: '기준월이 202501. 처럼 보여요', steps: ['실수 평균과 한 배열에 담겨 넓은 쪽(실수)으로 맞춰진 것입니다.', '반올림한 뒤 `astype("int64")`로 정수 배열로 바꿉니다.'] },
-    { q: '저장한 파일이 어디 있나요?', steps: ['파일 이름만 쓰면 현재 작업 폴더에 저장됩니다.', '준비 셀이 출력한 현재 작업 폴더를 열어 봅니다. 같은 이름으로 다시 저장하면 덮어씁니다.'] },
+    { q: '기준월이 202501. 처럼 보여요', at: [3, 4], steps: ['실수 평균과 한 배열에 담겨 넓은 쪽(실수)으로 맞춰진 것입니다.', '반올림한 뒤 `astype("int64")`로 정수 배열로 바꿉니다.'] },
+    { q: '저장한 파일이 어디 있나요?', at: [5], steps: ['파일 이름만 쓰면 현재 작업 폴더에 저장됩니다.', '준비 셀이 출력한 현재 작업 폴더를 열어 봅니다. 같은 이름으로 다시 저장하면 덮어씁니다.'] },
   ],
   [
-    { q: 'ValueError: The truth value of a Series is ambiguous', steps: ['`and`·`or`·`not`이나 `200 <= food_data <= 500`처럼 이어진 비교를 썼는지 봅니다.', '조건마다 괄호로 감싸고 `&`·`|`·`~`로 묶습니다. ``food_data[(food_data >= 200) & (food_data <= 500)]``'] },
-    { q: "KeyError: '마라탕'", steps: ['이름표 목록에 없는 이름입니다. `print(food_data.index)`로 실제 이름표를 확인합니다.', '철자와 띄어쓰기를 한 글자씩 비교합니다.'] },
-    { q: '조건으로 골랐는데 아무것도 안 나와요', steps: ['`~`를 괄호 안에 썼는지 봅니다. `~food_data >= 400`은 오류 없이 빈 결과입니다.', '`~(food_data >= 400)`처럼 괄호 바깥에 붙이고, 고른 개수가 예상과 맞는지 확인합니다.'] },
+    { q: 'ValueError: The truth value of a Series is ambiguous', at: [5], steps: ['`and`·`or`·`not`이나 `200 <= food_data <= 500`처럼 이어진 비교를 썼는지 봅니다.', '조건마다 괄호로 감싸고 `&`·`|`·`~`로 묶습니다. ``food_data[(food_data >= 200) & (food_data <= 500)]``'] },
+    { q: "KeyError: '마라탕'", at: [3], steps: ['이름표 목록에 없는 이름입니다. `print(food_data.index)`로 실제 이름표를 확인합니다.', '철자와 띄어쓰기를 한 글자씩 비교합니다.'] },
+    { q: '조건으로 골랐는데 아무것도 안 나와요', at: [4, 5], steps: ['`~`를 괄호 안에 썼는지 봅니다. `~food_data >= 400`은 오류 없이 빈 결과입니다.', '`~(food_data >= 400)`처럼 괄호 바깥에 붙이고, 고른 개수가 예상과 맞는지 확인합니다.'] },
   ],
   [
-    { q: 'KeyError: "[\'2015\'] not found in axis"', steps: ['열을 지우려면 `axis=1`을 줍니다. ``df.drop("2015", axis=1)``', '`axis`를 빼면 행 이름표(index)에서 찾습니다.'] },
-    { q: "KeyError: '2020' (열 범위를 잘랐어요)", steps: ['대괄호 하나에 범위를 쓰면 행이 잘립니다.', '열 범위는 ``df.loc[:, "2020":"2015"]``처럼 loc으로 씁니다.'] },
-    { q: '조건으로 골랐더니 NaN이 가득해요', steps: ['기준 열 없이 `df[df > 3400000]`처럼 표 전체를 비교했는지 봅니다.', '``df[df["2020"] > 3400000]``처럼 기준 열을 정합니다.'] },
+    { q: 'KeyError: "[\'2015\'] not found in axis"', at: [3], steps: ['열을 지우려면 `axis=1`을 줍니다. ``df.drop("2015", axis=1)``', '`axis`를 빼면 행 이름표(index)에서 찾습니다.'] },
+    { q: "KeyError: '2020' (열 범위를 잘랐어요)", at: [4, 5], steps: ['대괄호 하나에 범위를 쓰면 행이 잘립니다.', '열 범위는 ``df.loc[:, "2020":"2015"]``처럼 loc으로 씁니다.'] },
+    { q: '조건으로 골랐더니 NaN이 가득해요', at: [6], steps: ['기준 열 없이 `df[df > 3400000]`처럼 표 전체를 비교했는지 봅니다.', '``df[df["2020"] > 3400000]``처럼 기준 열을 정합니다.'] },
   ],
   [
-    { q: 'UnicodeDecodeError가 나요', steps: ['파일을 저장한 방식과 `encoding`이 다릅니다.', '`encoding="utf-8-sig"`로 안 되면 `encoding="euc-kr"`(또는 `cp949`)로 읽습니다.'] },
-    { q: '과목이 열로 들어가고 0~4 번호가 붙어요', steps: ['`index_col=0`을 빠뜨렸습니다.', '다시 읽을 때도 `index_col=0`을 줍니다. 저장한 파일을 읽을 때 빠뜨리면 모양이 `(7, 7)`이 됩니다.'] },
+    { q: 'UnicodeDecodeError가 나요', at: [0], steps: ['파일을 저장한 방식과 `encoding`이 다릅니다.', '`encoding="utf-8-sig"`로 안 되면 `encoding="euc-kr"`(또는 `cp949`)로 읽습니다.'] },
+    { q: '과목이 열로 들어가고 0~4 번호가 붙어요', at: [0, 5], steps: ['`index_col=0`을 빠뜨렸습니다.', '다시 읽을 때도 `index_col=0`을 줍니다. 저장한 파일을 읽을 때 빠뜨리면 모양이 `(7, 7)`이 됩니다.'] },
   ],
   [
-    { q: '세 해를 계산했더니 NaN이 섞여요', steps: ['세 표의 이름표가 같은지 확인합니다. ``np.unique(data2020.index == data2021.index)``', '2021의 `미상` 행을 지우고 `astype("int64")`로 자료형을 맞췄는지 봅니다.'] },
-    { q: 'groupby에서 경고(FutureWarning: observed)가 나와요', steps: ['`pd.cut`으로 만든 연령대는 범주형이라 묶을 때 `observed`를 정하라는 안내입니다.', '``groupby("연령대", observed=True)``처럼 씁니다.'] },
+    { q: '세 해를 계산했더니 NaN이 섞여요', at: [1, 2, 4], steps: ['세 표의 이름표가 같은지 확인합니다. ``np.unique(data2020.index == data2021.index)``', '2021의 `미상` 행을 지우고 `astype("int64")`로 자료형을 맞췄는지 봅니다.'] },
+    { q: 'groupby에서 경고(FutureWarning: observed)가 나와요', at: [0, 4], steps: ['`pd.cut`으로 만든 연령대는 범주형이라 묶을 때 `observed`를 정하라는 안내입니다.', '``groupby("연령대", observed=True)``처럼 씁니다.'] },
   ],
 ]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [],
-  [{ q: '같은 값이나 무작위 값으로 채운 판도 만들 수 있나요?', steps: ['모양을 먼저 정하고 채웁니다. `np.zeros((2, 4))`는 0, `np.ones((3, 2))`는 1, `np.full((2, 5), 2)`는 2로 채운 판입니다.', '`np.random.randint(1, 11, size=(2, 2))`는 1~10 중 무작위 정수입니다. 주사위처럼 실행할 때마다 달라지고, 끝값은 포함하지 않습니다.'] }],
-  [{ q: '지금 읽은 파일의 절대경로를 보려면?', steps: ['``print(os.path.abspath(path))``', '사용자 이름·폴더 위치가 들어가서 컴퓨터마다 다르게 나옵니다.'] }],
-  [{ q: '2차원 배열의 합계를 행마다, 열마다 구하려면? (axis)', steps: ['`axis=0`은 위→아래로 접어 **열마다** 하나, `axis=1`은 왼→오른쪽으로 접어 **행마다** 하나를 남깁니다.', '`arr7.sum(axis=0)`은 `[5 7 9]`(3개), `arr7.sum(axis=1)`은 `[ 6 15]`(2개)입니다.', '방향은 결과 개수로 확인합니다. 12-2-3의 표 계산에서 다시 씁니다.'] }],
-  [{ q: '가장 큰 값이 있는 위치를 찾으려면? (argmax)', steps: ['`np.argmax(배열)`은 가장 큰 값이 있는 **위치 번호**, `np.argmin`은 가장 작은 값의 위치 번호를 돌려줍니다.', '값이 아니라 번호이므로 그 번호로 줄을 다시 고릅니다. 달별 합계는 2026년 8월(19,327,775명)이 가장 크고 2025년 11월(1,033,041명)이 가장 작습니다.'] }],
-  [{ q: 'drop에 inplace=True를 주면?', steps: ['`menu.drop("치킨", inplace=True)`는 결과를 돌려주지 않고 menu에서 바로 지웁니다(돌려주는 값은 None).', '그래서 `menu = menu.drop("치킨", inplace=True)`라고 쓰면 menu가 None이 됩니다. 이 강의에서는 결과를 다시 받는 쪽을 씁니다.'] }],
-  [{ q: '행과 열을 바꾸려면? (전치 .T)', steps: ['`df.T`는 행 이름표와 열 이름표를 맞바꾼 새 표를 돌려줍니다.', '도시가 열, 연도가 행이 됩니다. 원본 df는 그대로입니다.'] }],
-  [{ q: '열마다 최고점 행을 붙이려면?', steps: ['``score.loc["최고점"] = score.max()``', '`max()`도 기본이 열마다라서 열마다 하나씩, 새 행으로 붙습니다. 1반 92, 2반 92, 3반 85, 4반 69입니다.'] }],
-  [{ q: '2020→2022 증감률을 바로 구하려면?', steps: ['``((s2022 - s2020) / s2020 * 100).round(2)``', '청소년 −30.33%, 청년 −12.25%, 중장년 0.53%입니다. 두 해 증감률을 더한 값과 다릅니다.'] }],
+  [{ q: '같은 값이나 무작위 값으로 채운 판도 만들 수 있나요?', at: [4], steps: ['모양을 먼저 정하고 채웁니다. `np.zeros((2, 4))`는 0, `np.ones((3, 2))`는 1, `np.full((2, 5), 2)`는 2로 채운 판입니다.', '`np.random.randint(1, 11, size=(2, 2))`는 1~10 중 무작위 정수입니다. 주사위처럼 실행할 때마다 달라지고, 끝값은 포함하지 않습니다.'] }],
+  [{ q: '지금 읽은 파일의 절대경로를 보려면?', at: [3], steps: ['``print(os.path.abspath(path))``', '사용자 이름·폴더 위치가 들어가서 컴퓨터마다 다르게 나옵니다.'] }],
+  [{ q: '2차원 배열의 합계를 행마다, 열마다 구하려면? (axis)', at: [5], steps: ['`axis=0`은 위→아래로 접어 **열마다** 하나, `axis=1`은 왼→오른쪽으로 접어 **행마다** 하나를 남깁니다.', '`arr7.sum(axis=0)`은 `[5 7 9]`(3개), `arr7.sum(axis=1)`은 `[ 6 15]`(2개)입니다.', '방향은 결과 개수로 확인합니다. 12-2-3의 표 계산에서 다시 씁니다.'] }],
+  [{ q: '가장 큰 값이 있는 위치를 찾으려면? (argmax)', at: [4], steps: ['`np.argmax(배열)`은 가장 큰 값이 있는 **위치 번호**, `np.argmin`은 가장 작은 값의 위치 번호를 돌려줍니다.', '값이 아니라 번호이므로 그 번호로 줄을 다시 고릅니다. 달별 합계는 2026년 8월(19,327,775명)이 가장 크고 2025년 11월(1,033,041명)이 가장 작습니다.'] }],
+  [{ q: 'drop에 inplace=True를 주면?', at: [6], steps: ['`menu.drop("치킨", inplace=True)`는 결과를 돌려주지 않고 menu에서 바로 지웁니다(돌려주는 값은 None).', '그래서 `menu = menu.drop("치킨", inplace=True)`라고 쓰면 menu가 None이 됩니다. 이 강의에서는 결과를 다시 받는 쪽을 씁니다.'] }],
+  [{ q: '행과 열을 바꾸려면? (전치 .T)', at: [1], steps: ['`df.T`는 행 이름표와 열 이름표를 맞바꾼 새 표를 돌려줍니다.', '도시가 열, 연도가 행이 됩니다. 원본 df는 그대로입니다.'] }],
+  [{ q: '열마다 최고점 행을 붙이려면?', at: [4], steps: ['``score.loc["최고점"] = score.max()``', '`max()`도 기본이 열마다라서 열마다 하나씩, 새 행으로 붙습니다. 1반 92, 2반 92, 3반 85, 4반 69입니다.'] }],
+  [{ q: '2020→2022 증감률을 바로 구하려면?', at: [5], steps: ['``((s2022 - s2020) / s2020 * 100).round(2)``', '청소년 −30.33%, 청년 −12.25%, 중장년 0.53%입니다. 두 해 증감률을 더한 값과 다릅니다.'] }],
 ]
 
 const goals = [
@@ -181,8 +181,8 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
   const help = (step: number) => <>
     {step === 0 && index === 0 && <NotebookLink notebook="install12" note="처음 한 번 실행해 라이브러리 설치와 버전을 확인합니다. Colab은 건너뛰어도 됩니다." />}
     {step === 0 && notebook && <NotebookLink notebook={notebook} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 12-1-2~12-1-4 노트북을 다시 봅니다.' : index === 8 ? '통계청 자료로 혼자서 합니다. 막히면 12-2-1~12-2-3 노트북을 다시 봅니다.' : undefined} />}
-    {stuck[index].length > 0 && <HelpList title="막혔을 때" items={stuck[index]} />}
-    {deeper[index].length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeper[index]} />}
+    {forScene(stuck[index], step).length > 0 && <HelpList title="막혔을 때" items={forScene(stuck[index], step)} />}
+    {forScene(deeper[index], step).length > 0 && <HelpList title="한 걸음 더" icon="search" items={forScene(deeper[index], step)} />}
   </>
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}

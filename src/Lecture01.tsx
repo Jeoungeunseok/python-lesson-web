@@ -4,12 +4,16 @@ import { Icon } from './icons'
 import { Rich } from './rich'
 import { Receipt } from './Receipt'
 import { pathNames, Setup, troubleItems } from './Setup'
-import { HelpList } from './help'
+import { HelpList, forScene, type HelpItem } from './help'
 import { NotebookLink } from './notebooks'
 import { ErrorPromptScene } from './askAi'
 import { firstLecture, type SetupPath } from './course'
 import { Legend, MetricRow } from './iso'
 import { Arrow, Binary, Bubble, Card, Cell, CodeWindow, FileDoc, FitScene, Flow, Note, PyLine, Terminal, useBeat } from './flow'
+
+/* 1-4 실행이 막혔을 때: 버전·환경 → 노트북과 커널·입력 자리, 출력 → 셀 실행 */
+const runScenes: readonly (readonly number[])[] = [[0, 1], [0], [2]]
+const runTrouble = (path: SetupPath): HelpItem[] => troubleItems(path).map((item, index) => ({ ...item, at: runScenes[index] }))
 
 const language = [
   { label: '요청과 코드', title: '말로 한 요청을 실행 규칙으로 바꿔요', aim: '요청과 코드 연결하기', paragraphs: ['아메리카노 4,500원 두 잔과 카페라테 5,000원 한 잔을 더해 달라고 요청합니다.', '파이썬으로는 이렇게 씁니다. 실행하면 `14000`이 출력됩니다. ``print(4500 * 2 + 5000)``'], takeaway: '누가 실행해도 같은 주문이면 같은 합계가 나옵니다.' },
@@ -373,7 +377,7 @@ export function Lecture01({ index, path, choosePath, go }: {
   const help = index === 3
     ? (step: number) => <>
       {step === 0 && <NotebookLink notebook="run" />}
-      <HelpList title="실행이 막혔을 때" items={troubleItems(path)} />
+      {forScene(runTrouble(path), step).length > 0 && <HelpList title="실행이 막혔을 때" items={forScene(runTrouble(path), step)} />}
     </>
     : index === 4
       ? (step: number) => step === 0 ? <NotebookLink notebook="receipt" note="이번에는 혼자서 합니다. 막히면 1-4 노트북을 다시 봅니다." /> : null

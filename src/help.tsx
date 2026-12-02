@@ -5,7 +5,11 @@ import { Rich } from './rich'
 /* Help that opens in place instead of a popup: each question is one line, and opening it shows
    numbered steps beside the scene the student is following. Only one answer is open at a time.
    Step text uses Rich, so `name` reads as code and ``command`` gets its own line with a copy button. */
-export type HelpItem = { q: string; steps: readonly string[] }
+/** `at`: the scenes (0-based steps) of the chapter this item belongs to. Without it the item shows on every scene. */
+export type HelpItem = { q: string; steps: readonly string[]; at?: readonly number[] }
+
+/** Only the items that belong to this scene, so 막혔을 때 and 한 걸음 더 match what is on the stage. */
+export const forScene = (items: readonly HelpItem[], step: number) => items.filter(item => !item.at || item.at.includes(step))
 
 export function HelpList({ title, icon = 'alert', items }: { title: string; icon?: IconName; items: readonly HelpItem[] }) {
   const group = useId()
