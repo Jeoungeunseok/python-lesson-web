@@ -101,7 +101,7 @@ function Summary() {
         {pick === 0
           ? <MovingTable key="div" index={[...cities]} columns={['2020년 도시 인구']} values={(beat >= 1 ? millions : people).map(value => [value])} indexName="도시" markIndex={beat >= 1} hitCols={beat >= 1 ? [0] : []} caption={beat >= 1 ? '값만 / 1000000 · 이름표는 그대로' : 'population'} />
           : <MovingTable key={pick} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명"
-            fold={'result' in item && beat >= 1 ? 'rows' : null} hitRows={'rows' in item && beat >= 1 ? [...item.rows] : []}
+            fold={'result' in item && beat === 1 ? 'rows' : null} hitRows={'rows' in item && beat >= 1 ? [...item.rows] : []}
             extraRow={'result' in item ? { label: item.label, values: [item.result], on: beat >= 2 } : null} caption="food_data" />}
         <div className="flow-col wide">
           {pick === 0
@@ -542,7 +542,7 @@ function ByColumn() {
     <Choice label="score.sum() 결과는 몇 개?" value={guess} onChange={value => { setGuess(value); setSorted(false) }} options={[{ value: 0, label: '먼저 예상' }, { value: 4, label: '4개' }, { value: 5, label: '5개' }]} />
     <div className="flow-stack" ref={ref}>
       <Flow label="열마다 접어서 합계">
-        <MovingTable key={String(shown)} index={subjects} columns={classes} values={marks} indexName="과목" fold={shown && beat >= 1 ? 'rows' : null}
+        <MovingTable key={String(shown)} index={subjects} columns={classes} values={marks} indexName="과목" fold={shown && beat === 1 ? 'rows' : null}
           extraRow={{ label: 'sum()', values: sums, on: shown && beat === 2 }} caption={shown ? (beat === 0 ? 'score' : '위 → 아래로 접기') : 'score'} />
         <div className="flow-col wide">
           <Cell n={2} lines={['class_sum = score.sum()', sorted ? 'print(class_sum.sort_values(ascending=False))' : 'print(class_sum)']}
@@ -562,10 +562,12 @@ function ByRow() {
     <Choice label="접는 방향" value={axis} onChange={setAxis} options={[{ value: 0, label: 'score.sum() — axis=0' }, { value: 1, label: 'score.sum(axis=1)' }]} />
     <div className="flow-stack" ref={ref}>
       <Flow label="접는 방향에 따라 남는 결과">
-        <MovingTable key={axis} index={subjects} columns={classes} values={marks} indexName="과목" fold={beat >= 1 ? (axis === 0 ? 'rows' : 'cols') : null}
+        <MovingTable key={axis} index={subjects} columns={classes} values={marks} indexName="과목" fold={beat === 1 ? (axis === 0 ? 'rows' : 'cols') : null}
           extraRow={axis === 0 ? { label: 'sum()', values: [271, 388, 295, 243], on: beat === 2 } : null}
           extraCol={axis === 1 ? { label: '과목별 합계', values: rowSum, on: beat === 2 } : null}
           caption={beat === 0 ? 'score' : axis === 0 ? '위 → 아래로 접기 → 반별 4개' : '왼 → 오른쪽으로 접기 → 과목별 5개'} />
+      </Flow>
+      <Flow label="axis와 결과 개수">
         <div className="flow-col wide">
           <table className="symbol-table" aria-label="axis와 결과 개수">
             <thead><tr><th>코드</th><th>접는 방향</th><th>남는 결과</th></tr></thead>
