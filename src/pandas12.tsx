@@ -389,6 +389,29 @@ function AddDrop() {
   </>
 }
 
+/* Why one layer gives a Series and two give a DataFrame: the outer [ ] means "pick", and what goes
+   inside decides the shape (one name → that column; a list of names → a table of those columns). */
+const bracketParts = [
+  { inner: '"2020"', kind: '이름 하나', does: '그 열 하나를 꺼냄', gives: 'Series · 한 줄' },
+  { inner: '["2020"]', kind: '리스트 = 열 이름 목록', does: '목록대로 열을 모아 표로', gives: 'DataFrame · 하나만 적어도 표' },
+  { inner: '["2010", "2020"]', kind: '리스트 = 열 이름 목록', does: '적은 순서대로 모아 표로', gives: 'DataFrame · 열 두 개' },
+  { inner: '"서울":"부산"', kind: '범위', does: '대괄호 하나의 범위는 행을 자름', gives: '행 두 개 · DataFrame' },
+  { inner: '"2020":"2015"', kind: '범위', does: '행 이름표에서 “2020”을 찾음', gives: 'KeyError' },
+] as const
+
+function BracketAnatomy({ pick }: { pick: number }) {
+  const part = bracketParts[pick]
+  return <div className="bracket-anatomy" role="group" aria-label="대괄호 읽기">
+    <p className="ba-code"><code><span className="ba-outer">df[</span><span className="ba-inner">{part.inner}</span><span className="ba-outer">]</span></code></p>
+    <dl>
+      <div><dt><span className="ba-outer">바깥 [ ]</span></dt><dd>골라 줘</dd></div>
+      <div><dt><span className="ba-inner">안에 넣은 것</span></dt><dd>{part.kind}</dd></div>
+      <div><dt>그래서</dt><dd>{part.does}</dd></div>
+      <div><dt>결과</dt><dd><b>{part.gives}</b></dd></div>
+    </dl>
+  </div>
+}
+
 const pickColCases = [
   { label: 'df["2020"]', type: "<class 'pandas.core.series.Series'>", cols: [0], result: 'series', note: '한 겹 → Series(한 줄)' },
   { label: 'df[["2020"]]', type: "<class 'pandas.core.frame.DataFrame'>", cols: [0], result: 'frame', note: '두 겹 → 열 하나짜리 DataFrame' },
@@ -418,8 +441,9 @@ function OneTwoBrackets() {
               ? <MovingTable index={['서울', '부산']} columns={years3} values={on ? three.slice(0, 2) : [['', '', ''], ['', '', '']]} hitRows={on ? [0, 1] : []} caption="행 두 개" />
               : <MovingTable index={[...cities]} columns={cols.map(c => years3[c])} values={cities.map((_, row) => cols.map(c => on ? three[row][c] : ''))} hitCols={on ? cols.map((_, k) => k) : []} caption={cols.length === 1 ? 'DataFrame · 열 하나짜리 표' : 'DataFrame'} />}
       </Flow>
-      <Flow label="type 셀">
+      <Flow wrap label="type 셀과 대괄호 읽기">
         <Cell key={pick} n={pick + 16} lines={'type' in item ? [`print(type(${item.label}))`] : [`print(${item.label})`]} out={'type' in item && on ? [item.type] : undefined} error={'error' in item && on ? [item.error] : undefined} on />
+        <BracketAnatomy pick={pick} />
       </Flow>
     </div>
   </>
