@@ -17,21 +17,23 @@ function useReducedMotion() {
   return reduced
 }
 
-/** Beats 0..count-1, then starts again. Stops while the frame is paused (.intro-paused);
+/** Beats 0..count-1, then starts again unless mode is 'once'. Stops while the frame is paused (.intro-paused);
     replay remounts the scene, which starts it from beat 0. Reduced motion shows the last beat. */
-export function useBeat(count: number, ms = 1300) {
+export function useBeat(count: number, ms = 1300, mode: 'loop' | 'once' = 'loop') {
   const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const ghost = useContext(ProbeContext)?.ghost != null
   const [beat, setBeat] = useState(0)
   useEffect(() => {
     if (reduced || ghost || count < 2) return
+    let played = 0
     const timer = setInterval(() => {
       if (ref.current?.closest('.intro-paused')) return
-      setBeat(value => (value + 1) % count)
+      setBeat(value => mode === 'loop' ? (value + 1) % count : Math.min(value + 1, count - 1))
+      if (mode === 'once' && ++played === count - 1) clearInterval(timer)
     }, ms)
     return () => clearInterval(timer)
-  }, [count, ms, reduced, ghost])
+  }, [count, ms, mode, reduced, ghost])
   return [reduced || ghost ? count - 1 : beat, ref] as const
 }
 
