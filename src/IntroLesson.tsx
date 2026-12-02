@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Icon } from './icons'
-import { Rich } from './rich'
+import { Rich, RichLines } from './rich'
 import { IsoScene, Legend, MetricRow, type BlockSpec, type NodeState, type SceneSpec } from './iso'
 
 export type ChapterScene = {
@@ -280,7 +280,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
         <div aria-live="polite" aria-atomic="true">
           <p className="eyebrow">{step + 1} / {scenes.length}단계</p>
           <h2>{scene.title}</h2>
-          <div className="intro-copy">{scene.paragraphs.map(paragraph => <p key={paragraph}><Rich text={paragraph} /></p>)}</div>
+          <div className="intro-copy">{scene.paragraphs.map(paragraph => <p key={paragraph}><RichLines text={paragraph} /></p>)}</div>
           <div className="intro-takeaway"><Icon name="check" size={17} /><p><Rich text={scene.takeaway} /></p></div>
         </div>
         <nav className="intro-controls" aria-label="현재 챕터 장면 이동">
