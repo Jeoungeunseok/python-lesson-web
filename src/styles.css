@@ -1700,3 +1700,5 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .lecture-03 .fit-layer > .chapter-switches button { padding-inline: 5px; font-size: .76rem; }
   .receipt-operator dl { grid-template-columns: 1fr; }
 }
+
+.loc-why .ba-code small { color: var(--muted); font-size: .78rem; font-weight: 700; }

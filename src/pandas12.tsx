@@ -459,6 +459,19 @@ const locCases = [
   { label: 'df.iloc["서울", 0]', error: 'ValueError: Location based indexing can only have [integer, integer slice …] types', fix: 'df.iloc[0, 0]', pos: true },
 ] as const
 
+/* Why there are two tools: a table can point at a cell by name (index·columns) or by position, and
+   names can be numbers too, so pandas keeps them apart — loc takes only names, iloc only integers. */
+function LocWhy({ pos, error }: { pos: boolean; error?: string }) {
+  return <div className="bracket-anatomy loc-why" role="group" aria-label="loc과 iloc이 받는 것">
+    <p className="ba-code"><code><span className="ba-outer">{pos ? 'iloc' : 'loc'}</span></code> <small>{pos ? 'integer location · 정수 위치' : 'location · 이름표 위치'}</small></p>
+    <dl>
+      <div><dt>받는 것</dt><dd>{pos ? '0부터 센 번호만' : '이름표(index·columns)만'}</dd></div>
+      <div><dt>범위의 끝</dt><dd>{pos ? '미포함 — 리스트 슬라이싱과 같음' : '포함 — 적은 마지막 이름까지'}</dd></div>
+      <div><dt>{error ? '오류 이유' : '왜 따로?'}</dt><dd>{error ?? '이름표가 숫자일 수도 있어 0이 이름인지 자리인지 헷갈림'}</dd></div>
+    </dl>
+  </div>
+}
+
 function LocIloc() {
   const [pick, setPick] = useState(0)
   const [beat, ref] = useBeat(4, 1700)
@@ -477,6 +490,7 @@ function LocIloc() {
           <Note tone="info">{'error' in item ? 'loc은 이름끼리, iloc은 번호끼리' : beat === 0 ? '[행, 열] — 행 범위가 먼저' : beat === 1 ? '① 행 범위' : beat === 2 ? '② 열 범위' : '③ 겹친 칸만 남음'}</Note>
           <Cell key={pick} n={pick + 21} lines={[`print(${item.label})`]} out={'out' in item && done ? [...item.out] : undefined} error={'error' in item && beat >= 1 ? [item.error] : undefined} on />
           {'error' in item && <Note tone="good">고친 코드: <code>{item.fix}</code> → 9668465</Note>}
+          <LocWhy pos={'pos' in item} error={'error' in item ? ('pos' in item ? '"서울"은 번호가 아님' : '0이라는 열 이름이 없음') : undefined} />
           {'cells' in item && !('out' in item) && done && <MovingTable index={['서울', '부산']} columns={['2020', '2015']} values={[[9668465, 10312545], [3391946, 3567910]]} hitRows={[0, 1]} caption="결과 · 2 × 2" />}
         </div>
       </Flow>
