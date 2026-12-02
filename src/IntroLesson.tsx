@@ -181,7 +181,7 @@ const aiMetrics = [
   ],
 ] as const
 
-export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', part, scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter }: {
+export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', part, scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter, manualScene }: {
   title: string
   /** The chapter's place in the lecture: 2 gives 챕터 1-2; a full label such as '12-1-1' is shown as is. */
   number: number | string
@@ -198,6 +198,8 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   /** Help for the current scene, shown under its description (on phones, under the scene). */
   help?: (step: number) => ReactNode
   nextChapter?: () => void
+  /** A scene that stays put until the learner acts uses a reset control. */
+  manualScene?: (step: number) => boolean
 }) {
   const [step, setStep] = useState(0)
   const [sequence, setSequence] = useState(0)
@@ -206,6 +208,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   const stageSection = useRef<HTMLElement>(null)
   const scene = scenes[step]
   const last = step === scenes.length - 1
+  const manual = manualScene?.(step)
 
   /* Data dots run on each svg's own clock; pause them together with the CSS motion. */
   useEffect(() => {
@@ -257,8 +260,8 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
         <div className="intro-toolbar">
           <h2 id="intro-stage-title">{stageTitles[step]}</h2>
           <div className="transport">
-            <button type="button" className="quiet" onClick={replay}><Icon name="replay" size={16} /> 다시 보기</button>
-            <button type="button" className="quiet" onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>
+            <button type="button" className="quiet" onClick={replay}><Icon name="replay" size={16} /> {manual ? '처음 상태' : '다시 보기'}</button>
+            {!manual && <button type="button" className="quiet" onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>}
           </div>
         </div>
         {prompts?.[step] && <div className="intro-request"><p>{prompts[step]}</p></div>}

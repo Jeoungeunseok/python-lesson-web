@@ -1504,14 +1504,10 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .lecture-12 .flow > :is(.frame, .dict-box, .symbol-table, .rule-list) { flex-shrink: 0; }
 }
 .frame-colpos .frame-pos { border-bottom: 1px dashed #c3cfe0; background: #fbfcfe; text-align: right; }
-.shown-note { margin: 0; color: #7d8ca3; font-size: .72rem; font-weight: 700; text-align: center; white-space: nowrap; }
 .map-card { display: grid; gap: 6px; margin: 0; padding: 8px 12px; border: 1.5px solid #c3cfe0; border-radius: 10px; background: #fff; font-size: .82rem; }
 .map-card p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
 .map-card b { min-width: 9.5em; color: #152441; }
 .map-card span { padding: 1px 8px; border-radius: 999px; background: #eef2f9; color: #33465f; font-weight: 650; white-space: nowrap; }
-.axis-card { display: grid; gap: 4px; padding: 8px 12px; border: 1.5px dashed #9fb0ca; border-radius: 10px; background: #fff; font-size: .84rem; }
-.axis-card p { margin: 0; padding: 2px 6px; border-radius: 6px; color: #33465f; white-space: nowrap; transition: background .3s; }
-.axis-card p[data-on="true"] { background: #fff1c2; color: #152441; }
 .lecture-12 .meaning .analogy:has(.map-card) { flex-direction: column; align-items: stretch; }
 .symbol-table tr[data-on="true"] > * { background: #fff1c2; }
 .file-text { margin: 4px 0 0; color: #33465f; font: 650 .74rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; text-align: left; white-space: pre; }
@@ -1521,7 +1517,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @container scene (max-width: 600px) {
   .lecture-12 :is(.frame, .data-table, .symbol-table, .dict-box) { max-width: 100%; }
   .lecture-12 .frame table, .lecture-12 .symbol-table, .lecture-12 .data-table { display: block; max-width: 100%; overflow-x: auto; }
-  .lecture-12 :is(.rule-list li, .axis-card p, .map-card span) { white-space: normal; }
+  .lecture-12 :is(.rule-list li, .map-card span) { white-space: normal; }
 }
 
 /* ---------- Lecture 12 · moving tables (table12.tsx) ---------- */
@@ -1637,16 +1633,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .compare-grid.eggs > .compare-line > .error-only { width: auto; max-width: 15em; }
 .compare-grid.eggs .nb-cell { grid-column: auto; min-width: 150px; }
 @container scene (max-width: 600px) { .flow.compare-grid.eggs { grid-template-columns: max-content max-content; } .compare-grid.eggs > .compare-line > :is(.nb-cell, .error-only) { grid-column: 2; } }
-
-/* 12-2-2 한 겹과 두 겹: reading the brackets (outer = pick, inner = what decides the shape) */
-.bracket-anatomy { display: grid; gap: 6px; padding: 10px 14px; border: 1.5px solid #152441; border-radius: 12px; background: #fff; min-width: max-content; }
-.bracket-anatomy .ba-code { margin: 0; font-size: 1.05rem; }
-.bracket-anatomy .ba-outer { color: #4156cc; font-weight: 800; }
-.bracket-anatomy .ba-inner { background: #ffe7a3; border-radius: 4px; padding: 0 2px; }
-.bracket-anatomy dl { display: grid; gap: 3px; margin: 0; }
-.bracket-anatomy dl > div { display: grid; grid-template-columns: 7.5em max-content; gap: 8px; font-size: .84rem; }
-.bracket-anatomy dt { color: var(--muted); }
-.bracket-anatomy dd { margin: 0; }
 
 /* Lecture 03 shares the probe layout. Its live choices and scene use the same width as the probe copies. */
 .lecture-03 .fit-layer > .chapter-switches { align-self: center; width: max-content; flex-wrap: nowrap; gap: 5px; }
@@ -1767,3 +1753,75 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .csv-cell[data-head="true"] > i { color: #2b3c9c; }
 .csv-cell[data-index="true"] { background: #fff1c2; }
 @media (prefers-reduced-motion: reduce) { .csv-cell, .csv-cell > i, .csv-comma, .csv-break, .csv-line { transition: none; animation: none; } }
+
+/* 12-2-2 pilot: keep the controls, table and one-line example in fixed slots. */
+.lecture-12 .fit-scene[data-probe]:has(.df-pilot) { justify-content: flex-start; }
+.df-pilot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 11px; width: min(100%, 520px); min-width: 0; margin-inline: auto; }
+.df-pilot-panel { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 11px; width: 100%; min-width: 0; }
+.df-pilot:not([data-mode="filter"]) .df-pilot-panel { grid-template-rows: minmax(82px, auto) auto auto; align-items: start; }
+.df-pilot[data-mode="ranges"] .df-pilot-panel > .chapter-switches { display: grid; grid-template-columns: repeat(3, max-content); padding-inline: 6px; }
+@container scene (max-width: 410px) {
+  .df-pilot:not([data-mode="filter"]) .df-pilot-panel { grid-template-rows: minmax(170px, auto) auto auto; }
+  .df-pilot[data-mode="ranges"] .df-pilot-panel > .chapter-switches { grid-template-columns: repeat(2, max-content); }
+  .df-pilot[data-mode="ranges"] .df-pilot-panel > .chapter-switches > button:nth-child(3n + 1) { grid-column: 1 / -1; }
+}
+.df-pilot-actions { display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; }
+.df-pilot-actions button,
+.lecture-12 .df-pilot .chapter-switches button { font-weight: 700; white-space: nowrap; }
+.df-pilot button[aria-pressed=true] { border-color: #4156cc; color: #243a9b; background: #eef1ff; }
+.df-pilot :is(.df-pilot-next, .df-pilot-sort) { min-width: 106px; justify-content: center; }
+.df-pilot-table { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; width: 100%; min-width: 0; min-height: 185px; padding: 7px 0 0; }
+.df-pilot-table .mtable { overflow: visible; }
+.df-pilot-table .mt-body { overflow-x: clip; }
+.df-pilot-table .mt-head { background: #f6f8fc; }
+.df-pilot-table .mt-head[data-mark=true] { background: #fff1c2; }
+.df-pilot-result { display: grid; align-content: start; justify-items: center; gap: 4px; width: 100%; min-height: 84px; margin: 0; text-align: center; color: #33465f; font-size: .84rem; }
+.df-pilot-result code { max-width: 100%; min-height: 1.6em; padding: 2px 8px; border-radius: 6px; background: #e9eefb; color: #243a9b; font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.df-pilot-result code:empty { visibility: hidden; }
+.df-pilot[data-mode="ranges"] .df-pilot-result code { display: none; }
+.df-pilot-result > span { max-width: 100%; overflow-wrap: anywhere; }
+.mt-position-head { justify-content: center; padding-inline: 0; color: #536987; }
+.mt-pos[data-hit=true] { color: #0b5e55; background: #c9eee3; }
+.df-pilot :is(.mt-index-head, .mt-pos, .mt-idx) { transition-property: top, left, opacity, transform, background; }
+.mt-body [data-filter-out=true] > :is(.mt-idx, .mt-cell) { opacity: 0; }
+
+/* DataFrame scenes 1–5 reserve the space for the largest result before any choices are made. */
+.df-preview .df-pilot-table { min-height: 201px; align-content: start; }
+.df-preview .df-pilot-result { min-height: 92px; }
+.df-meaning .mtable { padding-inline: 18px; }
+.df-meaning .mt-body { overflow: visible; }
+.df-meaning :is(.mt-body > .mt-head:nth-child(3), .mt-body > div:not([class]) > .mt-cell:last-child) { transition: translate .55s ease, background .3s; }
+.df-meaning[data-joined="false"] :is(.mt-body > .mt-head:nth-child(3), .mt-body > div:not([class]) > .mt-cell:last-child) { translate: 16px 0; }
+.df-list .df-pilot-table { gap: 12px; }
+.df-list-source { display: flex; gap: 8px; }
+.df-list-source code { padding: 5px 9px; border: 1px solid #cbd8ef; border-radius: 7px; background: #fff; font-size: .85rem; transition: background .3s; }
+.df-list-source code[data-placed="true"] { background: #e0f3ea; }
+.df-list[data-named="false"] .mt-head > *, .df-list[data-named="false"] .mt-idx, .df-list[data-bad="true"] .mt-idx { visibility: hidden; }
+.df-list .mt-cell:empty { background: #f6f8fc; }
+.df-list .mt-cell[data-hit="true"] { animation: df-place-value .42s both; }
+@keyframes df-place-value { from { opacity: .15; translate: 0 -12px; } }
+.df-check > .chapter-switches,
+.df-brackets > .chapter-switches,
+.df-preview-options > .chapter-switches { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; }
+.df-preview-options { display: grid; align-content: start; justify-items: center; min-height: 38px; }
+.df-brackets { width: min(100%, 640px); }
+.df-brackets .df-pilot-table { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 199px; }
+.df-bracket-output { min-height: 185px; }
+.df-bracket-output > .mtable { animation: df-bracket-reveal .45s both; }
+.df-bracket-output[data-result="series"] .mt-head:not(.mt-index-head) { visibility: hidden; }
+@keyframes df-bracket-reveal { from { opacity: 0; translate: -12px 0; } }
+
+@container scene (max-width: 580px) {
+  .df-brackets .df-pilot-table { grid-template-columns: minmax(0, 1fr); gap: 7px; min-height: 386px; }
+}
+@container scene (max-width: 445px) {
+  .df-brackets > .chapter-switches, .df-preview-options > .chapter-switches { grid-template-columns: repeat(2, max-content); }
+  .df-brackets > .chapter-switches > button:nth-child(3), .df-edit .df-preview-options > .chapter-switches:has(> button:nth-child(3)) > button:first-child { grid-column: 1 / -1; }
+  .df-preview-options { min-height: 82px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .df-pilot .mt-head, .df-pilot .mt-pos, .df-pilot .mt-end { transition: none; animation: none; }
+  .df-meaning .mt-cell, .df-list :is(.mt-cell, .mt-idx, .df-list-source code) { transition: none; }
+  .df-list .mt-cell[data-hit="true"] { animation: none; }
+  .df-bracket-output > .mtable { animation: none; }
+}

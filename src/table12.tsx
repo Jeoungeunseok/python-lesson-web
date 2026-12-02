@@ -12,9 +12,10 @@ const width = (values: readonly string[], min: number) => Math.max(min, ...value
 export type Band = { from: number; to: number; end?: 'in' | 'out'; note?: string }
 
 export function MovingTable({
-  index, columns, values, indexName, series = false, positions = false, colPositions = false,
+  index, columns, values, indexName, series = false, positions = false, colPositions = false, positionLabel, hitPosition,
   rowBand, colBand, chips, chipLabel = '체', hitRows = [], dimRows = [], hitCells = [], hitCols = [], markCols = [], markIndex = false,
   fold, extraRow, extraCol, removeRow, removeCol, caption, tone, rowHeight = 32, name, order,
+  reserveChips = false, selectedRows, measureValues = [], keepSize = false,
 }: {
   index: readonly (string | number)[]
   columns: readonly string[]
@@ -24,6 +25,8 @@ export function MovingTable({
   series?: boolean
   positions?: boolean
   colPositions?: boolean
+  positionLabel?: string
+  hitPosition?: number
   /** Row range band (blue) and column range band (amber), `to` exclusive in drawing. */
   rowBand?: Band | null
   colBand?: Band | null
@@ -51,54 +54,71 @@ export function MovingTable({
   name?: string
   /** Display slot of each row (a sort): rows slide to their slot, the gray positions stay put. */
   order?: readonly number[] | null
+  /** Keep the comparison column's space before any chips have been revealed. */
+  reserveChips?: boolean
+  /** Keep the table footprint and move the selected rows into compact result slots. */
+  selectedRows?: readonly number[]
+  /** Include alternative result values when measuring the widths of the columns. */
+  measureValues?: readonly (readonly TableValue[])[]
+  /** Reserve the original width and height when removing a row or column. */
+  keepSize?: boolean
 }) {
   const R = rowHeight
   const H = colPositions ? 44 : 34
-  const P = positions ? 28 : 0
+  const P = positions ? (positionLabel ? 45 : 28) : 0
   const IW = width([...(indexName ? [indexName] : []), ...index.map(String)], 58)
-  const widths = columns.map((column, c) => width([column, ...values.map(row => text(row[c]))], series ? 76 : 70))
-  const chipW = chips ? 70 : 0
+  const widths = columns.map((column, c) => width([column, ...values.map(row => text(row[c])), ...measureValues.map(row => text(row[c]))], series ? 76 : 70))
+  const chipW = chips || reserveChips ? 70 : 0
+  const selectionOffset = selectedRows && reserveChips ? 22 : 0
   const extraW = extraCol ? width([extraCol.label, ...extraCol.values.map(text)], 80) : 0
-  const lefts = widths.map((_, c) => P + IW + widths.slice(0, c).reduce((a, b) => a + b, 0) - (removeCol !== null && removeCol !== undefined && c > removeCol ? widths[removeCol] : 0))
-  const bodyW = widths.reduce((a, b) => a + b, 0) - (removeCol !== null && removeCol !== undefined ? widths[removeCol] : 0)
-  const tops = index.map((_, r) => H + (order ? order[r] : r) * R - (removeRow !== null && removeRow !== undefined && r > removeRow ? R : 0))
+  const lefts = widths.map((_, c) => P + IW + selectionOffset + widths.slice(0, c).reduce((a, b) => a + b, 0) - (removeCol !== null && removeCol !== undefined && c > removeCol ? widths[removeCol] : 0))
+  const fullWidth = widths.reduce((a, b) => a + b, 0)
+  const bodyW = fullWidth - (removeCol !== null && removeCol !== undefined ? widths[removeCol] : 0)
+  const filteredSlots = selectedRows && index.map((_, row) => selectedRows.indexOf(row))
+  const tops = index.map((_, r) => {
+    const selectedSlot = filteredSlots?.[r] ?? -1
+    const slot = selectedSlot >= 0 ? selectedSlot : order?.[r] ?? r
+    return H + slot * R - (removeRow !== null && removeRow !== undefined && r > removeRow ? R : 0)
+  })
   const rowsShown = index.length - (removeRow !== null && removeRow !== undefined ? 1 : 0)
   const extraTop = H + rowsShown * R + (fold === 'rows' ? 8 : 0)
-  const totalW = P + IW + bodyW + chipW + (extraCol ? extraW + 8 : 0)
-  const totalH = H + rowsShown * R + (extraRow ? R + 8 : 0)
+  const totalW = P + IW + (keepSize ? fullWidth : bodyW) + chipW + (extraCol ? extraW + 8 : 0)
+  const totalH = H + (keepSize ? index.length : rowsShown) * R + (extraRow ? R + 8 : 0)
   const foldTarget = (r: number, c: number) => fold === 'rows' ? `translate(0px, ${extraTop - tops[r]}px) scale(.5)` : fold === 'cols' ? `translate(${P + IW + bodyW + 8 - lefts[c]}px, 0px) scale(.5)` : 'none'
   const bandTop = (band: Band) => H + band.from * R
   return <figure className="mtable" data-tone={tone} style={{ minWidth: totalW }}>
     {caption && <figcaption className="frame-caption">{caption}</figcaption>}
     <div className="mt-body" style={{ width: totalW, height: totalH }}>
       {/* heads */}
-      <div className="mt-head mt-index-head" data-mark={markIndex} style={{ left: P, top: 0, width: IW, height: H }}>{indexName ?? <span className="frame-faint">index</span>}</div>
-      {columns.map((column, c) => <div key={column} className="mt-head" data-mark={markCols.includes(c)} data-hit={hitCols.includes(c)} data-gone={removeCol === c}
+      {positions && positionLabel && <div className="mt-head mt-position-head" style={{ left: 0, top: 0, width: P, height: H }}>{positionLabel}</div>}
+      <div className="mt-head mt-index-head" data-mark={markIndex} style={{ left: P + selectionOffset, top: 0, width: IW, height: H }}>{indexName ?? <span className="frame-faint">index</span>}</div>
+      {columns.map((column, c) => <div key={column} className="mt-head" data-mark={markCols.includes(c)} data-hit={hitCols.includes(c)} data-gone={removeCol === c} aria-hidden={removeCol === c || undefined}
         style={{ left: lefts[c], top: 0, width: widths[c], height: H }}>
         {colPositions && <small>{c}</small>}<b className={series ? 'frame-faint' : undefined}>{column}</b>
       </div>)}
       {chips && <div className="mt-head" style={{ left: P + IW + bodyW, top: 0, width: chipW, height: H }}><b>{chipLabel}</b></div>}
-      {extraCol && <div className="mt-head mt-extra" data-on={extraCol.on} style={{ left: P + IW + bodyW + chipW + 8, top: 0, width: extraW, height: H }}><b>{extraCol.label}</b></div>}
+      {extraCol && <div className="mt-head mt-extra" data-on={extraCol.on} aria-hidden={!extraCol.on || undefined} style={{ left: P + IW + bodyW + chipW + 8, top: 0, width: extraW, height: H }}><b>{extraCol.label}</b></div>}
       {/* rows */}
       {index.map((label, r) => {
         const gone = removeRow === r
         const hit = hitRows.includes(r), dim = dimRows.includes(r)
-        return <div key={String(label) + r}>
+        const filteredOut = filteredSlots?.[r] === -1
+        return <div key={String(label) + r} data-filter-out={filteredOut || undefined} aria-hidden={filteredOut || gone || undefined}>
           {positions && !order && <div className="mt-pos" data-gone={gone} style={{ left: 0, top: tops[r], width: P, height: R }}>{r}</div>}
-          <div className="mt-idx" data-mark={markIndex} data-hit={hit} data-dim={dim} data-gone={gone} style={{ left: P, top: tops[r], width: IW, height: R }}>{label}</div>
+          <div className="mt-idx" data-mark={markIndex} data-hit={hit} data-dim={dim} data-gone={gone} style={{ left: P + selectionOffset, top: tops[r], width: IW, height: R }}>{label}</div>
           {columns.map((_, c) => {
             const cellHit = hit || hitCols.includes(c) || hitCells.some(([hr, hc]) => hr === r && hc === c)
             const value = values[r][c]
-            return <div key={c} className="mt-cell" data-hit={cellHit} data-mark={markCols.includes(c)} data-dim={dim} data-nan={value === null} data-gone={gone || removeCol === c} data-fold={!!fold}
+            return <div key={c} className="mt-cell" data-hit={cellHit} data-mark={markCols.includes(c)} data-dim={dim} data-nan={value === null} data-gone={gone || removeCol === c} data-fold={!!fold} aria-hidden={removeCol === c || undefined}
               style={{ left: lefts[c], top: tops[r], width: widths[c], height: R, transform: foldTarget(r, c), transitionDelay: fold ? `${(fold === 'rows' ? r : c) * 80}ms` : undefined }}>{text(value)}</div>
           })}
           {chips && <div className="mt-chip-cell" style={{ left: P + IW + bodyW, top: tops[r], width: chipW, height: R }}>
             {chips[r] !== null && <span className="mt-chip" data-value={String(chips[r])} style={{ transitionDelay: `${r * 120}ms` }}>{text(chips[r])}</span>}
           </div>}
-          {extraCol && <div className="mt-cell mt-extra" data-on={extraCol.on} style={{ left: P + IW + bodyW + chipW + 8, top: tops[r], width: extraW, height: R, transitionDelay: `${r * 90 + 300}ms` }}>{text(extraCol.values[r])}</div>}
+          {extraCol && <div className="mt-cell mt-extra" data-on={extraCol.on} aria-hidden={!extraCol.on || undefined} style={{ left: P + IW + bodyW + chipW + 8, top: tops[r], width: extraW, height: R, transitionDelay: `${r * 90 + 300}ms` }}>{text(extraCol.values[r])}</div>}
         </div>
       })}
-      {positions && order && index.map((_, slot) => <div key={'pos' + slot} className="mt-pos" style={{ left: 0, top: H + slot * R, width: P, height: R }}>{slot}</div>)}
+      {positions && order && index.map((_, slot) => <div key={'pos' + slot} className="mt-pos" data-hit={slot === hitPosition} style={{ left: 0, top: H + slot * R, width: P, height: R }}>{slot}</div>)}
       {extraRow && <>
         <div className="mt-idx mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} style={{ left: P, top: extraTop, width: IW, height: R }}>{extraRow.label}</div>
         {columns.map((_, c) => <div key={c} className="mt-cell mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} data-nan={extraRow.values[c] === null}

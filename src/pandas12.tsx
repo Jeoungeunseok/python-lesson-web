@@ -1,10 +1,9 @@
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useState } from 'react'
 import { Arrow, Card, Cell, FileDoc, Flow, Note, useBeat } from './flow'
 import { Choice, ErrorOut } from './parts'
-import { DrawerColumn, Frame, type FrameValue } from './frame12'
+import { DrawerColumn, type FrameValue } from './frame12'
 import { MovingTable, type Band, type TableValue } from './table12'
 import { BlockFlow, box, file, pad, tray, type BlockFlowSpec } from './blocks12'
-import { ArrayGrid } from './data12'
 
 /* Lecture 12 · part 12-2 pandas scenes (chapters 12-2-1 to 12-2-4). Printed results are the
    notebook outputs from the Notion original, completed with pandas 2.2.3 where Notion cut them
@@ -267,345 +266,318 @@ const y2010 = [9762546, 3512547, 2517680, 1456016]
 const two: FrameValue[][] = cities.map((_, row) => [y2020[row], y2015[row]])
 const three: FrameValue[][] = cities.map((_, row) => [y2020[row], y2015[row], y2010[row]])
 const years3 = ['2020', '2015', '2010']
+const years2 = years3.slice(0, 2)
 
-/** One line of DataFrame output shown as a table, because Korean labels break pandas' text alignment. */
-function Shown({ children }: { children: ReactNode }) {
-  return <div className="flow-col">{children}<p className="shown-note">출력 · 같은 값을 표로</p></div>
-}
-
+const frameParts = [
+  { label: '표로 모으기', caption: '2020년과 2015년 Series를 같은 행 이름표에 맞춰 하나의 표로 만듭니다.' },
+  { label: 'df.index', caption: '왼쪽의 네 도시가 각 행의 이름표입니다.' },
+  { label: 'df.columns', caption: '딕셔너리의 키인 "2020"과 "2015"가 열 이름표가 됩니다.' },
+  { label: 'df.values', caption: '이름표 안쪽의 인구 숫자들이 표의 값입니다.' },
+] as const
 
 function FrameMeaning() {
-  const [beat, ref] = useBeat(3, 1800)
-  return <div className="flow-stack meaning" ref={ref} role="group" aria-label="DataFrame의 정의와 서랍장 비유">
-    <Card title="DataFrame (데이터프레임)" sub="IT 용어로서의 뜻" icon="book" className="define-card">
-      <dl className="define">
-        <div><dt>정의</dt><dd><b>index</b>(행 이름표)·<b>columns</b>(열 이름표)·<b>values</b>로 이루어진 pandas의 <b>2차원 표</b></dd></div>
-        <div><dt>파이썬에서</dt><dd><code className="inline-code keep">pd.DataFrame(딕셔너리, index=…)</code></dd></div>
-        <div><dt>특징</dt><dd>열 하나하나가 Series · 모든 열이 같은 index · 열마다 자료형이 달라도 됨</dd></div>
-      </dl>
-    </Card>
-    <div className="analogy">
-      <p className="analogy-title">비유 · 서랍장(엑셀 시트)</p>
-      <Flow label="Series 두 줄이 나란히 서서 표가 되기">
-        <Frame index={cities} rows={y2020.map(value => [value])} valueLabel="2020" markCols={beat === 0 ? ['2020'] : []} caption="Series 한 줄" small />
-        <Frame index={cities} rows={y2015.map(value => [value])} valueLabel="2015" markCols={beat === 1 ? ['2015'] : []} caption="또 한 줄" small />
-        <Arrow on={beat === 2} tone="result" label="나란히" />
-        <Frame index={cities} rows={two} columns={['2020', '2015']} markCols={beat === 2 ? ['2020', '2015'] : []} markIndex={beat === 2} caption="df · 같은 index를 함께 씀" small />
-      </Flow>
+  const [pick, setPick] = useState(-1)
+  return <div className="df-pilot df-preview df-meaning" data-joined={pick >= 0}>
+    <Choice label="DataFrame 구성 살펴보기" value={pick} onChange={setPick} options={frameParts.map(({ label }, value) => ({
+      value, label: value === 0 ? label : <code>{label}</code>,
+    }))} center />
+    <div className="df-pilot-table">
+      <MovingTable index={cities} columns={years2} values={two}
+        caption={pick < 0 ? 'Series 두 개' : 'DataFrame'} markIndex={pick === 1}
+        markCols={pick === 2 ? [0, 1] : []} hitCols={pick === 3 ? [0, 1] : []} />
     </div>
+    <PilotResult code={pick === 0 ? 'pd.DataFrame(dict1, index=["서울", "부산", "인천", "광주"])' : undefined}
+      caption={frameParts[pick]?.caption ?? 'Series 두 개의 도시 이름표를 맞춰 표로 모아 보세요.'} />
   </div>
 }
 
+const listRows = [[10, 20, 30], [40, 50, 60]]
+const listIndex = ['1번째 행', '2번째 행']
+const listColumns = ['1번째 열', '2번째 열', '3번째 열']
+const listSteps = [
+  '첫 행 놓기',
+  '둘째 행 놓기',
+  '이름표 붙이기',
+]
+
 function FromList() {
-  const [bad, setBad] = useState(false)
-  return <>
-    <Choice label="열 이름" value={bad ? 1 : 0} onChange={value => setBad(value === 1)} options={[{ value: 0, label: '열 이름 3개' }, { value: 1, label: '열 이름 2개만' }]} />
-    <div className="flow-stack">
-      <Flow label="2차원 리스트로 DataFrame 만들기">
-        {bad
-          ? <Cell key="bad" n={2} lines={['pd.DataFrame([[10, 20, 30], [40, 50, 60]],', '             columns=["1번째 열", "2번째 열"])']} error={['ValueError: 2 columns passed, passed data had 3 columns']} on />
-          : <Cell key="ok" n={2} lines={['table = pd.DataFrame([[10, 20, 30], [40, 50, 60]],', '                     index=["1번째 행", "2번째 행"],', '                     columns=["1번째 열", "2번째 열", "3번째 열"])', 'print(table)']} on />}
-      </Flow>
-      <Flow label="안쪽 리스트가 행이 되기">
-        <ArrayGrid data={[[10, 20, 30], [40, 50, 60]]} label="[[10, 20, 30], [40, 50, 60]]" caption="안쪽 리스트 하나 = 한 행" />
-        <Arrow on tone={bad ? 'error' : 'result'} label={bad ? '열은 3칸, 이름은 2개' : '이름표 붙이기'} />
-        {bad
-          ? <Frame index={['0', '1']} rows={[[10, 20, 30], [40, 50, 60]]} columns={['1번째 열', '2번째 열', '?']} markCols={['?']} tone="warn" caption="이름이 모자란 열" />
-          : <Shown><Frame index={['1번째 행', '2번째 행']} rows={[[10, 20, 30], [40, 50, 60]]} columns={['1번째 열', '2번째 열', '3번째 열']} markIndex markCols={['1번째 열', '2번째 열', '3번째 열']} /></Shown>}
-      </Flow>
+  const [mode, setMode] = useState('make')
+  const [step, setStep] = useState(0)
+  const bad = mode === 'error'
+  const rowsShown = bad ? 2 : Math.min(step, 2)
+  const named = bad || step === 3
+  const caption = bad ? '값은 한 행에 3개인데 열 이름은 2개라서 표가 만들어지지 않습니다.'
+    : step === 3 ? '행 이름표와 열 이름표를 붙였습니다.'
+    : step > 0 ? '안쪽 리스트 하나가 표의 한 행이 됩니다.'
+    : '안쪽 리스트 두 개를 표에 차례로 놓아 보세요.'
+  return <div className="df-pilot df-preview df-list" data-named={named} data-bad={bad}>
+    <Choice label="리스트로 표 만들기 예시" value={mode} onChange={value => { setMode(value); setStep(0) }}
+      options={[{ value: 'make', label: '표 만들기' }, { value: 'error', label: '틀린 예' }]} center />
+    <div className="df-pilot-actions" role="group" aria-label="표 만들기 단계">
+      <button type="button" className="quiet" disabled={bad || step === 0} onClick={() => setStep(step - 1)}>이전 단계</button>
+      <button type="button" className="primary df-pilot-next" disabled={bad || step === 3} onClick={() => setStep(step + 1)}>{listSteps[step] ?? '표 완성'}</button>
     </div>
-    <Note tone={bad ? 'warn' : 'info'}>{bad ? '이름표 개수는 행 수·열 수와 같아야 합니다.' : 'index=는 행 이름표, columns=는 열 이름표 · 딕셔너리로 만들면 키가 열 이름이 됩니다.'}</Note>
-  </>
+    <div className="df-pilot-table">
+      <div className="df-list-source" role="group" aria-label="안쪽 리스트 두 개">
+        {listRows.map((row, i) => <code key={i} data-placed={i < rowsShown}>[{row.join(', ')}]</code>)}
+      </div>
+      <MovingTable index={listIndex} columns={bad ? [...listColumns.slice(0, 2), '?'] : listColumns}
+        values={listRows.map((row, i) => i < rowsShown ? row : row.map(() => ''))} measureValues={[...listRows, listColumns]}
+        hitRows={!bad && step > 0 && step < 3 ? [step - 1] : []}
+        markIndex={!bad && named} markCols={bad ? [2] : named ? [0, 1, 2] : []}
+        tone={bad ? 'warn' : undefined} />
+    </div>
+    <PilotResult code={bad ? 'columns=["1번째 열", "2번째 열"]\nValueError: 2 columns passed, passed data had 3 columns'
+      : named ? 'index=["1번째 행", "2번째 행"]\ncolumns=["1번째 열", "2번째 열", "3번째 열"]' : undefined}
+      caption={caption} />
+  </div>
 }
 
 const checkCases = [
-  { label: 'shape', out: ['(4, 2)'], note: '(행 수, 열 수)' },
-  { label: 'index', out: ["Index(['서울', '부산', '인천', '광주'], dtype='object')"], note: '행 이름표', index: true },
-  { label: 'columns', out: ["Index(['2020', '2015'], dtype='object')"], note: '열 이름표', cols: true },
-  { label: 'values', out: ['[[ 9668465 10312545]', ' [ 3391946  3567910]', ' [ 2942828  2758296]', ' [ 1450062  1454636]]'], note: '값만 담은 2차원 NumPy 배열', values: true },
-  { label: 'dtypes', out: ['2020    int64', '2015    int64', 'dtype: object'], note: '열마다 자료형 — 끝에 s', cols: true },
-  { label: 'mixed.dtypes', out: ['도시     object', '인구      int64', '광역시      bool', 'dtype: object'], note: '열마다 자료형이 달라도 됨 · 글자 열은 object' },
+  { label: 'df.shape', result: '(4, 2)', caption: '행 4개, 열 2개입니다.' },
+  { label: 'df.index', result: "Index(['서울', '부산', '인천', '광주'], dtype='object')", caption: '왼쪽 행 이름표를 읽습니다.' },
+  { label: 'df.columns', result: "Index(['2020', '2015'], dtype='object')", caption: '위쪽 열 이름표를 읽습니다.' },
+  { label: 'df.values', caption: '이름표를 빼고 값만 담은 4행 2열 NumPy 배열입니다.' },
+  { label: 'df.dtypes', result: '2020    int64\n2015    int64', caption: '두 연도의 인구 열은 모두 정수형입니다.' },
+  { label: 'mixed.dtypes', result: '도시      object\n인구       int64\n광역시       bool', caption: '한 표에서 글자, 정수, 참·거짓을 열별로 담을 수 있습니다.' },
 ] as const
+
+const mixedRows = [['서울', 9668465, false], ['부산', 3391946, true], ['광주', 1450062, true]] as const
 
 function CheckFrame() {
-  const [pick, setPick] = useState(0)
+  const [pick, setPick] = useState(-1)
   const item = checkCases[pick]
-  const mixed = pick === 5
-  return <>
-    <Choice label="먼저 확인" value={pick} onChange={setPick} options={checkCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <div className="flow-stack">
-    <Flow label="표를 받으면 먼저 확인하기">
-      {mixed
-        ? <Frame index={[0, 1, 2]} rows={[['서울', 9668465, false], ['부산', 3391946, true], ['광주', 1450062, true]]} columns={['도시', '인구', '광역시']} markCols={['도시', '인구', '광역시']} caption="mixed · object · int64 · bool" />
-        : <Frame index={cities} rows={two} columns={['2020', '2015']} markIndex={'index' in item} markCols={'cols' in item || 'values' in item ? ['2020', '2015'] : []} caption={pick === 0 ? 'df · 4행 × 2열' : 'df'} />}
-      </Flow>
-    <Flow label="코드 셀">
-      <div className="flow-col wide">
-        <Note tone="info">{item.note}</Note>
-        <Cell key={pick} n={pick + 4} lines={mixed ? ['mixed = pd.DataFrame({"도시": ["서울", "부산", "광주"],', '                      "인구": [9668465, 3391946, 1450062],', '                      "광역시": [False, True, True]})', 'print(mixed.dtypes)'] : [`print(df.${item.label})`]} out={item.out} on />
-      </div>
-    </Flow>
+  const mixed = item?.label === 'mixed.dtypes'
+  return <div className="df-pilot df-preview df-check">
+    <Choice label="확인할 코드" value={pick} onChange={setPick} center
+      options={checkCases.map(({ label }, value) => ({ value, label: <code>{label}</code> }))} />
+    <div className="df-pilot-table">
+      {mixed ? <MovingTable index={[0, 1, 2]} columns={['도시', '인구', '광역시']} values={mixedRows} markCols={[0, 1, 2]} caption="mixed" />
+        : <MovingTable index={cities} indexName="도시" columns={years2} values={two} caption="df"
+          markIndex={item?.label === 'df.index'} markCols={item?.label === 'df.columns' || item?.label === 'df.dtypes' ? [0, 1] : []}
+          hitCols={item?.label === 'df.values' ? [0, 1] : []} />}
     </div>
-  </>
+    <PilotResult code={item && 'result' in item ? item.result : undefined} caption={item?.caption ?? '확인할 코드를 하나 골라 보세요.'} />
+  </div>
 }
 
-const editCases = [
-  { label: '열 추가', code: ['df["2010"] = [9762546, 3512547, 2517680, 1456016]'], note: '없는 열 이름에 대입 → 열 추가 · 값 4개 = 행 수' },
-  { label: '값 3개로 추가', code: ['temp["2005"] = [9820171, 3523582, 2531280]'], error: 'ValueError: Length of values (3) does not match length of index (4)', note: '행은 4개인데 값은 3개' },
-  { label: 'drop axis=0', code: ['print(df.drop("인천", axis=0))'], note: 'axis=0 → 행 이름표에서 “인천”을 찾아 행을 지움' },
-  { label: 'drop axis=1', code: ['print(df.drop("2015", axis=1))'], note: 'axis=1 → 열 이름표에서 “2015”를 찾아 열을 지움' },
-  { label: 'axis 없이 열 지우기', code: ['df.drop("2015")'], error: `KeyError: "['2015'] not found in axis"`, note: 'axis 없음 → 행 이름표에서 “2015”를 찾다가 실패' },
+const editModes = [
+  { value: 'add', label: '열 추가' },
+  { value: 'delete', label: '삭제' },
+  { value: 'error', label: '틀린 예' },
 ] as const
+
+const editActions = [
+  { value: 'del', label: <code>del temp["2010"]</code> },
+  { value: 'row', label: <code>df.drop("인천", axis=0)</code> },
+  { value: 'column', label: <code>df.drop("2015", axis=1)</code> },
+] as const
+
+const editErrors = [
+  { value: 'short', label: '값 3개로 추가' },
+  { value: 'axis', label: <code>df.drop("2015")</code> },
+] as const
+
+const editResults = {
+  add: { code: 'df["2010"] = [9762546, 3512547, 2517680, 1456016]', caption: '값 네 개가 행 네 개에 하나씩 들어갑니다.' },
+  del: { caption: '복사본 temp에서 2010 열을 바로 지웁니다. df에는 2010 열이 남아 있습니다.' },
+  row: { caption: 'axis=0은 행 이름표에서 인천을 찾습니다. 원본 df는 4행 3열 그대로입니다.' },
+  column: { caption: 'axis=1은 열 이름표에서 2015를 찾습니다. 원본 df는 4행 3열 그대로입니다.' },
+  short: { code: 'temp["2005"] = [9820171, 3523582, 2531280]\nValueError: Length of values (3) does not match length of index (4)', caption: '행은 4개인데 넣으려는 값은 3개입니다.' },
+  axis: { code: `KeyError: "['2015'] not found in axis"`, caption: 'axis를 빼면 행 이름표에서 2015를 찾습니다.' },
+} as const
 
 function AddDrop() {
-  const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(2, 2400)
-  const item = editCases[pick]
-  const on = beat === 1
-  const base = pick === 0 ? two : three
-  const cols = pick === 0 ? ['2020', '2015'] : years3
-  return <>
-    <Choice label="추가 · 삭제" value={pick} onChange={setPick} options={editCases.map((item, index) => ({ value: index, label: item.label }))} />
-    <div className="flow-stack" ref={ref}>
-      <Flow wrap label="열 추가와 삭제, axis">
-        <MovingTable key={pick} index={[...cities]} columns={cols} values={base} indexName="도시"
-          extraCol={pick === 0 ? { label: '2010', values: y2010, on } : null}
-          removeRow={pick === 2 && on ? 2 : null} removeCol={pick === 3 && on ? 1 : null}
-          markIndex={pick === 4 && on} markCols={pick === 4 && on ? [1] : pick === 3 && !on ? [1] : []} hitRows={pick === 2 && !on ? [] : []}
-          dimRows={pick === 1 && on ? [3] : []} tone={'error' in item && on ? 'warn' : undefined}
-          caption={pick === 0 ? 'df' : pick === 1 ? 'temp · 행 4개' : on && !('error' in item) ? '새 결과 · df는 (4, 3) 그대로' : 'df'} />
-        <div className="flow-col wide">
-          <div className="axis-card" aria-label="axis 방향">
-            <p data-on={pick === 2}><b>axis=0</b> → 행 이름표(index)에서 찾기</p>
-            <p data-on={pick === 3}><b>axis=1</b> → 열 이름표(columns)에서 찾기</p>
-            <p data-on={pick === 4}><b>axis 없음</b> → axis=0과 같음</p>
-          </div>
-          <Cell key={pick} n={pick + 10} lines={item.code} error={'error' in item && on ? [item.error] : undefined} on />
-          <Note tone={'error' in item ? 'warn' : 'info'}>{item.note}</Note>
-        </div>
-      </Flow>
+  const [mode, setMode] = useState<typeof editModes[number]['value']>('add')
+  const [pick, setPick] = useState<keyof typeof editResults | ''>('')
+  const adding = mode === 'add'
+  const deleting = pick === 'del' || pick === 'row' || pick === 'column'
+  const result = pick ? editResults[pick] : undefined
+  return <div className="df-pilot df-preview df-edit">
+    <Choice label="표 바꾸기 예시" value={mode} onChange={value => { setMode(value); setPick('') }} options={editModes} center />
+    <div className="df-preview-options">
+      {adding ? <div className="df-pilot-actions">
+        <button type="button" className="primary df-pilot-next" aria-pressed={pick === 'add'} onClick={() => setPick('add')}>2010 열 추가</button>
+      </div> : <Choice label={mode === 'delete' ? '삭제 코드' : '틀린 예 선택'} value={pick}
+        onChange={setPick} options={mode === 'delete' ? editActions : editErrors} center />}
     </div>
-  </>
-}
-
-/* Why one layer gives a Series and two give a DataFrame: the outer [ ] means "pick", and what goes
-   inside decides the shape (one name → that column; a list of names → a table of those columns). */
-const bracketParts = [
-  { inner: '"2020"', kind: '이름 하나', does: '그 열 하나를 꺼냄', gives: 'Series · 한 줄' },
-  { inner: '["2020"]', kind: '리스트 = 열 이름 목록', does: '목록대로 열을 모아 표로', gives: 'DataFrame · 하나만 적어도 표' },
-  { inner: '["2010", "2020"]', kind: '리스트 = 열 이름 목록', does: '적은 순서대로 모아 표로', gives: 'DataFrame · 열 두 개' },
-  { inner: '"서울":"부산"', kind: '범위', does: '대괄호 하나의 범위는 행을 자름', gives: '행 두 개 · DataFrame' },
-  { inner: '"2020":"2015"', kind: '범위', does: '행 이름표에서 “2020”을 찾음', gives: 'KeyError' },
-] as const
-
-function BracketAnatomy({ pick }: { pick: number }) {
-  const part = bracketParts[pick]
-  return <div className="bracket-anatomy" role="group" aria-label="대괄호 읽기">
-    <p className="ba-code"><code><span className="ba-outer">df[</span><span className="ba-inner">{part.inner}</span><span className="ba-outer">]</span></code></p>
-    <dl>
-      <div><dt><span className="ba-outer">바깥 [ ]</span></dt><dd>골라 줘</dd></div>
-      <div><dt><span className="ba-inner">안에 넣은 것</span></dt><dd>{part.kind}</dd></div>
-      <div><dt>그래서</dt><dd>{part.does}</dd></div>
-      <div><dt>결과</dt><dd><b>{part.gives}</b></dd></div>
-    </dl>
+    <div className="df-pilot-table">
+      <MovingTable key={mode} index={cities} indexName="도시" columns={adding ? years2 : years3} values={adding ? two : three}
+        caption={pick === 'del' ? '복사본 temp' : deleting ? '새 결과' : 'df'} keepSize
+        extraCol={adding ? { label: '2010', values: y2010, on: pick === 'add' } : null}
+        removeRow={pick === 'row' ? 2 : null} removeCol={pick === 'column' ? 1 : pick === 'del' ? 2 : null}
+        markIndex={pick === 'axis'} dimRows={pick === 'short' ? [3] : []} tone={pick === 'axis' || pick === 'short' ? 'warn' : undefined} />
+    </div>
+    <PilotResult code={result && 'code' in result ? result.code : undefined} caption={result?.caption ?? (adding
+      ? '2010년 인구를 담을 열을 추가해 보세요.' : mode === 'delete' ? '지울 행 또는 열을 고르는 코드를 눌러 보세요.' : '실행하면 어떤 오류가 나올지 예상해 보세요.')} />
   </div>
 }
 
 const pickColCases = [
-  { label: 'df["2020"]', type: "<class 'pandas.core.series.Series'>", cols: [0], result: 'series', note: '한 겹 → Series(한 줄)' },
-  { label: 'df[["2020"]]', type: "<class 'pandas.core.frame.DataFrame'>", cols: [0], result: 'frame', note: '두 겹 → 열 하나짜리 DataFrame' },
-  { label: 'df[["2010", "2020"]]', cols: [2, 0], result: 'frame', note: '적은 순서대로 두 열' },
-  { label: 'df["서울":"부산"]', band: { from: 0, to: 2, end: 'in', note: '대괄호 하나에 범위 → 행이 잘림' }, result: 'rows', note: '대괄호 하나에 범위 → 행' },
-  { label: 'df["2020":"2015"]', error: "KeyError: '2020'", note: '행 이름표에서 “2020”을 찾다 실패' },
+  { label: 'df["2020"]', type: "<class 'pandas.core.series.Series'>", cols: [0], result: 'series', caption: '이름 하나를 넣으면 2020 열이 Series로 나옵니다.' },
+  { label: 'df[["2020"]]', type: "<class 'pandas.core.frame.DataFrame'>", cols: [0], result: 'frame', caption: '이름 목록을 넣으면 열 하나도 DataFrame입니다.' },
+  { label: 'df[["2010", "2020"]]', cols: [2, 0], result: 'frame', caption: '열이 목록에 적힌 2010년, 2020년 순서로 나옵니다.' },
+  { label: 'df["서울":"부산"]', band: { from: 0, to: 2, end: 'in' }, result: 'rows', caption: '범위를 하나 넣으면 서울부터 부산까지 행을 고릅니다.' },
+  { label: 'df["2020":"2015"]', error: "KeyError: '2020'", caption: '행 이름표에서 "2020"을 찾을 수 없습니다.' },
 ] as const
 
 function OneTwoBrackets() {
-  const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(2, 2400)
+  const [pick, setPick] = useState(-1)
   const item = pickColCases[pick]
-  const on = beat === 1
-  const cols = 'cols' in item ? item.cols : []
-  return <>
-    <Choice label="대괄호" value={pick} onChange={setPick} options={pickColCases.map((item, index) => ({ value: index, label: <code>{item.label.replace(/^df/, '')}</code> }))} />
-    <div className="flow-stack" ref={ref}>
-      <Flow label="한 겹과 두 겹, 대괄호 하나의 범위">
-        <MovingTable key={pick + '-' + beat} index={[...cities]} columns={years3} values={three} indexName="도시" hitCols={on ? [...cols] : []}
-          rowBand={'band' in item && on ? item.band as Band : null} markIndex={'error' in item && on} tone={'error' in item && on ? 'warn' : undefined} caption="df" />
-        <Arrow on={on} tone={'error' in item ? 'error' : 'result'} label={item.note} />
-        {'error' in item
-          ? (on ? <ErrorOut lines={[item.error]} /> : <div />)
-          : item.result === 'series'
-            ? <MovingTable index={[...cities]} columns={['2020']} values={on ? y2020.map(value => [value]) : cities.map(() => [''])} series name={on ? '2020, dtype: int64' : undefined} caption="Series · 이름표 + 값 한 줄" />
-            : item.result === 'rows'
-              ? <MovingTable index={['서울', '부산']} columns={years3} values={on ? three.slice(0, 2) : [['', '', ''], ['', '', '']]} hitRows={on ? [0, 1] : []} caption="행 두 개" />
-              : <MovingTable index={[...cities]} columns={cols.map(c => years3[c])} values={cities.map((_, row) => cols.map(c => on ? three[row][c] : ''))} hitCols={on ? cols.map((_, k) => k) : []} caption={cols.length === 1 ? 'DataFrame · 열 하나짜리 표' : 'DataFrame'} />}
-      </Flow>
-      <Flow wrap label="type 셀과 대괄호 읽기">
-        <Cell key={pick} n={pick + 16} lines={'type' in item ? [`print(type(${item.label}))`] : [`print(${item.label})`]} out={'type' in item && on ? [item.type] : undefined} error={'error' in item && on ? [item.error] : undefined} on />
-        <BracketAnatomy pick={pick} />
-      </Flow>
+  const cols = item && 'cols' in item ? item.cols : []
+  const result = item && 'result' in item ? item.result : undefined
+  const error = item && 'error' in item ? item.error : undefined
+  return <div className="df-pilot df-preview df-brackets">
+    <Choice label="대괄호 예시 코드" value={pick} onChange={setPick} center
+      options={pickColCases.map(({ label }, value) => ({ value, label: <code>{label}</code> }))} />
+    <div className="df-pilot-table">
+      <MovingTable index={cities} columns={years3} values={three} indexName="도시" hitCols={cols}
+        rowBand={item && 'band' in item ? item.band : null} markIndex={!!error} tone={error ? 'warn' : undefined} caption="원본 df" />
+      <div className="df-bracket-output" data-result={result}>
+        {result && <MovingTable key={pick}
+          index={result === 'rows' ? cities.slice(0, 2) : cities}
+          columns={result === 'rows' ? years3 : cols.map(col => years3[col])}
+          values={result === 'rows' ? three.slice(0, 2) : three.map(row => cols.map(col => row[col]))}
+          indexName="도시" series={result === 'series'}
+          caption={result === 'series' ? '결과 · Series' : '결과 · DataFrame'} />}
+      </div>
     </div>
-  </>
+    <PilotResult code={error ?? (item && 'type' in item ? item.type : undefined)}
+      caption={item?.caption ?? '대괄호 안에 무엇을 넣는지에 따라 어떤 결과가 나올까요?'} />
+  </div>
 }
 
 const locCases = [
-  { label: 'df.loc["서울":"부산", "2020":"2015"]', rows: { from: 0, to: 2, end: 'in', note: '행 끝 "부산" 포함' }, cols: { from: 0, to: 2, end: 'in', note: '열 끝 "2015" 포함' }, cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
-  { label: 'df.iloc[0:2, 0:2]', rows: { from: 0, to: 2, end: 'out', note: '2번 행 앞에서 멈춤' }, cols: { from: 0, to: 2, end: 'out', note: '2번 열 앞에서 멈춤' }, cells: [[0, 0], [0, 1], [1, 0], [1, 1]], pos: true },
-  { label: 'df.iloc[2:, 1]', rows: { from: 2, to: 4 }, cols: { from: 1, to: 2 }, cells: [[2, 1], [3, 1]], pos: true, out: ['인천    2758296', '광주    1454636', 'Name: 2015, dtype: int64'] },
-  { label: 'df.loc["광주"]', rows: { from: 3, to: 4 }, cells: [[3, 0], [3, 1], [3, 2]], out: ['2020    1450062', '2015    1454636', '2010    1456016', 'Name: 광주, dtype: int64'] },
-  { label: 'df.loc[:, "2020"]', cols: { from: 0, to: 1 }, cells: [[0, 0], [1, 0], [2, 0], [3, 0]], out: ['서울    9668465', '부산    3391946', '인천    2942828', '광주    1450062', 'Name: 2020, dtype: int64'] },
-  { label: 'df.loc["서울", 0]', error: 'KeyError: 0', fix: 'df.loc["서울", "2020"]' },
-  { label: 'df.iloc["서울", 0]', error: 'ValueError: Location based indexing can only have [integer, integer slice …] types', fix: 'df.iloc[0, 0]', pos: true },
+  { label: 'df.loc["서울":"부산", "2020":"2015"]', caption: '마지막 이름표인 부산·2015까지 포함해 네 칸을 고릅니다.', rows: { from: 0, to: 2, end: 'in' }, cols: { from: 0, to: 2, end: 'in' }, cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+  { label: 'df.loc["광주"]', caption: '이름표가 광주인 행 전체를 고릅니다.', rows: { from: 3, to: 4 }, cells: [[3, 0], [3, 1], [3, 2]] },
+  { label: 'df.loc[:, "2020"]', caption: '콜론은 모든 행이고, "2020"은 열 이름표입니다.', cols: { from: 0, to: 1 }, cells: [[0, 0], [1, 0], [2, 0], [3, 0]] },
+  { label: 'df.iloc[0:2, 0:2]', caption: '위치 2인 행·열 앞에서 멈춰 loc 범위와 같은 네 칸을 고릅니다.', rows: { from: 0, to: 2, end: 'out' }, cols: { from: 0, to: 2, end: 'out' }, cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+  { label: 'df.iloc[3]', caption: '위치 3인 네 번째 행, 광주 행 전체를 고릅니다.', rows: { from: 3, to: 4 }, cells: [[3, 0], [3, 1], [3, 2]] },
+  { label: 'df.iloc[:, 0]', caption: '모든 행에서 위치 0인 첫 번째 열을 고릅니다.', cols: { from: 0, to: 1 }, cells: [[0, 0], [1, 0], [2, 0], [3, 0]] },
+  { choice: 'loc에 번호', label: 'df.loc["서울", 0]', caption: 'KeyError · 열 이름표 0이 없으므로 "2020"으로 고칩니다.', error: true },
+  { choice: 'iloc에 이름', label: 'df.iloc["서울", 0]', caption: 'ValueError · "서울"을 행 위치 0으로 고칩니다.', error: true },
 ] as const
 
-/* The reason for two tools, drawn: a table made without index= has number labels 0~3. Sorting by
-   2020 moves each row (its label goes with it) while the gray positions stay 0~3, so loc[0] and
-   iloc[0] land on different rows. One number in the brackets picks a whole row. */
-const rankCities = ['서울', '부산', '인천', '광주']
-const rankPop = [9668465, 3391946, 2942828, 1450062]
+type PilotMode = 'sorted' | 'ranges' | 'errors'
+
+const pilotModes = [
+  { value: 'ranges', label: '범위·행·열' },
+  { value: 'errors', label: '틀린 예' },
+  { value: 'sorted', label: '왜 둘로 나눌까?' },
+] as const
+
+const naturalOrder = [0, 1, 2, 3]
 const rankOrder = [3, 2, 1, 0]
-const rankOut = {
-  loc: ['도시           서울', '2020    9668465', 'Name: 0, dtype: object'],
-  iloc: ['도시           광주', '2020    1450062', 'Name: 3, dtype: object'],
+const rankedRows = cities.map((city, row) => [city, people[row]])
+
+function PilotResult({ code, caption }: { code?: string; caption: string }) {
+  return <p className="df-pilot-result" aria-live="polite" aria-atomic="true">
+    <code>{code}</code><span>{caption}</span>
+  </p>
 }
 
-// Output lines kept empty until their beat, so the cells hold their size while the scene plays.
-const blankOut = ['\u00a0', '\u00a0', '\u00a0']
-
-function SortedWhy() {
-  return <div className="bracket-anatomy loc-why" role="group" aria-label="정렬한 표에서 loc[0]과 iloc[0]">
-    <p className="ba-code"><code><span className="ba-outer">[0]</span></code> <small>번호가 하나면 행 하나 전체</small></p>
-    <dl>
-      <div><dt>loc[0]</dt><dd>이름표가 0인 행 → 서울 (맨 아래)</dd></div>
-      <div><dt>iloc[0]</dt><dd>위에서 0번째 행 → 광주 (맨 위)</dd></div>
-      <div><dt>한 칸만</dt><dd><code>iloc[0, 1]</code> — 0번 행 · 1번 열 → 1450062</dd></div>
-    </dl>
-  </div>
-}
-
-function SortedLoc({ beat }: { beat: number }) {
-  const sorted = beat >= 1
-  const hit = beat === 2 ? [0] : beat === 3 ? [3] : []
-  return <Flow wrap label="정렬하면 이름표와 위치가 어긋남">
-    <MovingTable index={[0, 1, 2, 3]} columns={['도시', '2020']} values={rankCities.map((city, r) => [city, rankPop[r]])} positions
-      order={sorted ? rankOrder : null} hitRows={hit} markIndex={beat === 2}
-      caption={sorted ? '굵은 숫자 = 이름표(loc) · 회색 숫자 = 위치(iloc)' : 'index= 없이 만든 표 · 이름표 = 위치'} />
-    <div className="flow-col wide">
-      <Note tone="info">{beat === 0 ? '지금은 이름표와 위치가 같아요' : beat === 1 ? '정렬: 이름표는 행을 따라가고, 회색 위치는 그대로' : beat === 2 ? 'loc[0] → 이름표가 0인 행 → 서울' : 'iloc[0] → 위에서 0번째 행 → 광주'}</Note>
-      <Cell n={28} lines={['ranked = df2.sort_values("2020")', 'print(ranked.loc[0])']} out={beat >= 2 ? rankOut.loc : blankOut} on />
-      <Cell n={29} lines={['print(ranked.iloc[0])']} out={beat >= 3 ? rankOut.iloc : blankOut} on={beat >= 3} />
-      <SortedWhy />
+function SortedLoc() {
+  const [sorted, setSorted] = useState(false)
+  const [picked, setPicked] = useState<'loc' | 'iloc' | null>(null)
+  const hit = picked === 'loc' ? [0] : picked === 'iloc' ? [3] : []
+  const code = picked === 'loc' ? 'ranked.loc[0]' : picked === 'iloc' ? 'ranked.iloc[0]' : sorted ? 'ranked = df2.sort_values("2020")' : undefined
+  const caption = picked === 'loc' ? 'loc은 이름표 0을 읽어 맨 아래 서울 행을 고릅니다.'
+    : picked === 'iloc' ? 'iloc은 정수 위치 0을 세어 맨 위 광주 행을 고릅니다.'
+    : sorted ? '같은 0도 이름표라면 서울, 위치라면 맨 위입니다.'
+    : '정렬한 뒤에도 이름표 0과 맨 위 0번째는 같은 행일까요?'
+  return <>
+    <div className="df-pilot-actions" role="group" aria-label="정렬하고 0으로 행 고르기">
+      <button type="button" className={(sorted ? 'quiet' : 'primary') + ' df-pilot-sort'} onClick={() => { setSorted(!sorted); setPicked(null) }}>
+        {sorted ? '원래 순서' : '정렬하기'}
+      </button>
+      <button type="button" className="quiet" disabled={!sorted} aria-pressed={picked === 'loc'} onClick={() => setPicked('loc')}><code>loc[0]</code></button>
+      <button type="button" className="quiet" disabled={!sorted} aria-pressed={picked === 'iloc'} onClick={() => setPicked('iloc')}><code>iloc[0]</code></button>
     </div>
-  </Flow>
+    <div className="df-pilot-table" role="group" aria-label="도시와 2020년 인구">
+      <MovingTable index={naturalOrder} columns={['도시', '2020']} values={rankedRows} indexName="이름표" positions positionLabel="위치"
+        order={sorted ? rankOrder : naturalOrder} hitRows={hit} hitPosition={picked === 'iloc' ? 0 : undefined} />
+    </div>
+    <PilotResult code={code} caption={caption} />
+  </>
 }
 
-/* Why there are two tools: a table can point at a cell by name (index·columns) or by position, and
-   names can be numbers too, so pandas keeps them apart — loc takes only names, iloc only integers. */
-function LocWhy({ pos, error, onSort }: { pos: boolean; error?: string; onSort?: () => void }) {
-  return <div className="bracket-anatomy loc-why" role="group" aria-label="loc과 iloc이 받는 것">
-    <p className="ba-code"><code><span className="ba-outer">{pos ? 'iloc' : 'loc'}</span></code> <small>{pos ? 'integer location · 정수 위치' : 'location · 이름표 위치'}</small></p>
-    <dl>
-      <div><dt>받는 것</dt><dd>{pos ? '0부터 센 번호만' : '이름표(index·columns)만'}</dd></div>
-      <div><dt>범위의 끝</dt><dd>{pos ? '미포함 — 리스트 슬라이싱과 같음' : '포함 — 적은 마지막 이름까지'}</dd></div>
-      <div><dt>{error ? '오류 이유' : '왜 따로?'}</dt><dd>{error ?? <>숫자 이름표(0, 1, 2…)는 정렬하면 자리와 어긋남{onSort && <> <button type="button" className="loc-sort" onClick={onSort}>정렬하면? ▸</button></>}</>}</dd></div>
-    </dl>
-  </div>
+function LocExamples({ errors }: { errors: boolean }) {
+  const [pick, setPick] = useState(-1)
+  const item = pick < 0 ? undefined : locCases[pick]
+  return <>
+    <Choice label={errors ? '틀린 예 선택' : '범위·행·열 예시 선택'} value={pick} onChange={setPick}
+      options={locCases.flatMap((example, value) => {
+        const wrong = 'error' in example
+        return wrong === errors ? [{ value, label: wrong ? example.choice : <code>{example.label}</code> }] : []
+      })} center />
+    <div className="df-pilot-table" role="group" aria-label="도시별 연도 인구 표">
+      <MovingTable index={cities} columns={years3} values={three} indexName="도시" positions colPositions
+        rowBand={item && 'rows' in item ? item.rows : null}
+        colBand={item && 'cols' in item ? item.cols : null}
+        hitCells={item && 'cells' in item ? item.cells.map(([r, c]) => [r, c] as const) : []}
+        tone={item && 'error' in item ? 'warn' : undefined} />
+    </div>
+    <PilotResult code={errors ? item?.label : undefined} caption={item?.caption ?? (errors
+      ? '예시를 골라 이름표와 위치를 섞으면 어떤 오류가 나는지 보세요.'
+      : 'loc부터 범위·행·열을 하나씩 골라 보세요.')} />
+  </>
 }
 
 function LocIloc() {
-  const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(4, 1700)
-  // pick === locCases.length is the sorted-table demo, opened from the '정렬하면?' button in LocWhy.
-  const sorted = pick === locCases.length
-  const item = locCases[sorted ? 0 : pick]
-  const done = beat === 3
-  return <>
-    <Choice label="loc · iloc" value={pick} onChange={setPick} options={locCases.map((item, index) => ({ value: index, label: 'error' in item ? `틀린 예 ${'①②'[index - 5]}` : <code>{item.label.replace('df.', '')}</code> }))} />
-    <div className="flow-stack" ref={ref}>
-      {sorted ? <SortedLoc beat={beat} /> : <Flow wrap label="loc은 이름, iloc은 위치">
-        <MovingTable key={pick + '-' + Math.min(beat, 2)} index={[...cities]} columns={years3} values={three} indexName="도시" positions colPositions
-          markIndex={!('pos' in item)} markCols={!('pos' in item) && !('error' in item) ? [0, 1, 2] : []}
-          rowBand={'rows' in item && beat >= 1 ? item.rows as Band : null} colBand={'cols' in item && beat >= 2 ? item.cols as Band : null}
-          hitCells={'cells' in item && done ? item.cells.map(([r, c]) => [r, c] as const) : []} tone={'error' in item && beat >= 1 ? 'warn' : undefined}
-          caption={'pos' in item ? '회색 숫자 = 위치(iloc)' : '이름표 = 기준(loc)'} />
-        <div className="flow-col wide">
-          <Note tone="info">{'error' in item ? 'loc은 이름끼리, iloc은 번호끼리' : beat === 0 ? '[행, 열] — 행 범위가 먼저' : beat === 1 ? '① 행 범위' : beat === 2 ? '② 열 범위' : '③ 겹친 칸만 남음'}</Note>
-          <Cell key={pick} n={pick + 21} lines={[`print(${item.label})`]} out={'out' in item && done ? [...item.out] : undefined} error={'error' in item && beat >= 1 ? [item.error] : undefined} on />
-          {'error' in item && <Note tone="good">고친 코드: <code>{item.fix}</code> → 9668465</Note>}
-          <LocWhy pos={'pos' in item} error={'error' in item ? ('pos' in item ? '"서울"은 번호가 아님' : '0이라는 열 이름이 없음') : undefined} onSort={() => setPick(locCases.length)} />
-          {'cells' in item && !('out' in item) && done && <MovingTable index={['서울', '부산']} columns={['2020', '2015']} values={[[9668465, 10312545], [3391946, 3567910]]} hitRows={[0, 1]} caption="결과 · 2 × 2" />}
-        </div>
-      </Flow>}
+  const [mode, setMode] = useState<PilotMode>('ranges')
+  return <div className="df-pilot" data-mode={mode}>
+    <Choice label="loc과 iloc 예시 종류" value={mode} onChange={setMode} options={pilotModes} center />
+    <div className="df-pilot-panel">
+      {mode === 'sorted' ? <SortedLoc /> : <LocExamples key={mode} errors={mode === 'errors'} />}
     </div>
-  </>
-}
-
-const keyCases = [
-  { label: '기준 열 2020 ≥ 300만', code: ['bool1 = df["2020"] >= 3000000', 'print(df[bool1])'], mask: [true, true, false, false], cols: [0] },
-  { label: '기준 열 2015 ≥ 1000만', code: ['bool2 = df["2015"] >= 10000000', 'print(df[bool2])'], mask: [true, false, false, false], cols: [1] },
-  { label: '기준 열 없이', code: ['print(df[df > 3400000])'] },
-  { label: '두 열 묶기', code: ['bool3 = (df["2020"] >= 3000000) & (df["2010"] < 5000000)', 'print(df[bool3])'], mask: [false, true, false, false], cols: [0, 2] },
-] as const
-
-const nanRows: FrameValue[][] = [['9668465.0', '10312545.0', '9762546.0'], [null, '3567910.0', '3512547.0'], [null, null, null], [null, null, null]]
-
-/* What goes wrong if the NaN table is used as if rows were chosen: no error, but the row count
-   stays 4, mean() skips NaN so a column average covers fewer cities, and the question (which
-   year decides?) was never fixed. */
-const wideOut = ['4', '2020    9668465.0', '2015    6940227.5', '2010    6637546.5', 'dtype: float64']
-
-function NanWhy() {
-  return <div className="bracket-anatomy loc-why" role="group" aria-label="NaN 표를 그대로 쓰면">
-    <p className="ba-code"><code><span className="ba-outer">NaN 표</span></code> <small>에러 없이 나와서 그대로 쓰면 조용히 틀려요 → 기준 열을 정합니다</small></p>
-    <dl>
-      <div><dt>행 수</dt><dd>4 그대로 — 고른 도시가 줄지 않음</dd></div>
-      <div><dt>평균</dt><dd>NaN을 빼고 계산 — 2015 평균은 서울·부산 2곳 평균</dd></div>
-      <div><dt>자료형</dt><dd>정수 → 실수 (9668465 → 9668465.0)</dd></div>
-      <div><dt>기준</dt><dd>부산은 2015·2010만 340만 초과 — 어느 연도로 고를지 안 정함</dd></div>
-    </dl>
   </div>
 }
 
+const keyCases = [
+  { label: '2020 ≥ 300만', question: '2020년에 인구가 300만 명 이상인 도시는 어디일까요?', code: ['bool1 = df["2020"] >= 3000000', 'df[bool1]'], mask: [true, true, false, false], cols: [0] },
+  { label: '2015 ≥ 1000만', question: '2015년에 인구가 1,000만 명 이상인 도시는 어디일까요?', code: ['bool2 = df["2015"] >= 10000000', 'df[bool2]'], mask: [true, false, false, false], cols: [1] },
+  { label: '두 열 조건', question: '2020년 300만 명 이상이면서 2010년 500만 명 미만인 도시는 어디일까요?', code: ['bool3 = (df["2020"] >= 3000000) & (df["2010"] < 5000000)', 'df[bool3]'], mask: [false, true, false, false], cols: [0, 2] },
+  { label: '기준 열 없이', question: '어느 연도인지 정하지 않고 표 전체를 비교하면 도시를 고를 수 있을까요?', code: ['df > 3400000', 'df[df > 3400000]'] },
+] as const
+
+const nanRows: FrameValue[][] = [['9668465.0', '10312545.0', '9762546.0'], [null, '3567910.0', '3512547.0'], [null, null, null], [null, null, null]]
+const comparisonRows = three.map(row => row.map(value => Number(value) > 3400000))
+
 function KeyColumn() {
   const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(3, 2000)
-  const item = keyCases[pick]
-  const rows = 'mask' in item ? item.mask.flatMap((value, row) => value ? [row] : []) : []
-  const others = 'mask' in item ? item.mask.flatMap((value, row) => value ? [] : [row]) : []
-  const choice = <Choice label="조건" value={pick} onChange={setPick} options={keyCases.map((item, index) => ({ value: index, label: item.label }))} />
-  if (!('mask' in item)) return <>
-    {choice}
-    <div className="flow-stack" ref={ref}>
-      <Flow wrap label="기준 열 없이 표 전체 비교">
-        <MovingTable key={pick + '-' + beat} index={[...cities]} columns={years3} values={beat === 2 ? nanRows : beat === 1 ? three.map(row => row.map(value => (value as number) > 3400000)) : three} indexName="도시" tone={beat >= 1 ? 'warn' : undefined}
-          caption={beat === 0 ? 'df' : beat === 1 ? '칸마다 비교 — 기준 열이 없음' : 'False 칸이 NaN인 표 (에러 없음)'} />
-        <div className="flow-col wide">
-          <Cell key={pick} n={pick + 28} lines={item.code} on />
-          <Cell n={pick + 29} lines={['wide = df[df > 3400000]', 'print(len(wide))', 'print(wide.mean())']} out={beat === 2 ? wideOut : wideOut.map(() => '\u00a0')} on={beat === 2} />
-        </div>
-      </Flow>
-      <Flow label="NaN 표를 그대로 쓰면">
-        <NanWhy />
-      </Flow>
-    </div>
-  </>
-  return <>
-    {choice}
-    <div className="flow-stack" ref={ref}>
-      <Flow label="기준 열로 행 전체 고르기">
-        <MovingTable key={pick} index={[...cities]} columns={years3} values={three} indexName="도시" markCols={beat >= 1 ? [...item.cols] : []}
-          chips={beat >= 1 ? item.mask : null} hitRows={beat === 2 ? rows : []} dimRows={beat === 2 ? others : []}
-          caption={beat === 0 ? 'df' : beat === 1 ? '① 기준 열 비교 → 행마다 칩 하나' : '② True 행 전체'} />
-      </Flow>
-      <Flow label="조건 셀">
-        <div className="flow-col wide">
-          <Cell key={pick} n={pick + 28} lines={item.code} on />
-          <Note tone="good">기준 열 하나를 비교하면 행마다 True·False 하나 → 행 전체를 고름</Note>
-        </div>
-      </Flow>
-    </div>
-  </>
+  return <div className="df-pilot" data-mode="filter">
+    <Choice label="행을 고르는 조건" value={pick} onChange={setPick} options={keyCases.map((item, value) => ({ value, label: item.label }))} center />
+    <FilterRun key={pick} item={keyCases[pick]} />
+  </div>
 }
+
+function FilterRun({ item }: { item: typeof keyCases[number] }) {
+  const [step, setStep] = useState(0)
+  const mask = 'mask' in item ? item.mask : null
+  const picked = mask ? mask.flatMap((value, row) => value ? [row] : []) : []
+  const nextLabel = step === 0 ? '조건 확인' : mask ? '행 고르기' : 'NaN 표 보기'
+  const caption = step === 0 ? item.question
+    : step === 1 ? (mask ? '기준 열을 비교해 도시마다 판정 하나를 붙였습니다.' : '부산은 2020년에는 False, 2015년과 2010년에는 True입니다.')
+    : mask ? picked.map(row => cities[row]).join('·') + ' ' + picked.length + '행이 결과 표에 남았습니다.'
+      : '오류 없이 NaN이 생기고 네 행이 그대로 남아, 도시를 고른 결과로 쓰면 틀립니다.'
+  const values = mask || step === 0 ? three : step === 1 ? comparisonRows : nanRows
+  return <div className="df-pilot-panel" data-filter-step={step}>
+    <div className="df-pilot-actions" role="group" aria-label="조건 확인 단계">
+      <button type="button" className="quiet" disabled={step === 0} onClick={() => setStep(step - 1)}>이전 단계</button>
+      <button type="button" className="primary df-pilot-next" disabled={step === 2} onClick={() => setStep(step + 1)}>{nextLabel}</button>
+    </div>
+    <div className="df-pilot-table" role="group" aria-label={mask && step === 2 ? '조건을 만족하는 행의 결과 표' : '도시별 연도 인구 표'}>
+      <MovingTable index={cities} columns={years3} values={values} measureValues={nanRows} indexName="도시"
+        reserveChips chips={step === 1 ? mask : null} chipLabel="조건"
+        markCols={'cols' in item && step === 1 ? item.cols : []}
+        hitRows={step === 2 ? picked : []} selectedRows={mask && step === 2 ? picked : undefined}
+        hitCells={!mask && step === 1 ? [[1, 0], [1, 1], [1, 2]] : []}
+        tone={!mask && step > 0 ? 'warn' : undefined} />
+    </div>
+    <PilotResult code={step === 0 ? undefined : item.code[step - 1]} caption={caption} />
+  </div>
+}
+
 
 export function DataFrameScene({ step }: { step: number }) {
   if (step === 0) return <FrameMeaning />

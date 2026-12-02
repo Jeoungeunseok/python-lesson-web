@@ -68,13 +68,13 @@ const series = [
 ] satisfies ChapterScene[]
 
 const dataframe = [
-  { label: '표란?', title: 'DataFrame은 무엇일까요?', aim: 'DataFrame의 뜻과 Series와의 관계 알기', paragraphs: ['**DataFrame**은 **index**(행 이름표)·**columns**(열 이름표)·**values**(값)로 이루어진 pandas의 **2차원 표**입니다. 열 하나하나가 Series이고, 모든 열이 같은 index를 함께 씁니다. 배열과 달리 **열마다 자료형이 달라도 됩니다**.', '서랍장(엑셀 시트)과 같습니다. 12-2-1의 서랍장 한 줄(Series)을 여러 줄 나란히 세우고 줄마다 열 이름표를 붙인 모습입니다. 딕셔너리로 만들면 **키가 열 이름**이 됩니다.', '표에서 쓰는 방법은 두 가지로 나뉩니다. ⚡는 Series에서 배운 것과 같고, ⭐는 행과 열이 함께 있는 표에서만 새로 생기는 규칙입니다.'], takeaway: 'DataFrame = 같은 이름표를 쓰는 Series 여러 줄' },
-  { label: '2차원 리스트로', title: '2차원 리스트로도 표를 만들어요', aim: 'index=·columns=로 이름표 붙이기', paragraphs: ['`pd.DataFrame(2차원 리스트, index=행 이름표, columns=열 이름표)`로 만듭니다. **안쪽 리스트 하나가 한 행**입니다(12-1-2의 배열과 같은 규칙).', '이름표 개수는 행 수·열 수와 같아야 합니다. 값은 3칸인데 열 이름을 2개만 주면 `ValueError: 2 columns passed, passed data had 3 columns`가 납니다.'], takeaway: 'index=는 행 이름표, columns=는 열 이름표' },
-  { label: '먼저 확인', title: '표를 받으면 먼저 확인해요', aim: 'shape·index·columns·values·dtypes 확인하기', paragraphs: ['배열에서 네 가지를 확인했듯 표도 먼저 확인합니다. `shape`(행 수, 열 수), `index`(행 이름표), `columns`(열 이름표), `values`(값만 담은 2차원 배열), `dtypes`(열마다 자료형)입니다.', 'Series의 `dtype`과 달리 표는 열마다 자료형이 있어 `dtypes`(끝에 s)입니다. 도시 이름·인구·광역시 여부를 담은 `mixed` 표는 열마다 `object`(글자)·`int64`·`bool`입니다.'], takeaway: '계산 전에 모양과 이름표부터 — 12-2-4 실습에서 문제를 찾는 열쇠가 됩니다.' },
-  { label: '열 추가·삭제와 axis', title: '열을 더하고 지울 때는 방향을 정해요', aim: '열 추가, del과 drop, axis 구분하기', paragraphs: ['⚡ 없는 열 이름에 리스트를 대입하면 열이 추가됩니다. 값의 개수는 **행 수와 같아야** 합니다. `del`은 원본에서 바로 지우고, `drop`은 지운 결과를 새로 돌려줍니다.', '⭐ 표에서 `drop`은 이름을 **어느 쪽 이름표에서 찾을지** 정해야 합니다. `axis=0`은 행 이름표(index), `axis=1`은 열 이름표(columns)입니다.', '`axis`를 빼면 행 이름표에서 찾기 때문에 열 이름 “2015”를 찾지 못해 `KeyError: "[\'2015\'] not found in axis"`가 납니다.'], takeaway: 'axis=0 행 쪽, axis=1 열 쪽' },
-  { label: '한 겹과 두 겹', title: '대괄호를 한 겹 쓰는지 두 겹 쓰는지 봐요', aim: '한 겹은 Series, 두 겹은 DataFrame인 이유 알기', paragraphs: ['`df[ ]`의 바깥 대괄호는 “골라 줘”라는 뜻이고, **안에 무엇을 넣느냐로 결과 모양이 정해집니다.** 이름 하나(`"2020"`)를 넣으면 그 열 하나를 꺼내 **Series**(한 줄)를 돌려줍니다. 리스트(`["2020"]`)를 넣으면 “이 목록의 열들로 표를 만들어 줘”라는 뜻이라 **DataFrame**을 돌려줍니다. 목록에 이름이 하나뿐이어도 결과는 표입니다. 그래서 두 겹의 안쪽 대괄호는 리스트를 만드는 괄호입니다.', '서랍장으로 보면 `df["2020"]`은 2020 서랍 한 줄을 빼 오는 것이고, `df[["2020"]]`은 “2020”이 적힌 주문 목록을 주고 그 서랍만 끼운 작은 서랍장을 받는 것입니다. 목록에 여러 이름을 쓰면 적은 순서대로 끼웁니다. `type()` 출력의 끝 단어로 확인합니다.', '대괄호 하나에 **범위**를 쓰면 열이 아니라 **행**이 잘립니다. `df["서울":"부산"]`은 서울·부산 행입니다. 그래서 `df["2020":"2015"]`처럼 열 범위를 쓰면 행 이름표에서 “2020”을 찾다가 `KeyError`가 납니다.'], takeaway: '이름 하나 → 열, 범위 → 행. 헷갈리면 loc·iloc을 씁니다.' },
-  { label: 'loc과 iloc', title: 'loc은 이름으로, iloc은 위치로 골라요', aim: '행과 열을 한 번에 고르기', paragraphs: ['`df.loc[행, 열]`은 **이름**으로, `df.iloc[행, 열]`은 **위치 번호**로 고릅니다. 12-1-4의 `[행, 열]`과 같은 순서이고, 콜론(`:`)만 쓰면 그 방향 전체입니다.', '**왜 둘로 나눴을까요?** 이 표처럼 이름표가 `"서울"`, `"2020"` 같은 글자면 헷갈릴 일이 없습니다. 하지만 행 이름표가 숫자인 표도 많습니다. `index=`를 주지 않으면 0, 1, 2, 3이 이름표로 붙고, 정렬하면 이름표는 행을 따라가서 자리와 어긋납니다. 장면 안의 `정렬하면?` 버튼을 누르면 나오는 표에서 `loc[0]`은 이름표가 0인 서울 행, `iloc[0]`은 위에서 0번째 행인 광주 행입니다. 대괄호에 번호가 하나면 행 하나 전체를 고릅니다. 한 칸만 고르려면 `iloc[0, 1]`처럼 행 번호와 열 번호를 함께 씁니다. 숫자만 보고는 어느 뜻인지 정할 수 없어서, pandas는 이름만 받는 `loc`(location)과 정수 위치만 받는 `iloc`(integer location, 앞의 i가 정수)을 따로 둡니다.', '끝 처리도 이 차이에서 나옵니다. **loc은 끝 포함, iloc은 끝 미포함**입니다. 위치는 리스트처럼 번호라서 파이썬 슬라이싱 규칙(끝 미포함)을 따릅니다. 이름에는 “다음 번호”가 없어서, 적은 마지막 이름까지 포함합니다. `loc["서울":"부산", "2020":"2015"]`와 `iloc[0:2, 0:2]`는 같은 네 칸입니다.', '둘을 섞으면 오류입니다. `loc`에 열 번호를 쓰면 `KeyError: 0`, `iloc`에 행 이름을 쓰면 `ValueError`입니다.'], takeaway: 'loc = 이름(끝 포함), iloc = 위치(끝 미포함)' },
-  { label: '기준 열로 행 고르기', title: '기준 열을 정해 행 전체를 골라요', aim: '조건으로 행 고르기', paragraphs: ['⚡ 체는 Series와 같습니다. ⭐ 표에서는 **기준 열**을 정합니다. `df["2020"] >= 3000000`은 행마다 True·False 하나를 만들고, `df[체]`가 True인 **행 전체**를 고릅니다.', '기준 열 없이 `df[df > 3400000]`처럼 표 전체를 비교하면 행을 고르지 않고 칸마다 걸러 **오류 없이 NaN 표**가 나옵니다. NaN은 “값이 없음”이라는 표시입니다.', '**NaN 표는 왜 나쁠까요?** 에러가 없어서 행을 고른 결과처럼 그대로 쓰게 됩니다. 그러면 조용히 틀립니다. 행 수는 `len()`으로 세면 4 그대로입니다. `mean()`은 NaN을 빼고 계산해서, 2015 평균이 네 도시가 아니라 서울·부산 두 곳의 평균이 됩니다. NaN이 섞인 열은 정수가 실수(`9668465.0`)로 바뀝니다. 더 큰 문제는 질문이 정해지지 않았다는 점입니다. 부산은 2015·2010년만 340만 명을 넘으니, 어느 연도로 고를지 기준 열부터 정해야 합니다. 실무에서 이 표를 FastAPI 응답으로 보내면 NaN은 JSON에 없는 값이라 응답을 만들다 에러가 납니다.', '다른 열의 조건도 12-2-1처럼 괄호와 `&`로 묶습니다. 2020년 300만 명 이상이면서 2010년 500만 명 미만인 도시는 부산입니다.'], takeaway: '기준 열 하나 → 행마다 칩 하나 → 행 전체. 다음은 표를 파일에서 읽어 계산합니다.' },
+  { label: '표란?', title: 'DataFrame은 무엇일까요?', aim: 'DataFrame의 뜻과 Series와의 관계 알기', paragraphs: ['**DataFrame**은 행 이름표(`index`)와 열 이름표(`columns`)가 붙은 pandas의 **2차원 표**입니다.', '서랍장처럼 Series 여러 줄을 나란히 놓은 모습입니다. 모두 같은 행 이름표를 쓰고, 열마다 자료형은 달라도 됩니다.'], takeaway: '딕셔너리로 만들면 키가 열 이름이 됩니다.' },
+  { label: '2차원 리스트로', title: '2차원 리스트로도 표를 만들어요', aim: 'index=·columns=로 이름표 붙이기', paragraphs: ['`pd.DataFrame()`에 2차원 리스트를 넘기면 안쪽 리스트 하나가 표의 **한 행**이 됩니다.', '행마다 값이 몇 개 있는지 세고 행·열 이름표의 개수도 맞춰 보세요.'], takeaway: 'index=로 행 이름표, columns=로 열 이름표를 붙입니다.' },
+  { label: '먼저 확인', title: '표를 받으면 먼저 확인해요', aim: 'shape·index·columns·values·dtypes 확인하기', paragraphs: ['계산 전에 표의 모양(`shape`), 행·열 이름표(`index`·`columns`), 값(`values`)을 확인합니다.', '`dtypes`에서 끝의 s는 표의 열마다 자료형이 있다는 뜻입니다. `mixed.dtypes`로 확인해 보세요.'], takeaway: '어떤 값을 계산할 수 있는지 먼저 확인합니다.' },
+  { label: '열 추가·삭제와 axis', title: '열을 더하고 지울 때는 방향을 정해요', aim: '열 추가, del과 drop, axis 구분하기', paragraphs: ['없는 열 이름에 값을 대입하면 열이 추가됩니다. 값은 행마다 하나씩 필요합니다.', '`del`은 적어 준 표에서 바로 지웁니다. `drop`은 지운 결과를 새 표로 돌려줍니다.'], takeaway: 'drop은 axis=0이면 행 이름표, axis=1이면 열 이름표에서 찾습니다.' },
+  { label: '한 겹과 두 겹', title: '대괄호 안에 무엇을 넣었는지 봐요', aim: '한 겹은 Series, 두 겹은 DataFrame인 이유 알기', paragraphs: ['열 이름 하나를 넣으면 **Series**, 열 이름 목록을 넣으면 **DataFrame**입니다. 안쪽 대괄호는 목록을 만듭니다.', '바깥 대괄호에 범위를 하나 넣으면 행을 자릅니다. 열 범위가 필요할 때는 다음 장면의 `loc`을 씁니다.'], takeaway: '같은 2020 열도 이름을 넣는지 목록을 넣는지에 따라 결과의 자료형이 달라집니다.' },
+  { label: 'loc과 iloc', title: 'loc은 이름으로, iloc은 위치로 골라요', aim: '이름표와 위치를 구분해 행·열 고르기', paragraphs: ['`df.loc[행, 열]`은 이름표로, `df.iloc[행, 열]`은 0부터 센 위치로 고릅니다.', '`:`만 쓰면 그 방향 전체이고, 행만 지정하면 그 행의 모든 열을 가져옵니다.'], takeaway: 'loc 범위는 끝을 포함하고, iloc 범위는 끝 앞에서 멈춥니다.' },
+  { label: '기준 열로 행 고르기', title: '기준 열을 정해 행 전체를 골라요', aim: '조건을 확인하고 맞는 행 전체 고르기', paragraphs: ['Series에서처럼 기준 열을 비교해 행마다 판정 하나를 만들고, `True`인 행 전체를 고릅니다.', '표 전체를 비교하면 행 수는 그대로이고 조건을 벗어난 칸만 **NaN**(값 없음)이 됩니다.'], takeaway: '도시를 고를 때는 어느 연도를 기준으로 삼을지 먼저 정합니다.' },
 ] satisfies ChapterScene[]
 
 const csv = [
@@ -126,9 +126,13 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: '조건으로 골랐는데 아무것도 안 나와요', at: [4, 5], steps: ['`~`를 괄호 안에 썼는지 봅니다. `~food_data >= 400`은 오류 없이 빈 결과입니다.', '`~(food_data >= 400)`처럼 괄호 바깥에 붙이고, 고른 개수가 예상과 맞는지 확인합니다.'] },
   ],
   [
-    { q: 'KeyError: "[\'2015\'] not found in axis"', at: [3], steps: ['열을 지우려면 `axis=1`을 줍니다. ``df.drop("2015", axis=1)``', '`axis`를 빼면 행 이름표(index)에서 찾습니다.'] },
-    { q: "KeyError: '2020' (열 범위를 잘랐어요)", at: [4, 5], steps: ['대괄호 하나에 범위를 쓰면 행이 잘립니다.', '열 범위는 ``df.loc[:, "2020":"2015"]``처럼 loc으로 씁니다.'] },
-    { q: '조건으로 골랐더니 NaN이 가득해요', at: [6], steps: ['기준 열 없이 `df[df > 3400000]`처럼 표 전체를 비교했는지 봅니다.', '그 표는 행을 고른 결과가 아닙니다. ``len(wide)``는 4 그대로이고, ``wide.mean()``은 NaN을 뺀 칸만으로 평균을 냅니다.', '어느 연도로 고를지 정해서 ``df[df["2020"] > 3400000]``처럼 기준 열을 씁니다.'] },
+    { q: '도시 이름 대신 0부터 번호가 나와요', at: [0], steps: ['`pd.DataFrame()`에서 `index=`를 생략하면 0부터 번호가 붙습니다.', '딕셔너리의 인구 값과 같은 순서로 도시 이름을 `index=`에 넣습니다.'] },
+    { q: '행 이름표 수도 맞춰야 하나요?', at: [1], steps: ['안쪽 리스트가 두 개면 표에 두 행이 생깁니다.', '`index=`에 이름을 한 개만 주면 `ValueError`가 납니다. 행 이름을 두 개 쓰거나 `index=`를 생략해 봅니다.'] },
+    { q: 'dtypes()를 썼더니 TypeError가 나요', at: [2], steps: ['`dtypes`는 표가 가진 속성입니다. 함수처럼 괄호를 붙이면 호출을 시도합니다.', '``print(df.dtypes)``'] },
+    { q: 'drop을 했는데 df에 2015 열이 남아 있어요', at: [3], steps: ['`drop`이 돌려준 새 결과를 변수에 담아 확인합니다.', '``without_2015 = df.drop("2015", axis=1)``'] },
+    { q: "KeyError: '2020' (열 범위를 잘랐어요)", at: [4], steps: ['대괄호 하나에 범위를 쓰면 행이 잘립니다.', '열 범위는 ``df.loc[:, "2020":"2015"]``처럼 loc으로 씁니다.'] },
+    { q: 'iloc에서 IndexError가 나요', at: [5], steps: ['`df.shape[0]`으로 행 수를 확인합니다. 이 표는 4행이라 위에서부터 위치 번호가 0~3입니다.', '`df.iloc[4]`는 다섯 번째 행을 찾으므로 `IndexError`가 납니다. 네 번째 행은 `df.iloc[3]`으로 고릅니다.'] },
+    { q: '두 조건을 and로 묶었더니 ValueError가 나요', at: [6], steps: ['기준 열을 비교하면 행마다 `True`·`False`가 생깁니다. `and`는 참인지 거짓인지 판정 하나만 받을 수 있습니다.', '조건마다 괄호로 묶고 `&`를 쓰면 같은 행의 판정끼리 합칩니다.'] },
   ],
   [
     { q: '엑셀에서 열었더니 한글이 깨져요', at: [0, 6], steps: ['CSV는 텍스트라서 한글을 저장한 방식(인코딩)을 엑셀이 알아야 합니다.', '파이썬에서 저장할 때 ``to_csv(경로, encoding="utf-8-sig")``로 저장하면 엑셀이 한글을 바로 읽습니다.'] },
@@ -148,7 +152,15 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [{ q: '2차원 배열의 합계를 행마다, 열마다 구하려면? (axis)', at: [5], steps: ['`axis=0`은 위→아래로 접어 **열마다** 하나, `axis=1`은 왼→오른쪽으로 접어 **행마다** 하나를 남깁니다.', '`arr7.sum(axis=0)`은 `[5 7 9]`(3개), `arr7.sum(axis=1)`은 `[ 6 15]`(2개)입니다.', '방향은 결과 개수로 확인합니다. 12-2-3의 표 계산에서 다시 씁니다.'] }],
   [{ q: '가장 큰 값이 있는 위치를 찾으려면? (argmax)', at: [4], steps: ['`np.argmax(배열)`은 가장 큰 값이 있는 **위치 번호**, `np.argmin`은 가장 작은 값의 위치 번호를 돌려줍니다.', '값이 아니라 번호이므로 그 번호로 줄을 다시 고릅니다. 달별 합계는 2026년 8월(19,327,775명)이 가장 크고 2025년 11월(1,033,041명)이 가장 작습니다.'] }],
   [{ q: 'drop에 inplace=True를 주면?', at: [6], steps: ['`menu.drop("치킨", inplace=True)`는 결과를 돌려주지 않고 menu에서 바로 지웁니다(돌려주는 값은 None).', '그래서 `menu = menu.drop("치킨", inplace=True)`라고 쓰면 menu가 None이 됩니다. 이 강의에서는 결과를 다시 받는 쪽을 씁니다.'] }],
-  [{ q: '정렬한 표에서 loc[0]과 iloc[0]이 다른 이유는?', at: [5], steps: ['장면 안의 `정렬하면?` 버튼을 누르세요. `index=`를 주지 않은 표 `df2`는 행 이름표가 0, 1, 2, 3입니다. 2020 인구가 적은 순으로 정렬합니다. ``ranked = df2.sort_values("2020")``', '정렬해도 이름표는 행을 따라가므로 맨 위 행의 이름표는 3(광주)이고, 이름표 0(서울)은 맨 아래로 갑니다. 회색 위치 번호는 0~3 그대로입니다.', '``ranked.loc[0]``은 이름표가 0인 서울 행 전체, ``ranked.iloc[0]``은 위에서 0번째 행인 광주 행 전체입니다. 출력 맨 아래 `Name: 3`이 광주 행의 이름표입니다.', '번호가 하나면 행입니다. 숫자 한 칸은 ``ranked.iloc[0, 1]``처럼 행과 열 번호를 함께 써서 고릅니다(→ 1450062). 12-3-3의 `reset_index(drop=True)`가 이름표를 다시 0부터 매깁니다.'] }, { q: '행과 열을 바꾸려면? (전치 .T)', at: [1], steps: ['`df.T`는 행 이름표와 열 이름표를 맞바꾼 새 표를 돌려줍니다.', '도시가 열, 연도가 행이 됩니다. 원본 df는 그대로입니다.'] }],
+  [
+    { q: '행 이름표 묶음에 제목을 붙이려면?', at: [0], steps: ['``df.index.name = "도시"``', '서울·부산 같은 행 이름은 그대로이고, 이름표 묶음에 `도시`라는 제목이 붙습니다.'] },
+    { q: '행과 열을 바꾸려면? (전치 .T)', at: [1], steps: ['`table.T`는 행 이름표와 열 이름표를 맞바꾼 새 표를 돌려줍니다.', '2행 3열인 `table`을 전치하면 3행 2열이 됩니다.'] },
+    { q: '한 번에 열 이름과 자료형을 보려면?', at: [2], steps: ['``df.info()``', '행 수와 열 이름, 열별 자료형을 요약해 화면에 출력합니다.'] },
+    { q: 'axis 숫자를 기억하지 않고 지우려면?', at: [3], steps: ['행 이름은 `index=`, 열 이름은 `columns=`에 직접 줄 수 있습니다.', '``df.drop(columns="2015")``'] },
+    { q: 'Series를 열 하나짜리 표로 바꾸려면?', at: [4], steps: ['`df["2020"]`으로 얻은 Series에 `to_frame()`을 붙일 수 있습니다.', '``df["2020"].to_frame()``'] },
+    { q: '정렬한 표에서 인구 한 칸만 고르려면?', at: [5], steps: ['정렬한 표 `ranked`에서 광주는 맨 위 행(위치 0), 2020년 인구는 `도시` 다음 열(위치 1)입니다.', '``ranked.iloc[0, 1]``', '광주의 2020년 인구 `1450062` 한 값이 나옵니다.'] },
+    { q: 'NaN이 섞이면 평균은 어떻게 될까요?', at: [6], steps: ['장면의 NaN 표를 `wide`에 담으면 `len(wide)`는 NaN이 있는 행도 세어 `4`입니다.', '`wide["2015"].mean()`은 NaN을 건너뜁니다. 값이 남은 서울과 부산 두 도시의 평균인 `6940227.5`가 나옵니다.'] },
+  ],
   [{ q: '열마다 최고점 행을 붙이려면?', at: [5], steps: ['``score.loc["최고점"] = score.max()``', '`max()`도 기본이 열마다라서 열마다 하나씩, 새 행으로 붙습니다. 1반 92, 2반 92, 3반 85, 4반 69입니다.'] }],
   [{ q: '2020→2022 증감률을 바로 구하려면?', at: [5], steps: ['``((s2022 - s2020) / s2020 * 100).round(2)``', '청소년 −30.33%, 청년 −12.25%, 중장년 0.53%입니다. 두 해 증감률을 더한 값과 다릅니다.'] }],
 ]
@@ -180,14 +192,22 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
   /* Practice notebooks are offered once, on the chapter's first scene. 12-1-1 also
      offers the one-time install check. Part 12-3 has no notebooks yet. */
   const notebook = chapterNotebooks[index]
-  const help = (step: number) => <>
-    {step === 0 && index === 0 && <NotebookLink notebook="install12" note="처음 한 번 실행해 라이브러리 설치와 버전을 확인합니다. Colab은 건너뛰어도 됩니다." />}
-    {step === 0 && notebook && <NotebookLink notebook={notebook} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 12-1-2~12-1-4 노트북을 다시 봅니다.' : index === 8 ? '통계청 자료로 혼자서 합니다. 막히면 12-2-1~12-2-3 노트북을 다시 봅니다.' : undefined} />}
-    {forScene(stuck[index], step).length > 0 && <HelpList title="막혔을 때" items={forScene(stuck[index], step)} />}
-    {forScene(deeper[index], step).length > 0 && <HelpList title="한 걸음 더" icon="search" items={forScene(deeper[index], step)} />}
-  </>
+  const help = (step: number) => {
+    const stuckItems = forScene(stuck[index], step)
+    const deeperItems = forScene(deeper[index], step)
+    const install = step === 0 && index === 0
+    const practice = step === 0 && notebook
+    if (!install && !practice && !stuckItems.length && !deeperItems.length) return null
+    return <>
+      {install && <NotebookLink notebook="install12" note="처음 한 번 실행해 라이브러리 설치와 버전을 확인합니다. Colab은 건너뛰어도 됩니다." />}
+      {practice && <NotebookLink notebook={practice} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 12-1-2~12-1-4 노트북을 다시 봅니다.' : index === 8 ? '통계청 자료로 혼자서 합니다. 막히면 12-2-1~12-2-3 노트북을 다시 봅니다.' : undefined} />}
+      {stuckItems.length > 0 && <HelpList title="막혔을 때" items={stuckItems} />}
+      {deeperItems.length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeperItems} />}
+    </>
+  }
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
+    manualScene={index === 6 ? () => true : undefined}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
     renderScene={step => <FitScene key={index + '-' + step} min={0.68} probe>{(() => {
       if (index === 0) return <LibraryScene step={step} />
