@@ -149,27 +149,26 @@ const passNames = foodNames.filter((_, index) => kcalMask[index])
 const passRows = foodNames.flatMap((_, index) => kcalMask[index] ? [index] : [])
 const failRows = foodNames.flatMap((_, index) => kcalMask[index] ? [] : [index])
 
+/* The guess is a beat, not a button: the scene opens on the question with the table still, then
+   compares and picks on its own, so the class can count first while it plays. */
+const sieveNotes = ['400kcal 이상은 몇 개일까요? 표를 보고 먼저 세어 보세요', '① 비교 — 행마다 True·False · True는 1로 세어 sum()이 개수', '② 고르기 — True 행만 남음 · 치킨·닭갈비·삼겹살 3개']
+
 function SeriesSieve() {
-  const [guess, setGuess] = useState(0)
-  const [beat, ref] = useBeat(3, 2200)
-  const shown = guess > 0
-  return <>
-    <Choice label="400kcal 이상은 몇 개?" value={guess} onChange={setGuess} options={[{ value: 0, label: '먼저 세어 보기' }, { value: 2, label: '2개' }, { value: 3, label: '3개' }, { value: 4, label: '4개' }]} />
-    <div className="flow-stack" ref={ref}>
-      <Flow wrap label="비교로 체를 만들고 체로 거르기">
-        <MovingTable key={String(shown)} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
-          chips={shown && beat >= 1 ? kcalMask : null} chipLabel="bool1" hitRows={shown && beat === 2 ? passRows : []} dimRows={shown && beat === 2 ? failRows : []}
-          caption={shown ? (beat === 0 ? 'food_data' : beat === 1 ? '① 비교 — 행마다 True·False' : '② 고르기 — True 행만') : 'food_data'} />
-        <Arrow on={shown && beat === 2} tone="result" label="True만" />
-        <MovingTable index={shown && beat === 2 ? passNames : ['', '', '']} columns={['음식 칼로리']} values={shown && beat === 2 ? [[840], [585], [661]] : [[''], [''], ['']]} indexName="음식명" series hitRows={shown && beat === 2 ? [0, 1, 2] : []} caption="food_data[bool1]" />
-        <div className="flow-col wide">
-          <Cell n={18} lines={['bool1 = food_data >= 400    # 1단계: 비교', 'print("통과 개수:", bool1.sum())', 'print(food_data[bool1])     # 2단계: 고르기']} mark={shown ? [beat === 2 ? 2 : beat === 1 ? 1 : 0] : []}
-            out={shown && beat >= 1 ? ['통과 개수: 3', ...(beat === 2 ? foodLines(passNames) : [])] : [' ']} on />
-          {shown && <Note tone={guess === 3 ? 'good' : 'warn'}>{guess === 3 ? '맞았어요 — 치킨·닭갈비·삼겹살 3개 · True는 1로 세어 sum()이 개수' : '다시 세어 보세요 — 400 이상은 840·585·661, 3개'}</Note>}
-        </div>
-      </Flow>
-    </div>
-  </>
+  const [beat, ref] = useBeat(3, 2600)
+  return <div className="flow-stack" ref={ref}>
+    <Flow wrap label="비교로 체를 만들고 체로 거르기">
+      <MovingTable index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
+        chips={beat >= 1 ? kcalMask : kcalMask.map(() => null)} chipLabel="bool1" hitRows={beat === 2 ? passRows : []} dimRows={beat === 2 ? failRows : []}
+        caption={beat === 0 ? 'food_data' : beat === 1 ? '① 비교 — 행마다 True·False' : '② 고르기 — True 행만'} />
+      <Arrow on={beat === 2} tone="result" label="True만" />
+      <MovingTable index={beat === 2 ? passNames : ['', '', '']} columns={['음식 칼로리']} values={beat === 2 ? [[840], [585], [661]] : [[''], [''], ['']]} indexName="음식명" series hitRows={beat === 2 ? [0, 1, 2] : []} caption="food_data[bool1]" />
+      <div className="flow-col wide">
+        <Cell n={18} lines={['bool1 = food_data >= 400    # 1단계: 비교', 'print("통과 개수:", bool1.sum())', 'print(food_data[bool1])     # 2단계: 고르기']} mark={beat >= 1 ? [beat] : []}
+          out={beat >= 1 ? ['통과 개수: 3', ...(beat === 2 ? foodLines(passNames) : blank(5))] : blank(6)} on />
+        <Note tone={beat === 0 ? 'info' : 'good'}>{sieveNotes[beat]}</Note>
+      </div>
+    </Flow>
+  </div>
 }
 
 const condA = foodKcal.map(value => value >= 200)
@@ -636,7 +635,7 @@ const readFlow: BlockFlowSpec = {
   bubbles: [{ id: 'e', at: 'f', side: 'top', text: '공공기관 파일은 encoding="euc-kr"', tone: 'info', width: 150 }],
   beats: 2, marks: [[0], [1]], outFrom: 1,
   cell: ['score = pd.read_csv(data_path, index_col=0, encoding="utf-8-sig")', 'print(score.shape)'], out: ['(5, 4)'],
-  note: <><code>index_col=0</code>을 빼면 과목이 그냥 열이 되고 0~4 번호가 붙어 <code>(5, 5)</code></>,
+  note: <><code>index_col=0</code>을 빼면 과목이 값 열로 남아 열이 5개 → <code>(5, 5)</code>. 이름표 자리에는 0~4 번호가 대신 붙음(shape에는 안 셈)</>,
 }
 
 /* The same score.csv opened two ways: a text editor shows lines of comma-separated text, a
@@ -680,26 +679,33 @@ function ReadCsv() {
   return <BlockFlow spec={readFlow} label="score.csv 텍스트가 read_csv를 지나 과목이 행 이름표인 표가 되는 그림" />
 }
 
+const classSums = [271, 388, 295, 243]
+const sumOrder = [2, 0, 1, 3]   // display slot of 1반~4반 after sort_values(ascending=False): 388, 295, 271, 243
+const byColumnNotes = ['score.sum() 결과는 몇 개일까요? 먼저 예상해 보세요', '위 → 아래로 접어 열마다 하나', '반 수만큼 4개 — 표의 계산은 기본이 열마다']
+
 function ByColumn() {
-  const [guess, setGuess] = useState(0)
-  const [sorted, setSorted] = useState(false)
-  const [beat, ref] = useBeat(3, 2000)
-  const shown = guess > 0
-  const sums = [271, 388, 295, 243]
-  const order = sorted ? [1, 2, 0, 3] : [0, 1, 2, 3]
+  const [sorted, setSorted] = useState(0)
+  const [beat, ref] = useBeat(3, 2400)
   return <>
-    <Choice label="score.sum() 결과는 몇 개?" value={guess} onChange={value => { setGuess(value); setSorted(false) }} options={[{ value: 0, label: '먼저 예상' }, { value: 4, label: '4개' }, { value: 5, label: '5개' }]} />
+    <Choice label="열마다 합계" value={sorted} onChange={setSorted} options={[{ value: 0, label: <code>score.sum()</code> }, { value: 1, label: <code>sort_values(ascending=False)</code> }]} />
     <div className="flow-stack" ref={ref}>
-      <Flow label="열마다 접어서 합계">
-        <MovingTable key={String(shown)} index={subjects} columns={classes} values={marks} indexName="과목" fold={shown && beat === 1 ? 'rows' : null}
-          extraRow={{ label: 'sum()', values: sums, on: shown && beat === 2 }} caption={shown ? (beat === 0 ? 'score' : '위 → 아래로 접기') : 'score'} />
-        <div className="flow-col wide">
-          <Cell n={2} lines={['class_sum = score.sum()', sorted ? 'print(class_sum.sort_values(ascending=False))' : 'print(class_sum)']}
-            out={shown && beat === 2 ? order.map(i => `${classes[i]}    ${sums[i]}`).concat('dtype: int64') : [' ']} on />
-          {shown && <Note tone={guess === 4 ? 'good' : 'warn'}>{guess === 4 ? '맞았어요 — 표의 계산 함수는 기본이 열마다 · 반마다 하나' : '열마다 계산하므로 반 수만큼 4개'}</Note>}
-          {shown && <button type="button" className="quiet small-button" onClick={() => setSorted(!sorted)}>{sorted ? '원래 순서' : 'sort_values(ascending=False)'}</button>}
-        </div>
-      </Flow>
+      {sorted === 0
+        ? <Flow label="열마다 접어서 합계">
+          <MovingTable key="sum" index={subjects} columns={classes} values={marks} indexName="과목" fold={beat === 1 ? 'rows' : null}
+            extraRow={{ label: 'sum()', values: classSums, on: beat === 2 }} caption={beat === 0 ? 'score' : '위 → 아래로 접기'} />
+          <div className="flow-col wide">
+            <Cell n={2} lines={['class_sum = score.sum()', 'print(class_sum)']} out={beat === 2 ? classes.map((name, c) => `${name}    ${classSums[c]}`).concat('dtype: int64') : blank(5)} on />
+            <Note tone={beat === 2 ? 'good' : 'info'}>{byColumnNotes[beat]}</Note>
+          </div>
+        </Flow>
+        : <Flow label="합계를 큰 순서로 정렬">
+          <MovingTable key="sort" index={classes} columns={['합계']} values={classSums.map(value => [value])} indexName="반" series order={beat >= 1 ? sumOrder : null} hitRows={beat === 2 ? [1] : []}
+            caption={beat === 0 ? 'class_sum' : '큰 값이 위로'} />
+          <div className="flow-col wide">
+            <Cell n={3} lines={['print(class_sum.sort_values(ascending=False))']} out={beat === 2 ? [1, 2, 0, 3].map(c => `${classes[c]}    ${classSums[c]}`).concat('dtype: int64') : blank(5)} on />
+            <Note tone={beat === 2 ? 'good' : 'info'}>{beat === 0 ? 'ascending=False — 오름차순이 아니라 내림차순' : beat === 1 ? '값을 따라 이름표(반)도 함께 움직임' : '2반이 388점으로 가장 높음'}</Note>
+          </div>
+        </Flow>}
     </div>
   </>
 }
