@@ -1598,3 +1598,39 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .lecture-12 .fit-layer .chapter-switches.center { align-self: center; }
 .lecture-12 .fit-layer .chapter-switches button { flex: none; padding: 5px 9px; white-space: nowrap; }
 .lecture-12 .fit-layer .chapter-switches button code { font-size: .8rem; }
+
+/* moving egg trays (12-1) */
+.egg-stage { position: relative; flex: none; }
+.es-tray { position: absolute; border: 2px solid #152441; border-radius: 12px; background: #f6e7c8; box-shadow: 0 4px 0 #15244122; transition: left .6s, top .6s, width .6s, height .6s, opacity .4s, background .3s; }
+.es-tray[data-tone="ghost"] { border-style: dashed; border-color: #9fb0ca; background: transparent; box-shadow: none; }
+.es-tray[data-tone="warn"] { border-color: #c2410c; background: #fde3dc; }
+.es-tray[data-tone="result"] { background: #dff3ec; }
+.es-tray-label { position: absolute; left: 2px; bottom: calc(100% + 4px); color: #152441; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.es-tray[data-tone="ghost"] .es-tray-label { color: #6b7c96; }
+.es-egg { position: absolute; display: grid; place-items: center; width: var(--egg-w, var(--egg, 40px)); height: var(--egg, 40px); border: 1.6px solid #152441; border-radius: 999px; background: #fffdf6; color: #152441; font: 750 .84rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; letter-spacing: -.02em;
+  transition: left .7s cubic-bezier(.3, .7, .3, 1), top .7s cubic-bezier(.3, .7, .3, 1), background .3s, opacity .4s, transform .4s, border-radius .5s; }
+.es-egg[data-tone="mark"] { background: #ffe7a3; box-shadow: 0 0 0 2px #e0a21b; }
+.es-egg[data-tone="hit"] { background: #c9eee3; }
+.es-egg[data-tone="new"] { background: #c9eee3; animation: es-pop .45s both; }
+.es-egg[data-tone="dim"] { background: #fde3dc; color: #9a2f1c; }
+.es-egg[data-tone="empty"] { border-style: dashed; border-color: #c2410c; background: transparent; }
+.es-egg[data-tone="out"] { opacity: 0; transform: translateY(14px) scale(.7); }
+.es-token { position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 6px; background: #4156cc; color: #fff; font: 800 .74rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; transition: left .6s, top .6s, opacity .35s; animation: es-pop .35s both; }
+.es-token[data-tone="true"] { background: #0f7d6f; }
+.es-token[data-tone="false"] { background: #c2410c; }
+.es-token[data-gone="true"] { opacity: 0; }
+@keyframes es-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
+.es-egg[data-tone="new"] { animation-name: es-egg-pop; }
+@keyframes es-egg-pop { from { opacity: 0; transform: scale(.6); } }
+.es-egg[data-long="true"] { font-size: .66rem; }
+/* list values: square-cornered chips on a white strip; they round off as they become array eggs */
+.es-egg[data-tone="list"] { border-radius: 7px; background: #fff; }
+.es-tray[data-tone="list"] { border-color: #9fb0ca; border-radius: 8px; background: #fff; box-shadow: none; }
+.egg-stage[data-small] .es-egg { font-size: .76rem; }
+@media (prefers-reduced-motion: reduce) { .es-egg, .es-tray, .es-token { transition: none; animation: none; } }
+
+/* 12-1-3 같은 * 2 with moving eggs: head · eggs · cell in three columns; the cell drops under the eggs in a narrow scene. */
+.flow.compare-grid.eggs { grid-template-columns: repeat(3, max-content); }
+.compare-grid.eggs > .compare-line > .error-only { width: auto; max-width: 15em; }
+.compare-grid.eggs .nb-cell { grid-column: auto; min-width: 150px; }
+@container scene (max-width: 600px) { .flow.compare-grid.eggs { grid-template-columns: max-content max-content; } .compare-grid.eggs > .compare-line > :is(.nb-cell, .error-only) { grid-column: 2; } }

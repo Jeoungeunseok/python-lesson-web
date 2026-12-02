@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Arrow, Card, Cell, CodeWindow, FileDoc, Flow, Note, useBeat } from './flow'
 import { Choice, ErrorOut } from './parts'
 import { Icon } from './icons'
+import { EggStage, lay, type Egg, type TrayBox } from './eggs12'
 import { ArrayGrid, BarChart, FolderTree, ListBox, Mask, Toolbox, sixPartData, type ArrayData, type TreeRow } from './data12'
 
 /* Lecture 12 · part 12-1 NumPy scenes (chapters 12-1-1 to 12-1-5). Every printed result is the
@@ -336,22 +337,29 @@ function ArrayMeaning() {
 
 function ListToArray() {
   const [two, setTwo] = useState(false)
-  const [beat, ref] = useBeat(2, 1500)
+  const [beat, ref] = useBeat(2, 1900)
+  const moved = beat === 1
+  /* The list stays; a copy of every value moves down into the array tray and turns round. */
+  const values = two ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]
+  const listAt = (index: number) => two ? { x: index < 3 ? index : index + 0.6, y: 0 } : { x: index, y: 0 }
+  const eggs: Egg[] = [
+    ...values.map((value, index) => ({ id: 'l' + index, value, ...listAt(index), tone: 'list' as const })),
+    ...values.map((value, index) => moved
+      ? { id: 'a' + index, value, x: two ? index % 3 : index, y: two ? 2 + Math.floor(index / 3) : 2, delay: (two ? Math.floor(index / 3) * 420 : 0) + index % 3 * 90 + (two ? 0 : index * 30) }
+      : { id: 'a' + index, value, ...listAt(index), tone: 'list' as const }),
+  ]
+  const trays: TrayBox[] = two
+    ? [{ id: 'l0', x: 0, y: 0, w: 3, h: 1, label: 'list2[0]', tone: 'list' }, { id: 'l1', x: 3.6, y: 0, w: 3, h: 1, label: 'list2[1]', tone: 'list' }, { id: 'a', x: 0, y: 2, w: 3, h: 2, label: moved ? 'arr2 · 안쪽 리스트 하나 → 한 행' : 'arr2', tone: moved ? undefined : 'ghost' }]
+    : [{ id: 'l0', x: 0, y: 0, w: 5, h: 1, label: 'list1 · [1, 2, 3, 4, 5]', tone: 'list' }, { id: 'a', x: 0, y: 2, w: 5, h: 1, label: moved ? 'arr1 · [1 2 3 4 5] 쉼표 없음' : 'arr1', tone: moved ? undefined : 'ghost' }]
   return <>
     <Choice label="차원" value={two ? 1 : 0} onChange={value => setTwo(value === 1)} options={[{ value: 0, label: '리스트 → 1차원 배열' }, { value: 1, label: '리스트 안의 리스트 → 2차원 배열' }]} />
-    <Flow beatRef={ref} label="리스트로 배열 만들기">
+    <Flow beatRef={ref} wrap label="리스트로 배열 만들기">
+      <EggStage key={String(two)} eggs={eggs} trays={trays} w={two ? 6.6 : 5} h={two ? 4 : 3} label="리스트의 값이 같은 순서로 배열 칸에 옮겨 담기는 그림" />
       <div className="flow-col wide">
         {two
-          ? <Cell n={2} lines={['list2 = [[1, 2, 3], [4, 5, 6]]', 'arr2 = np.array(list2)', 'print(arr2)']} out={['[[1 2 3]', ' [4 5 6]]']} on />
-          : <Cell n={1} lines={['list1 = [1, 2, 3, 4, 5]', 'arr1 = np.array(list1)', 'print(list1)', 'print(arr1)', 'print(np.array([1, 2, 3, 4, 5]))']} out={['[1, 2, 3, 4, 5]', '[1 2 3 4 5]', '[1 2 3 4 5]']} on />}
-      </div>
-      <Arrow on tone="data" label="변환" />
-      <div className="flow-col">
-        {two
-          ? <><ListBox label="list2 · 안쪽 리스트 두 개" values={['[1, 2, 3]', '[4, 5, 6]']} />
-            <ArrayGrid data={[[1, 2, 3], [4, 5, 6]]} index mark={[0, 1, 2].map(c => beat + ',' + c)} label="arr2" caption={`안쪽 리스트 ${beat + 1}번째 → ${beat}행`} /></>
-          : <><ListBox label="list1 · 리스트" values={[1, 2, 3, 4, 5]} />
-            <ArrayGrid data={[1, 2, 3, 4, 5]} label="arr1 · 배열" caption="출력에 쉼표가 없으면 배열" /></>}
+          ? <Cell n={2} lines={['list2 = [[1, 2, 3], [4, 5, 6]]', 'arr2 = np.array(list2)', 'print(arr2)']} out={moved ? ['[[1 2 3]', ' [4 5 6]]'] : [' ', ' ']} on />
+          : <Cell n={1} lines={['list1 = [1, 2, 3, 4, 5]', 'arr1 = np.array(list1)', 'print(list1)', 'print(arr1)']} out={moved ? ['[1, 2, 3, 4, 5]', '[1 2 3 4 5]'] : [' ', ' ']} on />}
+        <Note tone="info">{two ? '안쪽 리스트 하나가 배열의 한 행이 됩니다.' : '출력에 쉼표가 없으면 배열 — 리스트 list1은 그대로'}</Note>
       </div>
     </Flow>
   </>
@@ -363,6 +371,16 @@ const dims = [
   { name: '2차원', like: '달걀 한 판', pick: '[줄, 칸] 2개', data: [[1, 2, 3], [4, 5, 6]] as ArrayData, code: ['arr2 = np.array([[1, 2, 3], [4, 5, 6]])', 'print(arr2)', 'print("모양:", arr2.shape)', 'print("차원 수:", arr2.ndim)'], out: ['[[1 2 3]', ' [4 5 6]]', '모양: (2, 3)', '차원 수: 2'], shape: '(2, 3)', brackets: '[[' },
   { name: '3차원', like: '판을 쌓은 상자', pick: '[판, 줄, 칸] 3개', data: [[[1, 2, 3], [4, 5, 6]], [[7, 8, 9], [10, 11, 12]]] as ArrayData, code: ['cube = np.array([[[1, 2, 3], [4, 5, 6]],', '                 [[7, 8, 9], [10, 11, 12]]])', 'print("모양:", cube.shape)', 'print("차원 수:", cube.ndim)', 'print("원소 수:", cube.size)'], out: ['모양: (2, 2, 3)', '차원 수: 3', '원소 수: 12'], shape: '(2, 2, 3)', brackets: '[[[' },
 ] as const
+
+/* The same eggs rearrange when another dimension is picked: one egg, a line, a tray, two trays. */
+function dimStage(pick: number): { eggs: Egg[]; trays: TrayBox[] } {
+  const ids = Array.from({ length: 12 }, (_, index) => 'd' + index)
+  if (pick === 0) return { eggs: [{ id: 'd0', value: 7, x: 0, y: 0 }], trays: [{ id: 'p0', x: 0, y: 0, w: 1, h: 1, label: 'one' }] }
+  if (pick === 1) return { eggs: lay([1, 2, 3], 0, 0, 3, ids), trays: [{ id: 'p0', x: 0, y: 0, w: 3, h: 1, label: 'line · (3,)' }] }
+  if (pick === 2) return { eggs: lay([1, 2, 3, 4, 5, 6], 0, 0, 3, ids), trays: [{ id: 'p0', x: 0, y: 0, w: 3, h: 2, label: 'arr2 · (2, 3)' }] }
+  return { eggs: [...lay([1, 2, 3, 4, 5, 6], 0, 0, 3, ids), ...lay([7, 8, 9, 10, 11, 12], 3.8, 0, 3, ids.slice(6)).map(egg => ({ ...egg, tone: 'new' as const }))],
+    trays: [{ id: 'p0', x: 0, y: 0, w: 3, h: 2, label: '판 0' }, { id: 'p1', x: 3.8, y: 0, w: 3, h: 2, label: '판 1 · cube (2, 2, 3)' }] }
+}
 
 function Dimensions() {
   const [pick, setPick] = useState(2)
@@ -379,7 +397,7 @@ function Dimensions() {
         </dl>
         <Note>차원 수 = 칸을 말할 때 필요한 번호의 수</Note>
       </Card>
-      <ArrayGrid data={dim.data} label={dim.like} caption={pick === 3 ? '2 × 2 × 3 = 12개' : undefined} />
+      <EggStage {...dimStage(pick)} w={6.8} h={2} label="고른 차원에 따라 같은 달걀이 하나, 한 줄, 한 판, 두 판으로 다시 놓이는 그림" />
     </Flow>
     <Flow label="차원 확인 코드">
       <div className="flow-col wide">
@@ -425,25 +443,47 @@ const reshapeCases = [
   { label: 'np.arange(12)', code: ['twelve = np.arange(12)', 'print(twelve, twelve.shape)'], out: ['[ 0  1  2  3  4  5  6  7  8  9 10 11] (12,)'], data: Array.from({ length: 12 }, (_, i) => i) as ArrayData, note: 'arange(시작, 끝)은 range처럼 끝값을 포함하지 않음', tone: 'info' },
   { label: '.reshape(3, 4)', code: ['tray = twelve.reshape(3, 4)', 'print(tray)', 'print("모양:", tray.shape, "차원 수:", tray.ndim)'], out: ['[[ 0  1  2  3]', ' [ 4  5  6  7]', ' [ 8  9 10 11]]', '모양: (3, 4) 차원 수: 2'], data: [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]] as ArrayData, note: '3 × 4 = 12 — 원소 수가 같아서 다시 담을 수 있음', tone: 'good' },
   { label: '.reshape(2, 2, 3)', code: ['box = twelve.reshape(2, 2, 3)', 'print("모양:", box.shape, "차원 수:", box.ndim)'], out: ['모양: (2, 2, 3) 차원 수: 3'], data: [[[0, 1, 2], [3, 4, 5]], [[6, 7, 8], [9, 10, 11]]] as ArrayData, note: '2 × 2 × 3 = 12 — 값과 순서는 그대로, 모양만 바뀐 새 배열', tone: 'good' },
-  { label: '.reshape(5, 3)', code: ['twelve.reshape(5, 3)'], error: ['ValueError                                Traceback (most recent call last)', 'Cell In[4], line 1', '----> 1 twelve.reshape(5, 3)', '', 'ValueError: cannot reshape array of size 12 into shape (5,3)'], data: [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]] as ArrayData, empty: 3, note: '5 × 3 = 15 ≠ 12 — 달걀 12개로 15칸 판은 못 채움', tone: 'warn' },
+  { label: '.reshape(5, 3)', code: ['twelve.reshape(5, 3)'], error: ['ValueError: cannot reshape array of size 12 into shape (5,3)'], data: [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]] as ArrayData, empty: 3, note: '5 × 3 = 15 ≠ 12 — 달걀 12개로 15칸 판은 못 채움', tone: 'warn' },
 ] as const
+
+const twelveIds = Array.from({ length: 12 }, (_, index) => 'e' + index)
+const twelveValues = Array.from({ length: 12 }, (_, index) => index)
+
+/* One line of 12 eggs; reshape slides every egg into the new tray in the same order. */
+function reshapeStage(pick: number, moved: boolean): { eggs: Egg[]; trays: TrayBox[] } {
+  const T = 1.55
+  const line = lay(twelveValues, 0, 0, 12, twelveIds)
+  if (pick === 0) return { eggs: line.map((egg, index) => ({ ...egg, tone: moved ? 'new' : 'out', delay: index * 70 })), trays: [{ id: 'line', x: 0, y: 0, w: 12, h: 1, label: moved ? 'twelve · (12,)' : 'np.arange(12) → 0부터 11까지' }] }
+  const source: TrayBox = { id: 'line', x: 0, y: 0, w: 12, h: 1, label: 'twelve · (12,) — 그대로' }
+  const keep = lay(twelveValues, 0, 0, 12, twelveIds.map(id => 'o' + id))
+  if (!moved) return { eggs: [...keep, ...line], trays: [source] }
+  const delay = (egg: Egg, index: number) => ({ ...egg, delay: index * 60 })
+  if (pick === 1) return { eggs: [...keep, ...lay(twelveValues, 0, T, 4, twelveIds).map(delay)], trays: [source, { id: 't', x: 0, y: T, w: 4, h: 3, label: 'tray · (3, 4)' }] }
+  if (pick === 2) return {
+    eggs: [...keep, ...[...lay(twelveValues.slice(0, 6), 0, T, 3, twelveIds.slice(0, 6)), ...lay(twelveValues.slice(6), 4, T, 3, twelveIds.slice(6))].map(delay)],
+    trays: [source, { id: 't', x: 0, y: T, w: 3, h: 2, label: 'box[0]' }, { id: 't2', x: 4, y: T, w: 3, h: 2, label: 'box[1] · (2, 2, 3)' }],
+  }
+  return {
+    eggs: [...keep, ...lay(twelveValues, 0, T, 3, twelveIds).map(delay), ...[12, 13, 14].map(index => ({ id: 'x' + index, value: '', x: index % 3, y: T + Math.floor(index / 3), tone: 'empty' as const }))],
+    trays: [source, { id: 't', x: 0, y: T, w: 3, h: 5, label: '(5, 3) = 15칸 ≠ 12개', tone: 'warn' }],
+  }
+}
 
 function ArangeReshape() {
   const [pick, setPick] = useState(1)
+  const [beat, ref] = useBeat(2, 2600)
   const item = reshapeCases[pick]
+  const moved = beat === 1
+  const stage = reshapeStage(pick, moved)
   return <>
     <Choice label="만들기와 모양 바꾸기" value={pick} onChange={setPick} options={reshapeCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <Flow wrap label="arange로 만들고 reshape로 모양 바꾸기">
+    <Flow beatRef={ref} wrap label="arange로 만들고 reshape로 모양 바꾸기">
+      <EggStage key={pick} {...stage} w={12} h={6.55} unit={36} label="12칸 한 줄이 같은 순서로 새 모양의 판에 옮겨 담기는 그림" />
       <div className="flow-col wide">
-        <Cell key={pick} n={pick + 1} lines={item.code} out={'out' in item ? item.out : undefined} error={'error' in item ? item.error : undefined} errorMark={'error' in item ? 4 : undefined} on />
-        {pick === 0 && <Card title="for로 담기와 비교" icon="loop" className="mini-compare">
-          <code className="code-line-block">{'list4 = []\nfor i in range(0, 50):\n    list4.append(i)\narr5 = np.array(list4)'}</code>
-          <code className="code-line-block">arr6 = np.arange(0, 50)</code>
-        </Card>}
+        <Cell key={pick} n={pick + 1} lines={item.code} out={'out' in item ? (moved ? item.out : item.out.map(() => ' ')) : undefined} error={'error' in item && moved ? item.error : undefined} errorMark={'error' in item ? 0 : undefined} on />
+        <Note tone={item.tone}>{item.note}</Note>
       </div>
-      <ArrayGrid data={item.data} empty={'empty' in item ? item.empty : 0} small={pick === 0} label={pick === 0 ? '한 줄 12칸' : pick === 1 ? '3줄 × 4칸 판' : pick === 2 ? '2줄 × 3칸 판 2개' : '5줄 × 3칸 판'} />
     </Flow>
-    <Note tone={item.tone}>{item.note}</Note>
   </>
 }
 
@@ -456,16 +496,26 @@ const dtypeCases = [
 
 function DtypeScene() {
   const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(2, 2000)
   const item = dtypeCases[pick]
+  const moved = beat === 1
+  const fromList = pick < 2
+  /* The values move into a new array and change kind on the way (beat 1); the source stays. */
+  const eggs: Egg[] = [
+    ...item.before.map((value, index) => ({ id: 'b' + index, value: String(value), x: index, y: 0, tone: fromList ? 'list' as const : undefined })),
+    ...item.before.map((value, index) => moved
+      ? { id: 'n' + index, value: String(item.after[index]), x: index, y: 2, tone: 'hit' as const, delay: index * 120 }
+      : { id: 'n' + index, value: String(value), x: index, y: 0, tone: fromList ? 'list' as const : undefined }),
+  ]
+  const trays: TrayBox[] = [
+    { id: 'src', x: 0, y: 0, w: 3, h: 1, label: fromList ? '넣은 값' : pick === 2 ? 'arr7 · float64 (그대로)' : 'floats · float64', tone: fromList ? 'list' : undefined },
+    { id: 'dst', x: 0, y: 2, w: 3, h: 1, label: moved ? item.kind : (fromList ? 'np.array' : 'astype'), tone: moved ? 'result' : 'ghost' },
+  ]
   return <>
     <Choice label="자료형 사례" value={pick} onChange={setPick} options={dtypeCases.map((item, index) => ({ value: index, label: item.label }))} />
-    <Flow label="배열의 자료형이 정해지고 바뀌는 모습">
-      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={item.code} out={item.out} on /></div>
-      <div className="flow-col">
-        {pick < 2 ? <ListBox label="넣은 값" values={item.before} /> : <ArrayGrid data={item.before} label={pick === 2 ? 'arr7 · float64 (그대로)' : 'floats · float64'} />}
-        <p className="down-label">↓ {pick < 2 ? 'np.array' : 'astype'}</p>
-        <ArrayGrid data={item.after} hit={['0', '1', '2']} label={item.kind} />
-      </div>
+    <Flow beatRef={ref} label="배열의 자료형이 정해지고 바뀌는 모습">
+      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={item.code} out={moved ? item.out : item.out.map(() => ' ')} on /></div>
+      <EggStage key={pick} eggs={eggs} trays={trays} w={3} h={3} label="값이 새 배열로 옮겨 가며 한 가지 자료형으로 맞춰지는 그림" />
     </Flow>
     <Note tone={item.tone}>{item.note}</Note>
   </>
@@ -484,22 +534,33 @@ export function ArrayScene({ step }: { step: number }) {
 
 function TimesTwo() {
   const [plus, setPlus] = useState(false)
+  const [beat, ref] = useBeat(2, 2000)
+  const moved = beat === 1
+  const op = plus ? '+ 10' : '* 2'
+  /* list * 2 copies the whole list behind itself; arr1 * 2 doubles every egg into a new array. */
+  const listEggs: Egg[] = [
+    ...[1, 2, 3].map((value, index) => ({ id: 'l' + index, value, x: index, y: 0, tone: 'list' as const })),
+    ...(plus ? [] : [0, 1].flatMap(round => [1, 2, 3].map((value, index) => ({ id: `c${round}${index}`, value, x: moved ? 4 + round * 3 + index : index, y: 0, tone: moved ? 'list' as const : 'out' as const, delay: round * 350 + index * 80 })))),
+  ]
+  const arrEggs: Egg[] = [
+    ...[1, 2, 3].map((value, index) => ({ id: 'a' + index, value, x: index, y: 0 })),
+    ...[1, 2, 3].map((value, index) => ({ id: 'r' + index, value: moved ? (plus ? value + 10 : value * 2) : value, x: moved ? 4 + index : index, y: 0, tone: moved ? 'hit' as const : 'out' as const, delay: index * 90 })),
+  ]
+  const tokens = [0, 1, 2].map(index => ({ id: 't' + index, text: op, x: moved ? 4 + index : 3.4, y: 0, gone: moved, delay: index * 90 }))
   return <>
     <Choice label="계산" value={plus ? 1 : 0} onChange={value => setPlus(value === 1)} options={[{ value: 0, label: <code>* 2</code> }, { value: 1, label: <code>+ 10</code> }]} />
-    <div className="flow compare-grid" role="group" aria-label="리스트와 배열의 같은 계산 비교">
+    <div className="flow compare-grid eggs" role="group" aria-label="리스트와 배열의 같은 계산 비교" ref={ref}>
       <div className="compare-line">
         <p className="compare-head"><b>리스트</b><small>Chapter 5</small></p>
-        <ListBox values={[1, 2, 3]} label="list1" />
-        <Arrow on tone={plus ? 'error' : 'data'} label={plus ? '+ 10' : '* 2'} />
-        {plus ? <ErrorOut lines={['TypeError: can only concatenate list (not "int") to list']} mark={0} /> : <ListBox values={[1, 2, 3, 1, 2, 3]} label="이어 붙이기" tone="warn" />}
-        <Cell n={1} lines={[plus ? 'print(list1 + 10)' : 'print(list1 * 2)']} out={plus ? undefined : ['[1, 2, 3, 1, 2, 3]']} />
+        <EggStage key={'l' + plus} eggs={listEggs} trays={[{ id: 'l', x: 0, y: 0, w: 3, h: 1, label: 'list1', tone: 'list' }, ...(plus ? [] : [{ id: 'r', x: 4, y: 0, w: 6, h: 1, label: moved ? '이어 붙이기 · 6개' : 'list1 * 2', tone: moved ? 'list' as const : 'ghost' as const }])]}
+          w={10} h={1} unit={40} label="리스트에 2를 곱하면 같은 리스트가 뒤에 한 번 더 붙는 그림" />
+        {plus ? <ErrorOut lines={['TypeError: can only concatenate list (not "int") to list']} mark={0} /> : <Cell n={1} lines={['print(list1 * 2)']} out={[moved ? '[1, 2, 3, 1, 2, 3]' : ' ']} />}
       </div>
       <div className="compare-line">
         <p className="compare-head"><b>배열</b><small>NumPy</small></p>
-        <ArrayGrid data={[1, 2, 3]} label="arr1" />
-        <Arrow on tone="result" label={plus ? '+ 10' : '* 2'} />
-        <ArrayGrid data={plus ? [11, 12, 13] : [2, 4, 6]} hit={['0', '1', '2']} label="칸마다 계산" />
-        <Cell n={2} lines={[plus ? 'print(arr1 + 10)' : 'print(arr1 * 2)']} out={[plus ? '[11 12 13]' : '[2 4 6]']} on />
+        <EggStage key={'a' + plus} eggs={arrEggs} tokens={tokens} trays={[{ id: 'a', x: 0, y: 0, w: 3, h: 1, label: 'arr1' }, { id: 'r', x: 4, y: 0, w: 3, h: 1, label: moved ? '칸마다 계산' : `arr1 ${op}`, tone: moved ? 'result' : 'ghost' }]}
+          w={10} h={1} unit={40} label="배열은 숫자가 칸마다 한 번에 계산되어 새 배열이 되는 그림" />
+        <Cell n={2} lines={[`print(arr1 ${op})`]} out={[moved ? (plus ? '[11 12 13]' : '[2 4 6]') : ' ']} on />
       </div>
     </div>
     <Note tone="info">리스트는 달걀을 하나씩 꺼내 손질하고, 배열은 판째로 한 번에 씻습니다.</Note>
@@ -514,17 +575,21 @@ const numberOps = [
 
 function ArrayNumber() {
   const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(2, 1400)
+  const [beat, ref] = useBeat(3, 1600)
   const item = numberOps[pick]
+  /* arr1 stays; its eggs are copied into a new tray (beat 1), the number is copied once per egg
+     and lands in every copy at the same time (beat 2). */
+  const keep: Egg[] = [1, 2, 3].map((value, index) => ({ id: 'k' + index, value, x: 1.8 + index, y: 0, tone: beat === 1 ? 'mark' : undefined }))
+  const copies: Egg[] = [1, 2, 3].map((value, index) => ({ id: 'a' + index, value: beat === 2 ? item.after[index] : value, x: 1.8 + index, y: beat === 0 ? 0 : 2.2, tone: beat === 2 ? 'hit' : beat === 0 ? 'out' : undefined, delay: index * 80 }))
+  const tokens = [0, 1, 2].map(index => ({ id: 't' + index, text: item.op, x: beat === 0 ? 0 : 1.8 + index, y: beat === 0 ? 2.2 : beat === 1 ? 0.95 : 2.2, gone: beat === 2 }))
+  const eggs = [...keep, ...copies]
   return <>
     <Choice label="배열과 숫자의 계산" value={pick} onChange={setPick} options={numberOps.map((item, index) => ({ value: index, label: <code>arr1 {item.op}</code> }))} />
     <Flow beatRef={ref} label="배열과 숫자의 계산이 모든 칸에 적용되는 모습">
-      <ArrayGrid data={[1, 2, 3]} label="arr1" mark={beat === 1 ? ['0', '1', '2'] : []} />
-      <Arrow on={beat === 1} tone="result" label={item.op} />
-      <ArrayGrid data={beat === 1 ? item.after : ['', '', '']} hit={beat === 1 ? ['0', '1', '2'] : []} label="결과 · 세 칸 동시에" />
-      <div className="flow-col wide"><Cell n={pick + 1} lines={[`print(arr1 ${item.op})`]} out={[beat === 1 ? item.out : ' ']} on /></div>
+      <EggStage key={pick} eggs={eggs} tokens={tokens} trays={[{ id: 'arr', x: 1.8, y: 0, w: 3, h: 1, label: 'arr1 — 그대로' }, { id: 'res', x: 1.8, y: 2.2, w: 3, h: 1, label: beat === 2 ? <>arr1 {item.op} · 세 칸 동시에</> : '새 배열', tone: beat === 2 ? 'result' : 'ghost' }]} w={4.9} h={3.2} label="숫자 하나가 칸 수만큼 복사되어 모든 칸에 한 번에 계산되는 그림" />
+      <div className="flow-col wide"><Cell n={pick + 1} lines={[`print(arr1 ${item.op})`]} out={[beat === 2 ? item.out : ' ']} on /></div>
     </Flow>
-    <Note tone={pick === 2 ? 'info' : undefined}>{pick === 2 ? '비교하면 칸마다 True·False — 12-1-4에서 체로 씁니다' : pick === 1 ? '나누기 결과는 실수(float64)' : '숫자 하나가 모든 칸에 적용'}</Note>
+    <Note tone={pick === 2 ? 'info' : undefined}>{pick === 2 ? '비교하면 칸마다 True·False — 12-1-4에서 체로 씁니다' : pick === 1 ? '나누기 결과는 실수(float64)' : '숫자 하나가 칸 수만큼 늘어나 모든 칸에 적용'}</Note>
   </>
 }
 
@@ -539,19 +604,37 @@ const pairOps = [
 
 function ArrayArray() {
   const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(3, 1200)
+  const [beat, ref] = useBeat(3, 1600)
   const item = pairOps[pick]
+  const flat = (data: unknown): (string | number)[] => Array.isArray(data) ? data.flatMap(flat) : [data as string | number]
   const two = Array.isArray(item.a[0])
-  const lit = two ? ['0,' + beat, '1,' + beat] : [String(beat)]
+  const cols = 3
+  const rows = two ? 2 : 1
+  const a = flat(item.a), c = flat(item.c)
+  const num = typeof item.b === 'number'
+  const b = num ? [] : flat(item.b)
+  const gap = cols + 1.2
+  const at = (index: number, slot: number) => ({ x: slot * gap + index % cols, y: Math.floor(index / cols) })
+  /* Beat 1: a copy of each left egg and its partner on the right meet in the same result seat.
+     Beat 2: they merge into one value. */
+  const eggs: Egg[] = [
+    ...a.map((value, index) => ({ id: 'a' + index, value, ...at(index, 0) })),
+    ...b.map((value, index) => ({ id: 'b' + index, value, ...at(index, 1) })),
+    ...a.map((value, index) => ({ id: 'ca' + index, value: beat === 2 ? c[index] : value, ...(beat === 0 ? at(index, 0) : at(index, 2)), tone: beat === 0 ? 'out' as const : beat === 2 ? 'hit' as const : 'mark' as const, delay: index * 70 })),
+    ...b.map((value, index) => ({ id: 'cb' + index, value, ...(beat === 0 ? at(index, 1) : at(index, 2)), tone: beat === 1 ? 'mark' as const : 'out' as const, delay: index * 70 })),
+  ]
+  const tokens = [
+    { id: 'sign', text: item.sign, x: cols + 0.1, y: (rows - 1) / 2 },
+    { id: 'eq', text: '=', x: 2 * gap - 1.1, y: (rows - 1) / 2 },
+    ...(num ? a.map((_, index) => ({ id: 'n' + index, text: `${item.sign} ${item.b}`, ...(beat === 0 ? at(0, 1) : at(index, 2)), y: (beat === 0 ? 0 : Math.floor(index / cols)) - (beat === 1 ? 0.45 : 0), gone: beat === 2, delay: index * 70 })) : []),
+  ]
   return <>
     <Choice label="배열끼리 계산" value={pick} onChange={setPick} options={pairOps.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
     <Flow beatRef={ref} wrap label="같은 자리끼리 계산하는 모습">
-      <ArrayGrid data={item.a as ArrayData} mark={lit} label="왼쪽" />
-      <span className="op-sign">{item.sign}</span>
-      {typeof item.b === 'number' ? <ArrayGrid data={item.b} mark={['']} label="숫자" /> : <ArrayGrid data={item.b as ArrayData} mark={lit} label="오른쪽" />}
-      <span className="op-sign">=</span>
-      <ArrayGrid data={item.c as ArrayData} hit={lit} label="같은 자리끼리" />
-      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={[`print(${item.label.replace('2차원 ', '')})`]} out={item.out} on /></div>
+      <EggStage key={pick} eggs={eggs} tokens={tokens} unit={44}
+        trays={[{ id: 'A', x: 0, y: 0, w: cols, h: rows, label: '왼쪽' }, ...(num ? [] : [{ id: 'B', x: gap, y: 0, w: cols, h: rows, label: '오른쪽' }]), { id: 'C', x: 2 * gap, y: 0, w: cols, h: rows, label: '같은 자리끼리', tone: beat === 2 ? 'result' as const : 'ghost' as const }]}
+        w={3 * gap - 1.2} h={rows + 0.2} label="왼쪽과 오른쪽 배열에서 같은 자리의 달걀이 결과 칸에서 만나 하나의 값이 되는 그림" />
+      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={[`print(${item.label.replace('2차원 ', '')})`]} out={beat === 2 ? item.out : item.out.map(() => ' ')} on /></div>
     </Flow>
     <Note>리스트끼리 <code>+</code>는 이어 붙이기(<code>[1, 2, 3, 4, 5, 6]</code>), 배열끼리는 같은 번호의 칸끼리 — 모양이 같아야 짝을 지을 수 있습니다.</Note>
   </>
@@ -618,14 +701,23 @@ const meters = ['1.752', '1.803', '1.75', '1.692', '1.852', '1.88', '1.776', '1.
 const bmis = ['18.96', '21.47', '23.67', '34.48', '35.34', '23.17', '50.98', '16.31', '34.98', '13.64']
 
 function Bmi() {
-  const [beat, ref] = useBeat(3, 1600)
-  const all = meters.map((_, index) => String(index))
+  const [beat, ref] = useBeat(3, 1800)
+  const ids = meters.map((_, index) => index)
+  /* Beat 2: every height and weight pair drops into the BMI row at once, ten seats in one formula. */
+  const eggs: Egg[] = [
+    ...ids.map(index => ({ id: 'h' + index, value: meters[index], x: index, y: 0, tone: beat === 0 ? 'mark' as const : undefined })),
+    ...ids.map(index => ({ id: 'w' + index, value: fmt1(weights[index]), x: index, y: 1.6, tone: beat === 1 ? 'mark' as const : undefined })),
+    ...ids.map(index => ({ id: 'ch' + index, value: meters[index], x: index, y: beat === 2 ? 3.2 : 0, tone: 'out' as const, delay: index * 40 })),
+    ...ids.map(index => ({ id: 'b' + index, value: beat === 2 ? bmis[index] : fmt1(weights[index]), x: index, y: beat === 2 ? 3.2 : 1.6, tone: beat === 2 ? 'hit' as const : 'out' as const, delay: index * 40 })),
+  ]
   return <div className="flow-stack" ref={ref}>
-    <div className="bmi-rows">
-      <ArrayGrid data={meters} small label={<>키(m) <code>height_meter = data[0] / 100</code></>} hit={beat >= 0 ? all : []} mark={beat === 0 ? all : []} />
-      <ArrayGrid data={weights.map(fmt1)} small label={<>몸무게(kg) <code>weight = data[1]</code></>} mark={beat === 1 ? all : []} />
-      <ArrayGrid data={beat === 2 ? bmis : bmis.map(() => '')} small label={<>BMI <code>weight / (height_meter * height_meter)</code></>} hit={beat === 2 ? all : []} />
-    </div>
+    <Flow label="키와 몸무게로 BMI 한 번에">
+      <EggStage eggs={eggs} unit={46} trays={[
+        { id: 'h', x: 0, y: 0, w: 10, h: 1, label: <>키(m) <code>height_meter = data[0] / 100</code></> },
+        { id: 'w', x: 0, y: 1.6, w: 10, h: 1, label: <>몸무게(kg) <code>weight = data[1]</code></> },
+        { id: 'b', x: 0, y: 3.2, w: 10, h: 1, label: <>BMI <code>weight / (height_meter * height_meter)</code></>, tone: beat === 2 ? 'result' : 'ghost' }]}
+        w={10} h={4.2} label="키와 몸무게 배열의 같은 자리 값이 BMI 배열의 같은 자리로 한꺼번에 계산되는 그림" />
+    </Flow>
     <Flow label="BMI 계산 코드">
       <div className="flow-col wide">
         <Cell n={3} lines={['height_meter = data[0] / 100', 'weight = data[1]', 'BMI = weight / (height_meter * height_meter)', 'print("BMI:", np.round(BMI, 2))']} mark={[beat]}
@@ -658,10 +750,32 @@ const rowColCases = [
 
 function RowCol() {
   const [pick, setPick] = useState(1)
+  const [beat, ref] = useBeat(2, 1800)
   const item = rowColCases[pick]
+  const isCube = pick >= 2
+  const seat = (key: string) => {
+    const parts = key.split(',').map(Number)
+    return isCube ? { x: parts[0] * 3.6 + parts[2], y: parts[1] } : { x: parts[1], y: parts[0] }
+  }
+  const keys = isCube ? [0, 1].flatMap(p => [0, 1].flatMap(r => [0, 1, 2].map(c => `${p},${r},${c}`))) : [0, 1].flatMap(r => [0, 1, 2].map(c => `${r},${c}`))
+  const value = (key: string) => { const n = key.split(',').map(Number); return isCube ? cube[n[0]][n[1]][n[2]] : rowColCases[0].data[n[0]][n[1]] }
+  const picked = item.mark as readonly string[]
+  const resultCols = pick === 4 ? 3 : picked.length
+  const rx = isCube ? 7.8 : 4.2
+  /* Beat 1: copies of the picked eggs lift out of the tray into the result, in the result's shape. */
+  const eggs: Egg[] = [
+    ...keys.map(key => ({ id: 'o' + key, value: value(key), ...seat(key), tone: picked.includes(key) && beat === 0 ? 'mark' as const : undefined })),
+    ...picked.map((key, index) => beat === 1
+      ? { id: 'p' + key, value: value(key), x: rx + index % resultCols, y: Math.floor(index / resultCols) + (pick === 4 ? 0 : 0.5), tone: 'hit' as const, delay: index * 80 }
+      : { id: 'p' + key, value: value(key), ...seat(key), tone: 'out' as const }),
+  ]
+  const trays: TrayBox[] = isCube
+    ? [{ id: 'p0', x: 0, y: 0, w: 3, h: 2, label: '판 0' }, { id: 'p1', x: 3.6, y: 0, w: 3, h: 2, label: '판 1 · cube' }]
+    : [{ id: 'p0', x: 0, y: 0, w: 3, h: 2, label: 'arr7' }]
+  trays.push({ id: 'r', x: rx, y: pick === 4 ? 0 : 0.5, w: resultCols, h: pick === 4 ? 2 : 1, label: beat === 1 ? `결과 · ${item.out[0]}` : '결과', tone: beat === 1 ? 'result' : 'ghost' })
   return <>
     <Choice label="자리로 고르기" value={pick} onChange={setPick} options={rowColCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <Flow wrap label="행과 열 번호로 칸 고르기">
+    <Flow beatRef={ref} wrap label="행과 열 번호로 칸 고르기">
       <Card title="극장 좌석표" sub="줄(행) 먼저, 칸(열) 다음" icon="grid" className="help-card">
         <dl className="anatomy facts">
           <div><dt>1차원</dt><dd><code>[칸]</code></dd></div>
@@ -670,8 +784,8 @@ function RowCol() {
         </dl>
         <Note>번호 개수 = 차원 수, 덜 쓰면 차원이 남은 묶음</Note>
       </Card>
-      <ArrayGrid data={item.data as ArrayData} index={pick < 2} mark={item.mark} label={pick < 2 ? 'arr7' : 'cube'} />
-      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={[`print(${item.label})`]} out={item.out} on /><Note tone="info">{item.note}</Note></div>
+      <EggStage key={pick} eggs={eggs} trays={trays} w={rx + 3} h={2} unit={42} label="고른 자리의 달걀이 판에서 들려 나와 결과가 되는 그림" />
+      <div className="flow-col wide"><Cell key={pick} n={pick + 1} lines={[`print(${item.label})`]} out={beat === 1 ? item.out : item.out.map(() => ' ')} on /><Note tone="info">{item.note}</Note></div>
     </Flow>
   </>
 }
@@ -693,17 +807,32 @@ const boardCases = [
 function Board() {
   const [pick, setPick] = useState(0)
   const [shown, setShown] = useState(true)
+  const [beat, ref] = useBeat(2, 1900)
   const item = boardCases[pick]
+  const picked = shown ? item.mark as readonly string[] : []
+  const twoD = item.out[0].startsWith('[[')
+  const cols = twoD ? new Set(picked.map(key => key.split(',')[1])).size : Math.max(1, picked.length)
+  const moved = beat === 1 && shown
+  /* Beat 1: copies of the covered eggs leave the board and line up as the result, in its shape. */
+  const eggs: Egg[] = [
+    ...board.flatMap((row, r) => row.map((value, c) => ({ id: `o${r},${c}`, value, x: c, y: r, tone: picked.includes(`${r},${c}`) ? 'mark' as const : undefined }))),
+    ...picked.map((key, index) => {
+      const [r, c] = key.split(',').map(Number)
+      return moved ? { id: 'p' + key, value: board[r][c], x: index % cols, y: 5.7 + Math.floor(index / cols), tone: 'hit' as const, delay: index * 40 } : { id: 'p' + key, value: board[r][c], x: c, y: r, tone: 'out' as const }
+    }),
+  ]
   return <>
     <div className="chapter-switches center">
       <Choice label="번호판에서 고르기" value={pick} onChange={value => { setPick(value); setShown(value < 3) }} options={boardCases.map((item, index) => ({ value: index, label: <code>{index >= 3 && index < 7 ? '연습 ' + (index - 2) : item.label}</code> }))} />
       {pick >= 3 && <button type="button" className="primary" onClick={() => setShown(value => !value)}>{shown ? '숨기기' : '정답 보기'}</button>}
     </div>
-    <Flow wrap label="5행 10열 번호판에서 범위로 고르기">
-      <ArrayGrid data={board} index mark={shown ? item.mark : []} small label="arr8 = np.arange(50).reshape(5, 10) · 값 = 행 × 10 + 열" />
+    <Flow beatRef={ref} wrap label="5행 10열 번호판에서 범위로 고르기">
+      <EggStage key={pick + String(shown)} eggs={eggs} unit={34}
+        trays={[{ id: 'b', x: 0, y: 0, w: 10, h: 5, label: 'arr8 = np.arange(50).reshape(5, 10) · 값 = 행 × 10 + 열' }, { id: 'r', x: 0, y: 5.7, w: twoD ? cols : Math.max(1, picked.length), h: twoD ? picked.length / cols : 1, label: moved ? `결과 · ${twoD ? '2차원' : picked.length === 1 ? '값 하나' : '1차원'}` : '결과', tone: moved ? 'result' : 'ghost' }]}
+        w={10} h={7.7} label="번호판에서 고른 범위의 달걀이 결과로 내려오는 그림" />
       <div className="flow-col wide">
         <p className="ask-line">{item.ask}</p>
-        <Cell key={pick + String(shown)} n={pick + 1} lines={[shown ? `print(${item.label})` : 'print(arr8[ ?, ? ])']} out={shown ? item.out : [' ']} on />
+        <Cell key={pick + String(shown)} n={pick + 1} lines={[shown ? `print(${item.label})` : 'print(arr8[ ?, ? ])']} out={shown && beat === 1 ? item.out : item.out.map(() => ' ')} on />
         <Note>콜론(<code>:</code>)만 쓰면 그 방향 전체, 열을 생략하면 모든 열</Note>
       </div>
     </Flow>
@@ -714,13 +843,16 @@ const score = [30, 40, 70, 60, 85]
 const passMask = score.map(value => value >= 60)
 
 function Sieve() {
-  const [beat, ref] = useBeat(3, 1700)
+  const [beat, ref] = useBeat(3, 1900)
+  let kept = 0
+  const keep: Egg[] = score.map((value, index) => ({ id: 's' + index, value, x: index, y: 0, tone: beat >= 1 ? (passMask[index] ? 'mark' : beat === 2 ? 'dim' : undefined) : undefined }))
+  const copies: Egg[] = score.flatMap((value, index) => passMask[index] ? [{ id: 'c' + index, value, x: beat === 2 ? kept++ : index, y: beat === 2 ? 2.7 : 0, tone: beat === 2 ? 'hit' as const : 'out' as const, delay: index * 90 }] : [])
+  const eggs = [...keep, ...copies]
+  const tokens = score.map((_, index) => ({ id: 'm' + index, text: passMask[index] ? 'True' : 'False', tone: passMask[index] ? 'true' as const : 'false' as const, x: index, y: 1.1, gone: beat !== 1, delay: index * 80 }))
   return <Flow beatRef={ref} label="조건으로 고르기, 불리언 색인">
-    <div className="flow-col sieve">
-      <ArrayGrid data={score} label="score" mark={beat === 0 ? ['0', '1', '2', '3', '4'] : []} />
-      <Mask values={beat >= 1 ? passMask : score.map(() => false)} label={<>체 · <code>score &gt;= 60</code></>} />
-      <ArrayGrid data={beat === 2 ? [70, 60, 85] : ['', '', '']} hit={beat === 2 ? ['0', '1', '2'] : []} label={<>통과 · <code>score[bool1]</code></>} />
-    </div>
+    <EggStage eggs={eggs} tokens={beat >= 1 ? tokens : []}
+      trays={[{ id: 'score', x: 0, y: 0, w: 5, h: 1, label: beat === 1 ? <>체 · <code>score &gt;= 60</code></> : beat === 2 ? 'score — 그대로' : 'score' }, { id: 'out', x: 0, y: 2.7, w: 3, h: 1, label: beat === 2 ? <>통과 · <code>score[bool1]</code> 3칸</> : '통과한 칸', tone: beat === 2 ? 'result' : 'ghost' }]}
+      w={5} h={3.7} label="점수 배열 아래에 True·False 체가 생기고 True 칸만 통과 배열로 내려가는 그림" />
     <div className="flow-col wide">
       <Cell n={1} lines={['bool1 = score >= 60', 'print(bool1)', 'print(score[bool1])', 'print(score[score >= 60])']} mark={[beat === 0 ? 0 : beat === 1 ? 1 : 2]}
         out={beat === 2 ? ['[False False  True  True  True]', '[70 60 85]', '[70 60 85]'] : [' ', ' ', ' ']} on />
@@ -740,18 +872,24 @@ const nameCases = [
 
 function SameSieve() {
   const [pick, setPick] = useState(2)
+  const [beat, ref] = useBeat(3, 1800)
   const item = nameCases[pick]
-  const lit = item.mask.flatMap((value, index) => value ? [String(index)] : [])
+  let kept = 0
+  /* Beat 1: the True·False sieve; beat 2: copies of the names under True drop into the result. */
+  const eggs: Egg[] = [
+    ...(pick === 2 ? score.map((value, index) => ({ id: 's' + index, value, x: index, y: 0, tone: beat >= 1 && item.mask[index] ? 'mark' as const : undefined })) : []),
+    ...names.map((name, index) => ({ id: 'n' + index, value: name, x: index, y: 1.9, tone: beat >= 1 && item.mask[index] ? 'mark' as const : undefined })),
+    ...names.flatMap((name, index) => item.mask[index] ? [beat === 2 ? { id: 'c' + index, value: name, x: kept++, y: 3.5, tone: 'hit' as const, delay: index * 90 } : { id: 'c' + index, value: name, x: index, y: 1.9, tone: 'out' as const }] : []),
+  ]
+  const tokens = beat === 1 ? item.mask.map((value, index) => ({ id: 'm' + index, text: value ? 'True' : 'False', tone: value ? 'true' as const : 'false' as const, x: index, y: 1.0, delay: index * 70 })) : []
   return <>
     <Choice label="체 고르기" value={pick} onChange={setPick} options={nameCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <Flow label="같은 체를 다른 배열에 쓰기">
-      <div className="flow-col sieve">
-        {pick === 2 && <ArrayGrid data={score} label="score" mark={lit} />}
-        <Mask values={item.mask} label="체" />
-        <ArrayGrid data={names} hit={lit} label={<>names · <code>{'<U2'}</code></>} />
-      </div>
+    <Flow beatRef={ref} wrap label="같은 체를 다른 배열에 쓰기">
+      <EggStage key={pick} eggs={eggs} tokens={tokens}
+        trays={[...(pick === 2 ? [{ id: 'sc', x: 0, y: 0, w: 5, h: 1, label: 'score' }] : []), { id: 'nm', x: 0, y: 1.9, w: 5, h: 1, label: <>names · <code>{'<U2'}</code></> }, { id: 'out', x: 0, y: 3.5, w: item.mask.filter(Boolean).length, h: 1, label: beat === 2 ? '통과한 이름' : '결과', tone: beat === 2 ? 'result' : 'ghost' }]}
+        w={5} h={4.5} label="True·False 체를 이름 배열에 대어 True 자리의 이름만 결과로 내려오는 그림" />
       <div className="flow-col wide">
-        <Cell key={pick} n={pick + 1} lines={[`print(${item.label})`]} out={item.out} on />
+        <Cell key={pick} n={pick + 1} lines={[`print(${item.label})`]} out={beat === 2 ? item.out : item.out.map(() => ' ')} on />
         <Note tone="info">{item.note}</Note>
         <Note><code>{'<U2'}</code> — 두 글자까지 담는 문자열(U = 유니코드)</Note>
       </div>
@@ -763,12 +901,19 @@ const original = [[6, 1, 6, 8, 7], [2, 7, 9, 1, 5]]
 const evenKeys = original.flatMap((row, r) => row.flatMap((value, c) => value % 2 === 0 ? [r + ',' + c] : []))
 
 function Replace() {
-  const [beat, ref] = useBeat(3, 1700)
-  return <Flow beatRef={ref} label="조건에 맞는 칸에 새 값 넣기">
-    <div className="flow-col">
-      <ArrayGrid data={original} label="arr · 원본" />
-      <ArrayGrid data={beat === 2 ? original.map(row => row.map(value => value % 2 === 0 ? 0 : value)) : original} mark={beat === 1 ? evenKeys : []} hit={beat === 2 ? evenKeys : []} label="even_zero = arr.copy()" />
-    </div>
+  const [beat, ref] = useBeat(3, 1800)
+  const cells = original.flatMap((row, r) => row.map((value, c) => ({ key: `${r},${c}`, value, r, c })))
+  /* Beat 0: copy() makes a second tray; beat 1: the even eggs in the copy are marked; beat 2: they become 0. arr stays. */
+  const eggs: Egg[] = [
+    ...cells.map(cell => ({ id: 'o' + cell.key, value: cell.value, x: cell.c, y: cell.r })),
+    ...cells.map(cell => {
+      const even = cell.value % 2 === 0
+      return { id: 'c' + cell.key, value: beat === 2 && even ? 0 : cell.value, x: cell.c, y: cell.r + 2.8, tone: beat >= 1 && even ? (beat === 2 ? 'hit' as const : 'mark' as const) : undefined, delay: cell.c * 60 + cell.r * 200 }
+    }),
+  ]
+  return <Flow beatRef={ref} wrap label="조건에 맞는 칸에 새 값 넣기">
+    <EggStage eggs={eggs} trays={[{ id: 'o', x: 0, y: 0, w: 5, h: 2, label: 'arr · 원본 — 그대로' }, { id: 'c', x: 0, y: 2.8, w: 5, h: 2, label: beat === 2 ? 'even_zero · 짝수 칸 = 0' : 'even_zero = arr.copy()' }]} w={5} h={4.8} unit={44}
+      label="원본을 복사한 판에서 짝수 칸만 0으로 바뀌고 원본은 그대로인 그림" />
     <div className="flow-col wide">
       <Cell n={1} lines={['even_zero = arr.copy()', 'even_zero[even_zero % 2 == 0] = 0', 'print(even_zero)', 'print(arr)']} mark={[beat === 0 ? 0 : 1]}
         out={beat === 2 ? ['[[0 1 0 0 7]', ' [0 7 9 1 5]]', '[[6 1 6 8 7]', ' [2 7 9 1 5]]'] : [' ', ' ', ' ', ' ']} on />
@@ -789,25 +934,42 @@ const funcCases = [
 
 function Functions() {
   const [pick, setPick] = useState(4)
+  const [beat, ref] = useBeat(3, 1700)
   const item = funcCases[pick]
   const code = pick === 0 ? 'print("합계:", np.sum(arr9))' : pick === 1 ? 'print("평균:", np.mean(arr9))' : pick === 2 ? 'print("최댓값:", np.max(arr9))\nprint("최솟값:", np.min(arr9))' : pick === 3 ? 'print("절댓값:", np.abs(arr9))' : pick === 4 ? 'print("제곱근:", np.sqrt(arr9))' : 'print("절댓값의 제곱근:", np.round(np.sqrt(np.abs(arr9)), 2))'
+  const each = 'grid' in item
+  /* Whole-array functions fold every egg into one result; element functions send each egg down and change it. */
+  const target = (index: number) => {
+    if (each) return { x: index, y: 2 }
+    if (pick === 2) return arr9[index] === 50 ? { x: 1.5, y: 2 } : arr9[index] === -20 && index === 1 ? { x: 2.5, y: 2 } : { x: 2, y: 2 }
+    return { x: 2, y: 2 }
+  }
+  const resultValue = (index: number) => {
+    if (each) return String((item as { grid: readonly (string | number)[] }).grid[index])
+    if (pick === 2) return arr9[index] === 50 ? '50' : index === 1 ? '-20' : String(arr9[index])
+    return index === 0 ? String((item as { result: string }).result) : String(arr9[index])
+  }
+  const visible = (index: number) => each || (pick === 2 ? arr9[index] === 50 || index === 1 : index === 0)
+  const eggs: Egg[] = [
+    ...arr9.map((value, index) => ({ id: 'o' + index, value, x: index, y: 0, tone: pick === 4 && (index === 1 || index === 3) ? 'mark' as const : undefined })),
+    ...arr9.map((value, index) => beat === 0
+      ? { id: 'c' + index, value, x: index, y: 0, tone: 'out' as const }
+      : { id: 'c' + index, value: beat === 2 ? resultValue(index) : value, ...target(index), tone: beat === 2 ? (visible(index) ? (resultValue(index) === 'nan' ? 'dim' as const : 'hit' as const) : 'out' as const) : 'mark' as const, delay: index * 70 }),
+  ]
   return <>
     <Choice label="계산 함수" value={pick} onChange={setPick} options={funcCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <div className="flow-stack">
+    <div className="flow-stack" ref={ref}>
     <Flow label="자주 쓰는 계산 함수">
-      <ArrayGrid data={arr9} label="arr9" mark={pick === 4 ? ['1', '3'] : []} />
-      <Arrow on tone={pick === 4 ? 'error' : 'result'} label={item.label} />
-      {'grid' in item
-        ? <ArrayGrid data={item.grid} hit={['0', '1', '2', '3', '4']} dim={pick === 4 ? ['1', '3'] : []} label="칸마다" />
-        : <div className="big-output">{item.result}</div>}
+      <EggStage key={pick} eggs={eggs} trays={[{ id: 'a', x: 0, y: 0, w: 5, h: 1, label: 'arr9' }, each ? { id: 'r', x: 0, y: 2, w: 5, h: 1, label: beat === 2 ? `${item.label} · 칸마다` : '칸마다', tone: beat === 2 ? 'result' : 'ghost' } : { id: 'r', x: pick === 2 ? 1.5 : 2, y: 2, w: pick === 2 ? 2 : 1, h: 1, label: beat === 2 ? `${item.label} · 값 ${pick === 2 ? '두' : '하나'}` : '하나로 접기', tone: beat === 2 ? 'result' : 'ghost' }]}
+        w={5} h={3} label="배열 전체를 하나로 접는 함수와 칸마다 바꾸는 함수의 차이를 보여 주는 그림" />
     </Flow>
     <Flow label="계산 함수 실행 결과">
       <div className="flow-col wide">
-        <Cell key={pick} n={pick + 1} lines={code.split('\n')} out={item.out} error={'warn' in item ? [item.warn] : undefined} errorMark={0} on />
+        <Cell key={pick} n={pick + 1} lines={code.split('\n')} out={beat === 2 ? item.out : item.out.map(() => ' ')} error={'warn' in item && beat === 2 ? [item.warn] : undefined} errorMark={0} on />
       </div>
     </Flow>
     </div>
-    <Note tone={pick === 4 ? 'warn' : undefined}>{pick === 4 ? '음수의 제곱근은 실수로 나타낼 수 없어 nan(숫자가 아님) — 경고를 숨기지 말고 자료를 확인' : '배열 뒤에 붙여 arr9.sum()처럼 써도 같습니다.'}</Note>
+    <Note tone={pick === 4 ? 'warn' : undefined}>{pick === 4 ? '음수의 제곱근은 실수로 나타낼 수 없어 nan(숫자가 아님) — 경고를 숨기지 말고 자료를 확인' : each ? '칸마다 계산 — 결과도 5칸 배열' : '배열 전체를 하나로 접는 함수 · arr9.sum()처럼 써도 같습니다.'}</Note>
   </>
 }
 
@@ -866,24 +1028,27 @@ function NumbersCheck() {
   </div>
 }
 
+const sampleMonths = [202501, 202501, 202502, 202502, 202503, 202503]
+
 function MeanMonths() {
-  const [beat, ref] = useBeat(3, 1700)
-  return <div className="flow-stack" ref={ref}>
-    <Flow label="전체 평균 구하기">
-      <div className="flow-col wide">
-        <Cell n={3} lines={['audience = data[:, 3]', 'print("합계 ÷ 개수:", np.sum(audience) / audience.size)', 'avg = np.mean(audience)', 'print("전체 평균 관객 수:", np.round(avg))']}
-          out={beat >= 1 ? ['합계 ÷ 개수: 91113.993', '전체 평균 관객 수: 91114.0'] : [' ', ' ']} on={beat === 1} />
-        <Note tone={beat >= 1 ? 'good' : undefined}><code>data[:, 3]</code> = 모든 행의 3열(관객 수) · 한 편당 평균 약 91,114명</Note>
-      </div>
-    </Flow>
-    <Flow label="기준월 목록 뽑기">
-      <div className="flow-col wide">
-        <Cell n={4} lines={['months = np.unique(data[:, 0])', 'print(months)', 'print("개월 수:", months.size)']}
-          out={beat >= 2 ? ['[202501 202502 202503 202504 202505 202506 202507 202508 202509 202510', ' 202511 202512 202601 202602 202603 202604 202605 202606 202607 202608]', '개월 수: 20'] : [' ', ' ', ' ']} on={beat === 2} />
-        <Note tone={beat >= 2 ? 'good' : undefined}><code>np.unique</code> — 같은 달 100번 → 중복 없이 한 번씩, 작은 값부터</Note>
-      </div>
-    </Flow>
-  </div>
+  const [beat, ref] = useBeat(3, 1900)
+  /* An example strip of the month column (two rows a month, not the real 2,000): np.unique keeps one of each. */
+  const eggs: Egg[] = [
+    ...sampleMonths.map((value, index) => ({ id: 'm' + index, value, x: index % 2, y: Math.floor(index / 2), tone: beat === 2 ? 'mark' as const : undefined })),
+    ...sampleMonths.map((value, index) => ({ id: 'u' + index, value, x: beat === 2 ? 2.5 : index % 2, y: Math.floor(index / 2), tone: beat === 2 ? (index % 2 === 0 ? 'hit' as const : 'out' as const) : 'out' as const, delay: index * 60 })),
+  ]
+  return <Flow beatRef={ref} wrap label="전체 평균과 기준월 목록">
+    <div className="flow-col wide">
+      <Cell n={3} lines={['audience = data[:, 3]', 'print("합계 ÷ 개수:", np.sum(audience) / audience.size)', 'avg = np.mean(audience)', 'print("전체 평균 관객 수:", np.round(avg))']}
+        out={beat >= 1 ? ['합계 ÷ 개수: 91113.993', '전체 평균 관객 수: 91114.0'] : [' ', ' ']} on={beat === 1} />
+      <Note tone={beat >= 1 ? 'good' : undefined}><code>data[:, 3]</code> = 모든 행의 3열(관객 수) · 한 편당 평균 약 91,114명</Note>
+      <Cell n={4} lines={['months = np.unique(data[:, 0])', 'print(months)', 'print("개월 수:", months.size)']}
+        out={beat >= 2 ? ['[202501 202502 202503 202504 202505 202506 202507 202508 202509 202510', ' 202511 202512 202601 202602 202603 202604 202605 202606 202607 202608]', '개월 수: 20'] : [' ', ' ', ' ']} on={beat === 2} />
+      <Note tone={beat >= 2 ? 'good' : undefined}><code>np.unique</code> — 같은 달 100번 → 중복 없이 한 번씩, 작은 값부터</Note>
+    </div>
+    <EggStage eggs={eggs} unit={62} eggWidth={56} trays={[{ id: 'col', x: 0, y: 0, w: 2, h: 3, label: 'data[:, 0] · 예시' }, { id: 'u', x: 2.5, y: 0, w: 1, h: 3, label: beat === 2 ? 'unique' : 'unique', tone: beat === 2 ? 'result' : 'ghost' }]}
+      w={3.5} h={3} label="같은 기준월이 여러 번 나오는 열에서 np.unique가 한 번씩만 남기는 그림" />
+  </Flow>
 }
 
 export const monthMeans = [86419, 52726, 61737, 52387, 83163, 74062, 115210, 132165, 70227, 95107, 10330, 135162, 79657, 119455, 111217, 62110, 103849, 77050, 106968, 193278]
