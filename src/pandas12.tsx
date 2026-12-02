@@ -459,15 +459,56 @@ const locCases = [
   { label: 'df.iloc["서울", 0]', error: 'ValueError: Location based indexing can only have [integer, integer slice …] types', fix: 'df.iloc[0, 0]', pos: true },
 ] as const
 
+/* The reason for two tools, drawn: a table made without index= has number labels 0~3. Sorting by
+   2020 moves each row (its label goes with it) while the gray positions stay 0~3, so loc[0] and
+   iloc[0] land on different rows. One number in the brackets picks a whole row. */
+const rankCities = ['서울', '부산', '인천', '광주']
+const rankPop = [9668465, 3391946, 2942828, 1450062]
+const rankOrder = [3, 2, 1, 0]
+const rankOut = {
+  loc: ['도시           서울', '2020    9668465', 'Name: 0, dtype: object'],
+  iloc: ['도시           광주', '2020    1450062', 'Name: 3, dtype: object'],
+}
+
+// Output lines kept empty until their beat, so the cells hold their size while the scene plays.
+const blankOut = ['\u00a0', '\u00a0', '\u00a0']
+
+function SortedWhy() {
+  return <div className="bracket-anatomy loc-why" role="group" aria-label="정렬한 표에서 loc[0]과 iloc[0]">
+    <p className="ba-code"><code><span className="ba-outer">[0]</span></code> <small>번호가 하나면 행 하나 전체</small></p>
+    <dl>
+      <div><dt>loc[0]</dt><dd>이름표가 0인 행 → 서울 (맨 아래)</dd></div>
+      <div><dt>iloc[0]</dt><dd>위에서 0번째 행 → 광주 (맨 위)</dd></div>
+      <div><dt>한 칸만</dt><dd><code>iloc[0, 1]</code> — 0번 행 · 1번 열 → 1450062</dd></div>
+    </dl>
+  </div>
+}
+
+function SortedLoc({ beat }: { beat: number }) {
+  const sorted = beat >= 1
+  const hit = beat === 2 ? [0] : beat === 3 ? [3] : []
+  return <Flow wrap label="정렬하면 이름표와 위치가 어긋남">
+    <MovingTable index={[0, 1, 2, 3]} columns={['도시', '2020']} values={rankCities.map((city, r) => [city, rankPop[r]])} positions
+      order={sorted ? rankOrder : null} hitRows={hit} markIndex={beat === 2}
+      caption={sorted ? '굵은 숫자 = 이름표(loc) · 회색 숫자 = 위치(iloc)' : 'index= 없이 만든 표 · 이름표 = 위치'} />
+    <div className="flow-col wide">
+      <Note tone="info">{beat === 0 ? '지금은 이름표와 위치가 같아요' : beat === 1 ? '정렬: 이름표는 행을 따라가고, 회색 위치는 그대로' : beat === 2 ? 'loc[0] → 이름표가 0인 행 → 서울' : 'iloc[0] → 위에서 0번째 행 → 광주'}</Note>
+      <Cell n={28} lines={['ranked = df2.sort_values("2020")', 'print(ranked.loc[0])']} out={beat >= 2 ? rankOut.loc : blankOut} on />
+      <Cell n={29} lines={['print(ranked.iloc[0])']} out={beat >= 3 ? rankOut.iloc : blankOut} on={beat >= 3} />
+      <SortedWhy />
+    </div>
+  </Flow>
+}
+
 /* Why there are two tools: a table can point at a cell by name (index·columns) or by position, and
    names can be numbers too, so pandas keeps them apart — loc takes only names, iloc only integers. */
-function LocWhy({ pos, error }: { pos: boolean; error?: string }) {
+function LocWhy({ pos, error, onSort }: { pos: boolean; error?: string; onSort?: () => void }) {
   return <div className="bracket-anatomy loc-why" role="group" aria-label="loc과 iloc이 받는 것">
     <p className="ba-code"><code><span className="ba-outer">{pos ? 'iloc' : 'loc'}</span></code> <small>{pos ? 'integer location · 정수 위치' : 'location · 이름표 위치'}</small></p>
     <dl>
       <div><dt>받는 것</dt><dd>{pos ? '0부터 센 번호만' : '이름표(index·columns)만'}</dd></div>
       <div><dt>범위의 끝</dt><dd>{pos ? '미포함 — 리스트 슬라이싱과 같음' : '포함 — 적은 마지막 이름까지'}</dd></div>
-      <div><dt>{error ? '오류 이유' : '왜 따로?'}</dt><dd>{error ?? '숫자 이름표(0, 1, 2…)는 정렬하면 자리와 어긋남'}</dd></div>
+      <div><dt>{error ? '오류 이유' : '왜 따로?'}</dt><dd>{error ?? <>숫자 이름표(0, 1, 2…)는 정렬하면 자리와 어긋남{onSort && <> <button type="button" className="loc-sort" onClick={onSort}>정렬하면? ▸</button></>}</>}</dd></div>
     </dl>
   </div>
 }
@@ -475,12 +516,14 @@ function LocWhy({ pos, error }: { pos: boolean; error?: string }) {
 function LocIloc() {
   const [pick, setPick] = useState(0)
   const [beat, ref] = useBeat(4, 1700)
-  const item = locCases[pick]
+  // pick === locCases.length is the sorted-table demo, opened from the '정렬하면?' button in LocWhy.
+  const sorted = pick === locCases.length
+  const item = locCases[sorted ? 0 : pick]
   const done = beat === 3
   return <>
     <Choice label="loc · iloc" value={pick} onChange={setPick} options={locCases.map((item, index) => ({ value: index, label: 'error' in item ? `틀린 예 ${'①②'[index - 5]}` : <code>{item.label.replace('df.', '')}</code> }))} />
     <div className="flow-stack" ref={ref}>
-      <Flow wrap label="loc은 이름, iloc은 위치">
+      {sorted ? <SortedLoc beat={beat} /> : <Flow wrap label="loc은 이름, iloc은 위치">
         <MovingTable key={pick + '-' + Math.min(beat, 2)} index={[...cities]} columns={years3} values={three} indexName="도시" positions colPositions
           markIndex={!('pos' in item)} markCols={!('pos' in item) && !('error' in item) ? [0, 1, 2] : []}
           rowBand={'rows' in item && beat >= 1 ? item.rows as Band : null} colBand={'cols' in item && beat >= 2 ? item.cols as Band : null}
@@ -490,10 +533,10 @@ function LocIloc() {
           <Note tone="info">{'error' in item ? 'loc은 이름끼리, iloc은 번호끼리' : beat === 0 ? '[행, 열] — 행 범위가 먼저' : beat === 1 ? '① 행 범위' : beat === 2 ? '② 열 범위' : '③ 겹친 칸만 남음'}</Note>
           <Cell key={pick} n={pick + 21} lines={[`print(${item.label})`]} out={'out' in item && done ? [...item.out] : undefined} error={'error' in item && beat >= 1 ? [item.error] : undefined} on />
           {'error' in item && <Note tone="good">고친 코드: <code>{item.fix}</code> → 9668465</Note>}
-          <LocWhy pos={'pos' in item} error={'error' in item ? ('pos' in item ? '"서울"은 번호가 아님' : '0이라는 열 이름이 없음') : undefined} />
+          <LocWhy pos={'pos' in item} error={'error' in item ? ('pos' in item ? '"서울"은 번호가 아님' : '0이라는 열 이름이 없음') : undefined} onSort={() => setPick(locCases.length)} />
           {'cells' in item && !('out' in item) && done && <MovingTable index={['서울', '부산']} columns={['2020', '2015']} values={[[9668465, 10312545], [3391946, 3567910]]} hitRows={[0, 1]} caption="결과 · 2 × 2" />}
         </div>
-      </Flow>
+      </Flow>}
     </div>
   </>
 }

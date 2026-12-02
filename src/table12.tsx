@@ -14,7 +14,7 @@ export type Band = { from: number; to: number; end?: 'in' | 'out'; note?: string
 export function MovingTable({
   index, columns, values, indexName, series = false, positions = false, colPositions = false,
   rowBand, colBand, chips, chipLabel = '체', hitRows = [], dimRows = [], hitCells = [], hitCols = [], markCols = [], markIndex = false,
-  fold, extraRow, extraCol, removeRow, removeCol, caption, tone, rowHeight = 32, name,
+  fold, extraRow, extraCol, removeRow, removeCol, caption, tone, rowHeight = 32, name, order,
 }: {
   index: readonly (string | number)[]
   columns: readonly string[]
@@ -49,6 +49,8 @@ export function MovingTable({
   rowHeight?: number
   /** Series name line under the table. */
   name?: string
+  /** Display slot of each row (a sort): rows slide to their slot, the gray positions stay put. */
+  order?: readonly number[] | null
 }) {
   const R = rowHeight
   const H = colPositions ? 44 : 34
@@ -59,7 +61,7 @@ export function MovingTable({
   const extraW = extraCol ? width([extraCol.label, ...extraCol.values.map(text)], 80) : 0
   const lefts = widths.map((_, c) => P + IW + widths.slice(0, c).reduce((a, b) => a + b, 0) - (removeCol !== null && removeCol !== undefined && c > removeCol ? widths[removeCol] : 0))
   const bodyW = widths.reduce((a, b) => a + b, 0) - (removeCol !== null && removeCol !== undefined ? widths[removeCol] : 0)
-  const tops = index.map((_, r) => H + r * R - (removeRow !== null && removeRow !== undefined && r > removeRow ? R : 0))
+  const tops = index.map((_, r) => H + (order ? order[r] : r) * R - (removeRow !== null && removeRow !== undefined && r > removeRow ? R : 0))
   const rowsShown = index.length - (removeRow !== null && removeRow !== undefined ? 1 : 0)
   const extraTop = H + rowsShown * R + (fold === 'rows' ? 8 : 0)
   const totalW = P + IW + bodyW + chipW + (extraCol ? extraW + 8 : 0)
@@ -82,7 +84,7 @@ export function MovingTable({
         const gone = removeRow === r
         const hit = hitRows.includes(r), dim = dimRows.includes(r)
         return <div key={String(label) + r}>
-          {positions && <div className="mt-pos" data-gone={gone} style={{ left: 0, top: tops[r], width: P, height: R }}>{r}</div>}
+          {positions && !order && <div className="mt-pos" data-gone={gone} style={{ left: 0, top: tops[r], width: P, height: R }}>{r}</div>}
           <div className="mt-idx" data-mark={markIndex} data-hit={hit} data-dim={dim} data-gone={gone} style={{ left: P, top: tops[r], width: IW, height: R }}>{label}</div>
           {columns.map((_, c) => {
             const cellHit = hit || hitCols.includes(c) || hitCells.some(([hr, hc]) => hr === r && hc === c)
@@ -96,6 +98,7 @@ export function MovingTable({
           {extraCol && <div className="mt-cell mt-extra" data-on={extraCol.on} style={{ left: P + IW + bodyW + chipW + 8, top: tops[r], width: extraW, height: R, transitionDelay: `${r * 90 + 300}ms` }}>{text(extraCol.values[r])}</div>}
         </div>
       })}
+      {positions && order && index.map((_, slot) => <div key={'pos' + slot} className="mt-pos" style={{ left: 0, top: H + slot * R, width: P, height: R }}>{slot}</div>)}
       {extraRow && <>
         <div className="mt-idx mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} style={{ left: P, top: extraTop, width: IW, height: R }}>{extraRow.label}</div>
         {columns.map((_, c) => <div key={c} className="mt-cell mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} data-nan={extraRow.values[c] === null}

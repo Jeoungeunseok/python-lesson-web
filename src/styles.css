@@ -1740,3 +1740,5 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 }
 
 .loc-why .ba-code small { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.loc-sort { margin-left: 4px; padding: 1px 8px; border: 1.5px solid #3f51c9; border-radius: 999px; background: #eef1ff; color: #2b3c9c; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.loc-sort:hover { background: #dfe4ff; }
