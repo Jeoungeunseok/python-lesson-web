@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Icon, type IconName } from './icons'
 
 /* Lecture 01 scene parts. Code appears as a code window, a notebook cell or a terminal,
@@ -22,17 +22,23 @@ function useReducedMotion() {
 export function useBeat(count: number, ms = 1300) {
   const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
+  const ghost = useContext(ProbeContext)?.ghost != null
   const [beat, setBeat] = useState(0)
   useEffect(() => {
-    if (reduced || count < 2) return
+    if (reduced || ghost || count < 2) return
     const timer = setInterval(() => {
       if (ref.current?.closest('.intro-paused')) return
       setBeat(value => (value + 1) % count)
     }, ms)
     return () => clearInterval(timer)
-  }, [count, ms, reduced])
-  return [reduced ? count - 1 : beat, ref] as const
+  }, [count, ms, reduced, ghost])
+  return [reduced || ghost ? count - 1 : beat, ref] as const
 }
+
+/** Measuring copies for FitScene's probe mode. A scene drawn inside a ghost copy shows its last
+    beat, and its switches (Choice) start on option `ghost` (the last option when there are fewer),
+    so the hidden copies together take the room of the biggest state the scene can reach. */
+export const ProbeContext = createContext<{ ghost: number | null; report: (options: number) => void } | null>(null)
 
 export function Flow({ children, beatRef, wrap = false, row = false, label }: { children: ReactNode; beatRef?: Ref<HTMLDivElement>; wrap?: boolean; row?: boolean; label: string }) {
   return <div className={'flow' + (wrap ? ' flow-wrap' : '') + (row ? ' flow-row' : '')} ref={beatRef} role="group" aria-label={label}>{children}</div>
@@ -186,9 +192,18 @@ function zoomCeiling() {
     at which nothing is taller than the stage, wider than the stage, or cut off inside a code box.
     The zoom is fitted again when the stage is resized; while the scene plays it may only shrink,
     so beats never make the picture jump. Scenes reserve space for results that appear later. */
-export function FitScene({ children, min }: { children: ReactNode; /** Smallest zoom allowed; defaults to 0.75 on desktop and 0.85 on phones. */ min?: number }) {
+export function FitScene({ children, min, probe = false }: {
+  children: ReactNode
+  /** Smallest zoom allowed; defaults to 0.75 on desktop and 0.85 on phones. */
+  min?: number
+  /** Also draw hidden copies of the scene at its last beat, one per switch option, so the zoom and
+      the switch row stay put whichever button is pressed (lecture 12). */
+  probe?: boolean
+}) {
   const outer = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
+  const [ghosts, setGhosts] = useState(1)
+  const [live] = useState(() => ({ ghost: null, report: (options: number) => setGhosts(count => Math.max(count, options)) }))
   useLayoutEffect(() => {
     const box = outer.current
     const content = inner.current
@@ -219,6 +234,10 @@ export function FitScene({ children, min }: { children: ReactNode; /** Smallest 
       }
       zoom = Math.floor(low * 100) / 100
       content.style.zoom = String(zoom)
+      /* Still too big at the smallest zoom (a narrow window): scroll inside the scene instead of
+         running over the step bar below it. */
+      if (fits(zoom)) box.removeAttribute('data-overflow')
+      else box.setAttribute('data-overflow', '')
     }
     fit(zoomCeiling())
     let size = box.getBoundingClientRect()
@@ -230,10 +249,24 @@ export function FitScene({ children, min }: { children: ReactNode; /** Smallest 
       size = box.getBoundingClientRect()
     })
     resize.observe(box)
-    /* New text (a result, an error) can only make the picture smaller, never bigger. */
-    const change = new MutationObserver(() => { if (!fits(zoom)) fit(zoom) })
+    /* New text (a result, an error) can only make the picture smaller, never bigger. In probe mode
+       the hidden copies already hold every state, so only their own changes (while they settle on
+       mount) can resize the scene; a button press or a beat in the live copy never does. */
+    const change = new MutationObserver(records => {
+      if (probe && !records.some(record => (record.target instanceof Element ? record.target : record.target.parentElement)?.closest('.fit-ghost'))) return
+      if (!fits(zoom)) fit(zoom)
+    })
     change.observe(content, { childList: true, subtree: true, characterData: true })
     return () => { resize.disconnect(); change.disconnect() }
   }, [])
-  return <div className="fit-scene" ref={outer}><div className="fit-inner" ref={inner}>{children}</div></div>
+  return <div className="fit-scene" data-probe={probe || undefined} ref={outer}><div className="fit-inner" ref={inner}>
+    {probe ? <div className="fit-layers">
+      <ProbeContext.Provider value={live}><div className="fit-layer">{children}</div></ProbeContext.Provider>
+      {Array.from({ length: ghosts }, (_, ghost) => <ProbeContext.Provider key={ghost} value={{ ghost, report: ignore }}>
+        <div className="fit-layer fit-ghost" aria-hidden="true" inert>{children}</div>
+      </ProbeContext.Provider>)}
+    </div> : children}
+  </div></div>
 }
+
+const ignore = () => {}

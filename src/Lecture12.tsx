@@ -187,7 +187,7 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
-    renderScene={step => <FitScene key={index + '-' + step} min={0.68}>{(() => {
+    renderScene={step => <FitScene key={index + '-' + step} min={0.68} probe>{(() => {
       if (index === 0) return <LibraryScene step={step} />
       if (index === 1) return <ArrayScene step={step} />
       if (index === 2) return <ArrayMathScene step={step} />

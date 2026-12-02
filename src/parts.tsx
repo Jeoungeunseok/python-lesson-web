@@ -1,5 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useContext, useLayoutEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Icon } from './icons'
+import { ProbeContext } from './flow'
 
 /* Lecture 02 parts shared by several scenes: the four-part map from Notion's preview,
    a variable drawn as a box with a name tag, the VS Code input box that input() opens,
@@ -69,6 +70,16 @@ export function InputPrompt({ prompt, onSubmit, waiting = true, placeholder = ''
 export function Choice<T extends string | number>({ label, options, value, onChange, center = false }: {
   label: string; options: readonly { value: T; label: ReactNode }[]; value: T; onChange: (value: T) => void; center?: boolean
 }) {
+  const probe = useContext(ProbeContext)
+  useLayoutEffect(() => {
+    if (!probe) return
+    if (probe.ghost === null) probe.report(options.length)
+    else {
+      const pick = options[Math.min(probe.ghost, options.length - 1)]
+      if (pick && pick.value !== value) onChange(pick.value)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return <div className={'chapter-switches' + (center ? ' center' : '')} role="group" aria-label={label}>
     {options.map(option => <button type="button" className="quiet" key={String(option.value)} aria-pressed={option.value === value} onClick={() => onChange(option.value)}>{option.label}</button>)}
   </div>

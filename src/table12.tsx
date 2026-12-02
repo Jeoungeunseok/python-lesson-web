@@ -63,10 +63,10 @@ export function MovingTable({
   const rowsShown = index.length - (removeRow !== null && removeRow !== undefined ? 1 : 0)
   const extraTop = H + rowsShown * R + (fold === 'rows' ? 8 : 0)
   const totalW = P + IW + bodyW + chipW + (extraCol ? extraW + 8 : 0)
-  const totalH = H + rowsShown * R + (extraRow ? R + 8 : 0) + (rowBand?.note || colBand?.note ? 26 : 0) + (name ? 22 : 0)
+  const totalH = H + rowsShown * R + (extraRow ? R + 8 : 0)
   const foldTarget = (r: number, c: number) => fold === 'rows' ? `translate(0px, ${extraTop - tops[r]}px) scale(.5)` : fold === 'cols' ? `translate(${P + IW + bodyW + 8 - lefts[c]}px, 0px) scale(.5)` : 'none'
   const bandTop = (band: Band) => H + band.from * R
-  return <figure className="mtable" data-tone={tone} style={{ width: totalW }}>
+  return <figure className="mtable" data-tone={tone} style={{ minWidth: totalW }}>
     {caption && <figcaption className="frame-caption">{caption}</figcaption>}
     <div className="mt-body" style={{ width: totalW, height: totalH }}>
       {/* heads */}
@@ -106,11 +106,13 @@ export function MovingTable({
       {colBand && <div className="mt-band col" style={{ left: lefts[colBand.from], top: H - 6, width: lefts[colBand.to - 1] + widths[colBand.to - 1] - lefts[colBand.from], height: rowsShown * R + 6 }} />}
       {rowBand?.end && <div className="mt-end" data-kind={rowBand.end} style={{ left: P - 4, top: H + rowBand.to * R - 1, width: IW + bodyW + 8 }} />}
       {colBand?.end && <div className="mt-end v" data-kind={colBand.end} style={{ left: lefts[colBand.to - 1] + widths[colBand.to - 1] - 1, top: H - 8, height: rowsShown * R + 12 }} />}
-      {(rowBand?.note || colBand?.note) && <div className="mt-notes" style={{ left: P, top: H + rowsShown * R + (extraRow ? R + 8 : 0) + 6 }}>
-        {rowBand?.note && <span data-kind={rowBand.end}>— {rowBand.note}</span>}
-        {colBand?.note && <span data-kind={colBand.end}>| {colBand.note}</span>}
-      </div>}
-      {name && <p className="frame-name mt-name" style={{ left: P, top: totalH - 20 }}>Name: {name}</p>}
     </div>
+    {/* Notes and the Series name sit under the body in normal flow, so a long line widens the
+        figure instead of spilling past it (FitScene measures the figure). */}
+    {(rowBand?.note || colBand?.note) && <div className="mt-notes" style={{ paddingLeft: P }}>
+      {rowBand?.note && <span data-kind={rowBand.end}>— {rowBand.note}</span>}
+      {colBand?.note && <span data-kind={colBand.end}>| {colBand.note}</span>}
+    </div>}
+    {name && <p className="frame-name mt-name" style={{ paddingLeft: P }}>Name: {name}</p>}
   </figure>
 }

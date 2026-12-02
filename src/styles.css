@@ -811,7 +811,15 @@ summary { cursor: pointer; font-weight: 700; }
 /* Lecture 01: FitScene draws the card scene as large as the stage allows (see src/flow.tsx). */
 .fit-scene { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; }
 .fit-inner { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.fit-inner > .flow, .fit-inner > .flow-stack, .fit-inner > .setup-picture { flex: none; }
+.fit-inner > .flow, .fit-inner > .flow-stack, .fit-inner > .setup-picture, .fit-layer > :is(.flow, .flow-stack, .setup-picture) { flex: none; }
+/* probe mode: the live scene and its hidden measuring copies share one grid cell, so the scene
+   takes the room of its biggest state and the live copy starts at the top of that room. */
+.fit-layers { display: grid; min-width: 0; }
+.fit-layer { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; align-self: start; }
+.fit-ghost { visibility: hidden; pointer-events: none; }
+.fit-scene[data-overflow] { justify-content: flex-start; overflow: auto; overscroll-behavior: contain; }
+.fit-ghost * { animation-play-state: paused !important; }
+.fit-scene[data-probe]:has(.fit-layer:not(.fit-ghost) > :is(.chapter-switches, .choice-pair):first-child) { justify-content: flex-start; }
 .nb-cell { grid-template-columns: minmax(0, 1fr); }
 /* Card titles and short results never wrap letter by letter; a squeezed flow makes the scene smaller instead. */
 .flow-card-head { min-width: max-content; }
@@ -1413,12 +1421,11 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .alias-table small { white-space: normal; }
   .read-card .flow-card-title { white-space: normal; }
 }
-.flow.part-results { display: grid; flex: none; align-items: start; grid-template-columns: repeat(3, max-content); }
+/* Two columns at every width: three max-content columns are wider than the scene even at the
+   smallest zoom, which left the run result cut off (2026-12-02). */
+.flow.part-results { display: grid; flex: none; align-items: start; grid-template-columns: repeat(2, max-content); grid-template-areas: "p2 p4" "p3 p3" "p5 p6"; }
 .part-result { min-width: max-content; }
-@container scene (max-width: 760px) {
-  .flow.part-results { grid-template-columns: repeat(2, max-content); grid-template-areas: "p2 p4" "p3 p3" "p5 p6"; }
-  .part-result.p2 { grid-area: p2; } .part-result.p3 { grid-area: p3; justify-self: center; } .part-result.p4 { grid-area: p4; } .part-result.p5 { grid-area: p5; } .part-result.p6 { grid-area: p6; }
-}
+.part-result.p2 { grid-area: p2; } .part-result.p3 { grid-area: p3; justify-self: center; } .part-result.p4 { grid-area: p4; } .part-result.p5 { grid-area: p5; } .part-result.p6 { grid-area: p6; }
 @container scene (max-width: 480px) { .flow.part-results { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; } .part-result.p2, .part-result.p3, .part-result.p4, .part-result.p5, .part-result.p6 { grid-area: auto; } .part-result { min-width: 0; overflow-x: auto; } }
 /* Alignment: rows that are compared share one grid, so their labels, boxes and cells start at the same edges. */
 .flow.why-table { display: grid; flex: none; grid-template-columns: 8.5em max-content; justify-content: center; align-items: stretch; gap: 10px 12px; }
@@ -1446,7 +1453,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 }
 /* Stacked rows in one scene share a left edge; the block as a whole stays centred. */
 @container scene (min-width: 601px) {
-  .lecture-12 .fit-inner > .flow-stack:not(.meaning) { align-self: center; width: fit-content; max-width: 100%; }
+  .lecture-12 :is(.fit-inner, .fit-layer) > .flow-stack:not(.meaning) { align-self: center; width: fit-content; max-width: 100%; }
   .lecture-12 .flow-stack:not(.meaning) > .flow { justify-content: flex-start; }
 }
 @container scene (min-width: 601px) {
@@ -1564,10 +1571,19 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @container scene (max-width: 600px) { .lecture-12 .mtable { max-width: 100%; overflow-x: auto; } }
 
 /* ---------- Lecture 12 · block-flow scenes (blocks12.tsx) ---------- */
-.block-scene { display: grid; justify-items: center; gap: 8px; width: 100%; }
+.block-scene { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; width: 100%; }
 .block-scene .metric-row { width: 100%; }
 .block-scene .block-iso { width: 700px; max-width: 100%; }
 .block-scene .block-iso .iso-wrap { display: block; }
 .block-scene .block-iso .iso-svg { width: 100% !important; height: 270px; max-height: none; }
 .block-scene .block-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 @container scene (max-width: 600px) { .block-scene .block-iso { width: 100%; } .block-scene .block-iso .iso-svg { height: 220px; } .block-scene .block-side { max-width: 100%; } .block-scene .block-side .nb-cell { max-width: 100%; overflow-x: auto; } }
+
+/* Lecture 12 · stable scenes (2026-12-02): an error under code wraps inside the cell, the way
+   Jupyter wraps it, instead of making the cell as wide as the error line. */
+.lecture-12 .nb-cell:not(.error-only) .nb-error { contain: inline-size; }
+.lecture-12 .wrong-stack { align-items: stretch; max-width: 620px; }
+.lecture-12 .wrong-stack .mini-compare { min-width: 0 !important; }
+.lecture-12 .wrong-stack .mini-compare .card-text { white-space: normal; }
+/* The first scene of a chapter has the six-parts strip above it, so its block picture is lower. */
+.lecture-12:has(.six-parts) .block-scene .block-iso .iso-svg { height: 220px; }

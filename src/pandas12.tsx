@@ -162,8 +162,6 @@ function SeriesSieve() {
           caption={shown ? (beat === 0 ? 'food_data' : beat === 1 ? '① 비교 — 행마다 True·False' : '② 고르기 — True 행만') : 'food_data'} />
         <Arrow on={shown && beat === 2} tone="result" label="True만" />
         <MovingTable index={shown && beat === 2 ? passNames : ['', '', '']} columns={['음식 칼로리']} values={shown && beat === 2 ? [[840], [585], [661]] : [[''], [''], ['']]} indexName="음식명" series hitRows={shown && beat === 2 ? [0, 1, 2] : []} caption="food_data[bool1]" />
-      </Flow>
-      <Flow label="불리언 색인 셀">
         <div className="flow-col wide">
           <Cell n={18} lines={['bool1 = food_data >= 400    # 1단계: 비교', 'print("통과 개수:", bool1.sum())', 'print(food_data[bool1])     # 2단계: 고르기']} mark={shown ? [beat === 2 ? 2 : beat === 1 ? 1 : 0] : []}
             out={shown && beat >= 1 ? ['통과 개수: 3', ...(beat === 2 ? foodLines(passNames) : [])] : [' ']} on />
@@ -209,11 +207,11 @@ function CombineConditions() {
       </div>
     </Flow></div>}
     {wrong && <Flow label="일부러 틀린 예시">
-      <div className="flow-col wide">
+      <div className="flow-col wide wrong-stack">
         <Cell key={pick} n={19 + pick} lines={[`print(${wrong.code})`]} out={'empty' in wrong ? ['Series([], Name: 음식 칼로리, dtype: int64)'] : undefined} error={'empty' in wrong ? undefined : [ambiguous]} on />
         <Note tone={'empty' in wrong ? 'warn' : 'info'}>{'empty' in wrong ? '에러 없음 — 빈 결과. 확인하지 않으면 틀린 줄 모릅니다. 고른 뒤에는 개수가 예상과 맞는지 봅니다.' : '파이썬은 ~·&·|를 비교(>=, <=)보다 먼저 계산하고, and·or·not은 True·False 하나를 원합니다.'}</Note>
+        <Card title="파이썬이 실제로 계산하는 모양" icon="search" className="mini-compare"><p className="card-text">{wrong.real}</p></Card>
       </div>
-      <Card title="파이썬이 실제로 계산하는 모양" icon="search" className="mini-compare"><p className="card-text">{wrong.real}</p></Card>
     </Flow>}
     {pick === 5 && <Flow label="규칙 세 가지로 고친 셀">
       <ol className="rule-list">
@@ -240,15 +238,11 @@ function EditSeries() {
   const [beat, ref] = useBeat(4, 2200)
   return <div className="flow-stack" ref={ref}>
     <Flow label="복사본에 추가, 수정, 삭제">
-      <MovingTable index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
-        extraRow={{ label: '계란말이', values: [beat === 0 ? 500 : 450], on: beat <= 1, tone: beat === 1 ? 'result' : 'new' }}
-        caption={<>menu · {beat <= 1 ? 8 : 7}개</>} />
-      {beat === 3 && <>
-        <Arrow on tone="result" label='menu.drop("치킨")' />
-        <MovingTable key="drop" index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series removeRow={0} caption="no_chicken · 6개 (새 결과)" />
-      </>}
+      <MovingTable key={beat === 3 ? 'drop' : 'menu'} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
+        extraRow={{ label: '계란말이', values: [beat === 0 ? 500 : 450], on: beat <= 1, tone: beat === 1 ? 'result' : 'new' }} removeRow={beat === 3 ? 0 : null}
+        caption={beat === 3 ? <>no_chicken · 6개 (새 결과)</> : <>menu · {beat <= 1 ? 8 : 7}개</>} />
       <div className="flow-col wide">
-        <Cell n={25} lines={['menu = food_data.copy()', 'menu["계란말이"] = 500        # 추가', 'menu["계란말이"] = 450        # 수정', 'print(menu.tail(2))', 'del menu["계란말이"]           # 삭제 (원본에서 바로)', 'no_chicken = menu.drop("치킨")   # 지운 결과를 새로 받음', 'print(no_chicken.count(), menu.count())']}
+        <Cell n={25} lines={['menu = food_data.copy()', 'menu["계란말이"] = 500     # 추가', 'menu["계란말이"] = 450     # 수정', 'print(menu.tail(2))', 'del menu["계란말이"]        # 원본에서 삭제', 'no_chicken = menu.drop("치킨")  # 새 결과', 'print(no_chicken.count(), menu.count())']}
           mark={[editSteps[beat].line]} out={beat === 3 ? ['6 7'] : blank(1)} on />
         <Note tone={beat === 3 ? 'good' : undefined}>{editSteps[beat].label} — {editSteps[beat].note}</Note>
       </div>
@@ -491,6 +485,8 @@ function KeyColumn() {
             caption={beat === 0 ? 'df' : beat === 1 ? '① 기준 열 비교 → 행마다 칩 하나' : '② True 행 전체'} />
           : <MovingTable key={pick + '-' + beat} index={[...cities]} columns={years3} values={beat === 2 ? nanRows : beat === 1 ? three.map(row => row.map(value => (value as number) > 3400000)) : three} indexName="도시" tone={beat >= 1 ? 'warn' : undefined}
             caption={beat === 0 ? 'df' : beat === 1 ? '칸마다 비교 — 기준 열이 없음' : 'False 칸이 NaN인 표 (에러 없음)'} />}
+      </Flow>
+      <Flow label="조건 셀">
         <div className="flow-col wide">
           <Cell key={pick} n={pick + 28} lines={item.code} on />
           <Note tone={'mask' in item ? 'good' : 'warn'}>{'mask' in item ? '기준 열 하나를 비교하면 행마다 True·False 하나 → 행 전체를 고름' : '에러 없음 — 행을 고르지 않고 칸마다 걸러 NaN 표가 됨. 기준 열을 정합니다.'}</Note>
@@ -597,6 +593,8 @@ function SomeColumns() {
         <MovingTable key={String(fixed) + Math.min(beat, 1)} index={subjects} columns={[...classes, '과목별 합계']} values={marks.map((row, index) => [...row, rowSum[index]])} indexName="과목"
           colBand={beat >= 1 ? { from: 0, to: fixed ? 4 : 5, end: fixed ? 'in' : 'out', note: fixed ? '"4반"까지 · 합계 열은 빠짐' : '합계 열까지 덮음' } : null}
           extraCol={{ label: '과목별 평균', values: fixed ? rowAvg : wrong, on: beat === 2 }} tone={!fixed && beat === 2 ? 'warn' : undefined} caption="score" />
+      </Flow>
+      <Flow label="평균 셀">
         <div className="flow-col wide">
           <Cell key={String(fixed)} n={4} lines={fixed ? ['class_avg = score.loc[:, "1반":"4반"].mean(axis=1)', 'score["과목별 평균"] = class_avg'] : ['score["과목별 평균"] = score.mean(axis=1)']} on />
           <Note tone={fixed ? 'good' : 'warn'}>{fixed ? '파이썬 50.25 — loc 이름 범위는 끝(4반) 포함' : '에러 없음 — (45+44+73+39+201) ÷ 5 = 80.4. 새로 붙인 합계 열이 평균에 들어감'}</Note>
@@ -616,8 +614,10 @@ function NewRow() {
         markCols={beat === 1 ? [0, 1, 2, 3, 4] : []} caption={beat === 1 ? '정수 45 → 45.0 · 값이 없는 칸은 NaN' : 'score'} />
     </Flow>
     <Flow label="새 행 셀">
-      <Cell n={5} lines={['score.loc["반별 평균"] = score.loc[:, "1반":"4반"].mean()']} on />
-      <Note tone="warn">NaN = 값이 없음 · 실수 평균(54.2)이 들어온 열은 전체가 실수로 맞춰짐</Note>
+      <div className="flow-col wide">
+        <Cell n={5} lines={['score.loc["반별 평균"] = score.loc[:, "1반":"4반"].mean()']} on />
+        <Note tone="warn">NaN = 값이 없음 · 실수 평균(54.2)이 들어온 열은 전체가 실수로 맞춰짐</Note>
+      </div>
     </Flow>
   </div>
 }
