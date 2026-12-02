@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Arrow, Card, Cell, FileDoc, Flow, Note, useBeat } from './flow'
 import { Choice, ErrorOut } from './parts'
-import { DictBox, DrawerColumn, Frame, type FrameValue } from './frame12'
+import { DrawerColumn, Frame, type FrameValue } from './frame12'
+import { MovingTable, type Band, type TableValue } from './table12'
+import { BlockFlow, box, file, pad, tray, type BlockFlowSpec } from './blocks12'
 import { ArrayGrid } from './data12'
 
 /* Lecture 12 · part 12-2 pandas scenes (chapters 12-2-1 to 12-2-4). Printed results are the
@@ -59,146 +61,113 @@ function SeriesMeaning() {
   </div>
 }
 
-function MakeSeries({ named }: { named: boolean }) {
-  return <>
-    <Flow label="값 리스트와 이름표로 Series 만들기">
-      <div className="flow-col wide">
-        {named
-          ? <Cell key="named" n={1} lines={['population = pd.Series([9668465, 3391946, 2942828, 1450062],', '                       index=["서울", "부산", "인천", "광주"])', 'print(population)']} out={populationOut} on />
-          : <Cell key="auto" n={2} lines={['print(pd.Series([100, 200, 300, 400]))']} out={['0    100', '1    200', '2    300', '3    400', 'dtype: int64']} on />}
-      </div>
-      <Arrow on tone="result" label="출력의 두 열" />
-      {named
-        ? <Frame index={cities} rows={peopleRows} positions markIndex caption="왼쪽 = index · 오른쪽 = value" />
-        : <Frame index={[0, 1, 2, 3]} rows={[[100], [200], [300], [400]]} markIndex caption="이름표가 없으면 0부터 번호" />}
-    </Flow>
-    <Note tone="info">{named ? <>값 4개와 이름표 4개가 순서대로 짝을 이룹니다. 개수가 다르면 <code>ValueError: Length of values (3) does not match length of index (2)</code></> : '출력의 왼쪽 열이 index, 오른쪽 열이 value, 마지막 줄 dtype이 값의 자료형입니다.'}</Note>
-  </>
+const makeFlow: BlockFlowSpec = {
+  metrics: [{ label: '값', value: '4개', icon: 'hash' }, { label: '이름표', value: '4개 · 딕셔너리 키', icon: 'tag', tone: 'info' }, { label: '속성', value: 'values · index · dtype', icon: 'search', tone: 'good' }],
+  blocks: [
+    file('v', 0, -2.6, '값 리스트', '9668465 …'), file('i', 0, 2.6, '이름표 리스트', '서울 · 부산 …'),
+    file('d', 3, 6.6, 'dict1', '키 → index', 'amber', 1),
+    box('mk', 6, 0, 'pd.Series', '짝짓기', 'grid', 'indigo'), tray('p', 12, 0, 'population', 'index + value', 4, 'teal'),
+    pad('a', 17, 0, '속성 세 개', 'values · index · dtype', 'slate', 2),
+  ],
+  routes: [['v', 'mk'], ['i', 'mk'], ['d', 'mk', 'data', 'x'], ['mk', 'p', 'result'], ['p', 'a']],
+  beats: 3, marks: [[0], [1], [2]], outFrom: 2,
+  cell: ['population = pd.Series([9668465, …], index=["서울", …])', 'from_dict = pd.Series(dict1)      # 키 → index', 'print(population.dtype)'],
+  out: ['int64'],
+  note: <>값과 이름표는 순서대로 짝 — 개수가 다르면 <code>ValueError</code></>,
 }
 
-const lookCases = ['리스트 + index', 'index 없이', '딕셔너리로', '값 · 이름표 · 자료형', 'name 붙이기'] as const
-
 function LookInside() {
-  const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(3, 1700)
-  return <>
-    <Choice label="만들고 살펴보기" value={pick} onChange={setPick} options={lookCases.map((label, index) => ({ value: index, label }))} />
-    {pick <= 1 && <MakeSeries named={pick === 0} />}
-    {pick === 2 && <Flow label="딕셔너리를 Series로">
-      <DictBox pairs={cities.map((city, index) => [city, people[index]] as const)} label={<>dict1 · 딕셔너리 (Chapter 7)</>} />
-      <Arrow on tone="result" label="pd.Series(dict1)" />
-      <Frame index={cities} rows={peopleRows} markIndex caption="키 → index · 값 → value" />
-      <div className="flow-col wide">
-        <Cell n={3} lines={['dict1 = {"서울": 9668465, "부산": 3391946, "인천": 2942828, "광주": 1450062}', 'print(pd.Series(dict1))']} out={populationOut} on />
-      </div>
-    </Flow>}
-    {pick === 3 && <div className="flow-stack" ref={ref}>
-      <Flow label="values, index, dtype">
-        <Frame index={cities} rows={peopleRows} markCols={beat === 0 ? ['value'] : []} markIndex={beat === 1} caption="population" />
-        <div className="flow-col wide">
-          <Cell n={4} lines={['print(population.values)', 'print(population.index)', 'print(population.dtype)']} mark={[beat]}
-            out={['[9668465 3391946 2942828 1450062]', "Index(['서울', '부산', '인천', '광주'], dtype='object')", 'int64']} on />
-          <Note>{beat === 0 ? 'values — 값만 담은 NumPy 배열' : beat === 1 ? 'index — 이름표 목록(Index)' : 'dtype — 값의 자료형'} · 셋 다 괄호 없이 읽는 속성</Note>
-        </div>
-      </Flow>
-    </div>}
-    {pick === 4 && <Flow label="Series와 이름표 목록에 이름 붙이기">
-      <div className="flow-col wide">
-        <Cell n={5} lines={['population.name = "2020년 도시 인구"', 'population.index.name = "도시"', 'print(population)']}
-          out={['도시', ...populationOut.slice(0, 4), 'Name: 2020년 도시 인구, dtype: int64']} on />
-      </div>
-      <Arrow on tone="result" />
-      <Frame index={cities} rows={peopleRows} indexName="도시" name="2020년 도시 인구" markName />
-      <Note tone="info">name은 여러 Series를 표로 합칠 때 <b>열 이름</b>이 됩니다(12-2-4).</Note>
-    </Flow>}
-  </>
+  return <BlockFlow spec={makeFlow} label="값과 이름표 리스트, 또는 딕셔너리가 pd.Series를 지나 Series가 되고 속성 세 개를 읽는 그림" />
 }
 
 const summaryCases = [
-  { label: '/ 1000000', code: ['print(population / 1000000)'] },
-  { label: 'sum', code: ['print("음식 칼로리 총합:", food_data.sum())'], out: ['음식 칼로리 총합: 2960'], result: '2960' },
-  { label: 'mean', code: ['print(f"음식 칼로리 평균: {food_data.mean():.2f}")'], out: ['음식 칼로리 평균: 422.86'], result: '422.86' },
-  { label: 'max · min', code: ['print("최댓값:", food_data.max())', 'print("최솟값:", food_data.min())'], out: ['최댓값: 840', '최솟값: 120'], result: '840 · 120', rows: ['치킨', '닭가슴살'] },
-  { label: 'count', code: ['print("음식 수:", food_data.count())'], out: ['음식 수: 7'], result: '7' },
-  { label: 'describe()', code: ['print(food_data.describe())'], out: ['count      7.000000', 'mean     422.857143', 'std      277.535841', 'min      120.000000', '25%      216.000000', '50%      322.000000', '75%      623.000000', 'max      840.000000', 'Name: 음식 칼로리, dtype: float64'] },
+  { label: '/ 1000000' },
+  { label: 'sum()', result: 2960, code: 'print("음식 칼로리 총합:", food_data.sum())', out: '음식 칼로리 총합: 2960' },
+  { label: 'mean()', result: '422.86', code: 'print(f"음식 칼로리 평균: {food_data.mean():.2f}")', out: '음식 칼로리 평균: 422.86' },
+  { label: 'max() · min()', rows: [0, 4], code: 'print(food_data.max(), food_data.min())', out: '840 120' },
+  { label: 'count()', result: 7, code: 'print("음식 수:", food_data.count())', out: '음식 수: 7' },
+  { label: 'describe()', code: 'print(food_data.describe())', lines: ['count      7.000000', 'mean     422.857143', 'std      277.535841', 'min      120.000000', '25%      216.000000', '50%      322.000000', '75%      623.000000', 'max      840.000000', 'Name: 음식 칼로리, dtype: float64'] },
 ] as const
 
 function Summary() {
   const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(3, 1900)
   const item = summaryCases[pick]
+  const millions = people.map(value => String(value / 1000000))
   return <>
     <Choice label="계산" value={pick} onChange={setPick} options={summaryCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    {pick === 0
-      ? <Flow label="value에만 계산하고 index는 따라오기">
-        <Frame index={cities} rows={peopleRows} indexName="도시" caption="population" />
-        <Arrow on tone="result" label="/ 1000000" />
-        <Frame index={cities} rows={people.map(value => [String(value / 1000000)])} indexName="도시" hitCols={['value']} caption="value만 바뀜 · index는 그대로" />
+    <div className="flow-stack" ref={ref}>
+      <Flow label="값에만 계산하기">
+        {pick === 0
+          ? <MovingTable key="div" index={[...cities]} columns={['2020년 도시 인구']} values={(beat >= 1 ? millions : people).map(value => [value])} indexName="도시" markIndex={beat >= 1} hitCols={beat >= 1 ? [0] : []} caption={beat >= 1 ? '값만 / 1000000 · 이름표는 그대로' : 'population'} />
+          : <MovingTable key={pick} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명"
+            fold={'result' in item && beat >= 1 ? 'rows' : null} hitRows={'rows' in item && beat >= 1 ? [...item.rows] : []}
+            extraRow={'result' in item ? { label: item.label, values: [item.result], on: beat >= 2 } : null} caption="food_data" />}
         <div className="flow-col wide">
-          <Cell key="div" n={6} lines={item.code} out={['도시', '서울    9.668465', '부산    3.391946', '인천    2.942828', '광주    1.450062', 'Name: 2020년 도시 인구, dtype: float64']} on />
-          <Note>12-1-3 배열 계산처럼 모든 값에 한 번에 · 나누기라서 float64</Note>
+          {pick === 0
+            ? <Cell key="div" n={6} lines={['print(population / 1000000)']} out={beat >= 1 ? ['도시', ...cities.map((city, row) => `${city}    ${millions[row]}`), 'Name: 2020년 도시 인구, dtype: float64'] : [' ']} on />
+            : <Cell key={pick} n={pick + 6} lines={['code' in item ? item.code : '']} out={beat >= 2 ? ('lines' in item ? [...item.lines] : ['out' in item ? item.out : '']) : [' ']} on />}
+          <Note>{pick === 0 ? '12-1-3 배열 계산처럼 모든 값에 한 번에 · 나누기라 float64' : pick === 3 ? '가장 큰 값과 작은 값이 있는 행' : pick === 5 ? '요약을 한 번에 — 25%·50%·75%는 그 지점의 값, std는 퍼진 정도' : '값 7개가 접혀 하나가 됨'}</Note>
         </div>
       </Flow>
-      : <Flow label="요약 통계">
-        <Frame index={foodNames} rows={foodRows} indexName="음식명" name="음식 칼로리" mark={'rows' in item ? item.rows : []} caption="food_data" small />
-        <Arrow on tone="result" label={item.label} />
-        {'result' in item && <div className="big-output">{item.result}</div>}
-        <div className="flow-col wide">
-          <Cell key={pick} n={pick + 6} lines={item.code} out={'out' in item ? item.out : undefined} on />
-          {pick === 2 && <Note><code>:.2f</code> — 소수 둘째 자리까지 보여 주는 f-string 서식</Note>}
-          {pick === 5 && <Note>처음 받은 숫자 자료를 훑어볼 때 · 25%·50%·75%는 그 지점의 값(사분위수), std는 퍼진 정도</Note>}
-        </div>
-      </Flow>}
+    </div>
   </>
 }
 
 const pickCases = [
-  { label: 'food_data["삼겹살"]', rows: ['삼겹살'], out: ['661'], how: '이름표로 하나' },
-  { label: 'food_data.iloc[2]', rows: ['삼겹살'], out: ['661'], how: '위치 번호로 하나' },
-  { label: 'food_data[1:4]', rows: ['닭갈비', '삼겹살', '공기밥'], out: foodLines(['닭갈비', '삼겹살', '공기밥']), how: '위치 1~3 · 끝(4) 포함하지 않음', end: 'no' },
-  { label: 'food_data["닭갈비":"공기밥"]', rows: ['닭갈비', '삼겹살', '공기밥'], out: foodLines(['닭갈비', '삼겹살', '공기밥']), how: '이름 닭갈비~공기밥 · 끝(공기밥) 포함', end: 'yes' },
-  { label: 'food_data[["우유", "치킨", "공기밥"]]', rows: ['우유', '치킨', '공기밥'], out: ['음식명', '우유     122', '치킨     840', '공기밥    310', 'Name: 음식 칼로리, dtype: int64'], how: '이름 여러 개 · 적은 순서대로' },
-  { label: 'food_data["마라탕"]', rows: [], error: ["KeyError: '마라탕'"], how: '없는 이름표' },
+  { label: 'food_data["삼겹살"]', hit: [2], out: ['661'], how: '이름표로 하나' },
+  { label: 'food_data.iloc[2]', hit: [2], out: ['661'], how: '위치 번호로 하나', pos: true },
+  { label: 'food_data[1:4]', band: { from: 1, to: 4, end: 'out', note: '위치 4 앞에서 멈춤 (끝 미포함)' }, out: foodLines(['닭갈비', '삼겹살', '공기밥']), how: '위치 슬라이싱', pos: true },
+  { label: 'food_data["닭갈비":"공기밥"]', band: { from: 1, to: 4, end: 'in', note: '"공기밥"까지 포함' }, out: foodLines(['닭갈비', '삼겹살', '공기밥']), how: '이름 슬라이싱' },
+  { label: 'food_data[["우유", "치킨", "공기밥"]]', hit: [6, 0, 3], out: ['음식명', '우유     122', '치킨     840', '공기밥    310', 'Name: 음식 칼로리, dtype: int64'], how: '이름 여러 개 · 적은 순서대로' },
+  { label: 'food_data["마라탕"]', error: ["KeyError: '마라탕'"], how: '없는 이름표' },
 ] as const
 
 function NamePosition() {
   const [pick, setPick] = useState(3)
+  const [beat, ref] = useBeat(2, 2400)
   const item = pickCases[pick]
   return <>
     <Choice label="고르기" value={pick} onChange={setPick} options={pickCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <Flow label="이름과 위치로 고르기">
-      <Frame index={foodNames} rows={foodRows} indexName="음식명" positions hit={item.rows} markIndex={pick === 0 || pick === 3 || pick === 4} caption="food_data" small />
-      <Arrow on tone={'error' in item ? 'error' : 'result'} label={item.how} />
-      <div className="flow-col wide">
-        <Cell key={pick} n={pick + 12} lines={[`print(${item.label})`]} out={'out' in item ? item.out : undefined} error={'error' in item ? item.error : undefined} on />
-        {'end' in item && <Note tone={item.end === 'yes' ? 'good' : 'info'}>{item.end === 'yes' ? '이름 슬라이싱은 끝을 포함 — 이름에는 “그다음 번호”가 없음' : '위치 슬라이싱은 리스트처럼 끝을 포함하지 않음'}</Note>}
-        {pick === 5 && <Note tone="warn">이름표 목록에 없는 이름은 KeyError — 철자와 띄어쓰기를 확인</Note>}
-      </div>
-    </Flow>
+    <div className="flow-stack" ref={ref}>
+      <Flow label="이름과 위치로 고르기">
+        <MovingTable key={pick + '-' + beat} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" positions series
+          markIndex={!('pos' in item)} rowBand={'band' in item && beat >= 1 ? item.band as Band : null}
+          hitRows={'hit' in item && beat >= 1 ? [...item.hit] : []} dimRows={'error' in item && beat >= 1 ? [0, 1, 2, 3, 4, 5, 6] : []}
+          caption={'pos' in item ? '왼쪽 회색 숫자 = 위치' : '이름표가 기준'} tone={'error' in item ? 'warn' : undefined} />
+        <div className="flow-col wide">
+          <Note tone={'error' in item ? 'warn' : 'info'}>{item.how}</Note>
+          <Cell key={pick} n={pick + 12} lines={[`print(${item.label})`]} out={'out' in item ? (beat >= 1 ? [...item.out] : [' ']) : undefined} error={'error' in item && beat >= 1 ? [...item.error] : undefined} on />
+        </div>
+      </Flow>
+    </div>
   </>
 }
 
 const kcalMask = foodKcal.map(value => value >= 400)
 const passNames = foodNames.filter((_, index) => kcalMask[index])
+const passRows = foodNames.flatMap((_, index) => kcalMask[index] ? [index] : [])
+const failRows = foodNames.flatMap((_, index) => kcalMask[index] ? [] : [index])
 
 function SeriesSieve() {
   const [guess, setGuess] = useState(0)
-  const [beat, ref] = useBeat(3, 1800)
+  const [beat, ref] = useBeat(3, 2200)
   const shown = guess > 0
   return <>
     <Choice label="400kcal 이상은 몇 개?" value={guess} onChange={setGuess} options={[{ value: 0, label: '먼저 세어 보기' }, { value: 2, label: '2개' }, { value: 3, label: '3개' }, { value: 4, label: '4개' }]} />
     <div className="flow-stack" ref={ref}>
       <Flow label="비교로 체를 만들고 체로 거르기">
-        <Frame index={foodNames} rows={foodRows} indexName="음식명" mark={shown && beat === 0 ? [...foodNames] : []} caption="food_data" small />
-        <Arrow on={shown && beat >= 1} tone="data" label="① 비교" />
-        <Frame index={foodNames} rows={kcalMask.map(value => [shown && beat >= 1 ? value : ''])} indexName="음식명" valueLabel="bool1" hit={shown && beat >= 1 ? passNames : []} caption={<>체 · <code>food_data &gt;= 400</code></>} small />
-        <Arrow on={shown && beat === 2} tone="result" label="② 고르기" />
-        <Frame index={shown && beat === 2 ? passNames : ['', '', '']} rows={shown && beat === 2 ? [[840], [585], [661]] : [[''], [''], ['']]} indexName="음식명" hit={shown && beat === 2 ? passNames : []} caption={<>통과 · <code>food_data[bool1]</code></>} small />
+        <MovingTable key={String(shown)} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
+          chips={shown && beat >= 1 ? kcalMask : null} chipLabel="bool1" hitRows={shown && beat === 2 ? passRows : []} dimRows={shown && beat === 2 ? failRows : []}
+          caption={shown ? (beat === 0 ? 'food_data' : beat === 1 ? '① 비교 — 행마다 True·False' : '② 고르기 — True 행만') : 'food_data'} />
+        <Arrow on={shown && beat === 2} tone="result" label="True만" />
+        <MovingTable index={shown && beat === 2 ? passNames : ['', '', '']} columns={['음식 칼로리']} values={shown && beat === 2 ? [[840], [585], [661]] : [[''], [''], ['']]} indexName="음식명" series hitRows={shown && beat === 2 ? [0, 1, 2] : []} caption="food_data[bool1]" />
       </Flow>
       <Flow label="불리언 색인 셀">
         <div className="flow-col wide">
           <Cell n={18} lines={['bool1 = food_data >= 400    # 1단계: 비교', 'print("통과 개수:", bool1.sum())', 'print(food_data[bool1])     # 2단계: 고르기']} mark={shown ? [beat === 2 ? 2 : beat === 1 ? 1 : 0] : []}
             out={shown && beat >= 1 ? ['통과 개수: 3', ...(beat === 2 ? foodLines(passNames) : [])] : [' ']} on />
-        {shown && <Note tone={guess === 3 ? 'good' : 'warn'}>{guess === 3 ? '맞았어요 — 치킨·닭갈비·삼겹살 3개' : '다시 세어 보세요 — 400 이상은 840·585·661, 3개'} </Note>}
+          {shown && <Note tone={guess === 3 ? 'good' : 'warn'}>{guess === 3 ? '맞았어요 — 치킨·닭갈비·삼겹살 3개 · True는 1로 세어 sum()이 개수' : '다시 세어 보세요 — 400 이상은 840·585·661, 3개'}</Note>}
         </div>
       </Flow>
     </div>
@@ -207,10 +176,9 @@ function SeriesSieve() {
 
 const condA = foodKcal.map(value => value >= 200)
 const condB = foodKcal.map(value => value <= 500)
-const condRows: FrameValue[][] = foodKcal.map((_, index) => [condA[index], condB[index], condA[index] && condB[index]])
 const ambiguous = 'ValueError: The truth value of a Series is ambiguous. Use a.empty, a.bool(), a.item(), a.any() or a.all().'
 const wrongCases = [
-  { label: '① and', code: 'food_data[food_data >= 200 and food_data <= 500]', real: '`and`가 왼쪽 Series에게 “True야, False야?”를 하나로 물음 — 값이 7개라 정할 수 없음' },
+  { label: '① and', code: 'food_data[food_data >= 200 and food_data <= 500]', real: 'and가 왼쪽 Series에게 “True야, False야?”를 하나로 물음 — 값이 7개라 정할 수 없음' },
   { label: '② 이어서 비교', code: 'food_data[200 <= food_data <= 500]', real: '파이썬이 속으로 (200 <= food_data) and (food_data <= 500)으로 바꿈 → ①과 같음' },
   { label: '③ 괄호 없는 &', code: 'food_data[food_data >= 200 & food_data <= 500]', real: '& 가 먼저 계산되어 food_data >= (200 & food_data) <= 500 → 다시 이어진 비교' },
   { label: '④ 괄호 없는 ~', code: 'food_data[~food_data >= 400]', real: '~ 가 먼저 계산되어 (~food_data) >= 400 — 840이 -841처럼 모두 음수 → 전부 False', empty: true },
@@ -218,23 +186,28 @@ const wrongCases = [
 
 function CombineConditions() {
   const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(4, 1700)
   const wrong = pick >= 1 && pick <= 4 ? wrongCases[pick - 1] : undefined
+  const both = condA.map((value, index) => value && condB[index])
+  const cell = (on: boolean, value: boolean) => on ? value : ''
   return <>
     <Choice label="조건 두 개" value={pick} onChange={setPick} options={[{ value: 0, label: '① & ② 표' }, ...wrongCases.map((item, index) => ({ value: index + 1, label: '틀린 예 ' + item.label })), { value: 5, label: '규칙대로 고친 셀' }]} />
-    {pick === 0 && <Flow label="조건 두 개를 같은 이름표끼리 묶기">
-      <Frame index={foodNames} rows={condRows} columns={['① 200 이상', '② 500 이하', '③ ① & ②']} indexName="음식명" hit={['공기밥', '아보카도']} hitCols={['③ ① & ②']} small />
+    {pick === 0 && <div className="flow-stack" ref={ref}><Flow label="조건 두 개를 같은 이름표끼리 묶기">
+      <MovingTable index={[...foodNames]} columns={['칼로리', '① >= 200', '② <= 500', '③ ① & ②']} indexName="음식명"
+        values={foodKcal.map((kcal, row) => [kcal, cell(beat >= 1, condA[row]), cell(beat >= 2, condB[row]), cell(beat >= 3, both[row])])}
+        markCols={beat === 1 ? [1] : beat === 2 ? [2] : []} hitRows={beat >= 3 ? [3, 5] : []} hitCols={beat >= 3 ? [3] : []} />
       <div className="flow-col">
         <table className="symbol-table" aria-label="조건을 묶는 기호">
           <thead><tr><th>기호</th><th>뜻</th><th>True가 되는 경우</th></tr></thead>
           <tbody>
-            <tr><td><code>&amp;</code></td><td>그리고</td><td>두 조건이 모두 True</td></tr>
+            <tr data-on={beat >= 3}><td><code>&amp;</code></td><td>그리고</td><td>두 조건이 모두 True</td></tr>
             <tr><td><code>|</code></td><td>또는</td><td>하나라도 True</td></tr>
             <tr><td><code>~</code></td><td>아니다</td><td>True·False를 뒤집음</td></tr>
           </tbody>
         </table>
-        <Cell n={19} lines={['both = (food_data >= 200) & (food_data <= 500)', 'print(food_data[both])']} out={foodLines(['공기밥', '아보카도'])} on />
+        <Cell n={19} lines={['both = (food_data >= 200) & (food_data <= 500)', 'print(food_data[both])']} mark={[beat >= 3 ? 1 : 0]} out={beat >= 3 ? foodLines(['공기밥', '아보카도']) : [' ']} on />
       </div>
-    </Flow>}
+    </Flow></div>}
     {wrong && <Flow label="일부러 틀린 예시">
       <div className="flow-col wide">
         <Cell key={pick} n={19 + pick} lines={[`print(${wrong.code})`]} out={'empty' in wrong ? ['Series([], Name: 음식 칼로리, dtype: int64)'] : undefined} error={'empty' in wrong ? undefined : [ambiguous]} on />
@@ -257,27 +230,26 @@ function CombineConditions() {
 }
 
 const editSteps = [
-  { label: '추가', line: 1, note: '없는 이름표에 대입 → 추가' },
-  { label: '수정', line: 2, note: '있는 이름표에 대입 → 수정' },
+  { label: '추가', line: 1, note: '없는 이름표에 대입 → 맨 아래에 추가' },
+  { label: '수정', line: 2, note: '있는 이름표에 대입 → 값만 바뀜' },
   { label: 'del', line: 4, note: 'del은 menu에서 바로 지움' },
-  { label: 'drop', line: 5, note: 'drop은 지운 결과를 새로 돌려줌 · menu는 그대로' },
+  { label: 'drop', line: 5, note: 'drop은 지운 결과를 새로 돌려줌 · menu는 7개 그대로' },
 ] as const
 
 function EditSeries() {
-  const [beat, ref] = useBeat(4, 2000)
-  const egg = beat === 0 ? 500 : 450
-  const names: string[] = [...foodNames, ...(beat <= 1 ? ['계란말이'] : [])]
-  const rows: FrameValue[][] = [...foodRows, ...(beat <= 1 ? [[egg]] : [])]
+  const [beat, ref] = useBeat(4, 2200)
   return <div className="flow-stack" ref={ref}>
     <Flow label="복사본에 추가, 수정, 삭제">
-      <Frame index={names} rows={rows} indexName="음식명" hit={beat <= 1 ? ['계란말이'] : []} dim={beat === 3 ? ['치킨'] : []} caption={<>menu · {beat <= 1 ? 8 : 7}개</>} small />
+      <MovingTable index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
+        extraRow={{ label: '계란말이', values: [beat === 0 ? 500 : 450], on: beat <= 1, tone: beat === 1 ? 'result' : 'new' }}
+        caption={<>menu · {beat <= 1 ? 8 : 7}개</>} />
       {beat === 3 && <>
         <Arrow on tone="result" label='menu.drop("치킨")' />
-        <Frame index={foodNames.slice(1)} rows={foodRows.slice(1)} indexName="음식명" caption="no_chicken · 6개 (새 결과)" small />
+        <MovingTable key="drop" index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series removeRow={0} caption="no_chicken · 6개 (새 결과)" />
       </>}
       <div className="flow-col wide">
-        <Cell n={25} lines={['menu = food_data.copy()', 'menu["계란말이"] = 500        # 추가', 'menu["계란말이"] = 450        # 수정', 'print(menu.tail(2))', 'del menu["계란말이"]           # 삭제 (원본에서 바로)', 'no_chicken = menu.drop("치킨")   # 지운 결과를 새로 받음', 'print("drop 결과 음식 수:", no_chicken.count())', 'print("menu 음식 수:", menu.count())']}
-          mark={[editSteps[beat].line]} out={beat === 3 ? ['음식명', '우유      122', '계란말이    450', 'Name: 음식 칼로리, dtype: int64', 'drop 결과 음식 수: 6', 'menu 음식 수: 7'] : blank(1)} on />
+        <Cell n={25} lines={['menu = food_data.copy()', 'menu["계란말이"] = 500        # 추가', 'menu["계란말이"] = 450        # 수정', 'print(menu.tail(2))', 'del menu["계란말이"]           # 삭제 (원본에서 바로)', 'no_chicken = menu.drop("치킨")   # 지운 결과를 새로 받음', 'print(no_chicken.count(), menu.count())']}
+          mark={[editSteps[beat].line]} out={beat === 3 ? ['6 7'] : blank(1)} on />
         <Note tone={beat === 3 ? 'good' : undefined}>{editSteps[beat].label} — {editSteps[beat].note}</Note>
       </div>
     </Flow>
@@ -385,149 +357,145 @@ function CheckFrame() {
 }
 
 const editCases = [
-  { label: '열 추가', code: ['df["2010"] = [9762546, 3512547, 2517680, 1456016]'] },
-  { label: '값 3개로 추가', code: ['temp = df.copy()', 'temp["2005"] = [9820171, 3523582, 2531280]'], error: 'ValueError: Length of values (3) does not match length of index (4)' },
-  { label: 'del', code: ['temp = df.copy()', 'del temp["2010"]', 'print("원본 df의 열:", list(df.columns))'], out: ["원본 df의 열: ['2020', '2015', '2010']"] },
-  { label: 'drop axis=0', code: ['print(df.drop("인천", axis=0))'] },
-  { label: 'drop axis=1', code: ['print(df.drop("2015", axis=1))'] },
-  { label: 'axis 없이 열 지우기', code: ['df.drop("2015")'], error: `KeyError: "['2015'] not found in axis"` },
+  { label: '열 추가', code: ['df["2010"] = [9762546, 3512547, 2517680, 1456016]'], note: '없는 열 이름에 대입 → 열 추가 · 값 4개 = 행 수' },
+  { label: '값 3개로 추가', code: ['temp["2005"] = [9820171, 3523582, 2531280]'], error: 'ValueError: Length of values (3) does not match length of index (4)', note: '행은 4개인데 값은 3개' },
+  { label: 'drop axis=0', code: ['print(df.drop("인천", axis=0))'], note: 'axis=0 → 행 이름표에서 “인천”을 찾아 행을 지움' },
+  { label: 'drop axis=1', code: ['print(df.drop("2015", axis=1))'], note: 'axis=1 → 열 이름표에서 “2015”를 찾아 열을 지움' },
+  { label: 'axis 없이 열 지우기', code: ['df.drop("2015")'], error: `KeyError: "['2015'] not found in axis"`, note: 'axis 없음 → 행 이름표에서 “2015”를 찾다가 실패' },
 ] as const
 
 function AddDrop() {
   const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(2, 2400)
   const item = editCases[pick]
-  const columns = pick === 4 ? ['2020', '2010'] : pick === 2 ? ['2020', '2015'] : years3
-  const shownRows = pick === 3 ? cities.filter(city => city !== '인천') : cities
-  const rows = shownRows.map(city => {
-    const row = cities.indexOf(city)
-    return columns.map(year => year === '2020' ? y2020[row] : year === '2015' ? y2015[row] : y2010[row])
-  })
+  const on = beat === 1
+  const base = pick === 0 ? two : three
+  const cols = pick === 0 ? ['2020', '2015'] : years3
   return <>
     <Choice label="추가 · 삭제" value={pick} onChange={setPick} options={editCases.map((item, index) => ({ value: index, label: item.label }))} />
-    <div className="flow-stack">
-    <Flow label="열 추가와 삭제 코드">
-      <div className="flow-col wide">
-        <Cell key={pick} n={pick + 10} lines={item.code} out={'out' in item ? item.out : undefined} error={'error' in item ? [item.error] : undefined} on />
-        {pick >= 3 && <div className="axis-card" aria-label="axis 방향">
-          <p data-on={pick === 3}><b>axis=0</b> → 행 이름표(index)에서 찾기</p>
-          <p data-on={pick === 4}><b>axis=1</b> → 열 이름표(columns)에서 찾기</p>
-          <p data-on={pick === 5}><b>axis 없음</b> → axis=0(행)에서 “2015” 찾기 → 없음</p>
-        </div>}
-      </div>
-    </Flow>
-    <Flow label="열 추가와 삭제 결과">
-      {'error' in item
-        ? <Frame index={cities} rows={three} columns={years3} markIndex={pick === 5} markCols={pick === 5 ? ['2015'] : []} tone="warn" caption={pick === 1 ? '행은 4개인데 값은 3개' : '행 이름표에 “2015”가 없음'} small />
-        : <Shown><Frame index={shownRows} rows={rows} columns={columns} hitCols={pick === 0 ? ['2010'] : []} caption={pick === 0 ? 'df · 2010 열 추가 (값 4개 = 행 수)' : pick === 2 ? 'temp · 2010 열을 지움 · df는 그대로' : '새 결과 · 원본 모양 (4, 3) 그대로'} small /></Shown>}
-    </Flow>
+    <div className="flow-stack" ref={ref}>
+      <Flow label="열 추가와 삭제, axis">
+        <MovingTable key={pick} index={[...cities]} columns={cols} values={base} indexName="도시"
+          extraCol={pick === 0 ? { label: '2010', values: y2010, on } : null}
+          removeRow={pick === 2 && on ? 2 : null} removeCol={pick === 3 && on ? 1 : null}
+          markIndex={pick === 4 && on} markCols={pick === 4 && on ? [1] : pick === 3 && !on ? [1] : []} hitRows={pick === 2 && !on ? [] : []}
+          dimRows={pick === 1 && on ? [3] : []} tone={'error' in item && on ? 'warn' : undefined}
+          caption={pick === 0 ? 'df' : pick === 1 ? 'temp · 행 4개' : on && !('error' in item) ? '새 결과 · df는 (4, 3) 그대로' : 'df'} />
+        <div className="flow-col wide">
+          <div className="axis-card" aria-label="axis 방향">
+            <p data-on={pick === 2}><b>axis=0</b> → 행 이름표(index)에서 찾기</p>
+            <p data-on={pick === 3}><b>axis=1</b> → 열 이름표(columns)에서 찾기</p>
+            <p data-on={pick === 4}><b>axis 없음</b> → axis=0과 같음</p>
+          </div>
+          <Cell key={pick} n={pick + 10} lines={item.code} error={'error' in item && on ? [item.error] : undefined} on />
+          <Note tone={'error' in item ? 'warn' : 'info'}>{item.note}</Note>
+        </div>
+      </Flow>
     </div>
   </>
 }
 
 const pickColCases = [
-  { label: 'df["2020"]', type: "<class 'pandas.core.series.Series'>", cols: ['2020'], result: 'series', note: '한 겹 → Series(한 줄)' },
-  { label: 'df[["2020"]]', type: "<class 'pandas.core.frame.DataFrame'>", cols: ['2020'], result: 'frame', note: '두 겹 → 열 하나짜리 DataFrame' },
-  { label: 'df[["2010", "2020"]]', cols: ['2010', '2020'], result: 'frame', note: '적은 순서대로 두 열' },
-  { label: 'df["서울":"부산"]', rows: ['서울', '부산'], result: 'rows', note: '대괄호 하나에 범위 → 행이 잘림' },
-  { label: 'df["2020":"2015"]', error: "KeyError: '2020'", note: '열 범위를 자르려 함 → 행 이름표에서 찾다가 실패' },
+  { label: 'df["2020"]', type: "<class 'pandas.core.series.Series'>", cols: [0], result: 'series', note: '한 겹 → Series(한 줄)' },
+  { label: 'df[["2020"]]', type: "<class 'pandas.core.frame.DataFrame'>", cols: [0], result: 'frame', note: '두 겹 → 열 하나짜리 DataFrame' },
+  { label: 'df[["2010", "2020"]]', cols: [2, 0], result: 'frame', note: '적은 순서대로 두 열' },
+  { label: 'df["서울":"부산"]', band: { from: 0, to: 2, end: 'in', note: '대괄호 하나에 범위 → 행이 잘림' }, result: 'rows', note: '대괄호 하나에 범위 → 행' },
+  { label: 'df["2020":"2015"]', error: "KeyError: '2020'", note: '열 범위를 자르려 함 → 행 이름표에서 “2020”을 찾다가 실패' },
 ] as const
 
 function OneTwoBrackets() {
   const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(2, 2400)
   const item = pickColCases[pick]
+  const on = beat === 1
   const cols = 'cols' in item ? item.cols : []
   return <>
     <Choice label="대괄호" value={pick} onChange={setPick} options={pickColCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <div className="flow-stack">
-    <Flow label="한 겹과 두 겹, 대괄호 하나의 범위">
-      <Frame index={cities} rows={three} columns={years3} markCols={cols} mark={'rows' in item ? item.rows : []} tone={'error' in item ? 'warn' : undefined} caption="df" small />
-      <Arrow on tone={'error' in item ? 'error' : 'result'} label={item.note} />
-      {'error' in item
-        ? <ErrorOut lines={[item.error]} />
-        : item.result === 'series'
-          ? <Frame index={cities} rows={y2020.map(value => [value])} name="2020, dtype: int64" caption="Series · 메모장 한 줄" small />
-          : item.result === 'rows'
-            ? <Frame index={['서울', '부산']} rows={three.slice(0, 2)} columns={years3} hit={['서울', '부산']} caption="행 두 개" small />
-            : <Frame index={cities} rows={cities.map((_, row) => cols.map(col => col === '2020' ? y2020[row] : y2010[row]))} columns={[...cols]} hitCols={[...cols]} caption={cols.length === 1 ? 'DataFrame · 1칸짜리 표' : 'DataFrame'} small />}
+    <div className="flow-stack" ref={ref}>
+      <Flow label="한 겹과 두 겹, 대괄호 하나의 범위">
+        <MovingTable key={pick + '-' + beat} index={[...cities]} columns={years3} values={three} indexName="도시" hitCols={on ? [...cols] : []}
+          rowBand={'band' in item && on ? item.band as Band : null} markIndex={'error' in item && on} tone={'error' in item && on ? 'warn' : undefined} caption="df" />
+        <Arrow on={on} tone={'error' in item ? 'error' : 'result'} label={item.note} />
+        {'error' in item
+          ? (on ? <ErrorOut lines={[item.error]} /> : <div />)
+          : item.result === 'series'
+            ? <MovingTable index={[...cities]} columns={['2020']} values={on ? y2020.map(value => [value]) : cities.map(() => [''])} series name={on ? '2020, dtype: int64' : undefined} caption="Series · 이름표 + 값 한 줄" />
+            : item.result === 'rows'
+              ? <MovingTable index={['서울', '부산']} columns={years3} values={on ? three.slice(0, 2) : [['', '', ''], ['', '', '']]} hitRows={on ? [0, 1] : []} caption="행 두 개" />
+              : <MovingTable index={[...cities]} columns={cols.map(c => years3[c])} values={cities.map((_, row) => cols.map(c => on ? three[row][c] : ''))} hitCols={on ? cols.map((_, k) => k) : []} caption={cols.length === 1 ? 'DataFrame · 열 하나짜리 표' : 'DataFrame'} />}
       </Flow>
-    <Flow label="코드 셀">
-      <div className="flow-col wide">
-        <Cell key={pick} n={pick + 16} lines={'type' in item ? [`print(type(${item.label}))`] : [`print(${item.label})`]} out={'type' in item ? [item.type] : undefined} error={'error' in item ? [item.error] : undefined} on />
-        {'type' in item && <Note>출력의 끝 단어 — <b>{item.result === 'series' ? 'Series' : 'DataFrame'}</b></Note>}
-      </div>
-    </Flow>
+      <Flow label="type 셀">
+        <Cell key={pick} n={pick + 16} lines={'type' in item ? [`print(type(${item.label}))`] : [`print(${item.label})`]} out={'type' in item && on ? [item.type] : undefined} error={'error' in item && on ? [item.error] : undefined} on />
+      </Flow>
     </div>
   </>
 }
 
 const locCases = [
-  { label: 'df.loc["서울":"부산", "2020":"2015"]', rows: ['서울', '부산'], cols: ['2020', '2015'], note: 'loc · 이름 · 끝(부산, 2015) 포함' },
-  { label: 'df.iloc[0:2, 0:2]', rows: ['서울', '부산'], cols: ['2020', '2015'], note: 'iloc · 위치 · 끝(2) 포함하지 않음', pos: true },
-  { label: 'df.iloc[2:, 1]', rows: ['인천', '광주'], cols: ['2015'], out: ['인천    2758296', '광주    1454636', 'Name: 2015, dtype: int64'], note: '2번 행부터 끝까지, 1번 열', pos: true },
-  { label: 'df.loc["광주"]', rows: ['광주'], cols: years3, out: ['2020    1450062', '2015    1454636', '2010    1456016', 'Name: 광주, dtype: int64'], note: '광주 행 전체 → Series' },
-  { label: 'df.loc[:, "2020"]', rows: [...cities], cols: ['2020'], out: ['서울    9668465', '부산    3391946', '인천    2942828', '광주    1450062', 'Name: 2020, dtype: int64'], note: '모든 행의 2020 열' },
-  { label: 'df.loc["서울", 0]', error: 'KeyError: 0', note: '틀린 예 ① loc에 열 번호' },
-  { label: 'df.iloc["서울", 0]', error: 'ValueError: Location based indexing can only have [integer, integer slice (START point is INCLUDED, END point is EXCLUDED), listlike of integers, boolean array] types', note: '틀린 예 ② iloc에 행 이름' },
+  { label: 'df.loc["서울":"부산", "2020":"2015"]', rows: { from: 0, to: 2, end: 'in', note: '행 끝 "부산" 포함' }, cols: { from: 0, to: 2, end: 'in', note: '열 끝 "2015" 포함' }, cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+  { label: 'df.iloc[0:2, 0:2]', rows: { from: 0, to: 2, end: 'out', note: '2번 행 앞에서 멈춤' }, cols: { from: 0, to: 2, end: 'out', note: '2번 열 앞에서 멈춤' }, cells: [[0, 0], [0, 1], [1, 0], [1, 1]], pos: true },
+  { label: 'df.iloc[2:, 1]', rows: { from: 2, to: 4 }, cols: { from: 1, to: 2 }, cells: [[2, 1], [3, 1]], pos: true, out: ['인천    2758296', '광주    1454636', 'Name: 2015, dtype: int64'] },
+  { label: 'df.loc["광주"]', rows: { from: 3, to: 4 }, cells: [[3, 0], [3, 1], [3, 2]], out: ['2020    1450062', '2015    1454636', '2010    1456016', 'Name: 광주, dtype: int64'] },
+  { label: 'df.loc[:, "2020"]', cols: { from: 0, to: 1 }, cells: [[0, 0], [1, 0], [2, 0], [3, 0]], out: ['서울    9668465', '부산    3391946', '인천    2942828', '광주    1450062', 'Name: 2020, dtype: int64'] },
+  { label: 'df.loc["서울", 0]', error: 'KeyError: 0', fix: 'df.loc["서울", "2020"]' },
+  { label: 'df.iloc["서울", 0]', error: 'ValueError: Location based indexing can only have [integer, integer slice …] types', fix: 'df.iloc[0, 0]', pos: true },
 ] as const
 
 function LocIloc() {
   const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(4, 1700)
   const item = locCases[pick]
-  const cells = 'rows' in item ? item.rows.flatMap(row => item.cols.map(col => row + '|' + col)) : []
+  const done = beat === 3
   return <>
     <Choice label="loc · iloc" value={pick} onChange={setPick} options={locCases.map((item, index) => ({ value: index, label: <code>{item.label.replace('df.', '')}</code> }))} />
-    <div className="flow-stack">
-    <Flow label="loc은 이름, iloc은 위치">
-      <Frame index={cities} rows={three} columns={years3} positions colPositions hitCells={cells} markIndex={'error' in item && pick === 6} tone={'error' in item ? 'warn' : undefined} caption={'pos' in item ? 'df · 회색 숫자가 위치(iloc)' : 'df · 이름표가 기준(loc)'} />
+    <div className="flow-stack" ref={ref}>
+      <Flow label="loc은 이름, iloc은 위치">
+        <MovingTable key={pick + '-' + Math.min(beat, 2)} index={[...cities]} columns={years3} values={three} indexName="도시" positions colPositions
+          markIndex={!('pos' in item)} markCols={!('pos' in item) && !('error' in item) ? [0, 1, 2] : []}
+          rowBand={'rows' in item && beat >= 1 ? item.rows as Band : null} colBand={'cols' in item && beat >= 2 ? item.cols as Band : null}
+          hitCells={'cells' in item && done ? item.cells.map(([r, c]) => [r, c] as const) : []} tone={'error' in item && beat >= 1 ? 'warn' : undefined}
+          caption={'pos' in item ? '회색 숫자 = 위치(iloc)' : '이름표 = 기준(loc)'} />
+        <div className="flow-col wide">
+          <Note tone="info">{'error' in item ? 'loc은 이름끼리, iloc은 번호끼리' : beat === 0 ? '[행, 열] — 행 범위가 먼저' : beat === 1 ? '① 행 범위' : beat === 2 ? '② 열 범위' : '③ 겹친 칸만 남음'}</Note>
+          <Cell key={pick} n={pick + 21} lines={[`print(${item.label})`]} out={'out' in item && done ? [...item.out] : undefined} error={'error' in item && beat >= 1 ? [item.error] : undefined} on />
+          {'error' in item && <Note tone="good">고친 코드: <code>{item.fix}</code> → 9668465</Note>}
+          {'cells' in item && !('out' in item) && done && <MovingTable index={['서울', '부산']} columns={['2020', '2015']} values={[[9668465, 10312545], [3391946, 3567910]]} hitRows={[0, 1]} caption="결과 · 2 × 2" />}
+        </div>
       </Flow>
-    <Flow label="코드 셀">
-      <div className="flow-col wide">
-        <Note tone={'error' in item ? 'warn' : 'info'}>{item.note}</Note>
-        <Cell key={pick} n={pick + 21} lines={[`print(${item.label})`]} out={'out' in item ? item.out : undefined} error={'error' in item ? [item.error] : undefined} on />
-        {'error' in item
-          ? <Note tone="info">고친 코드: <code>{pick === 5 ? 'df.loc["서울", "2020"]' : 'df.iloc[0, 0]'}</code> → 9668465 · loc은 이름끼리, iloc은 번호끼리</Note>
-          : !('out' in item) && <Note tone="good">결과는 초록 칸 · 행 [ , ] 열 순서</Note>}
-      </div>
-    </Flow>
     </div>
   </>
 }
 
 const keyCases = [
-  { label: '기준 열 2020 ≥ 300만', code: ['bool1 = df["2020"] >= 3000000', 'print(df[bool1])'], mask: [true, true, false, false], col: '2020' },
-  { label: '기준 열 2015 ≥ 1000만', code: ['bool2 = df["2015"] >= 10000000', 'print(df[bool2])'], mask: [true, false, false, false], col: '2015' },
+  { label: '기준 열 2020 ≥ 300만', code: ['bool1 = df["2020"] >= 3000000', 'print(df[bool1])'], mask: [true, true, false, false], cols: [0] },
+  { label: '기준 열 2015 ≥ 1000만', code: ['bool2 = df["2015"] >= 10000000', 'print(df[bool2])'], mask: [true, false, false, false], cols: [1] },
   { label: '기준 열 없이', code: ['print(df[df > 3400000])'] },
-  { label: '두 열 묶기', code: ['bool3 = (df["2020"] >= 3000000) & (df["2010"] < 5000000)', 'print(df[bool3])'], mask: [false, true, false, false], col: '2020 & 2010' },
+  { label: '두 열 묶기', code: ['bool3 = (df["2020"] >= 3000000) & (df["2010"] < 5000000)', 'print(df[bool3])'], mask: [false, true, false, false], cols: [0, 2] },
 ] as const
 
 const nanRows: FrameValue[][] = [['9668465.0', '10312545.0', '9762546.0'], [null, '3567910.0', '3512547.0'], [null, null, null], [null, null, null]]
 
 function KeyColumn() {
   const [pick, setPick] = useState(0)
+  const [beat, ref] = useBeat(3, 2000)
   const item = keyCases[pick]
-  const picked = 'mask' in item ? cities.filter((_, row) => item.mask[row]) : []
+  const rows = 'mask' in item ? item.mask.flatMap((value, row) => value ? [row] : []) : []
+  const others = 'mask' in item ? item.mask.flatMap((value, row) => value ? [] : [row]) : []
   return <>
     <Choice label="조건" value={pick} onChange={setPick} options={keyCases.map((item, index) => ({ value: index, label: item.label }))} />
-    <div className="flow-stack">
-    <Flow label="기준 열로 행 전체 고르기">
-      {'mask' in item
-        ? <>
-          <Frame index={cities} rows={cities.map((_, row) => [...three[row], item.mask[row]])} columns={[...years3, '체']} markCols={item.col.includes('&') ? ['2020', '2010'] : [item.col]} hitCols={['체']} small caption="df · 행마다 칩 하나" />
-          <Arrow on tone="result" label="True 행 전체" />
-          <Frame index={picked} rows={picked.map(city => three[cities.indexOf(city)])} columns={years3} hit={picked} small caption={`${picked.length}행`} />
-        </>
-        : <>
-          <Frame index={cities} rows={cities.map((_, row) => three[row].map(value => (value as number) > 3400000))} columns={years3} small caption="df > 3400000 · 칸마다 비교" tone="warn" />
-          <Arrow on tone="error" label="행이 아니라 칸을 거름" />
-          <Frame index={cities} rows={nanRows} columns={years3} small caption="False 칸이 NaN인 표" tone="warn" />
-        </>}
+    <div className="flow-stack" ref={ref}>
+      <Flow label="기준 열로 행 전체 고르기">
+        {'mask' in item
+          ? <MovingTable key={pick} index={[...cities]} columns={years3} values={three} indexName="도시" markCols={beat >= 1 ? [...item.cols] : []}
+            chips={beat >= 1 ? item.mask : null} hitRows={beat === 2 ? rows : []} dimRows={beat === 2 ? others : []}
+            caption={beat === 0 ? 'df' : beat === 1 ? '① 기준 열 비교 → 행마다 칩 하나' : '② True 행 전체'} />
+          : <MovingTable key={pick + '-' + beat} index={[...cities]} columns={years3} values={beat === 2 ? nanRows : beat === 1 ? three.map(row => row.map(value => (value as number) > 3400000)) : three} indexName="도시" tone={beat >= 1 ? 'warn' : undefined}
+            caption={beat === 0 ? 'df' : beat === 1 ? '칸마다 비교 — 기준 열이 없음' : 'False 칸이 NaN인 표 (에러 없음)'} />}
+        <div className="flow-col wide">
+          <Cell key={pick} n={pick + 28} lines={item.code} on />
+          <Note tone={'mask' in item ? 'good' : 'warn'}>{'mask' in item ? '기준 열 하나를 비교하면 행마다 True·False 하나 → 행 전체를 고름' : '에러 없음 — 행을 고르지 않고 칸마다 걸러 NaN 표가 됨. 기준 열을 정합니다.'}</Note>
+        </div>
       </Flow>
-    <Flow label="코드 셀">
-      <div className="flow-col wide">
-        <Cell key={pick} n={pick + 28} lines={item.code} on />
-        <Note tone={'mask' in item ? 'good' : 'warn'}>{'mask' in item ? '기준 열 하나를 비교하면 행마다 True·False 하나 → 행 전체를 고름' : '에러 없음 — 행을 고르지 않고 칸마다 걸러 NaN 표가 됨. 기준 열을 정합니다.'}</Note>
-      </div>
-    </Flow>
     </div>
   </>
 }
@@ -552,53 +520,38 @@ const rowSum = marks.map(row => row.reduce((a, b) => a + b, 0))
 const rowAvg = rowSum.map(total => (total / 4).toFixed(2))
 const classMean = ['54.2', '77.6', '59.0', '48.6']
 
+const readFlow: BlockFlowSpec = {
+  metrics: [{ label: '파일', value: 'score.csv', icon: 'file' }, { label: 'index_col=0', value: '과목 → 행 이름표', icon: 'tag', tone: 'info' }, { label: 'shape', value: '(5, 4)', icon: 'grid', tone: 'good' }],
+  blocks: [file('f', 0, 0, 'score.csv', '쉼표로 나눈 텍스트'), box('r', 6, 0, 'read_csv', 'index_col=0 · utf-8-sig', 'download', 'indigo'),
+    { id: 't', kind: 'tray', x: 12, y: 0, w: 3.4, d: 3, slots: 20, filled: 20, tone: 'teal', label: 'score', sub: '과목 5 × 반 4', from: 1 }],
+  routes: [['f', 'r'], ['r', 't', 'result']],
+  bubbles: [{ id: 'e', at: 'f', side: 'top', text: '공공기관 파일은 encoding="euc-kr"', tone: 'info', width: 150 }],
+  beats: 2, marks: [[0], [1]], outFrom: 1,
+  cell: ['score = pd.read_csv(data_path, index_col=0, encoding="utf-8-sig")', 'print(score.shape)'], out: ['(5, 4)'],
+  note: <><code>index_col=0</code>을 빼면 과목이 그냥 열이 되고 0~4 번호가 붙어 <code>(5, 5)</code></>,
+}
+
 function ReadCsv() {
-  const [indexed, setIndexed] = useState(true)
-  return <>
-    <Choice label="index_col" value={indexed ? 1 : 0} onChange={value => setIndexed(value === 1)} options={[{ value: 1, label: 'index_col=0' }, { value: 0, label: 'index_col 없이' }]} />
-    <div className="flow-stack">
-      <Flow label="CSV 텍스트를 표로 읽기">
-        <FileDoc name="score.csv" sub="쉼표로 나눈 텍스트"><pre className="file-text">{csvText.join('\n')}</pre></FileDoc>
-        <Arrow on tone="result" label="pd.read_csv" />
-        {indexed
-          ? <Shown><Frame index={subjects} rows={marks} columns={classes} indexName="과목" markIndex caption="과목이 행 이름표 · (5, 4)" small /></Shown>
-          : <Shown><Frame index={[0, 1, 2, 3, 4]} rows={marks.map((row, index) => [subjects[index], ...row])} columns={['과목', ...classes]} markCols={['과목']} caption="과목은 그냥 열 · 이름표는 0~4 · (5, 5)" small /></Shown>}
-        <table className="symbol-table" aria-label="read_csv 옵션">
-          <thead><tr><th>옵션</th><th>뜻</th></tr></thead>
-          <tbody>
-            <tr><td><code>index_col=0</code></td><td>0번 열(과목)을 행 이름표로</td></tr>
-            <tr><td><code>encoding="utf-8-sig"</code></td><td>이 파일의 한글 저장 방식</td></tr>
-            <tr><td><code>encoding="euc-kr"</code></td><td>공공기관 파일에 많음(12-2-4)</td></tr>
-          </tbody>
-        </table>
-      </Flow>
-      <Flow label="read_csv 셀">
-        <Cell key={String(indexed)} n={1} lines={[indexed ? 'score = pd.read_csv(data_path, index_col=0, encoding="utf-8-sig")' : 'score = pd.read_csv(data_path, encoding="utf-8-sig")', 'print(score.shape)']} out={[indexed ? '(5, 4)' : '(5, 5)']} on />
-      </Flow>
-    </div>
-  </>
+  return <BlockFlow spec={readFlow} label="score.csv 텍스트가 read_csv를 지나 과목이 행 이름표인 표가 되는 그림" />
 }
 
 function ByColumn() {
   const [guess, setGuess] = useState(0)
   const [sorted, setSorted] = useState(false)
-  const [beat, ref] = useBeat(2, 1800)
+  const [beat, ref] = useBeat(3, 2000)
   const shown = guess > 0
-  const order = sorted ? [1, 2, 0, 3] : [0, 1, 2, 3]
   const sums = [271, 388, 295, 243]
+  const order = sorted ? [1, 2, 0, 3] : [0, 1, 2, 3]
   return <>
     <Choice label="score.sum() 결과는 몇 개?" value={guess} onChange={value => { setGuess(value); setSorted(false) }} options={[{ value: 0, label: '먼저 예상' }, { value: 4, label: '4개' }, { value: 5, label: '5개' }]} />
     <div className="flow-stack" ref={ref}>
       <Flow label="열마다 접어서 합계">
-        <Frame index={subjects} rows={marks} columns={classes} indexName="과목" markCols={shown && beat === 0 ? classes : []} small caption="score" />
-        <Arrow on={shown} tone="result" label="위 → 아래로 접기" />
-        <Frame index={order.map(i => classes[i])} rows={shown && beat === 1 ? order.map(i => [sums[i]]) : order.map(() => [''])} hit={shown && beat === 1 ? classes : []} small caption={sorted ? '많은 순 정렬' : '반별 합계'} />
-      </Flow>
-      <Flow label="열마다 합계 셀">
+        <MovingTable key={String(shown)} index={subjects} columns={classes} values={marks} indexName="과목" fold={shown && beat >= 1 ? 'rows' : null}
+          extraRow={{ label: 'sum()', values: sums, on: shown && beat === 2 }} caption={shown ? (beat === 0 ? 'score' : '위 → 아래로 접기') : 'score'} />
         <div className="flow-col wide">
           <Cell n={2} lines={['class_sum = score.sum()', sorted ? 'print(class_sum.sort_values(ascending=False))' : 'print(class_sum)']}
-            out={shown ? order.map(i => `${classes[i]}    ${sums[i]}`).concat('dtype: int64') : [' ']} on />
-          {shown && <Note tone={guess === 4 ? 'good' : 'warn'}>{guess === 4 ? '맞았어요 — 표의 계산 함수는 기본이 열마다' : '열마다 계산하므로 반 수만큼 4개'}</Note>}
+            out={shown && beat === 2 ? order.map(i => `${classes[i]}    ${sums[i]}`).concat('dtype: int64') : [' ']} on />
+          {shown && <Note tone={guess === 4 ? 'good' : 'warn'}>{guess === 4 ? '맞았어요 — 표의 계산 함수는 기본이 열마다 · 반마다 하나' : '열마다 계산하므로 반 수만큼 4개'}</Note>}
           {shown && <button type="button" className="quiet small-button" onClick={() => setSorted(!sorted)}>{sorted ? '원래 순서' : 'sort_values(ascending=False)'}</button>}
         </div>
       </Flow>
@@ -608,42 +561,45 @@ function ByColumn() {
 
 function ByRow() {
   const [axis, setAxis] = useState(1)
+  const [beat, ref] = useBeat(3, 2000)
   return <>
-    <Choice label="접는 방향" value={axis} onChange={setAxis} options={[{ value: 0, label: 'axis=0 (기본)' }, { value: 1, label: 'axis=1' }]} />
-    <div className="flow-stack">
+    <Choice label="접는 방향" value={axis} onChange={setAxis} options={[{ value: 0, label: 'score.sum() — axis=0' }, { value: 1, label: 'score.sum(axis=1)' }]} />
+    <div className="flow-stack" ref={ref}>
       <Flow label="접는 방향에 따라 남는 결과">
-        <div className={'fold-pic axis-' + axis} aria-hidden="true"><span>{axis === 0 ? '↓' : '→'}</span></div>
-        <Frame index={subjects} rows={axis === 1 ? marks.map((row, index) => [...row, rowSum[index]]) : marks} columns={axis === 1 ? [...classes, '과목별 합계'] : classes} indexName="과목" hitCols={axis === 1 ? ['과목별 합계'] : []} markCols={axis === 0 ? classes : []} small caption={axis === 1 ? '행마다 하나 → 과목별 5개가 새 열로' : '열마다 하나 → 반별 4개'} />
-      </Flow>
-      <Flow label="방향 표와 셀">
-        <table className="symbol-table" aria-label="axis와 결과 개수">
-          <thead><tr><th>코드</th><th>접는 방향</th><th>남는 결과</th></tr></thead>
-          <tbody>
-            <tr data-on={axis === 0}><td><code>score.sum()</code></td><td>위 → 아래</td><td>열마다 → 반별 4개</td></tr>
-            <tr data-on={axis === 1}><td><code>score.sum(axis=1)</code></td><td>왼 → 오른쪽</td><td>행마다 → 과목별 5개</td></tr>
-          </tbody>
-        </table>
-        <Cell key={axis} n={3} lines={axis === 1 ? ['score["과목별 합계"] = score.sum(axis=1)'] : ['print(score.sum(axis=0))']} out={axis === 0 ? ['1반    271', '2반    388', '3반    295', '4반    243', 'dtype: int64'] : undefined} on />
+        <MovingTable key={axis} index={subjects} columns={classes} values={marks} indexName="과목" fold={beat >= 1 ? (axis === 0 ? 'rows' : 'cols') : null}
+          extraRow={axis === 0 ? { label: 'sum()', values: [271, 388, 295, 243], on: beat === 2 } : null}
+          extraCol={axis === 1 ? { label: '과목별 합계', values: rowSum, on: beat === 2 } : null}
+          caption={beat === 0 ? 'score' : axis === 0 ? '위 → 아래로 접기 → 반별 4개' : '왼 → 오른쪽으로 접기 → 과목별 5개'} />
+        <div className="flow-col wide">
+          <table className="symbol-table" aria-label="axis와 결과 개수">
+            <thead><tr><th>코드</th><th>접는 방향</th><th>남는 결과</th></tr></thead>
+            <tbody>
+              <tr data-on={axis === 0}><td><code>score.sum()</code></td><td>위 → 아래</td><td>반별 4개</td></tr>
+              <tr data-on={axis === 1}><td><code>score.sum(axis=1)</code></td><td>왼 → 오른쪽</td><td>과목별 5개 → 새 열</td></tr>
+            </tbody>
+          </table>
+          <Cell key={axis} n={3} lines={axis === 1 ? ['score["과목별 합계"] = score.sum(axis=1)'] : ['print(score.sum(axis=0))']} on />
+          <Note tone="info">방향은 결과 개수로 고릅니다 — 접히는 쪽이 사라집니다.</Note>
+        </div>
       </Flow>
     </div>
-    <Note tone="info">방향은 결과 개수로 고릅니다 — 접히는 쪽이 사라집니다.</Note>
   </>
 }
 
 function SomeColumns() {
   const [fixed, setFixed] = useState(false)
+  const [beat, ref] = useBeat(3, 2000)
   const wrong = rowSum.map(total => (total * 2 / 5).toFixed(1))
   return <>
     <Choice label="평균 범위" value={fixed ? 1 : 0} onChange={value => setFixed(value === 1)} options={[{ value: 0, label: 'mean(axis=1) 그대로' }, { value: 1, label: 'loc[:, "1반":"4반"]로 범위 정하기' }]} />
-    <div className="flow-stack">
+    <div className="flow-stack" ref={ref}>
       <Flow label="일부 열만 평균">
-        <Frame index={subjects} rows={marks.map((row, index) => [...row, rowSum[index], fixed ? rowAvg[index] : wrong[index]])} columns={[...classes, '과목별 합계', '과목별 평균']} indexName="과목"
-          markCols={fixed ? classes : [...classes, '과목별 합계']} hitCols={fixed ? ['과목별 평균'] : []} tone={fixed ? undefined : 'warn'} small caption={fixed ? '네 반만 평균 → 파이썬 50.25' : '합계 열까지 섞여 → 파이썬 80.4'} />
-      </Flow>
-      <Flow label="평균 셀">
+        <MovingTable key={String(fixed) + Math.min(beat, 1)} index={subjects} columns={[...classes, '과목별 합계']} values={marks.map((row, index) => [...row, rowSum[index]])} indexName="과목"
+          colBand={beat >= 1 ? { from: 0, to: fixed ? 4 : 5, end: fixed ? 'in' : 'out', note: fixed ? '"4반"까지 · 합계 열은 빠짐' : '합계 열까지 덮음' } : null}
+          extraCol={{ label: '과목별 평균', values: fixed ? rowAvg : wrong, on: beat === 2 }} tone={!fixed && beat === 2 ? 'warn' : undefined} caption="score" />
         <div className="flow-col wide">
           <Cell key={String(fixed)} n={4} lines={fixed ? ['class_avg = score.loc[:, "1반":"4반"].mean(axis=1)', 'score["과목별 평균"] = class_avg'] : ['score["과목별 평균"] = score.mean(axis=1)']} on />
-        <Note tone={fixed ? 'good' : 'warn'}>{fixed ? 'loc 이름 범위는 끝(4반) 포함 · 합계 열은 빠짐' : '에러 없음 — (45+44+73+39+201) ÷ 5 = 80.4. 새로 붙인 합계 열이 평균에 들어감'}</Note>
+          <Note tone={fixed ? 'good' : 'warn'}>{fixed ? '파이썬 50.25 — loc 이름 범위는 끝(4반) 포함' : '에러 없음 — (45+44+73+39+201) ÷ 5 = 80.4. 새로 붙인 합계 열이 평균에 들어감'}</Note>
         </div>
       </Flow>
     </div>
@@ -651,40 +607,33 @@ function SomeColumns() {
 }
 
 function NewRow() {
-  const [extra, setExtra] = useState(false)
-  const base = marks.map((row, index) => [...row.map(value => value.toFixed(1)), rowSum[index].toFixed(1), rowAvg[index]])
-  const rows: FrameValue[][] = [...base, [...classMean, null, null], ...(extra ? [['92.0', '92.0', '85.0', '69.0', '298.0', '74.50']] : [])]
-  return <>
-    <Choice label="새 행" value={extra ? 1 : 0} onChange={value => setExtra(value === 1)} options={[{ value: 0, label: '반별 평균 행' }, { value: 1, label: '+ 최고점 행 (선택)' }]} />
-    <div className="flow-stack">
-      <Flow label="새 행을 붙이고 NaN 만나기">
-        <Frame index={[...subjects, '반별 평균', ...(extra ? ['최고점'] : [])]} rows={rows} columns={[...classes, '과목별 합계', '과목별 평균']} indexName="과목" hit={extra ? ['최고점'] : ['반별 평균']} small caption="정수 열이 실수(45.0)로 바뀜 · 값이 없는 칸은 NaN" />
-      </Flow>
-      <Flow label="새 행 셀">
-        <div className="flow-col wide">
-          <Cell key={String(extra)} n={5} lines={extra ? ['score.loc["반별 평균"] = score.loc[:, "1반":"4반"].mean()', 'score.loc["최고점"] = score.max()'] : ['score.loc["반별 평균"] = score.loc[:, "1반":"4반"].mean()']} on />
-        <Note tone="warn">NaN = 값이 없음 · 한 열에 실수 평균(54.2)이 들어오면 그 열 전체가 실수로 맞춰짐</Note>
-        </div>
-      </Flow>
-    </div>
-  </>
+  const [beat, ref] = useBeat(2, 2600)
+  const base: TableValue[][] = marks.map((row, index) => [...row.map(value => beat === 1 ? value.toFixed(1) : value), beat === 1 ? rowSum[index].toFixed(1) : rowSum[index], rowAvg[index]])
+  return <div className="flow-stack" ref={ref}>
+    <Flow label="새 행을 붙이고 NaN 만나기">
+      <MovingTable index={subjects} columns={[...classes, '과목별 합계', '과목별 평균']} values={base} indexName="과목"
+        extraRow={{ label: '반별 평균', values: [...classMean, null, null], on: beat === 1, tone: 'new' }}
+        markCols={beat === 1 ? [0, 1, 2, 3, 4] : []} caption={beat === 1 ? '정수 45 → 45.0 · 값이 없는 칸은 NaN' : 'score'} />
+    </Flow>
+    <Flow label="새 행 셀">
+      <Cell n={5} lines={['score.loc["반별 평균"] = score.loc[:, "1반":"4반"].mean()']} on />
+      <Note tone="warn">NaN = 값이 없음 · 실수 평균(54.2)이 들어온 열은 전체가 실수로 맞춰짐</Note>
+    </Flow>
+  </div>
+}
+
+const saveFlow: BlockFlowSpec = {
+  metrics: [{ label: '저장', value: 'to_csv', icon: 'download' }, { label: '다시 읽기', value: 'index_col=0', icon: 'file', tone: 'info' }, { label: '모양', value: '(7, 6) ✓', icon: 'check', tone: 'good' }],
+  blocks: [{ id: 't', kind: 'tray', x: 0, y: 0, w: 3.4, d: 3, slots: 30, filled: 30, tone: 'slate', label: 'score', sub: '(7, 6)' }, box('w', 5.5, 0, 'to_csv', 'utf-8-sig', 'download'),
+    file('f', 11, 0, 'ch12_score_list.csv', '행 이름표 포함', 'slate', 1), box('r', 11, 5, 'read_csv', 'index_col=0', 'file', 'indigo', 2), pad('ok', 16, 5, '(7, 6)', '같음 ✓', 'teal', 2)],
+  routes: [['t', 'w'], ['w', 'f'], ['f', 'r', 'data', 'y'], ['r', 'ok', 'result']],
+  beats: 3, marks: [[0], [0], [1, 2, 3]], outFrom: 2,
+  cell: ['score.to_csv("ch12_score_list.csv", encoding="utf-8-sig")', 'reloaded = pd.read_csv("ch12_score_list.csv",', '                       index_col=0, encoding="utf-8-sig")', 'print(reloaded.shape == score.shape)'], out: ['True'],
+  note: '저장한 뒤 다시 읽어 모양 확인 — 읽을 때도 index_col=0',
 }
 
 function SaveReload() {
-  const [beat, ref] = useBeat(3, 1800)
-  return <div className="flow-stack" ref={ref}>
-    <Flow label="저장하고 다시 읽기">
-      <Frame index={[...subjects, '반별 평균', '최고점']} rows={[...marks.map(() => ['…']), ['…'], ['…']]} valueLabel="1반 … 과목별 평균" caption="score · (7, 6)" small on={beat === 0} />
-      <Arrow on={beat >= 1} tone="data" label="to_csv" />
-      <FileDoc name="ch12_score_list.csv" sub="행 이름표도 함께 저장" on={beat >= 1}><pre className="file-text">{'과목,1반,2반,…\n파이썬,45.0,44.0,…\n…'}</pre></FileDoc>
-      <Arrow on={beat === 2} tone="result" label="read_csv" />
-      <div className="big-output" data-on={beat === 2}>{beat === 2 ? '(7, 6) ✓' : ''}</div>
-    </Flow>
-    <Flow label="저장 셀">
-      <Cell n={6} lines={['score.to_csv("ch12_score_list.csv", encoding="utf-8-sig")', 'reloaded = pd.read_csv("ch12_score_list.csv", index_col=0, encoding="utf-8-sig")', 'print(reloaded.shape)', 'print("저장 전 모양과 같은가:", reloaded.shape == score.shape)']} mark={[beat === 0 ? 0 : beat === 1 ? 1 : 2]}
-        out={beat === 2 ? ['(7, 6)', '저장 전 모양과 같은가: True'] : [' ', ' ']} on />
-    </Flow>
-  </div>
+  return <BlockFlow spec={saveFlow} label="score 표를 to_csv로 저장하고 read_csv로 다시 읽어 모양을 확인하는 그림" />
 }
 
 export function CsvScene({ step }: { step: number }) {
@@ -698,117 +647,86 @@ export function CsvScene({ step }: { step: number }) {
 
 /* ---------- 12-2-4 pandas 실습 — 결혼 건수 증감률 ---------- */
 
-const toyRows: FrameValue[][] = [['청년', 10], ['중장년', 4], ['청년', 7], ['청소년', 1], ['중장년', 3]]
-const bands = ['청소년', '청년', '중장년'] as const
-const bandTone = { 청소년: 'teen', 청년: 'young', 중장년: 'middle' } as const
-
-function Envelope({ name, items, total, on }: { name: string; items: readonly number[]; total?: number; on: boolean }) {
-  return <div className="envelope" data-band={bandTone[name as keyof typeof bandTone]} data-on={on}>
-    <b>{name}</b>
-    <span className="envelope-items">{items.length ? items.join(' + ') : ' '}</span>
-    <span className="envelope-total">{total !== undefined ? '= ' + total : ''}</span>
-  </div>
+/* groupby: 행들이 같은 값 상자로 모이고(beat 1), 상자마다 합계(beat 2). 결과는 이름 순서라 위에서부터 중장년 · 청년 · 청소년. */
+const groupFlow: BlockFlowSpec = {
+  metrics: [{ label: '행', value: '5개', icon: 'table' }, { label: '묶는 열', value: '연령대', icon: 'grid', tone: 'info' }, { label: '상자', value: '3개 → 합계', icon: 'folder', tone: 'good' }],
+  blocks: [
+    tray('t', 0, 0, 'toy', '연령대 · 건수 5행', 10), box('g', 6, 0, 'groupby', '"연령대"', 'grid', 'indigo'),
+    { ...box('m', 11, -3.2, '중장년', '4 + 3', 'folder', 'teal', 1), h: 1 }, { ...box('y', 11, 0, '청년', '10 + 7', 'folder', 'blue', 1), h: 1 }, { ...box('n', 11, 3.2, '청소년', '1', 'folder', 'amber', 1), h: 1 },
+    pad('pm', 15.5, -3.2, '7', 'sum()', 'teal', 2), pad('py', 15.5, 0, '17', 'sum()', 'blue', 2), pad('pn', 15.5, 3.2, '1', 'sum()', 'amber', 2),
+  ],
+  routes: [['t', 'g'], ['g', 'm', 'data', 'x'], ['g', 'y'], ['g', 'n', 'data', 'x'], ['m', 'pm', 'result'], ['y', 'py', 'result'], ['n', 'pn', 'result']],
+  beats: 3, marks: [[0], [0], [0]], outFrom: 2,
+  cell: ['toy.groupby("연령대")["건수"].sum()'], out: ['연령대', '중장년     7', '청년     17', '청소년     1'],
+  note: <>groupby = 같은 값끼리 한 상자에 모아 상자마다 계산 · 결과는 이름 순서</>,
 }
 
 function GroupbyToy() {
-  const [beat, ref] = useBeat(toyRows.length + 1, 1300)
-  const into = (band: string) => toyRows.flatMap((row, index) => index < beat && row[0] === band ? [row[1] as number] : [])
-  const done = beat === toyRows.length
-  return <div className="flow-stack" ref={ref}>
-    <Flow label="같은 값끼리 봉투에 묶기">
-      <Frame index={[0, 1, 2, 3, 4]} rows={toyRows} columns={['연령대', '건수']} mark={beat < toyRows.length ? [String(beat)] : []} small caption="toy" />
-      <Arrow on tone="data" label='groupby("연령대")' />
-      <div className="envelopes">{['중장년', '청년', '청소년'].map(band => <Envelope key={band} name={band} items={into(band)} total={done ? into(band).reduce((a, b) => a + b, 0) : undefined} on={!done && toyRows[beat]?.[0] === band} />)}</div>
-    </Flow>
-    <Flow label="groupby 셀">
-      <Cell n={1} lines={['toy.groupby("연령대")["건수"].sum()']} out={done ? ['연령대', '중장년     7', '청년     17', '청소년     1', 'Name: 건수, dtype: int64'] : [' ']} on />
-      <Note tone="info">groupby = 같은 값끼리 봉투에 모아 봉투마다 계산 · 결과는 이름 순서</Note>
-    </Flow>
-  </div>
+  return <BlockFlow spec={groupFlow} label="toy 표의 다섯 행이 groupby를 지나 연령대 상자 셋으로 모이고 상자마다 합계가 나오는 그림" />
 }
 
-const yearFiles = [
-  { year: '2020', shape: '(61, 2)', dtype: 'int64', tail: '73 74 75' },
-  { year: '2021', shape: '(62, 2)', dtype: 'object', tail: "'74' '75' '미상'", odd: true },
-  { year: '2022', shape: '(61, 2)', dtype: 'int64', tail: '73 74 75' },
-] as const
+const yearFlow: BlockFlowSpec = {
+  metrics: [{ label: '2020 · 2022', value: '(61, 2) · int64', icon: 'grid' }, { label: '2021', value: '(62, 2) · object', icon: 'alert', tone: 'warn' }, { label: '원인', value: '맨 끝 ‘미상’ 행', icon: 'search', tone: 'info' }],
+  blocks: [
+    file('a', 0, -3.6, '2020.csv', 'euc-kr'), file('b', 0, 0, '2021.csv', 'euc-kr', 'amber'), file('c', 0, 3.6, '2022.csv', 'euc-kr'),
+    box('r', 6, 0, 'read_csv', 'index_col="연령별"', 'download', 'indigo'),
+    pad('pa', 12, -3.6, '(61, 2)', 'int64', 'teal', 1), pad('pb', 12, 0, '(62, 2)', 'object', 'amber', 1), pad('pc', 12, 3.6, '(61, 2)', 'int64', 'teal', 1),
+  ],
+  routes: [['a', 'r', 'data', 'x'], ['b', 'r'], ['c', 'r', 'data', 'x'], ['r', 'pa', 'result', 'x'], ['r', 'pb', 'unknown'], ['r', 'pc', 'result', 'x']],
+  bubbles: [{ id: 'u', at: 'pb', side: 'right', text: "끝 세 이름표 '74' '75' '미상'", tone: 'warn', width: 150 }],
+  beats: 3, marks: [[0], [1, 2], [3]], outFrom: 1,
+  cell: ['data2021 = pd.read_csv(data_dir + "2021.csv",', '                       encoding="euc-kr", index_col="연령별")', 'print(data2020.shape, data2021.shape, data2022.shape)', 'print(data2021.index[-3:])'],
+  out: ['(61, 2) (62, 2) (61, 2)', "Index(['74', '75', '미상'], dtype='object', …)"],
+  tone: 'warn', note: <>계산 전에 모양과 이름표부터 — 2021만 한 행이 더 있고 이름표가 글자(object)</>,
+}
 
 function FindProblem() {
-  const [beat, ref] = useBeat(3, 1800)
-  return <div className="flow-stack" ref={ref}>
-    <Flow label="세 해 파일 읽기">
-      {yearFiles.map(file => <FileDoc key={file.year} name={file.year + '.csv'} sub="euc-kr · 연령별, 남편, 아내" on={beat === 0} />)}
-    </Flow>
-    <table className="data-table" aria-label="세 표의 모양과 이름표 자료형">
-      <caption>계산 전에 모양과 이름표</caption>
-      <thead><tr><th scope="col"><b>파일</b></th><th scope="col"><b>shape</b></th><th scope="col"><b>index.dtype</b></th><th scope="col"><b>끝 세 이름표</b></th></tr></thead>
-      <tbody>{yearFiles.map(file => <tr key={file.year}>
-        <td>{file.year}.csv</td>
-        <td data-on={'odd' in file && beat >= 1}>{file.shape}</td>
-        <td data-on={'odd' in file && beat >= 1}>{file.dtype}</td>
-        <td data-on={'odd' in file && beat === 2}>{file.tail}</td>
-      </tr>)}</tbody>
-    </table>
-    <Flow label="확인 셀">
-      <Cell n={3} lines={['data2021 = pd.read_csv(data_dir + "2021.csv", encoding="euc-kr", index_col="연령별")', 'print(data2020.shape, data2021.shape, data2022.shape)', 'print(data2020.index.dtype, data2021.index.dtype, data2022.index.dtype)', 'print(data2021.index[-3:])']} mark={[beat === 0 ? 0 : beat === 1 ? 2 : 3]}
-        out={beat >= 1 ? ['(61, 2) (62, 2) (61, 2)', 'int64 object int64', ...(beat === 2 ? ["Index(['74', '75', '미상'], dtype='object', name='연령별')"] : [])] : [' ']} on />
-    </Flow>
-    <Note tone="warn">2021만 한 행이 더 있고 이름표가 글자(object) — 원인은 맨 끝의 ‘미상’ 행</Note>
-  </div>
+  return <BlockFlow spec={yearFlow} label="세 해 CSV 파일이 read_csv를 지나 표가 되고, 2021만 모양과 이름표 자료형이 다른 그림" />
 }
 
-const cleanSteps = [
-  { label: '① 무엇을 지우는지 보기', code: ['print(data2021.loc["미상"])'], out: ['남편    0', '아내    0', 'Name: 미상, dtype: int64'], note: '남편·아내 모두 0건 — 지워도 합계가 바뀌지 않음' },
-  { label: '② drop', code: ['data2021 = data2021.drop("미상", axis=0)', 'print("정리 후 모양:", data2021.shape)'], out: ['정리 후 모양: (61, 2)'], note: 'drop은 새 결과 → 같은 변수에 다시 담음' },
-  { label: '③ astype', code: ['data2021.index = data2021.index.astype("int64")'], note: '글자 이름표 "15" → 숫자 15' },
-  { label: '④ 세 해 이름표 비교', code: ['print(np.unique(data2020.index == data2021.index))', 'print(np.unique(data2020.index == data2022.index))'], out: ['[ True]', '[ True]'], note: '칸마다 비교한 True·False를 unique로 → True 하나뿐이면 모두 같음' },
-] as const
+const cleanFlow: BlockFlowSpec = {
+  metrics: [{ label: '미상', value: '남편 0 · 아내 0', icon: 'search' }, { label: '이름표', value: 'object → int64', icon: 'tag', tone: 'info' }, { label: '세 해 비교', value: '[ True]', icon: 'check', tone: 'good' }],
+  blocks: [
+    { ...tray('d', 0, 0, 'data2021', '(62, 2)', 6), tone: 'amber' }, box('see', 5, 0, '① 보기', 'loc["미상"]', 'search', 'slate'),
+    box('drop', 9.5, 0, '② drop', '(61, 2)', 'alert', 'amber', 1), box('as', 14, 0, '③ astype', '"int64"', 'tag', 'indigo', 2), pad('ok', 18.5, 0, '④ [ True]', '세 해 같음', 'teal', 3),
+  ],
+  routes: [['d', 'see'], ['see', 'drop'], ['drop', 'as'], ['as', 'ok', 'result']],
+  beats: 4, marks: [[0], [1], [2], [3]], outFrom: 3,
+  cell: ['print(data2021.loc["미상"])        # 남편 0 · 아내 0', 'data2021 = data2021.drop("미상", axis=0)', 'data2021.index = data2021.index.astype("int64")', 'print(np.unique(data2020.index == data2021.index))'], out: ['[ True]'],
+  note: <>지우기 전에 무엇을 지우는지 봅니다 · <code>drop</code>은 새 결과라 같은 변수에 다시 담습니다</>,
+}
 
 function CleanMatch() {
-  const [beat, ref] = useBeat(4, 2200)
-  const step = cleanSteps[beat]
-  return <div className="flow-stack" ref={ref}>
-    <ol className="step-strip" aria-label="정리 순서">{cleanSteps.map((item, index) => <li key={item.label} data-on={beat === index} data-done={index < beat}>{item.label}</li>)}</ol>
-    <Flow label="정리하고 맞추기">
-      <Frame index={['…', '73', '74', '75', ...(beat === 0 ? ['미상'] : [])]} rows={[['…', '…'], [184, 95], [152, 97], [114, 59], ...(beat === 0 ? [[0, 0]] : [])]} columns={['남편', '아내']} indexName={beat >= 2 ? '연령별 (int64)' : '연령별 (object)'} mark={beat === 0 ? ['미상'] : []} markIndex={beat >= 2} small caption={`data2021 · ${beat === 0 ? '(62, 2)' : '(61, 2)'}`} />
-      <div className="flow-col wide">
-        <Cell key={beat} n={beat + 4} lines={step.code} out={'out' in step ? step.out : undefined} on />
-        <Note tone={beat === 3 ? 'good' : 'info'}>{step.note}</Note>
-      </div>
-    </Flow>
-  </div>
+  return <BlockFlow spec={cleanFlow} label="data2021이 미상 행 보기, drop, astype을 차례로 지나 세 해 이름표가 같아지는 그림" />
 }
 
-const ages = Array.from({ length: 61 }, (_, index) => index + 15)
+const ageFlow = (wide: boolean, sumWay: number): BlockFlowSpec => ({
+  metrics: [{ label: '경계', value: '-1 · 19 · 40 · 100', icon: 'target' }, { label: '상자', value: '앞 초과 ~ 뒤 이하', icon: 'grid', tone: 'info' }, wide ? { label: '101세', value: 'NaN', icon: 'alert', tone: 'warn' } : { label: '15~75세', value: '61개 모두 상자 안', icon: 'check', tone: 'good' }],
+  blocks: [
+    tray('ages', 0, 0, wide ? '나이 15~75 + 101' : '나이 15~75', wide ? '62개' : '61개', 8), box('cut', 6, 0, 'pd.cut', 'bins · labels', 'grid', 'indigo'),
+    { ...box('t', 12, -4, '청소년', '(-1, 19] · 5개', 'folder', 'amber', 1), h: 1 }, { ...box('y', 12, 0, '청년', '(19, 40] · 21개', 'folder', 'blue', 1), h: 1 }, { ...box('m', 12, 4, '중장년', '(40, 100] · 35개', 'folder', 'teal', 1), h: 1 },
+    ...(wide ? [pad('nan', 6, 6, 'NaN', '101세 · 상자 밖', 'amber', 1)] : []),
+  ],
+  routes: [['ages', 'cut'], ['cut', 't', 'result', 'x'], ['cut', 'y', 'result'], ['cut', 'm', 'result', 'x'], ...(wide ? [['cut', 'nan', 'error'] as BlockFlowSpec['routes'][number]] : [])],
+  beats: 2, marks: [[0, 1], [2, 3]],
+  cell: ['cuts = pd.cut(data2020.index, bins=[-1, 19, 40, 100],', '              labels=["청소년", "청년", "중장년"])', 'data2020["연령대"] = cuts', sumWay === 0 ? 'data2020["합계"] = data2020.sum(axis=1)' : 'data2020["합계"] = data2020["남편"] + data2020["아내"]'],
+  tone: wide ? 'warn' : 'info',
+  note: wide ? <>경계 밖의 값은 어느 상자에도 들어가지 않아 <code>NaN</code> — 경계가 자료 범위를 덮는지 확인</> : <>19세는 청소년, 20세부터 청년 · 합계 열은 두 방법 모두 15세 17 · 16세 37 · 17세 98</>,
+})
 
 function AgeBands() {
   const [wide, setWide] = useState(false)
   const [sumWay, setSumWay] = useState(0)
-  const band = (age: number) => age <= 19 ? 'teen' : age <= 40 ? 'young' : age <= 100 ? 'middle' : 'none'
   return <>
-    <Choice label="나이" value={wide ? 1 : 0} onChange={value => setWide(value === 1)} options={[{ value: 0, label: '15~75세' }, { value: 1, label: '+ 101세라면?' }]} />
-    <div className="flow-stack">
-      <div className="age-line" aria-label="나이 줄을 경계 -1, 19, 40, 100으로 나눈 상자">
-        {[['teen', '청소년', '(-1, 19]', '15~19세'], ['young', '청년', '(19, 40]', '20~40세'], ['middle', '중장년', '(40, 100]', '41~75세']].map(([tone, name, range, real]) => <div key={tone} className="age-box" data-band={tone}>
-          <b>{name}</b><small>{range}</small><span className="age-real">{real} · {ages.filter(age => band(age) === tone).length}개</span>
-          <span className="age-dots">{ages.filter(age => band(age) === tone).map(age => <i key={age} title={String(age)} />)}</span>
-        </div>)}
-        {wide && <div className="age-box" data-band="none"><b>NaN</b><small>상자 밖</small><span className="age-real">101세</span><span className="age-dots"><i title="101" /></span></div>}
-      </div>
-      <Flow label="pd.cut 셀">
-        <div className="flow-col wide">
-          <Cell n={8} lines={['cuts = pd.cut(data2020.index, bins=[-1, 19, 40, 100],', '              labels=["청소년", "청년", "중장년"])', 'data2020["연령대"] = cuts']} on />
-          <Note tone={wide ? 'warn' : 'info'}>{wide ? '경계 밖의 값은 어느 상자에도 들어가지 않아 NaN — 경계가 자료 범위를 덮는지 확인' : '상자 = 앞 경계 초과 ~ 뒤 경계 이하 · 19세는 청소년, 20세부터 청년'}</Note>
-        </div>
-      </Flow>
-      <Flow label="합계 열 두 방법">
-        <Choice label="합계 열" value={sumWay} onChange={setSumWay} options={[{ value: 0, label: 'sum(axis=1)' }, { value: 1, label: '남편 + 아내' }]} />
-        <Cell key={sumWay} n={9} lines={[sumWay === 0 ? 'data2020["합계"] = data2020.sum(axis=1)' : 'data2020["합계"] = data2020["남편"] + data2020["아내"]']} out={['15세 17 · 16세 37 · 17세 98 (같은 결과)']} on />
-      </Flow>
+    <div className="choice-pair">
+      <Choice label="나이" value={wide ? 1 : 0} onChange={value => setWide(value === 1)} options={[{ value: 0, label: '15~75세' }, { value: 1, label: '+ 101세라면?' }]} />
+      <Choice label="합계 열" value={sumWay} onChange={setSumWay} options={[{ value: 0, label: 'sum(axis=1)' }, { value: 1, label: '남편 + 아내' }]} />
     </div>
+    <BlockFlow key={String(wide)} spec={ageFlow(wide, sumWay)} label="나이 61개가 pd.cut의 경계를 지나 청소년, 청년, 중장년 상자로 나뉘는 그림" />
   </>
 }
 
+const bands = ['청소년', '청년', '중장년'] as const
 const sums = { 2020: [1797, 355586, 68635], 2021: [1030, 317026, 65932], 2022: [1252, 312035, 69001] } as const
 const rate2021 = ['-42.68', '-10.84', '-3.94']
 const rate2022 = ['21.55', '-1.57', '4.65']
@@ -816,23 +734,24 @@ const rate2022 = ['21.55', '-1.57', '4.65']
 function GroupRate() {
   const [beat, ref] = useBeat(3, 2000)
   return <div className="flow-stack" ref={ref}>
-    <Flow label="연도별 봉투 합계">
-      {(['2020', '2021'] as const).map((year, index) => <Frame key={year} index={[...bands]} rows={sums[year].map(value => [value])} valueLabel={year + ' 합계'} indexName="연령대" mark={beat === 1 ? [bands[0]] : []} small caption={`s${year}`} on={beat >= index} />)}
-      <Arrow on={beat >= 1} tone="result" label="(올해 − 작년) ÷ 작년 × 100" />
-      <Frame index={[...bands]} rows={rate2021.map(value => [beat === 2 || beat === 1 ? value : ''])} valueLabel="증감률(%)" indexName="연령대" hit={beat === 2 ? [...bands] : beat === 1 ? [bands[0]] : []} small caption="같은 이름표끼리 계산" />
+    <Flow label="같은 이름표끼리 계산">
+      <MovingTable key="rate" index={[...bands]} columns={['s2020', 's2021']} values={bands.map((_, row) => [sums[2020][row], sums[2021][row]])} indexName="연령대" markIndex
+        hitCells={beat === 1 ? [[0, 0], [0, 1]] : []} hitCols={beat === 0 ? [0, 1] : []}
+        extraCol={{ label: '증감률(%)', values: rate2021.map((value, row) => beat === 2 || row === 0 ? value : ''), on: beat >= 1 }}
+        caption={beat === 0 ? '연도별 groupby 합계 두 Series' : beat === 1 ? '청소년: (1030 − 1797) ÷ 1797 × 100' : 'married_2020_2021 · 이름표가 같은 행끼리'} />
     </Flow>
     <Flow label="증감률 셀">
       <div className="flow-col wide">
         <Cell n={10} lines={['s2020 = data2020.groupby("연령대", observed=True).sum()["합계"]', 's2021 = data2021.groupby("연령대", observed=True).sum()["합계"]', 'married_2020_2021 = (s2021 - s2020) / s2020 * 100', 'print(married_2020_2021.round(2))']} mark={[beat === 0 ? 0 : beat === 1 ? 2 : 3]}
           out={beat === 2 ? ['연령대', '청소년   -42.68', '청년    -10.84', '중장년    -3.94', 'Name: 합계, dtype: float64'] : [' ']} on />
-        <Note>{beat === 1 ? '청소년: (1030 − 1797) ÷ 1797 × 100 = −42.68' : 'observed=True — 실제로 있는 연령대만 묶음'}</Note>
+        <Note>{beat === 1 ? '(올해 − 작년) ÷ 작년 × 100 — 같은 이름표(청소년)끼리 짝지어 계산' : 'observed=True — 실제로 있는 연령대만 묶음'}</Note>
       </div>
     </Flow>
   </div>
 }
 
 const resultColumns = ['2020년도 합계', '2020_2021 결혼 증감률', '2021년도 합계', '2021_2022 결혼 증감률', '2022년도 합계']
-const resultRows: FrameValue[][] = bands.map((_, row) => [sums[2020][row], rate2021[row], sums[2021][row], rate2022[row], sums[2022][row]])
+const resultRows: TableValue[][] = bands.map((_, row) => [sums[2020][row], rate2021[row], sums[2021][row], rate2022[row], sums[2022][row]])
 
 function ConcatSave() {
   const [view, setView] = useState(0)
@@ -840,8 +759,9 @@ function ConcatSave() {
     <Choice label="결과 읽기" value={view} onChange={setView} options={[{ value: 0, label: 'concat 결과 표' }, { value: 1, label: '비율과 건수' }, { value: 2, label: '증감률을 더하면?' }, { value: 3, label: '저장하고 다시 읽기' }]} />
     <div className="flow-stack">
       <Flow label="다섯 Series를 옆으로 붙인 표">
-        <Frame index={[...bands]} rows={resultRows} columns={resultColumns} indexName="연령대" hitCells={view === 1 ? ['청소년|2021_2022 결혼 증감률'] : view === 2 ? ['청소년|2020_2021 결혼 증감률', '청소년|2021_2022 결혼 증감률'] : []}
-          markCols={view === 0 ? resultColumns : view === 1 ? ['2021년도 합계', '2022년도 합계'] : []} small caption={view === 3 ? 'result · 저장 후 다시 읽어 (3, 5) ✓' : 'result · name이 열 이름'} />
+        <MovingTable index={[...bands]} columns={resultColumns} values={resultRows} indexName="연령대" markIndex
+          hitCells={view === 1 ? [[0, 3]] : view === 2 ? [[0, 1], [0, 3]] : []} markCols={view === 0 ? [0, 1, 2, 3, 4] : view === 1 ? [2, 4] : []}
+          caption={view === 3 ? 'result · 저장 후 다시 읽어 (3, 5) ✓' : 'result · name이 열 이름'} />
       </Flow>
       <Flow label="결과 셀">
         <div className="flow-col wide">

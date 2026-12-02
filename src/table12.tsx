@@ -1,0 +1,116 @@
+import type { ReactNode } from 'react'
+
+/* Moving tables for lecture 12 part 12-2. The table is drawn with absolutely placed cells so
+   that rows and columns can slide, fold, appear and disappear with CSS transitions. Scenes
+   drive it with useBeat: each beat changes one prop (a band, chips, a fold, a new row). */
+
+export type TableValue = string | number | boolean | null
+
+const text = (value: TableValue) => value === null ? 'NaN' : value === true ? 'True' : value === false ? 'False' : String(value)
+const width = (values: readonly string[], min: number) => Math.max(min, ...values.map(value => [...value].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 14 : 8.6), 0) + 22))
+
+export type Band = { from: number; to: number; end?: 'in' | 'out'; note?: string }
+
+export function MovingTable({
+  index, columns, values, indexName, series = false, positions = false, colPositions = false,
+  rowBand, colBand, chips, chipLabel = '체', hitRows = [], dimRows = [], hitCells = [], hitCols = [], markCols = [], markIndex = false,
+  fold, extraRow, extraCol, removeRow, removeCol, caption, tone, rowHeight = 32, name,
+}: {
+  index: readonly (string | number)[]
+  columns: readonly string[]
+  values: readonly (readonly TableValue[])[]
+  indexName?: string
+  /** One value column with a faint 'value' head. */
+  series?: boolean
+  positions?: boolean
+  colPositions?: boolean
+  /** Row range band (blue) and column range band (amber), `to` exclusive in drawing. */
+  rowBand?: Band | null
+  colBand?: Band | null
+  /** One True/False chip per row, shown in an extra column; null hides a chip. */
+  chips?: readonly (boolean | null)[] | null
+  chipLabel?: string
+  hitRows?: readonly number[]
+  dimRows?: readonly number[]
+  hitCells?: readonly (readonly [number, number])[]
+  hitCols?: readonly number[]
+  markCols?: readonly number[]
+  markIndex?: boolean
+  /** Cells slide down into one row ('rows') or right into one column ('cols') and fade. */
+  fold?: 'rows' | 'cols' | null
+  /** A new last row or column; `on` lets it slide in. */
+  extraRow?: { label: string; values: readonly TableValue[]; on: boolean; tone?: 'result' | 'new' } | null
+  extraCol?: { label: string; values: readonly TableValue[]; on: boolean } | null
+  /** Rows/columns that collapse away (the rest close the gap). */
+  removeRow?: number | null
+  removeCol?: number | null
+  caption?: ReactNode
+  tone?: 'warn'
+  rowHeight?: number
+  /** Series name line under the table. */
+  name?: string
+}) {
+  const R = rowHeight
+  const H = colPositions ? 44 : 34
+  const P = positions ? 28 : 0
+  const IW = width([...(indexName ? [indexName] : []), ...index.map(String)], 58)
+  const widths = columns.map((column, c) => width([column, ...values.map(row => text(row[c]))], series ? 76 : 70))
+  const chipW = chips ? 70 : 0
+  const extraW = extraCol ? width([extraCol.label, ...extraCol.values.map(text)], 80) : 0
+  const lefts = widths.map((_, c) => P + IW + widths.slice(0, c).reduce((a, b) => a + b, 0) - (removeCol !== null && removeCol !== undefined && c > removeCol ? widths[removeCol] : 0))
+  const bodyW = widths.reduce((a, b) => a + b, 0) - (removeCol !== null && removeCol !== undefined ? widths[removeCol] : 0)
+  const tops = index.map((_, r) => H + r * R - (removeRow !== null && removeRow !== undefined && r > removeRow ? R : 0))
+  const rowsShown = index.length - (removeRow !== null && removeRow !== undefined ? 1 : 0)
+  const extraTop = H + rowsShown * R + (fold === 'rows' ? 8 : 0)
+  const totalW = P + IW + bodyW + chipW + (extraCol ? extraW + 8 : 0)
+  const totalH = H + rowsShown * R + (extraRow ? R + 8 : 0) + (rowBand?.note || colBand?.note ? 26 : 0) + (name ? 22 : 0)
+  const foldTarget = (r: number, c: number) => fold === 'rows' ? `translate(0px, ${extraTop - tops[r]}px) scale(.5)` : fold === 'cols' ? `translate(${P + IW + bodyW + 8 - lefts[c]}px, 0px) scale(.5)` : 'none'
+  const bandTop = (band: Band) => H + band.from * R
+  return <figure className="mtable" data-tone={tone} style={{ width: totalW }}>
+    {caption && <figcaption className="frame-caption">{caption}</figcaption>}
+    <div className="mt-body" style={{ width: totalW, height: totalH }}>
+      {/* heads */}
+      <div className="mt-head mt-index-head" data-mark={markIndex} style={{ left: P, top: 0, width: IW, height: H }}>{indexName ?? <span className="frame-faint">index</span>}</div>
+      {columns.map((column, c) => <div key={column} className="mt-head" data-mark={markCols.includes(c)} data-hit={hitCols.includes(c)} data-gone={removeCol === c}
+        style={{ left: lefts[c], top: 0, width: widths[c], height: H }}>
+        {colPositions && <small>{c}</small>}<b className={series ? 'frame-faint' : undefined}>{column}</b>
+      </div>)}
+      {chips && <div className="mt-head" style={{ left: P + IW + bodyW, top: 0, width: chipW, height: H }}><b>{chipLabel}</b></div>}
+      {extraCol && <div className="mt-head mt-extra" data-on={extraCol.on} style={{ left: P + IW + bodyW + chipW + 8, top: 0, width: extraW, height: H }}><b>{extraCol.label}</b></div>}
+      {/* rows */}
+      {index.map((label, r) => {
+        const gone = removeRow === r
+        const hit = hitRows.includes(r), dim = dimRows.includes(r)
+        return <div key={String(label) + r}>
+          {positions && <div className="mt-pos" data-gone={gone} style={{ left: 0, top: tops[r], width: P, height: R }}>{r}</div>}
+          <div className="mt-idx" data-mark={markIndex} data-hit={hit} data-dim={dim} data-gone={gone} style={{ left: P, top: tops[r], width: IW, height: R }}>{label}</div>
+          {columns.map((_, c) => {
+            const cellHit = hit || hitCols.includes(c) || hitCells.some(([hr, hc]) => hr === r && hc === c)
+            const value = values[r][c]
+            return <div key={c} className="mt-cell" data-hit={cellHit} data-mark={markCols.includes(c)} data-dim={dim} data-nan={value === null} data-gone={gone || removeCol === c} data-fold={!!fold}
+              style={{ left: lefts[c], top: tops[r], width: widths[c], height: R, transform: foldTarget(r, c), transitionDelay: fold ? `${(fold === 'rows' ? r : c) * 80}ms` : undefined }}>{text(value)}</div>
+          })}
+          {chips && <div className="mt-chip-cell" style={{ left: P + IW + bodyW, top: tops[r], width: chipW, height: R }}>
+            {chips[r] !== null && <span className="mt-chip" data-value={String(chips[r])} style={{ transitionDelay: `${r * 120}ms` }}>{text(chips[r])}</span>}
+          </div>}
+          {extraCol && <div className="mt-cell mt-extra" data-on={extraCol.on} style={{ left: P + IW + bodyW + chipW + 8, top: tops[r], width: extraW, height: R, transitionDelay: `${r * 90 + 300}ms` }}>{text(extraCol.values[r])}</div>}
+        </div>
+      })}
+      {extraRow && <>
+        <div className="mt-idx mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} style={{ left: P, top: extraTop, width: IW, height: R }}>{extraRow.label}</div>
+        {columns.map((_, c) => <div key={c} className="mt-cell mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} data-nan={extraRow.values[c] === null}
+          style={{ left: lefts[c], top: extraTop, width: widths[c], height: R, transitionDelay: `${c * 90 + 300}ms` }}>{text(extraRow.values[c])}</div>)}
+      </>}
+      {/* range bands */}
+      {rowBand && <div className="mt-band row" style={{ left: P, top: bandTop(rowBand), width: IW + bodyW, height: (rowBand.to - rowBand.from) * R }} />}
+      {colBand && <div className="mt-band col" style={{ left: lefts[colBand.from], top: H - 6, width: lefts[colBand.to - 1] + widths[colBand.to - 1] - lefts[colBand.from], height: rowsShown * R + 6 }} />}
+      {rowBand?.end && <div className="mt-end" data-kind={rowBand.end} style={{ left: P - 4, top: H + rowBand.to * R - 1, width: IW + bodyW + 8 }} />}
+      {colBand?.end && <div className="mt-end v" data-kind={colBand.end} style={{ left: lefts[colBand.to - 1] + widths[colBand.to - 1] - 1, top: H - 8, height: rowsShown * R + 12 }} />}
+      {(rowBand?.note || colBand?.note) && <div className="mt-notes" style={{ left: P, top: H + rowsShown * R + (extraRow ? R + 8 : 0) + 6 }}>
+        {rowBand?.note && <span data-kind={rowBand.end}>— {rowBand.note}</span>}
+        {colBand?.note && <span data-kind={colBand.end}>| {colBand.note}</span>}
+      </div>}
+      {name && <p className="frame-name mt-name" style={{ left: P, top: totalH - 20 }}>Name: {name}</p>}
+    </div>
+  </figure>
+}
