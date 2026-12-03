@@ -1754,17 +1754,8 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .csv-cell[data-index="true"] { background: #fff1c2; }
 @media (prefers-reduced-motion: reduce) { .csv-cell, .csv-cell > i, .csv-comma, .csv-break, .csv-line { transition: none; animation: none; } }
 
-.df-pilot.csv-demo { width: min(100%, 720px); }
-.csv-demo .df-pilot-result { gap: 6px; min-height: 128px; font-size: clamp(.875rem, calc(1.2rem / var(--fit-scale, 1)), 1.25rem); }
-.csv-demo .df-pilot-result code { box-sizing: border-box; padding: 6px 10px 6px 20px; background: #e5edfa; color: #192e60; font-size: clamp(.7rem, calc(1.0625rem / var(--fit-scale, 1)), 1.125rem); font-weight: 680; line-height: 1.4; text-align: left; text-indent: -10px; white-space: nowrap; overflow-x: auto; overflow-wrap: normal; }
-.csv-demo .df-pilot-result code:has(> span) { white-space: normal; }
-.csv-demo .df-pilot-result code > span { display: inline-block; text-indent: 0; white-space: nowrap; }
-.csv-demo .df-pilot-result > span { padding: 5px 12px; border: 1px solid #c5d3e8; border-radius: 8px; background: #fff; color: #152441; font-weight: 680; line-height: 1.4; word-break: keep-all; }
 .csv-windows + .df-pilot-result { min-height: 0; }
 .csv-windows + .df-pilot-result code { display: none; }
-.intro-stage:has(.csv-demo) .scene-stepper button { color: #293d5d; font-size: .82rem; font-weight: 650; }
-.intro-lesson:has(.csv-demo) ~ .scene-dock p { font-size: .94rem; }
-.intro-lesson:has(.csv-demo) ~ .scene-dock p span { color: #3f5272; font-size: .82rem; }
 .csv-steps .primary { min-width: 122px; }
 .csv-windows, .csv-sums { display: flex; align-items: flex-start; justify-content: center; gap: 10px; }
 .csv-windows .csv-win { align-self: stretch; }
@@ -1788,17 +1779,14 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .csv-windows { flex-direction: column; align-items: center; gap: 4px; }
   .csv-windows .csv-transfer { rotate: 90deg; }
 }
-@container scene (max-width: 440px) {
-  .csv-demo .df-pilot-result code { padding-inline: 12px 6px; font-size: .9375rem; text-indent: -6px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .csv-demo :is(.csv-transfer, .csv-flow-card, .csv-appear) { animation: none; }
   .csv-demo .mt-head { transition: none; }
 }
 
-/* 12-2-2 pilot: keep the controls, table and one-line example in fixed slots. */
+/* DataFrame and CSV: keep controls, tables, and example results in fixed slots. */
 .lecture-12 .fit-scene[data-probe]:has(.df-pilot) { justify-content: flex-start; }
-.df-pilot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 11px; width: min(100%, 520px); min-width: 0; margin-inline: auto; }
+.df-pilot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 11px; width: min(100%, 720px); min-width: 0; margin-inline: auto; }
 .df-pilot-panel { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 11px; width: 100%; min-width: 0; }
 .df-pilot:not([data-mode="filter"]) .df-pilot-panel { grid-template-rows: minmax(82px, auto) auto auto; align-items: start; }
 .df-pilot[data-mode="ranges"] .df-pilot-panel > .chapter-switches { display: grid; grid-template-columns: repeat(3, max-content); padding-inline: 6px; }
@@ -1817,11 +1805,20 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .df-pilot-table .mt-body { overflow-x: clip; }
 .df-pilot-table .mt-head { background: #f6f8fc; }
 .df-pilot-table .mt-head[data-mark=true] { background: #fff1c2; }
-.df-pilot-result { display: grid; align-content: start; justify-items: center; gap: 4px; width: 100%; min-height: 84px; margin: 0; text-align: center; color: #33465f; font-size: .84rem; }
-.df-pilot-result code { max-width: 100%; min-height: 1.6em; padding: 2px 8px; border-radius: 6px; background: #e9eefb; color: #243a9b; font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.df-pilot-result { display: grid; align-content: start; justify-items: center; gap: 6px; width: 100%; min-height: 128px; margin: 0; text-align: center; font-size: clamp(.875rem, calc(1.2rem / var(--fit-scale, 1)), 1.25rem); }
+.df-pilot-result code { box-sizing: border-box; max-width: 100%; min-height: 1.6em; padding: 6px 10px 6px 20px; border-radius: 6px; background: #e5edfa; color: #192e60; font-size: clamp(.7rem, calc(1.0625rem / var(--fit-scale, 1)), 1.125rem); font-weight: 680; line-height: 1.4; text-align: left; text-indent: -10px; white-space: nowrap; overflow-x: auto; }
+.df-pilot-result code:has(> span) { white-space: normal; }
+.df-pilot-result code > span { display: inline-block; text-indent: 0; white-space: nowrap; }
 .df-pilot-result code:empty { visibility: hidden; }
 .df-pilot[data-mode="ranges"] .df-pilot-result code { display: none; }
-.df-pilot-result > span { max-width: 100%; overflow-wrap: anywhere; }
+.df-pilot-result > span { max-width: 100%; padding: 5px 12px; border: 1px solid #c5d3e8; border-radius: 8px; background: #fff; color: #152441; font-weight: 680; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.intro-stage:has(.df-pilot) .scene-stepper button { color: #293d5d; font-size: .82rem; font-weight: 650; }
+.intro-lesson:has(.df-pilot) ~ .scene-dock p { font-size: .94rem; }
+.intro-lesson:has(.df-pilot) ~ .scene-dock p span { color: #3f5272; font-size: .82rem; }
+@container scene (max-width: 440px) {
+  .df-pilot-result code { padding-inline: 12px 6px; font-size: .9375rem; text-indent: -6px; }
+  .df-list[data-named="true"][data-bad="false"] .df-pilot-result code { font-size: .8125rem; }
+}
 .mt-position-head { justify-content: center; padding-inline: 0; color: #536987; }
 .mt-pos[data-hit=true] { color: #0b5e55; background: #c9eee3; }
 .df-pilot :is(.mt-index-head, .mt-pos, .mt-idx) { transition-property: top, left, opacity, transform, background; }
@@ -1829,7 +1826,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 
 /* DataFrame scenes 1–5 reserve the space for the largest result before any choices are made. */
 .df-preview .df-pilot-table { min-height: 201px; align-content: start; }
-.df-preview .df-pilot-result { min-height: 92px; }
 .df-meaning .mtable { padding-inline: 18px; }
 .df-meaning .mt-body { overflow: visible; }
 .df-meaning :is(.mt-body > .mt-head:nth-child(3), .mt-body > div:not([class]) > .mt-cell:last-child) { transition: translate .55s ease, background .3s; }

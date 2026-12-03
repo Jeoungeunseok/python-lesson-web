@@ -286,7 +286,7 @@ function FrameMeaning() {
         caption={pick < 0 ? 'Series 두 개' : 'DataFrame'} markIndex={pick === 1}
         markCols={pick === 2 ? [0, 1] : []} hitCols={pick === 3 ? [0, 1] : []} />
     </div>
-    <PilotResult code={pick === 0 ? 'pd.DataFrame(dict1, index=["서울", "부산", "인천", "광주"])' : undefined}
+    <PilotResult code={pick === 0 ? ['pd.DataFrame(dict1, index=[', '"서울", "부산", "인천", "광주"])'] : undefined}
       caption={frameParts[pick]?.caption ?? 'Series 두 개의 도시 이름표를 맞춰 표로 모아 보세요.'} />
   </div>
 }
@@ -306,7 +306,7 @@ function FromList() {
   const bad = mode === 'error'
   const rowsShown = bad ? 2 : Math.min(step, 2)
   const named = bad || step === 3
-  const caption = bad ? '값은 한 행에 3개인데 열 이름은 2개라서 표가 만들어지지 않습니다.'
+  const caption = bad ? 'ValueError · 한 행의 값은 3개인데 열 이름은 2개입니다.'
     : step === 3 ? '행 이름표와 열 이름표를 붙였습니다.'
     : step > 0 ? '안쪽 리스트 하나가 표의 한 행이 됩니다.'
     : '안쪽 리스트 두 개를 표에 차례로 놓아 보세요.'
@@ -327,19 +327,19 @@ function FromList() {
         markIndex={!bad && named} markCols={bad ? [2] : named ? [0, 1, 2] : []}
         tone={bad ? 'warn' : undefined} />
     </div>
-    <PilotResult code={bad ? 'columns=["1번째 열", "2번째 열"]\nValueError: 2 columns passed, passed data had 3 columns'
-      : named ? 'index=["1번째 행", "2번째 행"]\ncolumns=["1번째 열", "2번째 열", "3번째 열"]' : undefined}
+    <PilotResult code={bad ? 'columns=["1번째 열", "2번째 열"]'
+      : named ? ['index=["1번째 행", "2번째 행"],', 'columns=["1번째 열", "2번째 열", "3번째 열"]'] : undefined}
       caption={caption} />
   </div>
 }
 
 const checkCases = [
   { label: 'df.shape', result: '(4, 2)', caption: '행 4개, 열 2개입니다.' },
-  { label: 'df.index', result: "Index(['서울', '부산', '인천', '광주'], dtype='object')", caption: '왼쪽 행 이름표를 읽습니다.' },
-  { label: 'df.columns', result: "Index(['2020', '2015'], dtype='object')", caption: '위쪽 열 이름표를 읽습니다.' },
+  { label: 'df.index', result: ["Index(['서울', '부산',", "'인천', '광주'], dtype='object')"], caption: '왼쪽 행 이름표를 읽습니다.' },
+  { label: 'df.columns', result: ["Index(['2020', '2015'],", "dtype='object')"], caption: '위쪽 열 이름표를 읽습니다.' },
   { label: 'df.values', caption: '이름표를 빼고 값만 담은 4행 2열 NumPy 배열입니다.' },
-  { label: 'df.dtypes', result: '2020    int64\n2015    int64', caption: '두 연도의 인구 열은 모두 정수형입니다.' },
-  { label: 'mixed.dtypes', result: '도시      object\n인구       int64\n광역시       bool', caption: '한 표에서 글자, 정수, 참·거짓을 열별로 담을 수 있습니다.' },
+  { label: 'df.dtypes', result: '2020 int64 · 2015 int64', caption: '두 연도의 인구 열은 모두 정수형입니다.' },
+  { label: 'mixed.dtypes', result: ['도시 object, 인구 int64,', '광역시 bool'], caption: '한 표에서 글자, 정수, 참·거짓을 열별로 담을 수 있습니다.' },
 ] as const
 
 const mixedRows = [['서울', 9668465, false], ['부산', 3391946, true], ['광주', 1450062, true]] as const
@@ -379,12 +379,12 @@ const editErrors = [
 ] as const
 
 const editResults = {
-  add: { code: 'df["2010"] = [9762546, 3512547, 2517680, 1456016]', caption: '값 네 개가 행 네 개에 하나씩 들어갑니다.' },
+  add: { code: ['df["2010"] = [9762546, 3512547,', '2517680, 1456016]'], caption: '값 네 개가 행 네 개에 하나씩 들어갑니다.' },
   del: { caption: '복사본 temp에서 2010 열을 바로 지웁니다. df에는 2010 열이 남아 있습니다.' },
   row: { caption: 'axis=0은 행 이름표에서 인천을 찾습니다. 원본 df는 4행 3열 그대로입니다.' },
   column: { caption: 'axis=1은 열 이름표에서 2015를 찾습니다. 원본 df는 4행 3열 그대로입니다.' },
-  short: { code: 'temp["2005"] = [9820171, 3523582, 2531280]\nValueError: Length of values (3) does not match length of index (4)', caption: '행은 4개인데 넣으려는 값은 3개입니다.' },
-  axis: { code: `KeyError: "['2015'] not found in axis"`, caption: 'axis를 빼면 행 이름표에서 2015를 찾습니다.' },
+  short: { code: ['temp["2005"] = [9820171,', '3523582, 2531280]'], caption: 'ValueError · 행은 4개인데 넣으려는 값은 3개입니다.' },
+  axis: { code: ['KeyError:', `"['2015'] not found in axis"`], caption: 'axis를 빼면 행 이름표에서 2015를 찾습니다.' },
 } as const
 
 function AddDrop() {
@@ -414,8 +414,8 @@ function AddDrop() {
 }
 
 const pickColCases = [
-  { label: 'df["2020"]', type: "<class 'pandas.core.series.Series'>", cols: [0], result: 'series', caption: '이름 하나를 넣으면 2020 열이 Series로 나옵니다.' },
-  { label: 'df[["2020"]]', type: "<class 'pandas.core.frame.DataFrame'>", cols: [0], result: 'frame', caption: '이름 목록을 넣으면 열 하나도 DataFrame입니다.' },
+  { label: 'df["2020"]', type: ['<class', "'pandas.core.series.Series'>"], cols: [0], result: 'series', caption: '이름 하나를 넣으면 2020 열이 Series로 나옵니다.' },
+  { label: 'df[["2020"]]', type: ['<class', "'pandas.core.frame.DataFrame'>"], cols: [0], result: 'frame', caption: '이름 목록을 넣으면 열 하나도 DataFrame입니다.' },
   { label: 'df[["2010", "2020"]]', cols: [2, 0], result: 'frame', caption: '열이 목록에 적힌 2010년, 2020년 순서로 나옵니다.' },
   { label: 'df["서울":"부산"]', band: { from: 0, to: 2, end: 'in' }, result: 'rows', caption: '범위를 하나 넣으면 서울부터 부산까지 행을 고릅니다.' },
   { label: 'df["2020":"2015"]', error: "KeyError: '2020'", caption: '행 이름표에서 "2020"을 찾을 수 없습니다.' },
@@ -470,9 +470,12 @@ const naturalOrder = [0, 1, 2, 3]
 const rankOrder = [3, 2, 1, 0]
 const rankedRows = cities.map((city, row) => [city, people[row]])
 
-function PilotResult({ code, caption }: { code?: string; caption: string }) {
+type ResultCode = string | readonly [string, string]
+
+function PilotResult({ code, caption }: { code?: ResultCode; caption: string }) {
   return <p className="df-pilot-result" aria-live="polite" aria-atomic="true">
-    <code>{code}</code><span>{caption}</span>
+    <code>{typeof code === 'string' || !code ? code : <><span>{code[0]}</span>{/[([]$/.test(code[0]) ? <wbr /> : ' '}<span>{code[1]}</span></>}</code>
+    <span>{caption}</span>
   </p>
 }
 
@@ -536,7 +539,7 @@ function LocIloc() {
 const keyCases = [
   { label: '2020 ≥ 300만', question: '2020년에 인구가 300만 명 이상인 도시는 어디일까요?', code: ['bool1 = df["2020"] >= 3000000', 'df[bool1]'], mask: [true, true, false, false], cols: [0] },
   { label: '2015 ≥ 1000만', question: '2015년에 인구가 1,000만 명 이상인 도시는 어디일까요?', code: ['bool2 = df["2015"] >= 10000000', 'df[bool2]'], mask: [true, false, false, false], cols: [1] },
-  { label: '두 열 조건', question: '2020년 300만 명 이상이면서 2010년 500만 명 미만인 도시는 어디일까요?', code: ['bool3 = (df["2020"] >= 3000000) & (df["2010"] < 5000000)', 'df[bool3]'], mask: [false, true, false, false], cols: [0, 2] },
+  { label: '두 열 조건', question: '2020년 300만 명 이상이면서 2010년 500만 명 미만인 도시는 어디일까요?', code: [['bool3 = (df["2020"] >= 3000000)', '& (df["2010"] < 5000000)'], 'df[bool3]'], mask: [false, true, false, false], cols: [0, 2] },
   { label: '기준 열 없이', question: '어느 연도인지 정하지 않고 표 전체를 비교하면 도시를 고를 수 있을까요?', code: ['df > 3400000', 'df[df > 3400000]'] },
 ] as const
 
@@ -603,15 +606,6 @@ const marksWithTotals = marks.map((row, i) => [...row, rowSum[i]])
 const sheetCols = ['A', 'B', 'C', 'D', 'E']
 const csvNotes = ['메모장에서 연 score.csv입니다.', '쉼표는 칸의 경계, 줄바꿈은 행의 경계입니다.', '같은 파일을 엑셀에서 열면 값이 칸에 들어갑니다.', '이 파일의 첫 줄은 열 이름입니다. A열에는 과목이 있습니다.']
 
-type CsvCode = string | readonly [string, string]
-
-function CsvResult({ code, caption }: { code?: CsvCode; caption: string }) {
-  return <p className="df-pilot-result" aria-live="polite" aria-atomic="true">
-    <code>{typeof code === 'string' || !code ? code : <><span>{code[0]}</span>{code[0].endsWith(',') ? ' ' : <wbr />}<span>{code[1]}</span></>}</code>
-    <span>{caption}</span>
-  </p>
-}
-
 function CsvSteps({ actions, step, onChange }: { actions: readonly string[]; step: number; onChange: (step: number) => void }) {
   return <div className="df-pilot-actions csv-steps" role="group" aria-label="시연 단계">
     <button type="button" className="quiet" disabled={step === 0} onClick={() => onChange(step - 1)}>이전 단계</button>
@@ -648,14 +642,14 @@ function CsvViews() {
         </div>
       </div>
     </div>
-    <CsvResult caption={csvNotes[step]} />
+    <PilotResult caption={csvNotes[step]} />
   </div>
 }
 
 function ReadCsv() {
   const [mode, setMode] = useState(-1)
   const named = mode === 1
-  const code: CsvCode = ['pd.read_csv("data/score.csv",', named ? 'index_col=0, encoding="utf-8-sig")' : 'encoding="utf-8-sig")']
+  const code: ResultCode = ['pd.read_csv("data/score.csv",', named ? 'index_col=0, encoding="utf-8-sig")' : 'encoding="utf-8-sig")']
   return <div className="df-pilot csv-demo">
     <Choice label="CSV를 읽는 방법" value={mode} onChange={setMode} center options={[
       { value: 0, label: '기본으로 읽기' }, { value: 1, label: <code>index_col=0</code> },
@@ -672,7 +666,7 @@ function ReadCsv() {
           markIndex={named} markCols={named ? [] : [0]} />
       </div>
     </div>
-    <CsvResult code={mode < 0 ? undefined : code} caption={mode < 0 ? '과목이 어디에 놓이는지 두 방법을 비교해 보세요.'
+    <PilotResult code={mode < 0 ? undefined : code} caption={mode < 0 ? '과목이 어디에 놓이는지 두 방법을 비교해 보세요.'
       : named ? '과목이 행 이름표가 되어 5행 4열입니다.' : '과목이 값 열에 남아 5행 5열입니다.'} />
   </div>
 }
@@ -691,7 +685,7 @@ function ByColumn() {
           indexName="반" order={step === 2 ? sumOrder : undefined} hitRows={step === 2 ? [1] : []} caption="반별 합계" />
       </div>
     </div>
-    <CsvResult code={step === 1 ? 'class_sum = score.sum()' : step === 2 ? ['class_sum.sort_values(', 'ascending=False)'] : undefined}
+    <PilotResult code={step === 1 ? 'class_sum = score.sum()' : step === 2 ? ['class_sum.sort_values(', 'ascending=False)'] : undefined}
       caption={['합계는 과목 수만큼 나올까요, 반 수만큼 나올까요?', '위에서 아래로 더해 반별 합계 4개를 얻습니다.', '합계가 큰 순서로 이동해 2반 388점이 맨 위에 옵니다.'][step]} />
   </div>
 }
@@ -712,7 +706,7 @@ function ByRow() {
         extraCol={{ label: '합계', values: rowSum, on: step >= 1 }}
         caption={step === 1 ? '행마다 계산한 결과' : 'score'} />
     </div>
-    <CsvResult code={step === 2 ? ['score["과목별 합계"] = score.sum(', 'axis=1)'] : undefined}
+    <PilotResult code={step === 2 ? ['score["과목별 합계"] = score.sum(', 'axis=1)'] : undefined}
       caption={step < 0 ? '두 방향으로 더했을 때 합계 개수가 어떻게 달라질까요?'
         : step === 0 ? '위에서 아래로 접으면 반별 합계 4개가 남습니다.'
         : step === 1 ? '왼쪽에서 오른쪽으로 접으면 과목별 합계 5개가 남습니다.'
@@ -735,7 +729,7 @@ function SomeColumns() {
         extraCol={{ label: '평균', values: fixed ? rowAvg : wrongAvg, on: mode >= 0 }}
         tone={mode === 0 ? 'warn' : undefined} caption="score" />
     </div>
-    <CsvResult code={fixed ? ['score.loc[:, "1반":"4반"].mean(', 'axis=1)'] : undefined}
+    <PilotResult code={fixed ? ['score.loc[:, "1반":"4반"].mean(', 'axis=1)'] : undefined}
       caption={mode < 0 ? '합계 열을 붙인 표에서 어떤 열을 평균에 넣어야 할까요?'
         : fixed ? '1반부터 4반까지만 포함하면 파이썬 평균은 50.25점입니다.'
         : '합계 201까지 다시 평균에 들어가 80.4점이 됩니다. 오류 메시지는 뜨지 않습니다.'} />
@@ -754,7 +748,7 @@ function NewRow() {
         measureValues={floatMarks} indexName="과목" markCols={step === 1 ? [0, 1, 2, 3] : []}
         extraRow={{ label: '반별 평균', values: [...classMean, null, null], on: step === 2, tone: 'new' }} caption="score" />
     </div>
-    <CsvResult code={step === 1 ? 'score.loc[:, "1반":"4반"].mean()'
+    <PilotResult code={step === 1 ? 'score.loc[:, "1반":"4반"].mean()'
       : step === 2 ? ['score.loc["반별 평균"] = (', 'score.loc[:, "1반":"4반"].mean())'] : undefined}
       caption={['반마다 평균을 낸 뒤 새 행에 붙여 보세요.', '1~4반 평균은 54.2, 77.6, 59.0, 48.6입니다.', '새 행의 합계·평균은 NaN입니다. 정수 열은 실수 열로 바뀝니다.'][step]} />
   </div>
@@ -764,7 +758,7 @@ function SaveReload() {
   const [optional, setOptional] = useState(0)
   const [step, setStep] = useState(0)
   const shape = optional ? '(7, 6)' : '(6, 6)'
-  const code: (CsvCode | undefined)[] = [undefined, ['score.to_csv("ch12_score_list.csv",', 'encoding="utf-8-sig")'],
+  const code: (ResultCode | undefined)[] = [undefined, ['score.to_csv("ch12_score_list.csv",', 'encoding="utf-8-sig")'],
     ['pd.read_csv("ch12_score_list.csv",', 'index_col=0, encoding="utf-8-sig")'],
     'reloaded.shape == score.shape']
   const captions = ['현재 표를 CSV에 저장해 보세요.', '과목 이름표까지 파일에 저장했습니다.',
@@ -781,7 +775,7 @@ function SaveReload() {
       <span className="csv-transfer" data-active={step >= 2} aria-hidden="true">→</span>
       <span className="csv-flow-card" data-active={step >= 2}><strong>reloaded</strong><code>{step >= 2 ? shape : '읽기 대기'}</code></span>
     </div>
-    <CsvResult code={code[step]} caption={captions[step]} />
+    <PilotResult code={code[step]} caption={captions[step]} />
   </div>
 }
 
