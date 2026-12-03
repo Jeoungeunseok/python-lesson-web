@@ -1754,6 +1754,36 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .csv-cell[data-index="true"] { background: #fff1c2; }
 @media (prefers-reduced-motion: reduce) { .csv-cell, .csv-cell > i, .csv-comma, .csv-break, .csv-line { transition: none; animation: none; } }
 
+.csv-demo { width: min(100%, 720px); }
+.csv-demo .df-pilot-result { min-height: 90px; }
+.csv-steps .primary { min-width: 122px; }
+.csv-windows, .csv-sums { display: flex; align-items: flex-start; justify-content: center; gap: 10px; }
+.csv-windows .csv-win { align-self: stretch; }
+.csv-windows .csv-transfer { align-self: center; }
+.csv-transfer { color: #8b9bb1; font-weight: 800; }
+.csv-transfer[data-active="true"] { color: #4156cc; animation: csv-flow-in .5s both; }
+.csv-flow-strip { display: flex; align-items: center; justify-content: center; gap: 9px; width: min(100%, 485px); }
+.csv-flow-card { display: grid; place-content: center; gap: 4px; flex: 1 1 0; min-width: 0; min-height: 65px; padding: 7px; border: 1px solid #b9cae3; border-radius: 8px; background: #fff; text-align: center; overflow-wrap: anywhere; font-size: .82rem; }
+.csv-flow-card code { font-size: .78rem; }
+.csv-flow-card[data-active="true"] { border-color: #8abdb2; background: #e5f4ee; animation: csv-flow-in .45s both; }
+.csv-save .csv-flow-card:nth-child(3) { flex-grow: 2.25; }
+.csv-save .csv-flow-card strong { font-size: .76rem; white-space: nowrap; }
+.csv-table { display: flex; align-items: flex-start; justify-content: center; min-height: 205px; }
+.csv-table .mtable { overflow: visible; }
+.csv-table .mt-body { overflow-x: clip; }
+.mtable[data-compact] :is(.mt-head, .mt-cell) { padding-inline: 6px; }
+.csv-appear[data-visible="false"] { visibility: hidden; }
+.csv-appear[data-visible="true"] { animation: csv-flow-in .45s both; }
+@keyframes csv-flow-in { from { opacity: .25; translate: -8px 0; } }
+@container scene (max-width: 520px) {
+  .csv-windows { flex-direction: column; align-items: center; gap: 4px; }
+  .csv-windows .csv-transfer { rotate: 90deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .csv-demo :is(.csv-transfer, .csv-flow-card, .csv-appear) { animation: none; }
+  .csv-demo .mt-head { transition: none; }
+}
+
 /* 12-2-2 pilot: keep the controls, table and one-line example in fixed slots. */
 .lecture-12 .fit-scene[data-probe]:has(.df-pilot) { justify-content: flex-start; }
 .df-pilot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 11px; width: min(100%, 520px); min-width: 0; margin-inline: auto; }

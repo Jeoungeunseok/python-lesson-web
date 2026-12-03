@@ -7,7 +7,8 @@ import type { ReactNode } from 'react'
 export type TableValue = string | number | boolean | null
 
 const text = (value: TableValue) => value === null ? 'NaN' : value === true ? 'True' : value === false ? 'False' : String(value)
-const width = (values: readonly string[], min: number) => Math.max(min, ...values.map(value => [...value].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 14 : 8.6), 0) + 22))
+const width = (values: readonly string[], min: number, compact = false) => Math.max(compact ? 48 : min,
+  ...values.map(value => [...value].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 14 : 8.6), 0) + (compact ? 16 : 22)))
 
 export type Band = { from: number; to: number; end?: 'in' | 'out'; note?: string }
 
@@ -15,7 +16,7 @@ export function MovingTable({
   index, columns, values, indexName, series = false, positions = false, colPositions = false, positionLabel, hitPosition,
   rowBand, colBand, chips, chipLabel = '체', hitRows = [], dimRows = [], hitCells = [], hitCols = [], markCols = [], markIndex = false,
   fold, extraRow, extraCol, removeRow, removeCol, caption, tone, rowHeight = 32, name, order,
-  reserveChips = false, selectedRows, measureValues = [], keepSize = false,
+  reserveChips = false, selectedRows, measureValues = [], keepSize = false, compact = false,
 }: {
   index: readonly (string | number)[]
   columns: readonly string[]
@@ -62,15 +63,17 @@ export function MovingTable({
   measureValues?: readonly (readonly TableValue[])[]
   /** Reserve the original width and height when removing a row or column. */
   keepSize?: boolean
+  /** Narrower numeric columns for tables comparing several score columns. */
+  compact?: boolean
 }) {
   const R = rowHeight
   const H = colPositions ? 44 : 34
   const P = positions ? (positionLabel ? 45 : 28) : 0
-  const IW = width([...(indexName ? [indexName] : []), ...index.map(String)], 58)
-  const widths = columns.map((column, c) => width([column, ...values.map(row => text(row[c])), ...measureValues.map(row => text(row[c]))], series ? 76 : 70))
+  const IW = width([...(indexName ? [indexName] : []), ...index.map(String), ...(compact && extraRow ? [extraRow.label] : [])], 58, compact)
+  const widths = columns.map((column, c) => width([column, ...values.map(row => text(row[c])), ...measureValues.map(row => text(row[c]))], series ? 76 : 70, compact))
   const chipW = chips || reserveChips ? 70 : 0
   const selectionOffset = selectedRows && reserveChips ? 22 : 0
-  const extraW = extraCol ? width([extraCol.label, ...extraCol.values.map(text)], 80) : 0
+  const extraW = extraCol ? width([extraCol.label, ...extraCol.values.map(text)], 80, compact) : 0
   const lefts = widths.map((_, c) => P + IW + selectionOffset + widths.slice(0, c).reduce((a, b) => a + b, 0) - (removeCol !== null && removeCol !== undefined && c > removeCol ? widths[removeCol] : 0))
   const fullWidth = widths.reduce((a, b) => a + b, 0)
   const bodyW = fullWidth - (removeCol !== null && removeCol !== undefined ? widths[removeCol] : 0)
@@ -86,7 +89,7 @@ export function MovingTable({
   const totalH = H + (keepSize ? index.length : rowsShown) * R + (extraRow ? R + 8 : 0)
   const foldTarget = (r: number, c: number) => fold === 'rows' ? `translate(0px, ${extraTop - tops[r]}px) scale(.5)` : fold === 'cols' ? `translate(${P + IW + bodyW + 8 - lefts[c]}px, 0px) scale(.5)` : 'none'
   const bandTop = (band: Band) => H + band.from * R
-  return <figure className="mtable" data-tone={tone} style={{ minWidth: totalW }}>
+  return <figure className="mtable" data-tone={tone} data-compact={compact || undefined} style={{ minWidth: totalW }}>
     {caption && <figcaption className="frame-caption">{caption}</figcaption>}
     <div className="mt-body" style={{ width: totalW, height: totalH }}>
       {/* heads */}

@@ -594,175 +594,187 @@ export function DataFrameScene({ step }: { step: number }) {
 const subjects = ['파이썬', 'DB', '자바', '크롤링', 'HTML/CSS']
 const classes = ['1반', '2반', '3반', '4반']
 const marks = [[45, 44, 73, 39], [76, 92, 45, 69], [47, 92, 45, 69], [92, 81, 85, 40], [11, 79, 47, 26]]
-const csvText = ['과목,1반,2반,3반,4반', '파이썬,45,44,73,39', 'DB,76,92,45,69', '자바,47,92,45,69', '크롤링,92,81,85,40', 'HTML/CSS,11,79,47,26']
-const rowSum = marks.map(row => row.reduce((a, b) => a + b, 0))
-const rowAvg = rowSum.map(total => (total / 4).toFixed(2))
-const classMean = ['54.2', '77.6', '59.0', '48.6']
+const csvRows = [['과목', ...classes], ...marks.map((row, i) => [subjects[i], ...row.map(String)])]
+const rowSum = marks.map(row => row.reduce((total, value) => total + value, 0))
+const rowAvg = rowSum.map(total => (total / classes.length).toFixed(2))
+const classSums = classes.map((_, col) => marks.reduce((total, row) => total + row[col], 0))
+const classMean = classSums.map(total => (total / subjects.length).toFixed(1))
+const marksWithTotals = marks.map((row, i) => [...row, rowSum[i]])
+const sheetCols = ['A', 'B', 'C', 'D', 'E']
+const csvNotes = ['메모장에서 연 score.csv입니다.', '쉼표는 칸의 경계, 줄바꿈은 행의 경계입니다.', '같은 파일을 엑셀에서 열면 값이 칸에 들어갑니다.', '이 파일의 첫 줄은 열 이름입니다. A열에는 과목이 있습니다.']
 
-const readFlow: BlockFlowSpec = {
-  metrics: [{ label: '파일', value: 'score.csv', icon: 'file' }, { label: 'index_col=0', value: '과목 → 행 이름표', icon: 'tag', tone: 'info' }, { label: 'shape', value: '(5, 4)', icon: 'grid', tone: 'good' }],
-  blocks: [file('f', 0, 0, 'score.csv', '쉼표로 나눈 텍스트'), box('r', 6, 0, 'read_csv', 'index_col=0 · utf-8-sig', 'download', 'indigo'),
-    { id: 't', kind: 'tray', x: 12, y: 0, w: 3.4, d: 3, slots: 20, filled: 20, tone: 'teal', label: 'score', sub: '과목 5 × 반 4', from: 1 }],
-  routes: [['f', 'r'], ['r', 't', 'result']],
-  bubbles: [{ id: 'e', at: 'f', side: 'top', text: '공공기관 파일은 encoding="euc-kr"', tone: 'info', width: 150 }],
-  beats: 2, marks: [[0], [1]], outFrom: 1,
-  cell: ['score = pd.read_csv(data_path, index_col=0, encoding="utf-8-sig")', 'print(score.shape)'], out: ['(5, 4)'],
-  note: <><code>index_col=0</code>을 빼면 과목이 값 열로 남아 열이 5개 → <code>(5, 5)</code>. 이름표 자리에는 0~4 번호가 대신 붙음(shape에는 안 셈)</>,
+function CsvSteps({ actions, step, onChange }: { actions: readonly string[]; step: number; onChange: (step: number) => void }) {
+  return <div className="df-pilot-actions csv-steps" role="group" aria-label="시연 단계">
+    <button type="button" className="quiet" disabled={step === 0} onClick={() => onChange(step - 1)}>이전 단계</button>
+    <button type="button" className="primary" disabled={step === actions.length} onClick={() => onChange(step + 1)}>{actions[step] ?? '확인 완료'}</button>
+  </div>
 }
 
-/* The same score.csv opened two ways: a text editor shows lines of comma-separated text, a
-   spreadsheet cuts the text at each comma (column) and each line break (row) and shows a grid.
-   That shared rule is why any program, read_csv included, gets the same table. */
-const csvRows = csvText.map(line => line.split(','))
-const sheetCols = ['A', 'B', 'C', 'D', 'E']
-const csvNotes = ['메모장: 줄마다 쉼표로 나눈 글자', '쉼표 = 칸 경계 · 줄바꿈 = 행 경계', '엑셀: 같은 규칙으로 잘라 칸에 넣어 표로 보여 줌', '첫 줄 = 열 이름 · A열 과목 = read_csv의 index_col=0']
-
 function CsvViews() {
-  const [beat, ref] = useBeat(4, 2000)
-  const split = beat >= 1, filled = beat >= 2, named = beat === 3
-  return <div className="flow-stack" ref={ref}>
-    <Flow label="같은 score.csv를 메모장과 엑셀로 열기">
+  const [step, setStep] = useState(0)
+  const split = step >= 1, filled = step >= 2, named = step === 3
+  return <div className="df-pilot csv-demo">
+    <CsvSteps actions={['경계 표시', '표로 열기', '이름표 보기']} step={step} onChange={setStep} />
+    <div className="csv-windows" role="group" aria-label="같은 score.csv를 메모장과 엑셀에서 본 모습">
       <div className="csv-win" data-app="text">
         <div className="csv-bar"><b>score.csv</b> — 메모장</div>
-        <pre className="csv-text">{csvRows.map((cells, r) => <span key={r} className="csv-line" data-send={filled} style={{ animationDelay: filled ? `${r * 160}ms` : undefined }}>
+        <pre className="csv-text">{csvRows.map((cells, r) => <span key={r} className="csv-line" data-send={step === 2} style={{ animationDelay: filled ? r * 100 + 'ms' : undefined }}>
           {cells.map((cell, c) => <Fragment key={c}>{c > 0 && <span className="csv-comma" data-on={split}>,</span>}<span>{cell}</span></Fragment>)}
-          <span className="csv-break" data-on={split}>↵</span>{'\n'}
+          <span className="csv-break" data-on={split} aria-hidden="true">↵</span>{'\n'}
         </span>)}</pre>
       </div>
-      <Arrow on={filled} label="같은 파일" />
+      <span className="csv-transfer" data-active={filled} aria-hidden="true">→</span>
       <div className="csv-win" data-app="sheet">
         <div className="csv-bar"><b>score.csv</b> — 엑셀</div>
-        <div className="csv-grid">
+        <div className="csv-grid" aria-hidden={!filled}>
           <span className="csv-corner" />
           {sheetCols.map(col => <span key={col} className="csv-colhead">{col}</span>)}
           {csvRows.map((cells, r) => <Fragment key={r}>
             <span className="csv-rowhead">{r + 1}</span>
-            {cells.map((cell, c) => <span key={c} className="csv-cell" data-on={filled} data-num={r > 0 && c > 0} data-head={named && r === 0} data-index={named && r > 0 && c === 0}
-              ><i style={{ transitionDelay: filled && !named ? `${r * 160 + c * 50}ms` : undefined }}>{cell}</i></span>)}
+            {cells.map((cell, c) => <span key={c} className="csv-cell" data-on={filled} data-num={r > 0 && c > 0}
+              data-head={named && r === 0} data-index={named && r > 0 && c === 0}>
+              <i style={{ transitionDelay: step === 2 ? r * 100 + c * 45 + 'ms' : undefined }}>{cell}</i>
+            </span>)}
           </Fragment>)}
         </div>
       </div>
-    </Flow>
-    <Note tone={named ? 'good' : 'info'}>{csvNotes[beat]}</Note>
+    </div>
+    <PilotResult caption={csvNotes[step]} />
   </div>
 }
 
 function ReadCsv() {
-  return <BlockFlow spec={readFlow} label="score.csv 텍스트가 read_csv를 지나 과목이 행 이름표인 표가 되는 그림" />
-}
-
-const classSums = [271, 388, 295, 243]
-const sumOrder = [2, 0, 1, 3]   // display slot of 1반~4반 after sort_values(ascending=False): 388, 295, 271, 243
-const byColumnNotes = ['score.sum() 결과는 몇 개일까요? 먼저 예상해 보세요', '위 → 아래로 접어 열마다 하나', '반 수만큼 4개 — 표의 계산은 기본이 열마다']
-
-function ByColumn() {
-  const [sorted, setSorted] = useState(0)
-  const [beat, ref] = useBeat(3, 2400)
-  return <>
-    <Choice label="열마다 합계" value={sorted} onChange={setSorted} options={[{ value: 0, label: <code>score.sum()</code> }, { value: 1, label: <code>sort_values(ascending=False)</code> }]} />
-    <div className="flow-stack" ref={ref}>
-      {sorted === 0
-        ? <Flow label="열마다 접어서 합계">
-          <MovingTable key="sum" index={subjects} columns={classes} values={marks} indexName="과목" fold={beat === 1 ? 'rows' : null}
-            extraRow={{ label: 'sum()', values: classSums, on: beat === 2 }} caption={beat === 0 ? 'score' : '위 → 아래로 접기'} />
-          <div className="flow-col wide">
-            <Cell n={2} lines={['class_sum = score.sum()', 'print(class_sum)']} out={beat === 2 ? classes.map((name, c) => `${name}    ${classSums[c]}`).concat('dtype: int64') : blank(5)} on />
-            <Note tone={beat === 2 ? 'good' : 'info'}>{byColumnNotes[beat]}</Note>
-          </div>
-        </Flow>
-        : <Flow label="합계를 큰 순서로 정렬">
-          <MovingTable key="sort" index={classes} columns={['합계']} values={classSums.map(value => [value])} indexName="반" series order={beat >= 1 ? sumOrder : null} hitRows={beat === 2 ? [1] : []}
-            caption={beat === 0 ? 'class_sum' : '큰 값이 위로'} />
-          <div className="flow-col wide">
-            <Cell n={3} lines={['print(class_sum.sort_values(ascending=False))']} out={beat === 2 ? [1, 2, 0, 3].map(c => `${classes[c]}    ${classSums[c]}`).concat('dtype: int64') : blank(5)} on />
-            <Note tone={beat === 2 ? 'good' : 'info'}>{beat === 0 ? 'ascending=False — 오름차순이 아니라 내림차순' : beat === 1 ? '값을 따라 이름표(반)도 함께 움직임' : '2반이 388점으로 가장 높음'}</Note>
-          </div>
-        </Flow>}
+  const [mode, setMode] = useState(-1)
+  const named = mode === 1
+  const code = named ? 'pd.read_csv("data/score.csv", index_col=0, encoding="utf-8-sig")'
+    : 'pd.read_csv("data/score.csv", encoding="utf-8-sig")'
+  return <div className="df-pilot csv-demo">
+    <Choice label="CSV를 읽는 방법" value={mode} onChange={setMode} center options={[
+      { value: 0, label: '기본으로 읽기' }, { value: 1, label: <code>index_col=0</code> },
+    ]} />
+    <div className="csv-flow-strip" aria-label="파일에서 pandas 표로">
+      <span className="csv-flow-card"><strong>score.csv</strong><code>{csvRows[0].join(',')}</code></span>
+      <span className="csv-transfer" data-active={mode >= 0} aria-hidden="true">→</span>
+      <span className="csv-flow-card" data-active={mode >= 0}><strong>DataFrame</strong><code>{mode < 0 ? '대기 중' : named ? '(5, 4)' : '(5, 5)'}</code></span>
     </div>
-  </>
-}
-
-function ByRow() {
-  const [axis, setAxis] = useState(1)
-  const [beat, ref] = useBeat(3, 2000)
-  return <>
-    <Choice label="접는 방향" value={axis} onChange={setAxis} options={[{ value: 0, label: 'score.sum() — axis=0' }, { value: 1, label: 'score.sum(axis=1)' }]} />
-    <div className="flow-stack" ref={ref}>
-      <Flow label="접는 방향에 따라 남는 결과">
-        <MovingTable key={axis} index={subjects} columns={classes} values={marks} indexName="과목" fold={beat === 1 ? (axis === 0 ? 'rows' : 'cols') : null}
-          extraRow={axis === 0 ? { label: 'sum()', values: [271, 388, 295, 243], on: beat === 2 } : null}
-          extraCol={axis === 1 ? { label: '과목별 합계', values: rowSum, on: beat === 2 } : null}
-          caption={beat === 0 ? 'score' : axis === 0 ? '위 → 아래로 접기 → 반별 4개' : '왼 → 오른쪽으로 접기 → 과목별 5개'} />
-      </Flow>
-      <Flow label="axis와 결과 개수">
-        <div className="flow-col wide">
-          <table className="symbol-table" aria-label="axis와 결과 개수">
-            <thead><tr><th>코드</th><th>접는 방향</th><th>남는 결과</th></tr></thead>
-            <tbody>
-              <tr data-on={axis === 0}><td><code>score.sum()</code></td><td>위 → 아래</td><td>반별 4개</td></tr>
-              <tr data-on={axis === 1}><td><code>score.sum(axis=1)</code></td><td>왼 → 오른쪽</td><td>과목별 5개 → 새 열</td></tr>
-            </tbody>
-          </table>
-          <Cell key={axis} n={3} lines={axis === 1 ? ['score["과목별 합계"] = score.sum(axis=1)'] : ['print(score.sum(axis=0))']} on />
-          <Note tone="info">방향은 결과 개수로 고릅니다 — 접히는 쪽이 사라집니다.</Note>
-        </div>
-      </Flow>
-    </div>
-  </>
-}
-
-function SomeColumns() {
-  const [fixed, setFixed] = useState(false)
-  const [beat, ref] = useBeat(3, 2000)
-  const wrong = rowSum.map(total => (total * 2 / 5).toFixed(1))
-  return <>
-    <Choice label="평균 범위" value={fixed ? 1 : 0} onChange={value => setFixed(value === 1)} options={[{ value: 0, label: 'mean(axis=1) 그대로' }, { value: 1, label: 'loc[:, "1반":"4반"]로 범위 정하기' }]} />
-    <div className="flow-stack" ref={ref}>
-      <Flow label="일부 열만 평균">
-        <MovingTable key={String(fixed) + Math.min(beat, 1)} index={subjects} columns={[...classes, '과목별 합계']} values={marks.map((row, index) => [...row, rowSum[index]])} indexName="과목"
-          colBand={beat >= 1 ? { from: 0, to: fixed ? 4 : 5, end: fixed ? 'in' : 'out', note: fixed ? '"4반"까지 · 합계 열은 빠짐' : '합계 열까지 덮음' } : null}
-          extraCol={{ label: '과목별 평균', values: fixed ? rowAvg : wrong, on: beat === 2 }} tone={!fixed && beat === 2 ? 'warn' : undefined} caption="score" />
-      </Flow>
-      <Flow label="평균 셀">
-        <div className="flow-col wide">
-          <Cell key={String(fixed)} n={4} lines={fixed ? ['class_avg = score.loc[:, "1반":"4반"].mean(axis=1)', 'score["과목별 평균"] = class_avg'] : ['score["과목별 평균"] = score.mean(axis=1)']} on />
-          <Note tone={fixed ? 'good' : 'warn'}>{fixed ? '파이썬 50.25 — loc 이름 범위는 끝(4반) 포함' : '에러 없음 — (45+44+73+39+201) ÷ 5 = 80.4. 새로 붙인 합계 열이 평균에 들어감'}</Note>
-        </div>
-      </Flow>
-    </div>
-  </>
-}
-
-function NewRow() {
-  const [beat, ref] = useBeat(2, 2600)
-  const base: TableValue[][] = marks.map((row, index) => [...row.map(value => beat === 1 ? value.toFixed(1) : value), beat === 1 ? rowSum[index].toFixed(1) : rowSum[index], rowAvg[index]])
-  return <div className="flow-stack" ref={ref}>
-    <Flow label="새 행을 붙이고 NaN 만나기">
-      <MovingTable index={subjects} columns={[...classes, '과목별 합계', '과목별 평균']} values={base} indexName="과목"
-        extraRow={{ label: '반별 평균', values: [...classMean, null, null], on: beat === 1, tone: 'new' }}
-        markCols={beat === 1 ? [0, 1, 2, 3, 4] : []} caption={beat === 1 ? '정수 45 → 45.0 · 값이 없는 칸은 NaN' : 'score'} />
-    </Flow>
-    <Flow label="새 행 셀">
-      <div className="flow-col wide">
-        <Cell n={5} lines={['score.loc["반별 평균"] = score.loc[:, "1반":"4반"].mean()']} on />
-        <Note tone="warn">NaN = 값이 없음 · 실수 평균(54.2)이 들어온 열은 전체가 실수로 맞춰짐</Note>
+    <div className="csv-table csv-read-table">
+      <div key={mode} className="csv-appear" data-visible={mode >= 0}>
+        <MovingTable compact index={named ? subjects : subjects.map((_, i) => i)} columns={named ? classes : ['과목', ...classes]}
+          indexName={named ? '과목' : 'index'} values={named ? marks : marks.map((row, i) => [subjects[i], ...row])}
+          markIndex={named} markCols={named ? [] : [0]} />
       </div>
-    </Flow>
+    </div>
+    <PilotResult code={mode < 0 ? undefined : code} caption={mode < 0 ? '과목이 어디에 놓이는지 두 방법을 비교해 보세요.'
+      : named ? '과목이 행 이름표가 되어 5행 4열입니다.' : '과목이 값 열에 남아 5행 5열입니다.'} />
   </div>
 }
 
-const saveFlow: BlockFlowSpec = {
-  metrics: [{ label: '저장', value: 'to_csv', icon: 'download' }, { label: '다시 읽기', value: 'index_col=0', icon: 'file', tone: 'info' }, { label: '모양', value: '(7, 6) ✓', icon: 'check', tone: 'good' }],
-  blocks: [{ id: 't', kind: 'tray', x: 0, y: 0, w: 3.4, d: 3, slots: 30, filled: 30, tone: 'slate', label: 'score', sub: '(7, 6)' }, box('w', 5.5, 0, 'to_csv', 'utf-8-sig', 'download'),
-    file('f', 11, 0, 'ch12_score_list.csv', '행 이름표 포함', 'slate', 1), box('r', 11, 5, 'read_csv', 'index_col=0', 'file', 'indigo', 2), pad('ok', 16, 5, '(7, 6)', '같음 ✓', 'teal', 2)],
-  routes: [['t', 'w'], ['w', 'f'], ['f', 'r', 'data', 'y'], ['r', 'ok', 'result']],
-  beats: 3, marks: [[0], [0], [1, 2, 3]], outFrom: 2,
-  cell: ['score.to_csv("ch12_score_list.csv", encoding="utf-8-sig")', 'reloaded = pd.read_csv("ch12_score_list.csv",', '                       index_col=0, encoding="utf-8-sig")', 'print(reloaded.shape == score.shape)'], out: ['True'],
-  note: '저장한 뒤 다시 읽어 모양 확인 — 읽을 때도 index_col=0',
+const sumOrder = [2, 0, 1, 3]
+
+function ByColumn() {
+  const [step, setStep] = useState(0)
+  return <div className="df-pilot csv-demo">
+    <CsvSteps actions={['합계 구하기', '큰 값부터 정렬']} step={step} onChange={setStep} />
+    <div className="csv-table csv-sums">
+      <MovingTable compact index={subjects} columns={classes} values={marks} indexName="과목"
+        caption="score" fold={step === 1 ? 'rows' : null} />
+      <div className="csv-appear" data-visible={step >= 1}>
+        <MovingTable compact index={classes} columns={['합계']} values={classSums.map(value => [value])}
+          indexName="반" order={step === 2 ? sumOrder : undefined} hitRows={step === 2 ? [1] : []} caption="반별 합계" />
+      </div>
+    </div>
+    <PilotResult code={step === 1 ? 'class_sum = score.sum()' : step === 2 ? 'class_sum.sort_values(ascending=False)' : undefined}
+      caption={['합계는 과목 수만큼 나올까요, 반 수만큼 나올까요?', '위에서 아래로 더해 반별 합계 4개를 얻습니다.', '합계가 큰 순서로 이동해 2반 388점이 맨 위에 옵니다.'][step]} />
+  </div>
+}
+
+function ByRow() {
+  const [step, setStep] = useState(-1)
+  return <div className="df-pilot csv-demo">
+    <Choice label="계산 방향" value={step === 2 ? 1 : step} onChange={setStep} center options={[
+      { value: 0, label: <code>score.sum(axis=0)</code> }, { value: 1, label: <code>score.sum(axis=1)</code> },
+    ]} />
+    <div className="df-pilot-actions">
+      <button type="button" className="primary" disabled={step !== 1} onClick={() => setStep(2)}>합계 열 붙이기</button>
+    </div>
+    <div className="csv-table">
+      <MovingTable compact index={subjects} columns={classes} values={marks} indexName="과목"
+        fold={step === 0 ? 'rows' : step === 1 ? 'cols' : null}
+        extraRow={{ label: '반별 합계', values: classSums, on: step === 0 }}
+        extraCol={{ label: '합계', values: rowSum, on: step >= 1 }}
+        caption={step === 1 ? '행마다 계산한 결과' : 'score'} />
+    </div>
+    <PilotResult code={step === 2 ? 'score["과목별 합계"] = score.sum(axis=1)' : undefined}
+      caption={step < 0 ? '두 방향으로 더했을 때 합계 개수가 어떻게 달라질까요?'
+        : step === 0 ? '위에서 아래로 접으면 반별 합계 4개가 남습니다.'
+        : step === 1 ? '왼쪽에서 오른쪽으로 접으면 과목별 합계 5개가 남습니다.'
+        : '과목별 합계 5개를 원래 표의 새 열로 붙였습니다.'} />
+  </div>
+}
+
+const wrongAvg = rowSum.map(total => (total * 2 / 5).toFixed(1))
+
+function SomeColumns() {
+  const [mode, setMode] = useState(-1)
+  const fixed = mode === 1
+  return <div className="df-pilot csv-demo">
+    <Choice label="평균을 낼 열" value={mode} onChange={setMode} center options={[
+      { value: 0, label: <code>score.mean(axis=1)</code> }, { value: 1, label: '1반~4반만 평균' },
+    ]} />
+    <div className="csv-table">
+      <MovingTable compact index={subjects} columns={[...classes, '합계']} values={marksWithTotals} indexName="과목"
+        colBand={mode < 0 ? null : { from: 0, to: fixed ? 4 : 5, end: fixed ? 'in' : undefined }}
+        extraCol={{ label: '평균', values: fixed ? rowAvg : wrongAvg, on: mode >= 0 }}
+        tone={mode === 0 ? 'warn' : undefined} caption="score" />
+    </div>
+    <PilotResult code={fixed ? 'score.loc[:, "1반":"4반"].mean(axis=1)' : undefined}
+      caption={mode < 0 ? '합계 열을 붙인 표에서 어떤 열을 평균에 넣어야 할까요?'
+        : fixed ? '1반부터 4반까지만 포함하면 파이썬 평균은 50.25점입니다.'
+        : '합계 201까지 다시 평균에 들어가 80.4점이 됩니다. 오류 메시지는 뜨지 않습니다.'} />
+  </div>
+}
+
+const finalMarks = marksWithTotals.map((row, i) => [...row, rowAvg[i]])
+const floatMarks = marksWithTotals.map((row, i) => [...row.map(value => value.toFixed(1)), rowAvg[i]])
+
+function NewRow() {
+  const [step, setStep] = useState(0)
+  return <div className="df-pilot csv-demo">
+    <CsvSteps actions={['반별 평균 구하기', '새 행 붙이기']} step={step} onChange={setStep} />
+    <div className="csv-table">
+      <MovingTable compact index={subjects} columns={[...classes, '합계', '평균']} values={step === 2 ? floatMarks : finalMarks}
+        measureValues={floatMarks} indexName="과목" markCols={step === 1 ? [0, 1, 2, 3] : []}
+        extraRow={{ label: '반별 평균', values: [...classMean, null, null], on: step === 2, tone: 'new' }} caption="score" />
+    </div>
+    <PilotResult code={step === 1 ? 'score.loc[:, "1반":"4반"].mean()'
+      : step === 2 ? 'score.loc["반별 평균"] = score.loc[:, "1반":"4반"].mean()' : undefined}
+      caption={['반마다 평균을 낸 뒤 새 행에 붙여 보세요.', '1~4반 평균은 54.2, 77.6, 59.0, 48.6입니다.', '합계·평균 칸은 NaN입니다. 새 실수 값이나 NaN이 들어온 정수 열은 실수 열이 됩니다.'][step]} />
+  </div>
 }
 
 function SaveReload() {
-  return <BlockFlow spec={saveFlow} label="score 표를 to_csv로 저장하고 read_csv로 다시 읽어 모양을 확인하는 그림" />
+  const [optional, setOptional] = useState(0)
+  const [step, setStep] = useState(0)
+  const shape = optional ? '(7, 6)' : '(6, 6)'
+  const code = [undefined, 'score.to_csv("ch12_score_list.csv", encoding="utf-8-sig")',
+    'reloaded = pd.read_csv("ch12_score_list.csv", index_col=0, encoding="utf-8-sig")',
+    'reloaded.shape == score.shape']
+  const captions = ['현재 표를 CSV에 저장해 보세요.', '과목 이름표까지 파일에 저장했습니다.',
+    '첫 열을 다시 행 이름표로 읽었습니다.', '저장 전과 다시 읽은 표의 모양이 모두 ' + shape + '입니다. 결과는 True입니다.']
+  return <div className="df-pilot csv-demo">
+    <Choice label="저장하는 표" value={optional} onChange={value => { setOptional(value); setStep(0) }} center options={[
+      { value: 0, label: '반별 평균까지' }, { value: 1, label: '최고점 포함' },
+    ]} />
+    <CsvSteps actions={['CSV로 저장', '다시 읽기', '모양 비교']} step={step} onChange={setStep} />
+    <div className="csv-flow-strip csv-save" aria-label="표를 파일에 저장하고 다시 표로 읽기">
+      <span className="csv-flow-card"><strong>score</strong><code>{shape}</code></span>
+      <span className="csv-transfer" data-active={step >= 1} aria-hidden="true">→</span>
+      <span className="csv-flow-card" data-active={step >= 1}><strong>ch12_score_list.csv</strong><code>{step >= 1 ? '행 이름표 포함' : '저장 대기'}</code></span>
+      <span className="csv-transfer" data-active={step >= 2} aria-hidden="true">→</span>
+      <span className="csv-flow-card" data-active={step >= 2}><strong>reloaded</strong><code>{step >= 2 ? shape : '읽기 대기'}</code></span>
+    </div>
+    <PilotResult code={code[step]} caption={captions[step]} />
+  </div>
 }
 
 export function CsvScene({ step }: { step: number }) {

@@ -220,7 +220,7 @@ export function FitScene({ children, min, probe = false }: {
       for (const flow of content.querySelectorAll('.flow')) if (flow.scrollWidth > flow.clientWidth + 1) return false
       for (const card of content.querySelectorAll('.flow-card')) if (card.scrollWidth > card.clientWidth + 1) return false
       for (const words of content.querySelectorAll<HTMLElement>('.flow-bubble p')) if (words.clientHeight > parseFloat(getComputedStyle(words).lineHeight) * 4.6) return false
-      for (const part of content.querySelectorAll('.flow-card, .code-window, .nb-cell, .term, .receipt-paper, .file-doc, .flow-bubble, .timeline, .chapter-switches, .df-pilot-table .mt-body')) {
+      for (const part of content.querySelectorAll('.flow-card, .code-window, .nb-cell, .term, .receipt-paper, .file-doc, .flow-bubble, .timeline, .chapter-switches, .df-pilot-table .mt-body, .csv-table .mt-body, .csv-windows')) {
         const r = part.getBoundingClientRect()
         if (r.left < frame.left - 1 || r.right > frame.right + 1) return false
       }
