@@ -499,7 +499,7 @@ function LocExamples({ errors }: { errors: boolean }) {
     </div>
     <PilotResult code={errors ? item?.label : undefined} caption={item?.caption ?? (errors
       ? '예시를 골라 이름표와 위치를 섞으면 어떤 오류가 나는지 보세요.'
-      : 'loc부터 범위·행·열을 하나씩 골라 보세요.')} />
+      : 'loc으로 이름표를, iloc으로 0부터 센 위치를 골라 보세요.')} />
   </>
 }
 
