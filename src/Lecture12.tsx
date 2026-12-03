@@ -88,12 +88,12 @@ const csv = [
 ] satisfies ChapterScene[]
 
 const marriage = [
-  { label: 'groupby 연습', title: '같은 값끼리 묶어 합계를 내요', aim: 'groupby의 뜻 알기', paragraphs: ['통계청이 제공한 **2020~2022년 연령별 결혼 건수**로 연령대별 결혼이 해마다 얼마나 늘고 줄었는지 구합니다. 수집 → 불러오기 → 확인 → 정리 → 합계 열 → 연령대 → 묶어서 합계 → 증감률 → 한 표 → 저장 순서입니다.', '먼저 작은 표로 연습합니다. `groupby`는 같은 값끼리 묶어 묶음마다 계산합니다. `toy.groupby("연령대")["건수"].sum()`은 연령대가 같은 행끼리 건수를 더합니다.', '연령대 이름이 적힌 봉투와 같습니다. 행을 하나씩 보며 같은 이름의 봉투에 넣고, 마지막에 봉투마다 합계를 적습니다.'], takeaway: '묶을 열(연령대) → 계산할 열(건수) → 계산(sum)' },
-  { label: '세 해 읽고 문제 찾기', title: '계산 전에 모양과 이름표부터 봐요', aim: '세 표를 비교해 문제 찾기', paragraphs: ['세 파일은 공공기관 자료라 `encoding="euc-kr"`로 읽고, 나이(연령별)를 행 이름표로 씁니다(`index_col="연령별"`).', '**계산 전에 모양과 이름표를 봅니다.** 2021년만 `(62, 2)`로 한 행이 많고, 이름표 자료형이 `object`(글자)입니다. 끝 세 이름표를 보면 원인이 `미상` 행입니다.', '이대로 세 해를 계산하면 이름표가 맞지 않아 엉뚱한 결과가 나옵니다. 오류가 나기 전에 확인으로 찾아낸 문제입니다.'], takeaway: '2021만 다르다 → 원인은 ‘미상’ 행' },
-  { label: '정리하고 맞추기', title: '지우기 전에 무엇을 지우는지 봐요', aim: '문제 행 정리와 이름표 맞추기', paragraphs: ['**지우기 전에 무엇을 지우는지 봅니다.** `미상` 행은 남편·아내 모두 0건이라 지워도 합계가 바뀌지 않습니다. `drop`으로 지우고 같은 변수에 다시 담습니다.', '이름표가 글자(`"15"`)라서 `astype("int64")`로 숫자로 바꿉니다. 그다음 세 해의 이름표를 칸마다 비교하고 `np.unique`로 모읍니다. `[ True]`처럼 True 하나뿐이면 세 해 이름표가 모두 같습니다.'], takeaway: '확인 → 정리 → 자료형 맞추기 → 다시 확인' },
-  { label: '연령대 나누기', title: '나이를 연령대 상자로 나눠요', aim: 'pd.cut으로 구간 나누기', paragraphs: ['먼저 남편 + 아내 합계 열을 붙입니다. `sum(axis=1)`이나 두 열을 더하는 방법 모두 같은 결과입니다.', '`pd.cut`은 숫자를 경계로 나눈 구간에 이름을 붙입니다. `bins=[-1, 19, 40, 100]`은 상자 세 개를 만들고, 상자는 **앞 경계 초과 ~ 뒤 경계 이하**입니다. 19세는 청소년, 20세부터 청년입니다.', '경계 밖의 값(101세)은 어느 상자에도 들어가지 않아 NaN이 됩니다. 2021·2022년은 이름표가 같으므로 같은 `cuts`를 붙입니다.'], takeaway: '경계가 자료 범위를 모두 덮는지 확인합니다.' },
-  { label: '묶어서 증감률', title: '연령대로 묶고 증감률을 구해요', aim: 'groupby 합계와 증감률 계산하기', paragraphs: ['`groupby("연령대", observed=True).sum()`으로 해마다 연령대별 합계를 구합니다. `observed=True`는 실제로 있는 연령대만 묶으라는 뜻입니다.', '**증감률(%) = (올해 − 작년) ÷ 작년 × 100**입니다. Series끼리 계산하면 **같은 이름표끼리** 짝을 지어 계산되므로 for가 필요 없습니다.', '2020→2021년 청소년은 1,797건에서 1,030건으로 −42.68%입니다.'], takeaway: '같은 이름표끼리 계산 — 이름표를 맞춰 둔 덕분입니다.' },
-  { label: '한 표로 합치고 저장', title: '한 표로 합쳐 읽고 저장해요', aim: 'concat으로 합치고 결과 해석하기', paragraphs: ['Series마다 `name`을 붙이고 `pd.concat([...], axis=1)`로 옆으로 붙이면 name이 열 이름인 한 표가 됩니다.', '**비율과 건수는 따로 봅니다.** 청소년 +21.55%는 222건 늘어난 것이고, 청년 −1.57%는 4,991건 줄어든 것입니다. **증감률은 기준이 달라 더할 수 없습니다.** 두 해 증감률을 더하면 −21.13이지만 실제 2020→2022는 −30.33%입니다.', '저장한 뒤 다시 읽어 `(3, 5)`로 같은지 확인합니다.'], takeaway: 'pandas 파트를 마쳤습니다. 다음은 이 숫자들을 그래프로 그립니다.' },
+  { label: 'groupby 연습', title: '같은 값끼리 묶어 합계를 내요', aim: 'groupby의 뜻 알기', paragraphs: ['통계청의 2020~2022년 연령별 결혼 자료를 다룹니다. 먼저 다섯 행짜리 표로 묶는 방법을 연습합니다.', '`groupby`는 같은 값끼리 묶습니다. 연령대 이름이 붙은 봉투에 행을 넣고, `sum()`으로 봉투마다 건수를 더합니다.'], takeaway: '묶을 열(연령대) → 계산할 열(건수) → 계산(sum)' },
+  { label: '세 해 읽고 문제 찾기', title: '계산 전에 모양과 이름표부터 봐요', aim: '세 표를 비교해 문제 찾기', paragraphs: ['세 CSV를 `encoding="euc-kr"`로 읽고 나이를 행 이름표로 씁니다.', '2021년만 62행이고 이름표가 글자(`object`)입니다. 파일 끝에서 한 행이 더 생긴 이유를 확인합니다.'], takeaway: '계산하기 전에 행 수와 이름표 자료형을 확인합니다.' },
+  { label: '정리하고 맞추기', title: '지우기 전에 무엇을 지우는지 봐요', aim: '문제 행 정리와 이름표 맞추기', paragraphs: ['`미상` 행은 남편·아내 모두 0건입니다. `drop`으로 지우고, 나이 이름표를 `astype("int64")`로 정수로 바꿉니다.', '2020년을 기준으로 2021년과 2022년을 각각 비교합니다. 두 결과 모두 `[ True]`이면 이름표와 순서가 같습니다.'], takeaway: '확인 → 정리 → 자료형 맞추기 → 두 해와 각각 비교' },
+  { label: '연령대 나누기', title: '나이를 연령대 상자로 나눠요', aim: 'pd.cut으로 구간 나누기', paragraphs: ['남편과 아내 두 숫자 열을 더해 `합계`를 먼저 붙입니다. 그런 다음 `pd.cut`으로 나이를 연령대로 바꿉니다.', '구간은 앞 경계를 빼고 뒤 경계를 포함합니다. 19세는 청소년이고, 20세부터 40세까지는 청년입니다.'], takeaway: '합계 열을 먼저 붙이고, 나이에 연령대 이름표를 붙입니다.' },
+  { label: '묶어서 증감률', title: '연령대로 묶고 증감률을 구해요', aim: 'groupby 합계와 증감률 계산하기', paragraphs: ['`groupby("연령대", observed=True)`로 연령대가 같은 행을 묶어 해마다 합계를 냅니다.', '**증감률(%) = (올해 − 작년) ÷ 작년 × 100**입니다. Series끼리 계산하면 같은 연령대 이름표로 짝을 맞춥니다.'], takeaway: '중간의 행 순서가 달라도 같은 이름표끼리 계산합니다.' },
+  { label: '한 표로 합치고 저장', title: '한 표로 합쳐 읽고 저장해요', aim: 'concat으로 합치고 결과 해석하기', paragraphs: ['Series마다 `name`을 붙이고 `pd.concat([...], axis=1)`로 옆으로 붙입니다.', '결과에서 비율과 건수를 함께 읽습니다. CSV에 저장한 뒤 다시 읽으면 3행 5열입니다.'], takeaway: '같은 결과라도 비율과 건수는 따로 읽습니다.' },
 ] satisfies ChapterScene[]
 
 const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv, marriage]
@@ -149,8 +149,9 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: '다시 읽으니 열이 하나 늘었어요', at: [6], steps: ['저장된 첫 열은 과목 이름표입니다. 읽을 때 `index_col=0`을 빼면 이 열을 값 열로 읽습니다.', '기본 표라면 `(6, 7)`, 최고점 행까지 저장했다면 `(7, 7)`이 됩니다.'] },
   ],
   [
-    { q: '세 해를 계산했더니 NaN이 섞여요', at: [1, 2, 4], steps: ['세 표의 이름표가 같은지 확인합니다. ``np.unique(data2020.index == data2021.index)``', '2021의 `미상` 행을 지우고 `astype("int64")`로 자료형을 맞췄는지 봅니다.'] },
-    { q: 'groupby에서 경고(FutureWarning: observed)가 나와요', at: [0, 4], steps: ['`pd.cut`으로 만든 연령대는 범주형이라 묶을 때 `observed`를 정하라는 안내입니다.', '``groupby("연령대", observed=True)``처럼 씁니다.'] },
+    { q: '세 해를 계산했더니 NaN이 섞여요', at: [1, 2, 4], steps: ['2021의 `미상` 행을 지우고 `astype("int64")`로 자료형을 맞춥니다.', '두 비교 결과를 확인합니다. ``data2020.index.equals(data2021.index), data2020.index.equals(data2022.index)``'] },
+    { q: '합계 열을 만들 때 TypeError가 나요', at: [3], steps: ['`연령대`를 이미 붙였다면 숫자 열 두 개만 고릅니다.', '``data2020["합계"] = data2020[["남편", "아내"]].sum(axis=1)``'] },
+    { q: 'groupby에서 경고(FutureWarning: observed)가 나와요', at: [4], steps: ['`pd.cut`으로 만든 연령대는 범주형이라 묶을 때 `observed`를 정하라는 안내입니다.', '``groupby("연령대", observed=True)``처럼 씁니다.'] },
   ],
 ]
 
@@ -187,7 +188,11 @@ const deeper: readonly (readonly HelpItem[])[] = [
     { q: '열마다 최고점 행을 붙이려면?', at: [5], steps: ['``score.loc["최고점"] = score.max()``', '`max()`도 열마다 값을 구합니다. 이 표의 1~4반 최고점은 92, 92, 85, 69입니다.'] },
     { q: '모양이 같으면 값도 같은가요?', at: [6], steps: ['`shape` 비교로는 행과 열의 개수만 확인됩니다.', '값과 이름표도 보려면 `head()`나 `index`, `columns`를 확인합니다.'] },
   ],
-  [{ q: '2020→2022 증감률을 바로 구하려면?', at: [5], steps: ['``((s2022 - s2020) / s2020 * 100).round(2)``', '청소년 −30.33%, 청년 −12.25%, 중장년 0.53%입니다. 두 해 증감률을 더한 값과 다릅니다.'] }],
+  [
+    { q: 'groupby 결과 행의 순서는 어떻게 정해지나요?', at: [0], steps: ['글자 이름표를 그대로 묶으면 기본으로 이름순으로 나옵니다.', '이 예제의 출력 행은 중장년 7, 청년 17, 청소년 1 순서입니다.'] },
+    { q: '101세가 NaN인 이유는 무엇인가요?', at: [3], steps: ['`pd.cut`은 마지막 경계까지 값을 넣습니다. 이 예제의 마지막 경계는 100입니다.', '어느 구간에도 들어가지 않은 101세는 NaN이 됩니다.'] },
+    { q: '2020→2022 증감률을 바로 구하려면?', at: [5], steps: ['``((s2022 - s2020) / s2020 * 100).round(2)``', '청소년 −30.33%, 청년 −12.25%, 중장년 0.53%입니다. 두 해 증감률을 더한 값과 다릅니다.'] },
+  ],
 ]
 
 const goals = [
@@ -208,7 +213,7 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
   const chapter = twelfthLecture[index]
   const scenes = chapterScenes[index]
   const part = lectureParts[chapter.part]
-  const ManualScene = index === 5 ? SeriesScene : index === 6 ? DataFrameScene : index === 7 ? CsvScene : null
+  const ManualScene = index >= 5 ? [SeriesScene, DataFrameScene, CsvScene, MarriageScene][index - 5] : undefined
   const opening = index === 0
     ? <section className="panel intro-goals">
       <h2>강의 전체 목표</h2>
@@ -245,8 +250,7 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
         if (index === 1) return <ArrayScene step={step} />
         if (index === 2) return <ArrayMathScene step={step} />
         if (index === 3) return <SelectScene step={step} />
-        if (index === 4) return <NumpyMoviesScene step={step} />
-        return <MarriageScene step={step} />
+        return <NumpyMoviesScene step={step} />
       })()}</FitScene>
     }} />
 }
