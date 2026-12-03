@@ -213,6 +213,7 @@ export function FitScene({ children, min, probe = false }: {
     let zoom = 1
     const fits = (value: number) => {
       content.style.zoom = String(value)
+      content.style.setProperty('--fit-scale', String(value))
       const frame = box.getBoundingClientRect()
       const rect = content.getBoundingClientRect()
       if (rect.height > frame.height + 1 || rect.width > frame.width + 1) return false

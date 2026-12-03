@@ -603,6 +603,15 @@ const marksWithTotals = marks.map((row, i) => [...row, rowSum[i]])
 const sheetCols = ['A', 'B', 'C', 'D', 'E']
 const csvNotes = ['메모장에서 연 score.csv입니다.', '쉼표는 칸의 경계, 줄바꿈은 행의 경계입니다.', '같은 파일을 엑셀에서 열면 값이 칸에 들어갑니다.', '이 파일의 첫 줄은 열 이름입니다. A열에는 과목이 있습니다.']
 
+type CsvCode = string | readonly [string, string]
+
+function CsvResult({ code, caption }: { code?: CsvCode; caption: string }) {
+  return <p className="df-pilot-result" aria-live="polite" aria-atomic="true">
+    <code>{typeof code === 'string' || !code ? code : <><span>{code[0]}</span>{code[0].endsWith(',') ? ' ' : <wbr />}<span>{code[1]}</span></>}</code>
+    <span>{caption}</span>
+  </p>
+}
+
 function CsvSteps({ actions, step, onChange }: { actions: readonly string[]; step: number; onChange: (step: number) => void }) {
   return <div className="df-pilot-actions csv-steps" role="group" aria-label="시연 단계">
     <button type="button" className="quiet" disabled={step === 0} onClick={() => onChange(step - 1)}>이전 단계</button>
@@ -639,15 +648,14 @@ function CsvViews() {
         </div>
       </div>
     </div>
-    <PilotResult caption={csvNotes[step]} />
+    <CsvResult caption={csvNotes[step]} />
   </div>
 }
 
 function ReadCsv() {
   const [mode, setMode] = useState(-1)
   const named = mode === 1
-  const code = named ? 'pd.read_csv("data/score.csv", index_col=0, encoding="utf-8-sig")'
-    : 'pd.read_csv("data/score.csv", encoding="utf-8-sig")'
+  const code: CsvCode = ['pd.read_csv("data/score.csv",', named ? 'index_col=0, encoding="utf-8-sig")' : 'encoding="utf-8-sig")']
   return <div className="df-pilot csv-demo">
     <Choice label="CSV를 읽는 방법" value={mode} onChange={setMode} center options={[
       { value: 0, label: '기본으로 읽기' }, { value: 1, label: <code>index_col=0</code> },
@@ -664,7 +672,7 @@ function ReadCsv() {
           markIndex={named} markCols={named ? [] : [0]} />
       </div>
     </div>
-    <PilotResult code={mode < 0 ? undefined : code} caption={mode < 0 ? '과목이 어디에 놓이는지 두 방법을 비교해 보세요.'
+    <CsvResult code={mode < 0 ? undefined : code} caption={mode < 0 ? '과목이 어디에 놓이는지 두 방법을 비교해 보세요.'
       : named ? '과목이 행 이름표가 되어 5행 4열입니다.' : '과목이 값 열에 남아 5행 5열입니다.'} />
   </div>
 }
@@ -683,7 +691,7 @@ function ByColumn() {
           indexName="반" order={step === 2 ? sumOrder : undefined} hitRows={step === 2 ? [1] : []} caption="반별 합계" />
       </div>
     </div>
-    <PilotResult code={step === 1 ? 'class_sum = score.sum()' : step === 2 ? 'class_sum.sort_values(ascending=False)' : undefined}
+    <CsvResult code={step === 1 ? 'class_sum = score.sum()' : step === 2 ? ['class_sum.sort_values(', 'ascending=False)'] : undefined}
       caption={['합계는 과목 수만큼 나올까요, 반 수만큼 나올까요?', '위에서 아래로 더해 반별 합계 4개를 얻습니다.', '합계가 큰 순서로 이동해 2반 388점이 맨 위에 옵니다.'][step]} />
   </div>
 }
@@ -704,7 +712,7 @@ function ByRow() {
         extraCol={{ label: '합계', values: rowSum, on: step >= 1 }}
         caption={step === 1 ? '행마다 계산한 결과' : 'score'} />
     </div>
-    <PilotResult code={step === 2 ? 'score["과목별 합계"] = score.sum(axis=1)' : undefined}
+    <CsvResult code={step === 2 ? ['score["과목별 합계"] = score.sum(', 'axis=1)'] : undefined}
       caption={step < 0 ? '두 방향으로 더했을 때 합계 개수가 어떻게 달라질까요?'
         : step === 0 ? '위에서 아래로 접으면 반별 합계 4개가 남습니다.'
         : step === 1 ? '왼쪽에서 오른쪽으로 접으면 과목별 합계 5개가 남습니다.'
@@ -727,7 +735,7 @@ function SomeColumns() {
         extraCol={{ label: '평균', values: fixed ? rowAvg : wrongAvg, on: mode >= 0 }}
         tone={mode === 0 ? 'warn' : undefined} caption="score" />
     </div>
-    <PilotResult code={fixed ? 'score.loc[:, "1반":"4반"].mean(axis=1)' : undefined}
+    <CsvResult code={fixed ? ['score.loc[:, "1반":"4반"].mean(', 'axis=1)'] : undefined}
       caption={mode < 0 ? '합계 열을 붙인 표에서 어떤 열을 평균에 넣어야 할까요?'
         : fixed ? '1반부터 4반까지만 포함하면 파이썬 평균은 50.25점입니다.'
         : '합계 201까지 다시 평균에 들어가 80.4점이 됩니다. 오류 메시지는 뜨지 않습니다.'} />
@@ -746,9 +754,9 @@ function NewRow() {
         measureValues={floatMarks} indexName="과목" markCols={step === 1 ? [0, 1, 2, 3] : []}
         extraRow={{ label: '반별 평균', values: [...classMean, null, null], on: step === 2, tone: 'new' }} caption="score" />
     </div>
-    <PilotResult code={step === 1 ? 'score.loc[:, "1반":"4반"].mean()'
-      : step === 2 ? 'score.loc["반별 평균"] = score.loc[:, "1반":"4반"].mean()' : undefined}
-      caption={['반마다 평균을 낸 뒤 새 행에 붙여 보세요.', '1~4반 평균은 54.2, 77.6, 59.0, 48.6입니다.', '합계·평균 칸은 NaN입니다. 새 실수 값이나 NaN이 들어온 정수 열은 실수 열이 됩니다.'][step]} />
+    <CsvResult code={step === 1 ? 'score.loc[:, "1반":"4반"].mean()'
+      : step === 2 ? ['score.loc["반별 평균"] = (', 'score.loc[:, "1반":"4반"].mean())'] : undefined}
+      caption={['반마다 평균을 낸 뒤 새 행에 붙여 보세요.', '1~4반 평균은 54.2, 77.6, 59.0, 48.6입니다.', '새 행의 합계·평균은 NaN입니다. 정수 열은 실수 열로 바뀝니다.'][step]} />
   </div>
 }
 
@@ -756,11 +764,11 @@ function SaveReload() {
   const [optional, setOptional] = useState(0)
   const [step, setStep] = useState(0)
   const shape = optional ? '(7, 6)' : '(6, 6)'
-  const code = [undefined, 'score.to_csv("ch12_score_list.csv", encoding="utf-8-sig")',
-    'reloaded = pd.read_csv("ch12_score_list.csv", index_col=0, encoding="utf-8-sig")',
+  const code: (CsvCode | undefined)[] = [undefined, ['score.to_csv("ch12_score_list.csv",', 'encoding="utf-8-sig")'],
+    ['pd.read_csv("ch12_score_list.csv",', 'index_col=0, encoding="utf-8-sig")'],
     'reloaded.shape == score.shape']
   const captions = ['현재 표를 CSV에 저장해 보세요.', '과목 이름표까지 파일에 저장했습니다.',
-    '첫 열을 다시 행 이름표로 읽었습니다.', '저장 전과 다시 읽은 표의 모양이 모두 ' + shape + '입니다. 결과는 True입니다.']
+    '첫 열을 행 이름표로 읽고 reloaded에 담았습니다.', '저장 전과 다시 읽은 표의 모양이 모두 ' + shape + '입니다. 결과는 True입니다.']
   return <div className="df-pilot csv-demo">
     <Choice label="저장하는 표" value={optional} onChange={value => { setOptional(value); setStep(0) }} center options={[
       { value: 0, label: '반별 평균까지' }, { value: 1, label: '최고점 포함' },
@@ -773,7 +781,7 @@ function SaveReload() {
       <span className="csv-transfer" data-active={step >= 2} aria-hidden="true">→</span>
       <span className="csv-flow-card" data-active={step >= 2}><strong>reloaded</strong><code>{step >= 2 ? shape : '읽기 대기'}</code></span>
     </div>
-    <PilotResult code={code[step]} caption={captions[step]} />
+    <CsvResult code={code[step]} caption={captions[step]} />
   </div>
 }
 

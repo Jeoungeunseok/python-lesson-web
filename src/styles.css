@@ -1754,8 +1754,17 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .csv-cell[data-index="true"] { background: #fff1c2; }
 @media (prefers-reduced-motion: reduce) { .csv-cell, .csv-cell > i, .csv-comma, .csv-break, .csv-line { transition: none; animation: none; } }
 
-.csv-demo { width: min(100%, 720px); }
-.csv-demo .df-pilot-result { min-height: 90px; }
+.df-pilot.csv-demo { width: min(100%, 720px); }
+.csv-demo .df-pilot-result { gap: 6px; min-height: 128px; font-size: clamp(.875rem, calc(1.2rem / var(--fit-scale, 1)), 1.25rem); }
+.csv-demo .df-pilot-result code { box-sizing: border-box; padding: 6px 10px 6px 20px; background: #e5edfa; color: #192e60; font-size: clamp(.7rem, calc(1.0625rem / var(--fit-scale, 1)), 1.125rem); font-weight: 680; line-height: 1.4; text-align: left; text-indent: -10px; white-space: nowrap; overflow-x: auto; overflow-wrap: normal; }
+.csv-demo .df-pilot-result code:has(> span) { white-space: normal; }
+.csv-demo .df-pilot-result code > span { display: inline-block; text-indent: 0; white-space: nowrap; }
+.csv-demo .df-pilot-result > span { padding: 5px 12px; border: 1px solid #c5d3e8; border-radius: 8px; background: #fff; color: #152441; font-weight: 680; line-height: 1.4; word-break: keep-all; }
+.csv-windows + .df-pilot-result { min-height: 0; }
+.csv-windows + .df-pilot-result code { display: none; }
+.intro-stage:has(.csv-demo) .scene-stepper button { color: #293d5d; font-size: .82rem; font-weight: 650; }
+.intro-lesson:has(.csv-demo) ~ .scene-dock p { font-size: .94rem; }
+.intro-lesson:has(.csv-demo) ~ .scene-dock p span { color: #3f5272; font-size: .82rem; }
 .csv-steps .primary { min-width: 122px; }
 .csv-windows, .csv-sums { display: flex; align-items: flex-start; justify-content: center; gap: 10px; }
 .csv-windows .csv-win { align-self: stretch; }
@@ -1778,6 +1787,9 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @container scene (max-width: 520px) {
   .csv-windows { flex-direction: column; align-items: center; gap: 4px; }
   .csv-windows .csv-transfer { rotate: 90deg; }
+}
+@container scene (max-width: 440px) {
+  .csv-demo .df-pilot-result code { padding-inline: 12px 6px; font-size: .9375rem; text-indent: -6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .csv-demo :is(.csv-transfer, .csv-flow-card, .csv-appear) { animation: none; }
