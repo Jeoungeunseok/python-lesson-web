@@ -1756,7 +1756,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 
 .csv-windows + .df-pilot-result { min-height: 0; }
 .csv-windows + .df-pilot-result code { display: none; }
-.csv-steps .primary { min-width: 122px; }
+.scene-steps .primary { min-width: 122px; }
 .csv-windows, .csv-sums { display: flex; align-items: flex-start; justify-content: center; gap: 10px; }
 .csv-windows .csv-win { align-self: stretch; }
 .csv-windows .csv-transfer { align-self: center; }
@@ -1784,7 +1784,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .csv-demo .mt-head { transition: none; }
 }
 
-/* DataFrame and CSV: keep controls, tables, and example results in fixed slots. */
+/* Series, DataFrame, and CSV keep controls, tables, and results in fixed slots. */
 .lecture-12 .fit-scene[data-probe]:has(.df-pilot) { justify-content: flex-start; }
 .df-pilot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 11px; width: min(100%, 720px); min-width: 0; margin-inline: auto; }
 .df-pilot-panel { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 11px; width: 100%; min-width: 0; }
@@ -1842,6 +1842,18 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .df-brackets > .chapter-switches,
 .df-preview-options > .chapter-switches { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; }
 .df-preview-options { display: grid; align-content: start; justify-items: center; min-height: 38px; }
+.series-stage { display: grid; justify-items: center; align-content: start; min-height: 264px; width: 100%; }
+.series-stage .mtable { overflow: visible; }
+.series-stage .mt-body { overflow-x: clip; }
+.series-drawer { min-height: 214px; }
+.series-drawer > svg { width: 275px; }
+.series-create .series-stage { min-height: 206px; }
+.series-choices > .chapter-switches { display: grid; grid-template-columns: repeat(3, max-content); }
+.series-options { display: grid; justify-items: center; align-content: start; min-height: 38px; }
+@container scene (max-width: 440px) {
+  .series-options { min-height: 82px; }
+  .series-options > .chapter-switches:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, max-content); }
+}
 .df-brackets { width: min(100%, 640px); }
 .df-brackets .df-pilot-table { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 199px; }
 .df-bracket-output { min-height: 185px; }

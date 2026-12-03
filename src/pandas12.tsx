@@ -1,250 +1,237 @@
 import { Fragment, useState } from 'react'
-import { Arrow, Card, Cell, FileDoc, Flow, Note, useBeat } from './flow'
-import { Choice, ErrorOut } from './parts'
+import { Cell, Flow, Note, useBeat } from './flow'
+import { Choice } from './parts'
 import { DrawerColumn, type FrameValue } from './frame12'
-import { MovingTable, type Band, type TableValue } from './table12'
+import { MovingTable, type TableValue } from './table12'
 import { BlockFlow, box, file, pad, tray, type BlockFlowSpec } from './blocks12'
 
 /* Lecture 12 · part 12-2 pandas scenes (chapters 12-2-1 to 12-2-4). Printed results are the
    notebook outputs from the Notion original, completed with pandas 2.2.3 where Notion cut them
    short ("… 아래 줄 생략"), checked on 2026-12-01. */
 
-function Out({ lines, title }: { lines: readonly string[]; title?: string }) {
-  return <div className="nb-cell output-only">{title && <p className="output-title">{title}</p>}<pre className="nb-out">{lines.join('\n')}</pre></div>
+type ResultCode = string | readonly [string, string]
+
+function PilotResult({ code, caption }: { code?: ResultCode; caption: string }) {
+  return <p className="df-pilot-result" aria-live="polite" aria-atomic="true">
+    <code>{typeof code === 'string' || !code ? code : <><span>{code[0]}</span>{/[([]$/.test(code[0]) ? <wbr /> : ' '}<span>{code[1]}</span></>}</code>
+    <span>{caption}</span>
+  </p>
 }
 
-const blank = (count: number) => Array.from({ length: count }, () => ' ')
+function SceneSteps({ actions, step, onChange }: { actions: readonly string[]; step: number; onChange: (step: number) => void }) {
+  return <div className="df-pilot-actions scene-steps" role="group" aria-label="시연 단계">
+    <button type="button" className="quiet" disabled={step === 0} onClick={() => onChange(step - 1)}>이전 단계</button>
+    <button type="button" className="primary" disabled={step === actions.length} onClick={() => onChange(step + 1)}>{actions[step] ?? '확인 완료'}</button>
+  </div>
+}
 
 /* ---------- 12-2-1 Series ---------- */
 
 const cities = ['서울', '부산', '인천', '광주'] as const
 const people = [9668465, 3391946, 2942828, 1450062] as const
 const peopleRows = people.map(value => [value])
-const populationOut = ['서울    9668465', '부산    3391946', '인천    2942828', '광주    1450062', 'dtype: int64']
+const citySlots = [0, 1, 2, 3] as const
+const urbanColumns = ['인구']
 
 export const foodNames = ['치킨', '닭갈비', '삼겹살', '공기밥', '닭가슴살', '아보카도', '우유'] as const
 export const foodKcal = [840, 585, 661, 310, 120, 322, 122] as const
 const foodRows = foodKcal.map(value => [value])
-/** pandas prints each kept name padded to the longest kept name, four spaces, then the value. */
-function foodLines(keep: readonly string[]) {
-  const kept = keep.map(name => [name, foodKcal[foodNames.indexOf(name as typeof foodNames[number])]] as const)
-  const width = Math.max(...kept.map(([name]) => name.length))
-  return ['음식명', ...kept.map(([name, kcal]) => name.padEnd(width) + '    ' + kcal), 'Name: 음식 칼로리, dtype: int64']
-}
+const kcalColumns = ['칼로리']
 
 const drawerParts = [
-  { thing: '서랍 앞 이름표', means: 'index', code: 'population.index' },
-  { thing: '서랍 안 물건', means: 'value', code: 'population.values' },
-  { thing: '위에서 몇 번째 서랍', means: '위치 번호', code: 'population.iloc[2]' },
+  { label: '이름표', code: 'population.index', caption: '서랍 앞에 붙은 도시 이름이 index입니다.' },
+  { label: '값', code: 'population.values', caption: '서랍 안에 든 도시 인구가 값입니다.' },
+  { label: '위치 번호', code: 'population.iloc[2]', caption: '위에서 0부터 세면 위치 2인 서랍은 인천입니다.' },
 ] as const
 
 function SeriesMeaning() {
-  const [beat, ref] = useBeat(3, 1800)
-  return <div className="flow-stack meaning" ref={ref} role="group" aria-label="Series의 정의와 서랍장 비유">
-    <Card title="Series (시리즈)" sub="IT 용어로서의 뜻" icon="book" className="define-card">
-      <dl className="define">
-        <div><dt>정의</dt><dd><b>index</b>(이름표)와 <b>value</b>(값)로 이루어진 pandas의 <b>1차원 자료형</b></dd></div>
-        <div><dt>파이썬에서</dt><dd><code className="inline-code keep">pd.Series(값, index=이름표)</code></dd></div>
-        <div><dt>특징</dt><dd>값은 NumPy 배열이라 한 가지 자료형 · 위치 번호와 이름표 둘 다로 찾음</dd></div>
-      </dl>
-    </Card>
-    <div className="analogy">
-      <p className="analogy-title">비유 · 서랍장 한 줄</p>
-      <DrawerColumn tags={cities} values={['966만', '339만', '294만', '145만']} on={beat} open={2} />
-      <div className="analogy-side">
-        <ol className="analogy-map">{drawerParts.map(({ thing, means, code }, index) => <li key={thing} data-on={beat === index}>
-          <span className="analogy-no">{index + 1}</span><b>{thing}</b><span>→ {means}</span><code>{code}</code>
-        </li>)}</ol>
-      </div>
+  const [pick, setPick] = useState(-1)
+  const item = drawerParts[pick]
+  return <div className="df-pilot series-demo">
+    <Choice label="서랍에서 확인할 부분" value={pick} onChange={setPick} center
+      options={drawerParts.map(({ label }, value) => ({ value, label }))} />
+    <div className="series-stage series-drawer">
+      <DrawerColumn tags={cities} values={['966만', '339만', '294만', '145만']} on={pick} open={pick >= 1 ? 2 : -1} />
     </div>
+    <PilotResult code={item?.code} caption={item?.caption ?? '이름표가 달린 서랍에서 이름표, 값, 위치 번호를 각각 살펴보세요.'} />
   </div>
 }
 
-const makeFlow: BlockFlowSpec = {
-  metrics: [{ label: '값', value: '4개', icon: 'hash' }, { label: '이름표', value: '4개 · 딕셔너리 키', icon: 'tag', tone: 'info' }, { label: '속성', value: 'values · index · dtype', icon: 'search', tone: 'good' }],
-  blocks: [
-    file('v', 0, -2.6, '값 리스트', '9668465 …'), file('i', 0, 2.6, '이름표 리스트', '서울 · 부산 …'),
-    file('d', 3, 6.6, 'dict1', '키 → index', 'amber', 1),
-    box('mk', 6, 0, 'pd.Series', '짝짓기', 'grid', 'indigo'), tray('p', 12, 0, 'population', 'index + value', 4, 'teal'),
-    pad('a', 17, 0, '속성 세 개', 'values · index · dtype', 'slate', 2),
-  ],
-  routes: [['v', 'mk'], ['i', 'mk'], ['d', 'mk', 'data', 'x'], ['mk', 'p', 'result'], ['p', 'a']],
-  beats: 3, marks: [[0], [1], [2]], outFrom: 2,
-  cell: ['population = pd.Series([9668465, …], index=["서울", …])', 'from_dict = pd.Series(dict1)      # 키 → index', 'print(population.dtype)'],
-  out: ['int64'],
-  note: <>값과 이름표는 순서대로 짝 — 개수가 다르면 <code>ValueError</code></>,
-}
+const makeSeries = [
+  { label: '리스트로 만들기', code: ['pd.Series(people,', 'index=cities)'], caption: '인구와 도시 이름을 같은 순서대로 짝짓습니다.' },
+  { label: '딕셔너리로 만들기', code: 'pd.Series(dict1)', caption: 'dict1의 키가 이름표, 값은 도시 인구가 됩니다.' },
+  { label: '이름표 생략', code: 'pd.Series([100, 200, 300, 400])', caption: '이름표를 생략하면 0부터 번호를 붙입니다.' },
+  { label: '개수가 다른 예', code: ['pd.Series([10, 20, 30],', 'index=["A", "B"])'], caption: 'ValueError · 값은 3개인데 이름표는 2개입니다.' },
+  { label: 'values', code: 'population.values', caption: '도시 이름을 제외한 인구 값 네 개를 NumPy 배열로 읽습니다.' },
+  { label: 'index', code: 'population.index', caption: '서울·부산·인천·광주가 이름표입니다.' },
+  { label: 'dtype', code: 'population.dtype', caption: '인구 값 네 개의 자료형은 int64입니다.' },
+  { label: 'name', code: ['population.name =', '"2020년 도시 인구"'], caption: 'Series 전체의 이름은 출력 아래 Name 줄에 표시됩니다.' },
+  { label: 'index.name', code: 'population.index.name = "도시"', caption: '이름표 묶음의 제목은 출력 맨 위에 표시됩니다.' },
+] as const
 
 function LookInside() {
-  return <BlockFlow spec={makeFlow} label="값과 이름표 리스트, 또는 딕셔너리가 pd.Series를 지나 Series가 되고 속성 세 개를 읽는 그림" />
+  const [pick, setPick] = useState(-1)
+  const item = makeSeries[pick]
+  const unnamed = pick === 2, mismatch = pick === 3
+  return <div className="df-pilot series-demo series-choices series-create">
+    <Choice label="Series 만들기와 속성" value={pick} onChange={setPick} center
+      options={makeSeries.map(({ label }, value) => ({ value, label: value >= 4 ? <code>{label}</code> : label }))} />
+    <div className="series-stage">
+      <MovingTable compact series index={unnamed ? citySlots : mismatch ? ['A', 'B', '?'] : cities} columns={urbanColumns}
+        indexName={pick === 8 || pick === 0 || pick === 1 ? '도시' : undefined}
+        values={unnamed ? [[100], [200], [300], [400]] : mismatch ? [[10], [20], [30]] : peopleRows}
+        markIndex={pick === 0 || pick === 1 || pick === 2 || pick === 5 || pick === 8} hitCols={pick === 4 || pick === 6 ? [0] : []}
+        tone={mismatch ? 'warn' : undefined} caption={mismatch ? '짝을 맞추지 못한 값' : 'Series'}
+        name={pick === 7 ? '2020년 도시 인구' : undefined} />
+    </div>
+    <PilotResult code={item?.code} caption={item?.caption ?? 'Series를 만드는 방법과 만들어진 자료의 속성을 하나씩 확인해 보세요.'} />
+  </div>
 }
 
 const summaryCases = [
-  { label: '/ 1000000' },
-  { label: 'sum()', result: 2960, code: 'print("음식 칼로리 총합:", food_data.sum())', out: '음식 칼로리 총합: 2960' },
-  { label: 'mean()', result: '422.86', code: 'print(f"음식 칼로리 평균: {food_data.mean():.2f}")', out: '음식 칼로리 평균: 422.86' },
-  { label: 'max() · min()', rows: [0, 4], code: 'print(food_data.max(), food_data.min())', out: '840 120' },
-  { label: 'count()', result: 7, code: 'print("음식 수:", food_data.count())', out: '음식 수: 7' },
-  { label: 'describe()', code: 'print(food_data.describe())', lines: ['count      7.000000', 'mean     422.857143', 'std      277.535841', 'min      120.000000', '25%      216.000000', '50%      322.000000', '75%      623.000000', 'max      840.000000', 'Name: 음식 칼로리, dtype: float64'] },
+  { label: '백만 명 단위', code: 'population / 1000000', caption: '값만 백만 명 단위로 바뀌고 도시 이름표는 그대로입니다.' },
+  { label: 'sum()', code: 'food_data.sum()', caption: '음식 7가지의 합계는 2960kcal입니다.' },
+  { label: 'mean()', code: 'food_data.mean()', caption: '음식 한 가지당 평균은 약 422.86kcal입니다.' },
+  { label: 'max() · min()', code: 'food_data.max(), food_data.min()', caption: '치킨이 840kcal로 가장 높고, 닭가슴살이 120kcal로 가장 낮습니다.' },
+  { label: 'count()', code: 'food_data.count()', caption: '비어 있지 않은 음식 칼로리가 7개입니다.' },
+  { label: 'describe()', code: 'food_data.describe()', caption: '개수부터 사분위수·최댓값까지 한 번에 봅니다.' },
 ] as const
 
+const millionRows = people.map(value => [String(value / 1000000)])
+const summaryStats = ['count', 'mean', 'std', 'min', '25%', '50%', '75%', 'max']
+const statRows = [[7], ['422.86'], ['277.54'], [120], [216], [322], [623], [840]]
+
 function Summary() {
-  const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(3, 1900)
+  const [pick, setPick] = useState(-1)
   const item = summaryCases[pick]
-  const millions = people.map(value => String(value / 1000000))
-  return <>
-    <Choice label="계산" value={pick} onChange={setPick} options={summaryCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
-    <div className="flow-stack" ref={ref}>
-      <Flow label="값에만 계산하기">
-        {pick === 0
-          ? <MovingTable key="div" index={[...cities]} columns={['2020년 도시 인구']} values={(beat >= 1 ? millions : people).map(value => [value])} indexName="도시" markIndex={beat >= 1} hitCols={beat >= 1 ? [0] : []} caption={beat >= 1 ? '값만 / 1000000 · 이름표는 그대로' : 'population'} />
-          : <MovingTable key={pick} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명"
-            fold={'result' in item && beat === 1 ? 'rows' : null} hitRows={'rows' in item && beat >= 1 ? [...item.rows] : []}
-            extraRow={'result' in item ? { label: item.label, values: [item.result], on: beat >= 2 } : null} caption="food_data" />}
-        <div className="flow-col wide">
-          {pick === 0
-            ? <Cell key="div" n={6} lines={['print(population / 1000000)']} out={beat >= 1 ? ['도시', ...cities.map((city, row) => `${city}    ${millions[row]}`), 'Name: 2020년 도시 인구, dtype: float64'] : [' ']} on />
-            : <Cell key={pick} n={pick + 6} lines={['code' in item ? item.code : '']} out={beat >= 2 ? ('lines' in item ? [...item.lines] : ['out' in item ? item.out : '']) : [' ']} on />}
-          <Note>{pick === 0 ? '12-1-3 배열 계산처럼 모든 값에 한 번에 · 나누기라 float64' : pick === 3 ? '가장 큰 값과 작은 값이 있는 행' : pick === 5 ? '요약을 한 번에 — 25%·50%·75%는 그 지점의 값, std는 퍼진 정도' : '값 7개가 접혀 하나가 됨'}</Note>
-        </div>
-      </Flow>
+  const population = pick === 0, allStats = pick === 5
+  return <div className="df-pilot series-demo series-choices">
+    <Choice label="계산할 값" value={pick} onChange={setPick} center
+      options={summaryCases.map(({ label }, value) => ({ value, label: value === 0 ? label : <code>{label}</code> }))} />
+    <div className="series-stage" aria-label="계산 결과">
+      <MovingTable compact series rowHeight={26} index={population ? cities : allStats ? summaryStats : foodNames}
+        columns={population ? urbanColumns : kcalColumns} indexName={population ? '도시' : allStats ? '통계' : '음식명'}
+        values={population ? millionRows : allStats ? statRows : foodRows} markIndex={population}
+        hitCols={population || allStats || pick === 1 || pick === 2 || pick === 4 ? [0] : []}
+        hitRows={pick === 3 ? [0, 4] : []} caption={population ? 'population · 백만 명' : allStats ? '요약 통계 · 소수 둘째 자리' : 'food_data'} />
     </div>
-  </>
+    <PilotResult code={item?.code} caption={item?.caption ?? '값만 바꾸는 계산과 값들을 하나로 요약하는 계산을 비교해 보세요.'} />
+  </div>
 }
 
 const pickCases = [
-  { label: 'food_data["삼겹살"]', hit: [2], out: ['661'], how: '이름표로 하나' },
-  { label: 'food_data.iloc[2]', hit: [2], out: ['661'], how: '위치 번호로 하나', pos: true },
-  { label: 'food_data[1:4]', band: { from: 1, to: 4, end: 'out', note: '위치 4 앞에서 멈춤 (끝 미포함)' }, out: foodLines(['닭갈비', '삼겹살', '공기밥']), how: '위치 슬라이싱', pos: true },
-  { label: 'food_data["닭갈비":"공기밥"]', band: { from: 1, to: 4, end: 'in', note: '"공기밥"까지 포함' }, out: foodLines(['닭갈비', '삼겹살', '공기밥']), how: '이름 슬라이싱' },
-  { label: 'food_data[["우유", "치킨", "공기밥"]]', hit: [6, 0, 3], out: ['음식명', '우유     122', '치킨     840', '공기밥    310', 'Name: 음식 칼로리, dtype: int64'], how: '이름 여러 개 · 적은 순서대로' },
-  { label: 'food_data["마라탕"]', error: ["KeyError: '마라탕'"], how: '없는 이름표' },
+  { label: '["삼겹살"]', code: 'food_data["삼겹살"]', rows: [2], caption: '삼겹살이라는 이름표의 값은 661kcal입니다.' },
+  { label: '.iloc[2]', code: 'food_data.iloc[2]', rows: [2], pos: true, caption: '0부터 세면 위치 2는 삼겹살입니다. 값은 661kcal입니다.' },
+  { label: '[1:4]', code: 'food_data[1:4]', band: { from: 1, to: 4, end: 'out' }, pos: true, caption: '끝 위치 4 앞에서 멈춥니다. 닭갈비·삼겹살·공기밥이 남습니다.' },
+  { label: '["닭갈비":"공기밥"]', code: 'food_data["닭갈비":"공기밥"]', band: { from: 1, to: 4, end: 'in' }, caption: '끝 이름표인 공기밥까지 포함해 같은 세 음식이 남습니다.' },
+  { label: '이름 여러 개', code: ['food_data[["우유", "치킨",', '"공기밥"]]'], rows: [6, 0, 3], caption: '이름을 적은 순서대로 우유 → 치킨 → 공기밥을 고릅니다.' },
+  { label: '["마라탕"]', code: 'food_data["마라탕"]', error: true, caption: "KeyError · '마라탕'이라는 이름표가 없습니다." },
 ] as const
 
 function NamePosition() {
-  const [pick, setPick] = useState(3)
-  const [beat, ref] = useBeat(2, 2400)
+  const [pick, setPick] = useState(-1)
   const item = pickCases[pick]
-  return <>
-    <Choice label="고르기" value={pick} onChange={setPick} options={pickCases.map((item, index) => ({ value: index, label: <code>{item.label.replace('food_data', '')}</code> }))} />
-    <div className="flow-stack" ref={ref}>
-      <Flow label="이름과 위치로 고르기">
-        <MovingTable key={pick + '-' + beat} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" positions series
-          markIndex={!('pos' in item)} rowBand={'band' in item && beat >= 1 ? item.band as Band : null}
-          hitRows={'hit' in item && beat >= 1 ? [...item.hit] : []} dimRows={'error' in item && beat >= 1 ? [0, 1, 2, 3, 4, 5, 6] : []}
-          caption={'pos' in item ? '왼쪽 회색 숫자 = 위치' : '이름표가 기준'} tone={'error' in item ? 'warn' : undefined} />
-        <div className="flow-col wide">
-          <Note tone={'error' in item ? 'warn' : 'info'}>{item.how}</Note>
-          <Cell key={pick} n={pick + 12} lines={[`print(${item.label})`]} out={'out' in item ? (beat >= 1 ? [...item.out] : [' ']) : undefined} error={'error' in item && beat >= 1 ? [...item.error] : undefined} on />
-        </div>
-      </Flow>
+  const rows = item && 'rows' in item ? item.rows : []
+  const error = item && 'error' in item
+  return <div className="df-pilot series-demo series-choices">
+    <Choice label="고르는 예시" value={pick} onChange={setPick} center
+      options={pickCases.map(({ label }, value) => ({ value, label: <code>{label}</code> }))} />
+    <div className="series-stage">
+      <MovingTable compact series positions rowHeight={26} index={foodNames} columns={kcalColumns} values={foodRows}
+        indexName="음식명" markIndex={!!item && !('pos' in item)} rowBand={item && 'band' in item ? item.band : null}
+        hitRows={rows} selectedRows={pick === 4 ? rows : undefined} tone={error ? 'warn' : undefined} />
     </div>
-  </>
+    <PilotResult code={item?.code} caption={item?.caption ?? '이름표와 왼쪽 위치 번호 중 어떤 것으로 고르는지 확인해 보세요.'} />
+  </div>
 }
 
 const kcalMask = foodKcal.map(value => value >= 400)
-const passNames = foodNames.filter((_, index) => kcalMask[index])
 const passRows = foodNames.flatMap((_, index) => kcalMask[index] ? [index] : [])
-const failRows = foodNames.flatMap((_, index) => kcalMask[index] ? [] : [index])
-
-/* The guess is a beat, not a button: the scene opens on the question with the table still, then
-   compares and picks on its own, so the class can count first while it plays. */
-const sieveNotes = ['400kcal 이상은 몇 개일까요? 표를 보고 먼저 세어 보세요', '① 비교 — 행마다 True·False · True는 1로 세어 sum()이 개수', '② 고르기 — True 행만 남음 · 치킨·닭갈비·삼겹살 3개']
 
 function SeriesSieve() {
-  const [beat, ref] = useBeat(3, 2600)
-  return <div className="flow-stack" ref={ref}>
-    <Flow wrap label="비교로 체를 만들고 체로 거르기">
-      <MovingTable index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
-        chips={beat >= 1 ? kcalMask : kcalMask.map(() => null)} chipLabel="bool1" hitRows={beat === 2 ? passRows : []} dimRows={beat === 2 ? failRows : []}
-        caption={beat === 0 ? 'food_data' : beat === 1 ? '① 비교 — 행마다 True·False' : '② 고르기 — True 행만'} />
-      <Arrow on={beat === 2} tone="result" label="True만" />
-      <MovingTable index={beat === 2 ? passNames : ['', '', '']} columns={['음식 칼로리']} values={beat === 2 ? [[840], [585], [661]] : [[''], [''], ['']]} indexName="음식명" series hitRows={beat === 2 ? [0, 1, 2] : []} caption="food_data[bool1]" />
-      <div className="flow-col wide">
-        <Cell n={18} lines={['bool1 = food_data >= 400    # 1단계: 비교', 'print("통과 개수:", bool1.sum())', 'print(food_data[bool1])     # 2단계: 고르기']} mark={beat >= 1 ? [beat] : []}
-          out={beat >= 1 ? ['통과 개수: 3', ...(beat === 2 ? foodLines(passNames) : blank(5))] : blank(6)} on />
-        <Note tone={beat === 0 ? 'info' : 'good'}>{sieveNotes[beat]}</Note>
-      </div>
-    </Flow>
+  const [step, setStep] = useState(0)
+  const caption = ['400kcal 이상은 몇 개일까요? 표를 보고 먼저 세어 보세요.', '비교하면 음식마다 True 또는 False가 붙습니다. True는 3개입니다.',
+    'True인 치킨·닭갈비·삼겹살만 남았습니다.'][step]
+  return <div className="df-pilot series-demo">
+    <SceneSteps actions={['조건 확인', 'True만 고르기']} step={step} onChange={setStep} />
+    <div className="series-stage">
+      <MovingTable compact series rowHeight={26} index={foodNames} columns={kcalColumns} values={foodRows} indexName="음식명"
+        reserveChips chips={step === 1 ? kcalMask : null} chipLabel="bool1" selectedRows={step === 2 ? passRows : undefined}
+        hitRows={step === 2 ? passRows : []} caption={step === 2 ? '고른 음식 3개' : 'food_data'} />
+    </div>
+    <PilotResult code={step === 1 ? 'bool1 = food_data >= 400' : step === 2 ? 'food_data[bool1]' : undefined} caption={caption} />
   </div>
 }
 
 const condA = foodKcal.map(value => value >= 200)
 const condB = foodKcal.map(value => value <= 500)
-const ambiguous = 'ValueError: The truth value of a Series is ambiguous. Use a.empty, a.bool(), a.item(), a.any() or a.all().'
+const both = condA.map((value, index) => value && condB[index])
+const bothRows = foodNames.flatMap((_, index) => both[index] ? [index] : [])
 const wrongCases = [
-  { label: '① and', code: 'food_data[food_data >= 200 and food_data <= 500]', real: 'and가 왼쪽 Series에게 “True야, False야?”를 하나로 물음 — 값이 7개라 정할 수 없음' },
-  { label: '② 이어서 비교', code: 'food_data[200 <= food_data <= 500]', real: '파이썬이 속으로 (200 <= food_data) and (food_data <= 500)으로 바꿈 → ①과 같음' },
-  { label: '③ 괄호 없는 &', code: 'food_data[food_data >= 200 & food_data <= 500]', real: '& 가 먼저 계산되어 food_data >= (200 & food_data) <= 500 → 다시 이어진 비교' },
-  { label: '④ 괄호 없는 ~', code: 'food_data[~food_data >= 400]', real: '~ 가 먼저 계산되어 (~food_data) >= 400 — 840이 -841처럼 모두 음수 → 전부 False', empty: true },
+  { label: 'and 사용', code: ['food_data[food_data >= 200', 'and food_data <= 500]'], caption: 'ValueError · and는 Series 전체에 대해 True 또는 False 하나를 요구합니다.' },
+  { label: '이어서 비교', code: ['food_data[200 <= food_data', '<= 500]'], caption: 'ValueError · 연속된 비교는 두 결과를 and로 연결합니다.' },
+  { label: '괄호 없는 &', code: ['food_data[food_data >= 200', '& food_data <= 500]'], caption: 'ValueError · &가 >=·<=보다 먼저 계산됩니다.' },
+  { label: '괄호 없는 ~', code: 'food_data[~food_data >= 400]', caption: '오류 없이 빈 결과입니다. ~가 먼저 적용돼 840이 -841이 됩니다.' },
 ] as const
+const rightCases = [
+  { label: '& 그리고', code: ['food_data[(food_data >= 200)', '& (food_data <= 500)]'], rows: bothRows, caption: '두 조건을 모두 만족하는 공기밥과 아보카도를 고릅니다.' },
+  { label: '| 또는', code: ['food_data[(food_data < 200)', '| (food_data >= 600)]'], rows: [0, 2, 4, 6], caption: '두 조건 중 하나라도 맞는 치킨·삼겹살·닭가슴살·우유를 고릅니다.' },
+  { label: '~ 아니다', code: 'food_data[~(food_data >= 400)]', rows: [3, 4, 5, 6], caption: '400kcal 이상 조건을 뒤집어 400kcal 미만인 네 음식을 고릅니다.' },
+] as const
+const combineModes = [{ value: 'compare', label: '조건 비교' }, { value: 'wrong', label: '틀린 예' }, { value: 'right', label: '고친 예' }] as const
 
 function CombineConditions() {
-  const [pick, setPick] = useState(0)
-  const [beat, ref] = useBeat(4, 1700)
-  const wrong = pick >= 1 && pick <= 4 ? wrongCases[pick - 1] : undefined
-  const both = condA.map((value, index) => value && condB[index])
-  const cell = (on: boolean, value: boolean) => on ? value : ''
-  return <>
-    <Choice label="조건 두 개" value={pick} onChange={setPick} options={[{ value: 0, label: '① & ② 표' }, ...wrongCases.map((item, index) => ({ value: index + 1, label: '틀린 예 ' + item.label })), { value: 5, label: '규칙대로 고친 셀' }]} />
-    {pick === 0 && <div className="flow-stack" ref={ref}><Flow label="조건 두 개를 같은 이름표끼리 묶기">
-      <MovingTable index={[...foodNames]} columns={['칼로리', '① >= 200', '② <= 500', '③ ① & ②']} indexName="음식명"
-        values={foodKcal.map((kcal, row) => [kcal, cell(beat >= 1, condA[row]), cell(beat >= 2, condB[row]), cell(beat >= 3, both[row])])}
-        markCols={beat === 1 ? [1] : beat === 2 ? [2] : []} hitRows={beat >= 3 ? [3, 5] : []} hitCols={beat >= 3 ? [3] : []} />
-      <div className="flow-col">
-        <table className="symbol-table" aria-label="조건을 묶는 기호">
-          <thead><tr><th>기호</th><th>뜻</th><th>True가 되는 경우</th></tr></thead>
-          <tbody>
-            <tr data-on={beat >= 3}><td><code>&amp;</code></td><td>그리고</td><td>두 조건이 모두 True</td></tr>
-            <tr><td><code>|</code></td><td>또는</td><td>하나라도 True</td></tr>
-            <tr><td><code>~</code></td><td>아니다</td><td>True·False를 뒤집음</td></tr>
-          </tbody>
-        </table>
-        <Cell n={19} lines={['both = (food_data >= 200) & (food_data <= 500)', 'print(food_data[both])']} mark={[beat >= 3 ? 1 : 0]} out={beat >= 3 ? foodLines(['공기밥', '아보카도']) : [' ']} on />
-      </div>
-    </Flow></div>}
-    {wrong && <Flow label="일부러 틀린 예시">
-      <div className="flow-col wide wrong-stack">
-        <Cell key={pick} n={19 + pick} lines={[`print(${wrong.code})`]} out={'empty' in wrong ? ['Series([], Name: 음식 칼로리, dtype: int64)'] : undefined} error={'empty' in wrong ? undefined : [ambiguous]} on />
-        <Note tone={'empty' in wrong ? 'warn' : 'info'}>{'empty' in wrong ? '에러 없음 — 빈 결과. 확인하지 않으면 틀린 줄 모릅니다. 고른 뒤에는 개수가 예상과 맞는지 봅니다.' : '파이썬은 ~·&·|를 비교(>=, <=)보다 먼저 계산하고, and·or·not은 True·False 하나를 원합니다.'}</Note>
-        <Card title="파이썬이 실제로 계산하는 모양" icon="search" className="mini-compare"><p className="card-text">{wrong.real}</p></Card>
-      </div>
-    </Flow>}
-    {pick === 5 && <Flow label="규칙 세 가지로 고친 셀">
-      <ol className="rule-list">
-        <li>조건마다 <b>괄호</b> — 비교를 먼저 끝내게 하는 장치</li>
-        <li><code>and</code>·<code>or</code>·<code>not</code> 대신 <code>&amp;</code>·<code>|</code>·<code>~</code></li>
-        <li><code>~</code>는 괄호 <b>바깥</b>에: <code>~(food_data &gt;= 400)</code></li>
-      </ol>
-      <div className="flow-col wide">
-        <Cell n={24} lines={['print(food_data[(food_data >= 200) & (food_data <= 500)])', 'print(food_data[(food_data < 200) | (food_data >= 600)])', 'print(food_data[~(food_data >= 400)])']}
-          out={[...foodLines(['공기밥', '아보카도']), ...foodLines(['치킨', '삼겹살', '닭가슴살', '우유']), ...foodLines(['공기밥', '닭가슴살', '아보카도', '우유'])]} on />
-      </div>
-    </Flow>}
-  </>
+  const [mode, setMode] = useState<typeof combineModes[number]['value']>('compare')
+  const [step, setStep] = useState(0)
+  const [pick, setPick] = useState(-1)
+  const cases = mode === 'wrong' ? wrongCases : rightCases
+  const item = cases[pick]
+  const comparing = mode === 'compare'
+  const activeRows = comparing ? step === 3 ? bothRows : [] : item && 'rows' in item ? item.rows : []
+  const visible = (from: number, value: boolean) => comparing && step >= from ? value : ''
+  const steps = ['200 이상 확인', '500 이하 확인', '&로 묶기']
+  const code = [undefined, 'cond_a = food_data >= 200', 'cond_b = food_data <= 500', 'both = cond_a & cond_b'] as const
+  const captions = ['두 조건을 따로 비교한 뒤 같은 음식끼리 묶어 보세요.', '왼쪽 조건은 200kcal 이상인지 봅니다.',
+    '오른쪽 조건은 500kcal 이하인지 봅니다.', '두 조건이 모두 True인 공기밥과 아보카도가 남습니다.']
+  return <div className="df-pilot series-demo series-combine">
+    <Choice label="조건 묶기 예시 종류" value={mode} options={combineModes} center
+      onChange={value => { setMode(value); setStep(0); setPick(-1) }} />
+    <div className="series-options">
+      {comparing ? <SceneSteps actions={steps} step={step} onChange={setStep} />
+        : <Choice label={mode === 'wrong' ? '틀린 조건 예시' : '고친 조건 예시'} options={cases.map(({ label }, value) => ({ value, label }))}
+          value={pick} onChange={setPick} center />}
+    </div>
+    <div className="series-stage">
+      <MovingTable compact rowHeight={26} index={foodNames} columns={comparing ? ['칼로리', '≥ 200', '≤ 500', '&'] : kcalColumns} indexName="음식명"
+        values={foodKcal.map((kcal, row) => comparing ? [kcal, visible(1, condA[row]), visible(2, condB[row]), visible(3, both[row])] : [kcal])}
+        measureValues={comparing ? [[840, false, false, false]] : []}
+        markCols={comparing && step > 0 ? [step] : []} hitRows={activeRows}
+        selectedRows={mode === 'right' && item && 'rows' in item ? item.rows : mode === 'wrong' && pick === 3 ? [] : undefined}
+        tone={mode === 'wrong' && item ? 'warn' : undefined} />
+    </div>
+    <PilotResult code={comparing ? code[step] : item?.code} caption={comparing ? captions[step] : item?.caption ?? '예시를 골라 결과를 확인해 보세요.'} />
+  </div>
 }
 
-const editSteps = [
-  { label: '추가', line: 1, note: '없는 이름표에 대입 → 맨 아래에 추가' },
-  { label: '수정', line: 2, note: '있는 이름표에 대입 → 값만 바뀜' },
-  { label: 'del', line: 4, note: 'del은 menu에서 바로 지움' },
-  { label: 'drop', line: 5, note: 'drop은 지운 결과를 새로 돌려줌 · menu는 7개 그대로' },
+const seriesEdits = [
+  { label: '복사본 만들기', code: 'menu = food_data.copy()', caption: '원본 음식 7개는 그대로 두고 복사본 menu에서 시작합니다.' },
+  { label: '계란말이 추가', code: 'menu["계란말이"] = 500', caption: '없는 이름표에 대입해 계란말이 500을 추가합니다.' },
+  { label: '450으로 수정', code: 'menu["계란말이"] = 450', caption: '이미 있는 이름표에 대입해 값만 450으로 바꿉니다.' },
+  { label: 'del로 삭제', code: 'del menu["계란말이"]', caption: 'del은 복사본 menu에서 계란말이를 바로 지웁니다.' },
+  { label: 'drop 결과 보기', code: 'no_chicken = menu.drop("치킨")', caption: '치킨을 뺀 새 결과는 6개이고, menu에는 음식 7개가 그대로 있습니다.' },
 ] as const
 
 function EditSeries() {
-  const [beat, ref] = useBeat(4, 2200)
-  return <div className="flow-stack" ref={ref}>
-    <Flow label="복사본에 추가, 수정, 삭제">
-      <MovingTable key={beat === 3 ? 'drop' : 'menu'} index={[...foodNames]} columns={['음식 칼로리']} values={foodRows} indexName="음식명" series
-        extraRow={{ label: '계란말이', values: [beat === 0 ? 500 : 450], on: beat <= 1, tone: beat === 1 ? 'result' : 'new' }} removeRow={beat === 3 ? 0 : null}
-        caption={beat === 3 ? <>no_chicken · 6개 (새 결과)</> : <>menu · {beat <= 1 ? 8 : 7}개</>} />
-      <div className="flow-col wide">
-        <Cell n={25} lines={['menu = food_data.copy()', 'menu["계란말이"] = 500     # 추가', 'menu["계란말이"] = 450     # 수정', 'print(menu.tail(2))', 'del menu["계란말이"]        # 원본에서 삭제', 'no_chicken = menu.drop("치킨")  # 새 결과', 'print(no_chicken.count(), menu.count())']}
-          mark={[editSteps[beat].line]} out={beat === 3 ? ['6 7'] : blank(1)} on />
-        <Note tone={beat === 3 ? 'good' : undefined}>{editSteps[beat].label} — {editSteps[beat].note}</Note>
-      </div>
-    </Flow>
+  const [step, setStep] = useState(0)
+  const item = seriesEdits[step - 1]
+  return <div className="df-pilot series-demo">
+    <SceneSteps actions={seriesEdits.map(({ label }) => label)} step={step} onChange={setStep} />
+    <div className="series-stage">
+      <MovingTable compact series keepSize rowHeight={26} index={foodNames} columns={kcalColumns} values={foodRows} indexName="음식명"
+        extraRow={{ label: '계란말이', values: [step < 3 ? 500 : 450], on: step === 2 || step === 3, tone: step === 3 ? 'result' : 'new' }}
+        removeRow={step === 5 ? 0 : null} caption={step === 0 ? 'food_data · 원본 7개' : step === 5 ? 'no_chicken · 새 결과 6개' : 'menu · 복사본'} />
+    </div>
+    <PilotResult code={item?.code} caption={item?.caption ?? '원본을 복사한 뒤 추가·수정·삭제를 차례대로 확인해 보세요.'} />
   </div>
 }
 
@@ -470,15 +457,6 @@ const naturalOrder = [0, 1, 2, 3]
 const rankOrder = [3, 2, 1, 0]
 const rankedRows = cities.map((city, row) => [city, people[row]])
 
-type ResultCode = string | readonly [string, string]
-
-function PilotResult({ code, caption }: { code?: ResultCode; caption: string }) {
-  return <p className="df-pilot-result" aria-live="polite" aria-atomic="true">
-    <code>{typeof code === 'string' || !code ? code : <><span>{code[0]}</span>{/[([]$/.test(code[0]) ? <wbr /> : ' '}<span>{code[1]}</span></>}</code>
-    <span>{caption}</span>
-  </p>
-}
-
 function SortedLoc() {
   const [sorted, setSorted] = useState(false)
   const [picked, setPicked] = useState<'loc' | 'iloc' | null>(null)
@@ -606,18 +584,11 @@ const marksWithTotals = marks.map((row, i) => [...row, rowSum[i]])
 const sheetCols = ['A', 'B', 'C', 'D', 'E']
 const csvNotes = ['메모장에서 연 score.csv입니다.', '쉼표는 칸의 경계, 줄바꿈은 행의 경계입니다.', '같은 파일을 엑셀에서 열면 값이 칸에 들어갑니다.', '이 파일의 첫 줄은 열 이름입니다. A열에는 과목이 있습니다.']
 
-function CsvSteps({ actions, step, onChange }: { actions: readonly string[]; step: number; onChange: (step: number) => void }) {
-  return <div className="df-pilot-actions csv-steps" role="group" aria-label="시연 단계">
-    <button type="button" className="quiet" disabled={step === 0} onClick={() => onChange(step - 1)}>이전 단계</button>
-    <button type="button" className="primary" disabled={step === actions.length} onClick={() => onChange(step + 1)}>{actions[step] ?? '확인 완료'}</button>
-  </div>
-}
-
 function CsvViews() {
   const [step, setStep] = useState(0)
   const split = step >= 1, filled = step >= 2, named = step === 3
   return <div className="df-pilot csv-demo">
-    <CsvSteps actions={['경계 표시', '표로 열기', '이름표 보기']} step={step} onChange={setStep} />
+    <SceneSteps actions={['경계 표시', '표로 열기', '이름표 보기']} step={step} onChange={setStep} />
     <div className="csv-windows" role="group" aria-label="같은 score.csv를 메모장과 엑셀에서 본 모습">
       <div className="csv-win" data-app="text">
         <div className="csv-bar"><b>score.csv</b> — 메모장</div>
@@ -676,7 +647,7 @@ const sumOrder = [2, 0, 1, 3]
 function ByColumn() {
   const [step, setStep] = useState(0)
   return <div className="df-pilot csv-demo">
-    <CsvSteps actions={['합계 구하기', '큰 값부터 정렬']} step={step} onChange={setStep} />
+    <SceneSteps actions={['합계 구하기', '큰 값부터 정렬']} step={step} onChange={setStep} />
     <div className="csv-table csv-sums">
       <MovingTable compact index={subjects} columns={classes} values={marks} indexName="과목"
         caption="score" fold={step === 1 ? 'rows' : null} />
@@ -742,7 +713,7 @@ const floatMarks = marksWithTotals.map((row, i) => [...row.map(value => value.to
 function NewRow() {
   const [step, setStep] = useState(0)
   return <div className="df-pilot csv-demo">
-    <CsvSteps actions={['반별 평균 구하기', '새 행 붙이기']} step={step} onChange={setStep} />
+    <SceneSteps actions={['반별 평균 구하기', '새 행 붙이기']} step={step} onChange={setStep} />
     <div className="csv-table">
       <MovingTable compact index={subjects} columns={[...classes, '합계', '평균']} values={step === 2 ? floatMarks : finalMarks}
         measureValues={floatMarks} indexName="과목" markCols={step === 1 ? [0, 1, 2, 3] : []}
@@ -767,7 +738,7 @@ function SaveReload() {
     <Choice label="저장하는 표" value={optional} onChange={value => { setOptional(value); setStep(0) }} center options={[
       { value: 0, label: '반별 평균까지' }, { value: 1, label: '최고점 포함' },
     ]} />
-    <CsvSteps actions={['CSV로 저장', '다시 읽기', '모양 비교']} step={step} onChange={setStep} />
+    <SceneSteps actions={['CSV로 저장', '다시 읽기', '모양 비교']} step={step} onChange={setStep} />
     <div className="csv-flow-strip csv-save" aria-label="표를 파일에 저장하고 다시 표로 읽기">
       <span className="csv-flow-card"><strong>score</strong><code>{shape}</code></span>
       <span className="csv-transfer" data-active={step >= 1} aria-hidden="true">→</span>

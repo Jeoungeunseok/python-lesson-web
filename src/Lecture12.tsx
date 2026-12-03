@@ -58,13 +58,13 @@ const numpyMovies = [
 ] satisfies ChapterScene[]
 
 const series = [
-  { label: 'Series란?', title: 'Series는 무엇일까요?', aim: 'pandas와 Series의 뜻 알기', paragraphs: ['**pandas**는 표 자료를 다루는 파이썬 데이터 분석 라이브러리입니다. 1차원 **Series**와, Series를 여러 개 나란히 세운 2차원 표 **DataFrame** 두 자료형을 줍니다. 둘 다 NumPy 배열 위에 만들어져 배열처럼 계산됩니다.', '**Series**는 **index**(이름표)와 **value**(값)로 이루어진 1차원 자료형입니다. 값은 NumPy 배열이라 한 가지 자료형만 담고, 이름표는 값마다 하나씩 붙어 값을 찾는 열쇠가 됩니다. 주지 않으면 0부터 번호가 자동으로 붙습니다.', '서랍장 한 줄과 같습니다. 서랍 앞 이름표가 index, 서랍 안 물건이 value입니다. “세 번째 서랍”(위치)으로도, “인천 서랍”(이름표)으로도 열 수 있습니다.'], takeaway: '배열은 위치 번호로만, Series는 **위치 번호와 이름표 둘 다**로 찾습니다.' },
-  { label: '만들고 살펴보기', title: 'Series를 만들고 속을 들여다봐요', aim: '리스트·딕셔너리로 만들고 values·index·dtype 보기', paragraphs: ['`pd.Series(값 리스트, index=이름표 리스트)`로 만듭니다. 값과 이름표는 **개수가 같아야** 순서대로 짝을 짓고, 다르면 `ValueError`가 납니다. 출력의 왼쪽 열이 index, 오른쪽 열이 value, 마지막 줄 `dtype`이 값의 자료형입니다.', 'Chapter 7의 딕셔너리를 넘기면 **키는 index, 값은 value**가 됩니다. 딕셔너리(키·값)와 Series(index·value)는 같은 짝 구조입니다.', '`values`(값만 담은 NumPy 배열), `index`(이름표 목록), `dtype`(자료형)은 괄호 없이 읽는 속성입니다. `name`은 Series 전체의 이름, `index.name`은 이름표 목록의 제목입니다.'], takeaway: '딕셔너리의 키 = Series의 index' },
-  { label: '계산과 요약', title: '값에만 계산하고 한 번에 요약해요', aim: 'Series 계산과 요약 통계 구하기', paragraphs: ['계산은 **value에만** 적용되고 index는 그대로 따라옵니다. 12-1-3의 배열처럼 모든 값에 한 번에 계산됩니다.', '음식 7가지의 칼로리 `food_data`로 요약합니다. `sum`(합계)·`mean`(평균)·`max`(최댓값)·`min`(최솟값)·`count`(값의 개수)입니다.', '`describe()`는 이 값들과 사분위수(25%·50%·75% 지점의 값), 표준편차(`std`, 평균에서 퍼진 정도)를 한 번에 보여 줍니다. 처음 받은 숫자 자료를 훑어볼 때 씁니다.'], takeaway: '인구를 백만 명 단위로 나누어도 이름표는 그대로 따라옵니다.' },
-  { label: '이름·위치로 고르기', title: '이름표로도, 위치로도 골라요', aim: '이름과 위치로 고르고 자르기', paragraphs: ['`food_data["삼겹살"]`은 이름표로, `food_data.iloc[2]`는 위치 번호로 하나를 고릅니다. 이름을 여러 개 고르려면 리스트로 감싸 `food_data[["우유", "치킨", "공기밥"]]`처럼 쓰고, 결과는 적은 순서대로 나옵니다.', '범위로 자를 때는 끝 처리가 다릅니다. **위치 슬라이싱은 끝을 포함하지 않고**(리스트처럼), **이름 슬라이싱은 끝을 포함합니다**. 이름에는 “그다음 번호”라는 개념이 없기 때문입니다.', '이름표 목록에 없는 이름(`food_data["마라탕"]`)을 쓰면 `KeyError`가 납니다.'], takeaway: '`[1:4]`와 `["닭갈비":"공기밥"]`은 같은 세 음식입니다. 끝을 쓰는 법이 다릅니다.' },
-  { label: '조건으로 고르기', title: '조건에 맞는 값만 체로 걸러요', aim: '불리언 색인 두 단계 알기', paragraphs: ['**불리언 색인**은 True·False로 이루어진 Series를 대괄호에 넣어 **True 자리의 값만 남기는** 방법입니다. 12-1-4의 체와 같습니다.', '두 단계로 계산됩니다. ① **비교** — `food_data >= 400`은 값 7개를 하나씩 비교해 같은 index를 가진 True·False Series(체)를 만듭니다. ② **고르기** — `food_data[체]`가 True인 이름표의 값만 남깁니다.', '실행 전에 400kcal 이상이 몇 개인지 먼저 세어 보세요. True는 1로 세어지므로 `sum()`으로 개수를 확인합니다.'], takeaway: '비교 → True·False Series(체) → 대괄호에 넣어 거르기' },
-  { label: '조건 두 개 묶기', title: '조건 두 개는 괄호와 기호로 묶어요', aim: '&·|·~와 계산 순서 알기', paragraphs: ['표 자료에서는 `and`·`or`·`not` 대신 `&`(그리고)·`|`(또는)·`~`(아니다)를 씁니다. 기호는 **같은 이름표끼리 짝을 지어 칸마다** True·False를 계산합니다.', '`(food_data >= 200) & (food_data <= 500)`은 괄호 ①과 ②를 먼저 계산하고, 같은 이름표끼리 둘 다 True인 자리만 True로 만든 뒤 고릅니다.', '틀린 이유는 하나로 모입니다. 파이썬은 `~`·`&`·`|`를 **비교보다 먼저** 계산하고, `and`·`or`·`not`은 True·False **하나**를 원합니다. 셋은 `ValueError`가 나지만 `~food_data >= 400`은 **오류 없이 빈 결과**라 가장 위험합니다.'], takeaway: '조건마다 괄호, 기호 사용, `~`는 괄호 바깥 — 고른 뒤에는 개수를 확인합니다.' },
-  { label: '추가·수정·삭제', title: '추가·수정·삭제는 딕셔너리와 같아요', aim: '대입·del·drop 구분하기', paragraphs: ['**없는 이름표에 대입하면 추가, 있는 이름표에 대입하면 수정**입니다. 딕셔너리와 같습니다. 원본을 남기려고 `copy()`로 만든 복사본 `menu`에서 연습합니다.', '`del menu["계란말이"]`는 menu에서 바로 지웁니다. `menu.drop("치킨")`은 **지운 결과를 새로 돌려줄 뿐** menu는 그대로라서 새 변수에 받거나 같은 변수에 다시 담습니다.', '교본처럼 `inplace=True`를 주면 원본에서 바로 지우지만, 결과를 다시 받는 쪽이 어떤 변수가 바뀌는지 읽기 쉽습니다.'], takeaway: '`drop` 결과는 6개, `menu`는 여전히 7개입니다. 다음은 Series 여러 줄을 나란히 세운 표, DataFrame입니다.' },
+  { label: 'Series란?', title: 'Series는 무엇일까요?', aim: 'pandas와 Series의 뜻 알기', paragraphs: ['**pandas**는 표 자료를 다루는 데이터 분석 라이브러리입니다. **Series**는 값마다 이름표가 붙은 1차원 자료입니다.', '서랍장 한 줄처럼 앞에는 이름표가 있고 안에는 값이 들어 있습니다.'], takeaway: '이름표로도, 0부터 센 위치 번호로도 값을 찾습니다.' },
+  { label: '만들고 살펴보기', title: 'Series를 만들고 속을 들여다봐요', aim: '리스트·딕셔너리로 만들고 values·index·dtype 보기', paragraphs: ['`pd.Series()`에 인구와 도시 이름을 주면 순서대로 짝을 짓습니다. 두 목록의 길이는 같아야 합니다.', '`values`는 값, `index`는 이름표, `dtype`은 값의 자료형을 읽습니다.'], takeaway: '딕셔너리로 만들면 키가 Series의 이름표가 됩니다.' },
+  { label: '계산과 요약', title: '값에만 계산하고 한 번에 요약해요', aim: 'Series 계산과 요약 통계 구하기', paragraphs: ['숫자 Series를 나누면 모든 값이 바뀌고 이름표는 따라옵니다.', '`sum()`은 합계, `mean()`은 평균, `describe()`는 여러 통계를 한 번에 보여 줍니다.'], takeaway: '값을 바꾸는 계산과 값들을 요약하는 계산을 비교합니다.' },
+  { label: '이름·위치로 고르기', title: '이름표로도, 위치로도 골라요', aim: '이름과 위치로 고르고 자르기', paragraphs: ['이름표 하나나 위치 번호 하나로 음식 값을 고를 수 있습니다. 여러 이름을 적으면 결과도 그 순서로 나옵니다.', '위치 범위는 끝 직전에서 멈추고, 이름 범위는 끝 이름표까지 포함합니다.'], takeaway: '`[1:4]`와 `["닭갈비":"공기밥"]`은 같은 세 음식을 고릅니다.' },
+  { label: '조건으로 고르기', title: '조건에 맞는 값만 체로 걸러요', aim: '불리언 색인 두 단계 알기', paragraphs: ['조건을 비교하면 이름표별로 `True`와 `False`가 생깁니다.', '그 결과를 대괄호에 넣어 `True`인 값만 고릅니다. 이를 불리언 색인이라고 합니다.'], takeaway: '먼저 비교하고, 그다음 True만 고릅니다.' },
+  { label: '조건 두 개 묶기', title: '조건 두 개는 괄호와 기호로 묶어요', aim: '&·|·~와 계산 순서 알기', paragraphs: ['`&`는 두 조건 모두, `|`는 하나라도 맞는 값을 고릅니다. `~`는 참과 거짓을 뒤집습니다.', '조건을 괄호로 감싸 비교를 먼저 끝냅니다.'], takeaway: '괄호를 빠뜨리면 오류가 나거나, 오류 없이 예상과 다른 결과가 나올 수 있습니다.' },
+  { label: '추가·수정·삭제', title: '추가·수정·삭제는 딕셔너리와 같아요', aim: '대입·del·drop 구분하기', paragraphs: ['없는 이름표에 대입하면 새 값이 추가되고, 있는 이름표에 대입하면 값이 바뀝니다.', '`del`은 적어 준 Series에서 바로 지웁니다. `drop()`은 지운 결과를 새로 돌려줍니다.'], takeaway: '복사본을 만들고 어떤 변수의 음식 수가 달라지는지 확인합니다.' },
 ] satisfies ChapterScene[]
 
 const dataframe = [
@@ -123,6 +123,10 @@ const stuck: readonly (readonly HelpItem[])[] = [
   [
     { q: 'ValueError: The truth value of a Series is ambiguous', at: [5], steps: ['`and`·`or`·`not`이나 `200 <= food_data <= 500`처럼 이어진 비교를 썼는지 봅니다.', '조건마다 괄호로 감싸고 `&`·`|`·`~`로 묶습니다. ``food_data[(food_data >= 200) & (food_data <= 500)]``'] },
     { q: "KeyError: '마라탕'", at: [3], steps: ['이름표 목록에 없는 이름입니다. `print(food_data.index)`로 실제 이름표를 확인합니다.', '철자와 띄어쓰기를 한 글자씩 비교합니다.'] },
+    { q: '위치 번호 2가 세 번째인 이유는?', at: [0], steps: ['파이썬의 위치는 0부터 셉니다.', '위에서 첫 번째는 0, 두 번째는 1, 세 번째는 2입니다.'] },
+    { q: 'Series를 만들자마자 ValueError가 나요', at: [1], steps: ['값 목록과 이름표 목록의 개수를 각각 세어 봅니다.', '두 개수가 같아야 순서대로 짝지을 수 있습니다.'] },
+    { q: '음식 수를 셌는데 칸 수와 달라요', at: [2], steps: ['`count()`는 값이 들어 있는 칸만 셉니다.', '빈 값까지 포함한 전체 칸 수는 `len(food_data)`로 확인합니다.'] },
+    { q: 'drop을 실행했는데 치킨이 남아 있어요', at: [6], steps: ['`drop()`이 돌려준 새 Series를 변수에 담습니다.', '``no_chicken = menu.drop("치킨")``'] },
     { q: '조건으로 골랐는데 아무것도 안 나와요', at: [4, 5], steps: ['`~`를 괄호 안에 썼는지 봅니다. `~food_data >= 400`은 오류 없이 빈 결과입니다.', '`~(food_data >= 400)`처럼 괄호 바깥에 붙이고, 고른 개수가 예상과 맞는지 확인합니다.'] },
   ],
   [
@@ -156,7 +160,15 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [{ q: '지금 읽은 파일의 절대경로를 보려면?', at: [3], steps: ['``print(os.path.abspath(path))``', '사용자 이름·폴더 위치가 들어가서 컴퓨터마다 다르게 나옵니다.'] }],
   [{ q: '2차원 배열의 합계를 행마다, 열마다 구하려면? (axis)', at: [5], steps: ['`axis=0`은 위→아래로 접어 **열마다** 하나, `axis=1`은 왼→오른쪽으로 접어 **행마다** 하나를 남깁니다.', '`arr7.sum(axis=0)`은 `[5 7 9]`(3개), `arr7.sum(axis=1)`은 `[ 6 15]`(2개)입니다.', '방향은 결과 개수로 확인합니다. 12-2-3의 표 계산에서 다시 씁니다.'] }],
   [{ q: '가장 큰 값이 있는 위치를 찾으려면? (argmax)', at: [4], steps: ['`np.argmax(배열)`은 가장 큰 값이 있는 **위치 번호**, `np.argmin`은 가장 작은 값의 위치 번호를 돌려줍니다.', '값이 아니라 번호이므로 그 번호로 줄을 다시 고릅니다. 달별 합계는 2026년 8월(19,327,775명)이 가장 크고 2025년 11월(1,033,041명)이 가장 작습니다.'] }],
-  [{ q: 'drop에 inplace=True를 주면?', at: [6], steps: ['`menu.drop("치킨", inplace=True)`는 결과를 돌려주지 않고 menu에서 바로 지웁니다(돌려주는 값은 None).', '그래서 `menu = menu.drop("치킨", inplace=True)`라고 쓰면 menu가 None이 됩니다. 이 강의에서는 결과를 다시 받는 쪽을 씁니다.'] }],
+  [
+    { q: 'Series가 여러 개면 어떤 자료가 되나요?', at: [0], steps: ['같은 행 이름표를 쓰는 Series를 열로 놓으면 DataFrame을 만들 수 있습니다.', '다음 챕터에서 행과 열이 있는 표를 다룹니다.'] },
+    { q: 'name과 index.name은 어디에 보이나요?', at: [1], steps: ['`name`은 Series 전체 이름으로 출력 맨 아래 `Name`에 나옵니다.', '`index.name`은 이름표 묶음의 제목으로 왼쪽 위에 나옵니다.'] },
+    { q: 'describe()의 50%와 std는 무엇인가요?', at: [2], steps: ['50%는 가운데 값인 중앙값입니다. 음식 예제에서는 `322`입니다.', '`std`는 값들이 얼마나 퍼져 있는지 보여 줍니다.'] },
+    { q: '목록으로 고른 음식의 순서가 왜 달라지나요?', at: [3], steps: ['Series의 원래 순서와 관계없이 고를 이름을 적은 순서를 따릅니다.', '`["우유", "치킨", "공기밥"]`을 주면 우유가 첫 줄에 나옵니다.'] },
+    { q: 'True가 몇 개인지 계산하려면?', at: [4], steps: ['`True`를 1, `False`를 0으로 더합니다.', '``bool1.sum()``의 결과는 `3`입니다.'] },
+    { q: '~를 괄호 바깥에 붙이는 이유는?', at: [5], steps: ['`~`가 비교보다 먼저 계산됩니다.', '`~(food_data >= 400)`으로 비교 결과의 참과 거짓을 뒤집습니다.'] },
+    { q: 'drop에 inplace=True를 주면?', at: [6], steps: ['`menu.drop("치킨", inplace=True)`는 menu에서 바로 지우고 `None`을 돌려줍니다.', '`menu = menu.drop("치킨", inplace=True)`로 쓰면 `menu`가 `None`이 됩니다.'] },
+  ],
   [
     { q: '행 이름표 묶음에 제목을 붙이려면?', at: [0], steps: ['``df.index.name = "도시"``', '서울·부산 같은 행 이름은 그대로이고, 이름표 묶음에 `도시`라는 제목이 붙습니다.'] },
     { q: '행과 열을 바꾸려면? (전치 .T)', at: [1], steps: ['`table.T`는 행 이름표와 열 이름표를 맞바꾼 새 표를 돌려줍니다.', '2행 3열인 `table`을 전치하면 3행 2열이 됩니다.'] },
@@ -220,7 +232,7 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
   }
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
-    manualScene={index === 6 || index === 7 ? () => true : undefined}
+    manualScene={index >= 5 && index <= 7 ? () => true : undefined}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
     renderScene={step => <FitScene key={index + '-' + step} min={0.68} probe>{(() => {
       if (index === 0) return <LibraryScene step={step} />
