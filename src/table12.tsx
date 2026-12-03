@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 /* Moving tables for lecture 12 part 12-2. The table is drawn with absolutely placed cells so
    that rows and columns can slide, fold, appear and disappear with CSS transitions. Scenes
@@ -7,8 +7,9 @@ import type { ReactNode } from 'react'
 export type TableValue = string | number | boolean | null
 
 const text = (value: TableValue) => value === null ? 'NaN' : value === true ? 'True' : value === false ? 'False' : String(value)
-const width = (values: readonly string[], min: number, compact = false) => Math.max(compact ? 48 : min,
-  ...values.map(value => [...value].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 14 : 8.6), 0) + (compact ? 16 : 22)))
+const width = (values: readonly string[], min: number, compact = false) => Math.max(compact ? 40 : min,
+  ...values.map(value => [...value].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 14 : 8.6), 0) + (compact ? 7 : 22)))
+const x = (value: number) => `calc(${value} * var(--mt-unit, 1px))`
 
 export type Band = { from: number; to: number; end?: 'in' | 'out'; note?: string }
 
@@ -87,58 +88,58 @@ export function MovingTable({
   const extraTop = H + rowsShown * R + (fold === 'rows' ? 8 : 0)
   const totalW = P + IW + (keepSize ? fullWidth : bodyW) + chipW + (extraCol ? extraW + 8 : 0)
   const totalH = H + (keepSize ? index.length : rowsShown) * R + (extraRow ? R + 8 : 0)
-  const foldTarget = (r: number, c: number) => fold === 'rows' ? `translate(0px, ${extraTop - tops[r]}px) scale(.5)` : fold === 'cols' ? `translate(${P + IW + bodyW + 8 - lefts[c]}px, 0px) scale(.5)` : 'none'
+  const foldTarget = (r: number, c: number) => fold === 'rows' ? `translate(0px, ${extraTop - tops[r]}px) scale(.5)` : fold === 'cols' ? `translate(${x(P + IW + bodyW + 8 - lefts[c])}, 0px) scale(.5)` : 'none'
   const bandTop = (band: Band) => H + band.from * R
-  return <figure className="mtable" data-tone={tone} data-compact={compact || undefined} style={{ minWidth: totalW }}>
+  return <figure className="mtable" data-tone={tone} data-compact={compact || undefined} style={{ '--mt-units': totalW } as CSSProperties}>
     {caption && <figcaption className="frame-caption">{caption}</figcaption>}
-    <div className="mt-body" style={{ width: totalW, height: totalH }}>
+    <div className="mt-body" style={{ height: totalH }}>
       {/* heads */}
-      {positions && positionLabel && <div className="mt-head mt-position-head" style={{ left: 0, top: 0, width: P, height: H }}>{positionLabel}</div>}
-      <div className="mt-head mt-index-head" data-mark={markIndex} style={{ left: P + selectionOffset, top: 0, width: IW, height: H }}>{indexName ?? <span className="frame-faint">index</span>}</div>
+      {positions && positionLabel && <div className="mt-head mt-position-head" style={{ left: 0, top: 0, width: x(P), height: H }}>{positionLabel}</div>}
+      <div className="mt-head mt-index-head" data-mark={markIndex} style={{ left: x(P + selectionOffset), top: 0, width: x(IW), height: H }}>{indexName ?? <span className="frame-faint">index</span>}</div>
       {columns.map((column, c) => <div key={column} className="mt-head" data-mark={markCols.includes(c)} data-hit={hitCols.includes(c)} data-gone={removeCol === c} aria-hidden={removeCol === c || undefined}
-        style={{ left: lefts[c], top: 0, width: widths[c], height: H }}>
+        style={{ left: x(lefts[c]), top: 0, width: x(widths[c]), height: H }}>
         {colPositions && <small>{c}</small>}<b className={series ? 'frame-faint' : undefined}>{column}</b>
       </div>)}
-      {chips && <div className="mt-head" style={{ left: P + IW + bodyW, top: 0, width: chipW, height: H }}><b>{chipLabel}</b></div>}
-      {extraCol && <div className="mt-head mt-extra" data-on={extraCol.on} aria-hidden={!extraCol.on || undefined} style={{ left: P + IW + bodyW + chipW + 8, top: 0, width: extraW, height: H }}><b>{extraCol.label}</b></div>}
+      {chips && <div className="mt-head" style={{ left: x(P + IW + bodyW), top: 0, width: x(chipW), height: H }}><b>{chipLabel}</b></div>}
+      {extraCol && <div className="mt-head mt-extra" data-on={extraCol.on} aria-hidden={!extraCol.on || undefined} style={{ left: x(P + IW + bodyW + chipW + 8), top: 0, width: x(extraW), height: H }}><b>{extraCol.label}</b></div>}
       {/* rows */}
       {index.map((label, r) => {
         const gone = removeRow === r
         const hit = hitRows.includes(r), dim = dimRows.includes(r)
         const filteredOut = filteredSlots?.[r] === -1
         return <div key={String(label) + r} data-filter-out={filteredOut || undefined} aria-hidden={filteredOut || gone || undefined}>
-          {positions && !order && <div className="mt-pos" data-gone={gone} style={{ left: 0, top: tops[r], width: P, height: R }}>{r}</div>}
-          <div className="mt-idx" data-mark={markIndex} data-hit={hit} data-dim={dim} data-gone={gone} style={{ left: P + selectionOffset, top: tops[r], width: IW, height: R }}>{label}</div>
+          {positions && !order && <div className="mt-pos" data-gone={gone} style={{ left: 0, top: tops[r], width: x(P), height: R }}>{r}</div>}
+          <div className="mt-idx" data-mark={markIndex} data-hit={hit} data-dim={dim} data-gone={gone} style={{ left: x(P + selectionOffset), top: tops[r], width: x(IW), height: R }}>{label}</div>
           {columns.map((_, c) => {
             const cellHit = hit || hitCols.includes(c) || hitCells.some(([hr, hc]) => hr === r && hc === c)
             const value = values[r][c]
             return <div key={c} className="mt-cell" data-hit={cellHit} data-mark={markCols.includes(c)} data-dim={dim} data-nan={value === null} data-gone={gone || removeCol === c} data-fold={!!fold} aria-hidden={removeCol === c || undefined}
-              style={{ left: lefts[c], top: tops[r], width: widths[c], height: R, transform: foldTarget(r, c), transitionDelay: fold ? `${(fold === 'rows' ? r : c) * 80}ms` : undefined }}>{text(value)}</div>
+              style={{ left: x(lefts[c]), top: tops[r], width: x(widths[c]), height: R, transform: foldTarget(r, c), transitionDelay: fold ? `${(fold === 'rows' ? r : c) * 80}ms` : undefined }}>{text(value)}</div>
           })}
-          {chips && <div className="mt-chip-cell" style={{ left: P + IW + bodyW, top: tops[r], width: chipW, height: R }}>
+          {chips && <div className="mt-chip-cell" style={{ left: x(P + IW + bodyW), top: tops[r], width: x(chipW), height: R }}>
             {chips[r] !== null && <span className="mt-chip" data-value={String(chips[r])} style={{ transitionDelay: `${r * 120}ms` }}>{text(chips[r])}</span>}
           </div>}
-          {extraCol && <div className="mt-cell mt-extra" data-on={extraCol.on} aria-hidden={!extraCol.on || undefined} style={{ left: P + IW + bodyW + chipW + 8, top: tops[r], width: extraW, height: R, transitionDelay: `${r * 90 + 300}ms` }}>{text(extraCol.values[r])}</div>}
+          {extraCol && <div className="mt-cell mt-extra" data-on={extraCol.on} aria-hidden={!extraCol.on || undefined} style={{ left: x(P + IW + bodyW + chipW + 8), top: tops[r], width: x(extraW), height: R, transitionDelay: `${r * 90 + 300}ms` }}>{text(extraCol.values[r])}</div>}
         </div>
       })}
-      {positions && order && index.map((_, slot) => <div key={'pos' + slot} className="mt-pos" data-hit={slot === hitPosition} style={{ left: 0, top: H + slot * R, width: P, height: R }}>{slot}</div>)}
+      {positions && order && index.map((_, slot) => <div key={'pos' + slot} className="mt-pos" data-hit={slot === hitPosition} style={{ left: 0, top: H + slot * R, width: x(P), height: R }}>{slot}</div>)}
       {extraRow && <>
-        <div className="mt-idx mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} style={{ left: P, top: extraTop, width: IW, height: R }}>{extraRow.label}</div>
+        <div className="mt-idx mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} style={{ left: x(P), top: extraTop, width: x(IW), height: R }}>{extraRow.label}</div>
         {columns.map((_, c) => <div key={c} className="mt-cell mt-extra" data-tone={extraRow.tone ?? 'result'} data-on={extraRow.on} data-nan={extraRow.values[c] === null}
-          style={{ left: lefts[c], top: extraTop, width: widths[c], height: R, transitionDelay: `${c * 90 + 300}ms` }}>{text(extraRow.values[c])}</div>)}
+          style={{ left: x(lefts[c]), top: extraTop, width: x(widths[c]), height: R, transitionDelay: `${c * 90 + 300}ms` }}>{text(extraRow.values[c])}</div>)}
       </>}
       {/* range bands */}
-      {rowBand && <div className="mt-band row" style={{ left: P, top: bandTop(rowBand), width: IW + bodyW, height: (rowBand.to - rowBand.from) * R }} />}
-      {colBand && <div className="mt-band col" style={{ left: lefts[colBand.from], top: H - 6, width: lefts[colBand.to - 1] + widths[colBand.to - 1] - lefts[colBand.from], height: rowsShown * R + 6 }} />}
-      {rowBand?.end && <div className="mt-end" data-kind={rowBand.end} style={{ left: P - 4, top: H + rowBand.to * R - 1, width: IW + bodyW + 8 }} />}
-      {colBand?.end && <div className="mt-end v" data-kind={colBand.end} style={{ left: lefts[colBand.to - 1] + widths[colBand.to - 1] - 1, top: H - 8, height: rowsShown * R + 12 }} />}
+      {rowBand && <div className="mt-band row" style={{ left: x(P), top: bandTop(rowBand), width: x(IW + bodyW), height: (rowBand.to - rowBand.from) * R }} />}
+      {colBand && <div className="mt-band col" style={{ left: x(lefts[colBand.from]), top: H - 6, width: x(lefts[colBand.to - 1] + widths[colBand.to - 1] - lefts[colBand.from]), height: rowsShown * R + 6 }} />}
+      {rowBand?.end && <div className="mt-end" data-kind={rowBand.end} style={{ left: x(P - 4), top: H + rowBand.to * R - 1, width: x(IW + bodyW + 8) }} />}
+      {colBand?.end && <div className="mt-end v" data-kind={colBand.end} style={{ left: x(lefts[colBand.to - 1] + widths[colBand.to - 1] - 1), top: H - 8, height: rowsShown * R + 12 }} />}
     </div>
     {/* Notes and the Series name sit under the body in normal flow, so a long line widens the
         figure instead of spilling past it (FitScene measures the figure). */}
-    {(rowBand?.note || colBand?.note) && <div className="mt-notes" style={{ paddingLeft: P }}>
+    {(rowBand?.note || colBand?.note) && <div className="mt-notes" style={{ paddingLeft: x(P) }}>
       {rowBand?.note && <span data-kind={rowBand.end}>— {rowBand.note}</span>}
       {colBand?.note && <span data-kind={colBand.end}>| {colBand.note}</span>}
     </div>}
-    {name && <p className="frame-name mt-name" style={{ paddingLeft: P }}>Name: {name}</p>}
+    {name && <p className="frame-name mt-name" style={{ paddingLeft: x(P) }}>Name: {name}</p>}
   </figure>
 }

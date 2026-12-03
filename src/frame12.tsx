@@ -87,22 +87,22 @@ const hot = '#4156cc'
     (value), ③ which drawer it is counting from the top (position). `open` pulls one drawer out. */
 export function DrawerColumn({ tags, values, on, open = 1 }: { tags: readonly string[]; values: readonly string[]; on: number; open?: number }) {
   const lit = (part: number) => on === part ? hot : ink
-  const h = 40
-  return <svg className="illo illo-drawers" viewBox={`0 0 252 ${tags.length * h + 26}`} role="img" aria-label="이름표가 붙은 서랍장 한 줄 그림">
+  const h = 34
+  return <svg className="illo illo-drawers" viewBox={`0 0 252 ${tags.length * h + 21}`} role="img" aria-label="이름표가 붙은 서랍장 한 줄 그림">
     <rect x={44} y={8} width={128} height={tags.length * h + 10} rx={6} fill="#c9925a" stroke={ink} strokeWidth={2.4} />
     {tags.map((tag, row) => {
       const y = 13 + row * h
       const out = row === open ? 26 : 0
       return <g key={tag}>
-        <text x={22} y={y + 24} textAnchor="middle" fontSize={13} fontWeight={800} fill={lit(2)}>{row}</text>
+        <text x={22} y={y + 24} textAnchor="middle" fontSize={15} fontWeight={800} fill={lit(2)}>{row}</text>
         <rect x={50 + out} y={y} width={116} height={h - 6} rx={4} fill="#ecc98c" stroke={ink} strokeWidth={2} />
         {out > 0 && <g stroke={lit(1)} strokeWidth={on === 1 ? 3 : 2}>
           <path d={`M${196} ${y + 17} H${178}`} fill="none" strokeDasharray="3 3" />
           <rect x={198} y={y + 3} width={50} height={h - 12} rx={4} fill="#fff" />
-          <text x={223} y={y + 22} textAnchor="middle" fontSize={11} fontWeight={800} fill={lit(1)} stroke="none">{values[row]}</text>
+          <text x={223} y={y + 22} textAnchor="middle" fontSize={14} fontWeight={800} fill={lit(1)} stroke="none">{values[row]}</text>
         </g>}
         <rect x={60 + out} y={y + 8} width={58} height={18} rx={3} fill="#fff" stroke={lit(0)} strokeWidth={on === 0 ? 3 : 1.8} />
-        <text x={89 + out} y={y + 21.5} textAnchor="middle" fontSize={12} fontWeight={800} fill={lit(0)}>{tag}</text>
+        <text x={89 + out} y={y + 22} textAnchor="middle" fontSize={14} fontWeight={800} fill={lit(0)}>{tag}</text>
         <circle cx={140 + out} cy={y + 17} r={4} fill={ink} />
       </g>
     })}

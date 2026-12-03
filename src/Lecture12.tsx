@@ -208,6 +208,7 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
   const chapter = twelfthLecture[index]
   const scenes = chapterScenes[index]
   const part = lectureParts[chapter.part]
+  const ManualScene = index === 5 ? SeriesScene : index === 6 ? DataFrameScene : index === 7 ? CsvScene : null
   const opening = index === 0
     ? <section className="panel intro-goals">
       <h2>강의 전체 목표</h2>
@@ -232,17 +233,20 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
   }
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
-    manualScene={index >= 5 && index <= 7 ? () => true : undefined}
+    manualScene={ManualScene ? () => true : undefined}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
-    renderScene={step => <FitScene key={index + '-' + step} min={0.68} probe>{(() => {
-      if (index === 0) return <LibraryScene step={step} />
-      if (index === 1) return <ArrayScene step={step} />
-      if (index === 2) return <ArrayMathScene step={step} />
-      if (index === 3) return <SelectScene step={step} />
-      if (index === 4) return <NumpyMoviesScene step={step} />
-      if (index === 5) return <SeriesScene step={step} />
-      if (index === 6) return <DataFrameScene step={step} />
-      if (index === 7) return <CsvScene step={step} />
-      return <MarriageScene step={step} />
-    })()}</FitScene>} />
+    renderScene={step => {
+      const key = index + '-' + step
+      if (ManualScene) return <div className="pandas-scene" key={key}>
+        <ManualScene step={step} />
+      </div>
+      return <FitScene key={key} min={0.68} probe>{(() => {
+        if (index === 0) return <LibraryScene step={step} />
+        if (index === 1) return <ArrayScene step={step} />
+        if (index === 2) return <ArrayMathScene step={step} />
+        if (index === 3) return <SelectScene step={step} />
+        if (index === 4) return <NumpyMoviesScene step={step} />
+        return <MarriageScene step={step} />
+      })()}</FitScene>
+    }} />
 }

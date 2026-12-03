@@ -418,10 +418,10 @@ function OneTwoBrackets() {
     <Choice label="대괄호 예시 코드" value={pick} onChange={setPick} center
       options={pickColCases.map(({ label }, value) => ({ value, label: <code>{label}</code> }))} />
     <div className="df-pilot-table">
-      <MovingTable index={cities} columns={years3} values={three} indexName="도시" hitCols={cols}
+      <MovingTable compact index={cities} columns={years3} values={three} indexName="도시" hitCols={cols}
         rowBand={item && 'band' in item ? item.band : null} markIndex={!!error} tone={error ? 'warn' : undefined} caption="원본 df" />
       <div className="df-bracket-output" data-result={result}>
-        {result && <MovingTable key={pick}
+        {result && <MovingTable compact key={pick}
           index={result === 'rows' ? cities.slice(0, 2) : cities}
           columns={result === 'rows' ? years3 : cols.map(col => years3[col])}
           values={result === 'rows' ? three.slice(0, 2) : three.map(row => cols.map(col => row[col]))}
@@ -492,7 +492,7 @@ function LocExamples({ errors }: { errors: boolean }) {
         return wrong === errors ? [{ value, label: wrong ? example.choice : <code>{example.label}</code> }] : []
       })} center />
     <div className="df-pilot-table" role="group" aria-label="도시별 연도 인구 표">
-      <MovingTable index={cities} columns={years3} values={three} indexName="도시" positions colPositions
+      <MovingTable compact index={cities} columns={years3} values={three} indexName="도시" positions colPositions
         rowBand={item && 'rows' in item ? item.rows : null}
         colBand={item && 'cols' in item ? item.cols : null}
         hitCells={item && 'cells' in item ? item.cells.map(([r, c]) => [r, c] as const) : []}
@@ -548,8 +548,8 @@ function FilterRun({ item }: { item: typeof keyCases[number] }) {
       <button type="button" className="primary df-pilot-next" disabled={step === 2} onClick={() => setStep(step + 1)}>{nextLabel}</button>
     </div>
     <div className="df-pilot-table" role="group" aria-label={mask && step === 2 ? '조건을 만족하는 행의 결과 표' : '도시별 연도 인구 표'}>
-      <MovingTable index={cities} columns={years3} values={values} measureValues={nanRows} indexName="도시"
-        reserveChips chips={step === 1 ? mask : null} chipLabel="조건"
+      <MovingTable compact index={cities} columns={years3} values={values} measureValues={mask ? undefined : nanRows} indexName="도시"
+        reserveChips={Boolean(mask)} chips={step === 1 ? mask : null} chipLabel="조건"
         markCols={'cols' in item && step === 1 ? item.cols : []}
         hitRows={step === 2 ? picked : []} selectedRows={mask && step === 2 ? picked : undefined}
         hitCells={!mask && step === 1 ? [[1, 0], [1, 1], [1, 2]] : []}
