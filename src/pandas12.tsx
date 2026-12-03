@@ -73,7 +73,7 @@ function LookInside() {
   const [pick, setPick] = useState(-1)
   const item = makeSeries[pick]
   const unnamed = pick === 2, mismatch = pick === 3
-  return <div className="df-pilot series-demo series-choices series-create">
+  return <div className="df-pilot series-demo series-create">
     <Choice label="Series 만들기와 속성" value={pick} onChange={setPick} center
       options={makeSeries.map(({ label }, value) => ({ value, label: value >= 4 ? <code>{label}</code> : label }))} />
     <div className="series-stage">
@@ -105,7 +105,7 @@ function Summary() {
   const [pick, setPick] = useState(-1)
   const item = summaryCases[pick]
   const population = pick === 0, allStats = pick === 5
-  return <div className="df-pilot series-demo series-choices">
+  return <div className="df-pilot series-demo">
     <Choice label="계산할 값" value={pick} onChange={setPick} center
       options={summaryCases.map(({ label }, value) => ({ value, label: value === 0 ? label : <code>{label}</code> }))} />
     <div className="series-stage" aria-label="계산 결과">
@@ -133,7 +133,7 @@ function NamePosition() {
   const item = pickCases[pick]
   const rows = item && 'rows' in item ? item.rows : []
   const error = item && 'error' in item
-  return <div className="df-pilot series-demo series-choices">
+  return <div className="df-pilot series-demo">
     <Choice label="고르는 예시" value={pick} onChange={setPick} center
       options={pickCases.map(({ label }, value) => ({ value, label: <code>{label}</code> }))} />
     <div className="series-stage">
@@ -335,7 +335,7 @@ function CheckFrame() {
   const [pick, setPick] = useState(-1)
   const item = checkCases[pick]
   const mixed = item?.label === 'mixed.dtypes'
-  return <div className="df-pilot df-preview df-check">
+  return <div className="df-pilot df-preview">
     <Choice label="확인할 코드" value={pick} onChange={setPick} center
       options={checkCases.map(({ label }, value) => ({ value, label: <code>{label}</code> }))} />
     <div className="df-pilot-table">
@@ -506,7 +506,7 @@ function LocExamples({ errors }: { errors: boolean }) {
 
 function LocIloc() {
   const [mode, setMode] = useState<PilotMode>('ranges')
-  return <div className="df-pilot" data-mode={mode}>
+  return <div className="df-pilot df-loc" data-mode={mode}>
     <Choice label="loc과 iloc 예시 종류" value={mode} onChange={setMode} options={pilotModes} center />
     <div className="df-pilot-panel">
       {mode === 'sorted' ? <SortedLoc /> : <LocExamples key={mode} errors={mode === 'errors'} />}
