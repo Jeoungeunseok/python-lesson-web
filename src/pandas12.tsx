@@ -105,7 +105,7 @@ function Summary() {
   const [pick, setPick] = useState(-1)
   const item = summaryCases[pick]
   const population = pick === 0, allStats = pick === 5
-  return <div className="df-pilot series-demo">
+  return <div className="df-pilot series-demo series-summary">
     <Choice label="계산할 값" value={pick} onChange={setPick} center
       options={summaryCases.map(({ label }, value) => ({ value, label: value === 0 ? label : <code>{label}</code> }))} />
     <div className="series-stage" aria-label="계산 결과">
@@ -133,7 +133,7 @@ function NamePosition() {
   const item = pickCases[pick]
   const rows = item && 'rows' in item ? item.rows : []
   const error = item && 'error' in item
-  return <div className="df-pilot series-demo">
+  return <div className="df-pilot series-demo series-select">
     <Choice label="고르는 예시" value={pick} onChange={setPick} center
       options={pickCases.map(({ label }, value) => ({ value, label: <code>{label}</code> }))} />
     <div className="series-stage">
@@ -152,7 +152,7 @@ function SeriesSieve() {
   const [step, setStep] = useState(0)
   const caption = ['400kcal 이상은 몇 개일까요? 표를 보고 먼저 세어 보세요.', '비교하면 음식마다 True 또는 False가 붙습니다. True는 3개입니다.',
     'True인 치킨·닭갈비·삼겹살만 남았습니다.'][step]
-  return <div className="df-pilot series-demo">
+  return <div className="df-pilot series-demo series-select">
     <SceneSteps actions={['조건 확인', 'True만 고르기']} step={step} onChange={setStep} />
     <div className="series-stage">
       <MovingTable compact series rowHeight={26} index={foodNames} columns={kcalColumns} values={foodRows} indexName="음식명"
