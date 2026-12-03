@@ -1954,6 +1954,15 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 }
 
 .marriage-visual { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; min-height: 167px; }
+.marriage-groupby .marriage-visual { min-height: 0; }
+.marriage-groupby .block-iso { width: min(100%, 690px); }
+.marriage-groupby .iso-wrap { display: block; min-height: 0; }
+.marriage-groupby .block-iso .iso-svg { width: 100% !important; height: auto; max-height: none; }
+.marriage-groupby .iso-label { font-size: 18px; }
+.marriage-groupby .iso-sub { font-size: 13.5px; }
+@media (min-width: 961px) and (min-height: 600px) {
+  .marriage-groupby .block-iso .iso-svg { height: clamp(130px, calc(100cqh - 150px), 300px); }
+}
 .marriage-demo .scene-steps { display: grid; grid-template-columns: max-content minmax(0, 180px); width: min(100%, 270px); }
 .marriage-demo .scene-steps .primary { min-width: 0; }
 .marriage-age { --pandas-table-clearance: 210px; }
@@ -1985,7 +1994,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .practice-bucket[data-bucket="2"], .practice-token[data-bucket="2"] { --bucket-border: #8abdb2; --bucket-background: #e5f4ee; }
 .practice-bucket[data-bucket="3"], .practice-token[data-bucket="3"] { --bucket-border: #cd9279; --bucket-background: #fbe8de; }
 .practice-token { position: absolute; inset-inline-start: var(--start); top: 24px; display: grid; justify-items: center; gap: 2px; min-width: 24px; padding: 2px 3px; border: 1px solid var(--bucket-border, #9aaed3); border-radius: 6px; background: var(--bucket-background, #fff); color: #152441; font: 800 clamp(.875rem, 2.35cqi, 1.25rem)/1.2 ui-monospace, monospace; text-align: center; white-space: nowrap; translate: -50% -50%; transition: inset-inline-start .55s ease, top .55s ease, background .3s ease; }
-.practice-token small { font: 700 .72rem/1.2 system-ui, sans-serif; }
 .practice-buckets[data-placed="true"] .practice-token { inset-inline-start: var(--end); top: 110px; }
 .practice-token[data-arriving="true"] { animation: practice-token-arrive .55s ease both; }
 @keyframes practice-token-arrive { from { inset-inline-start: var(--start); top: 24px; } }

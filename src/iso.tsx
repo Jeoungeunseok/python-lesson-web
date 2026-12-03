@@ -49,6 +49,7 @@ export type PacketSpec = {
   cycle: number
   start: number
   end: number
+  once?: boolean
   /** Stop at this fraction of the route instead of entering the next block. */
   hold?: number
   /** Custom stops: path fractions and the cycle fractions at which they are reached. */
@@ -216,6 +217,13 @@ function blinkAttrs(cycle: number, start: number, end: number) {
 }
 
 function Packet({ packet, points, reduced }: { packet: PacketSpec; points: readonly Point[]; reduced: boolean }) {
+  const motion = useRef<SVGAnimationElement>(null)
+  const fade = useRef<SVGAnimationElement>(null)
+  useEffect(() => {
+    if (!packet.once || reduced) return
+    motion.current?.beginElement()
+    fade.current?.beginElement()
+  }, [packet.once, reduced])
   const d = 'M' + points.map(([a, b]) => fmt(a) + ' ' + fmt(b)).join(' L')
   const shape = <>
     <circle r="5.2" />
@@ -233,11 +241,12 @@ function Packet({ packet, points, reduced }: { packet: PacketSpec; points: reado
   const opacity = packet.hold !== undefined || packet.keys
     ? { values: '0;0;1;1', keyTimes: [0, s, s + 0.004, 1] }
     : { values: '0;0;1;1;0;0', keyTimes: [0, s, s + 0.004, e - 0.004, e, 1] }
+  const timing = { dur: packet.cycle + 's', repeatCount: packet.once ? '1' : 'indefinite', begin: packet.once ? 'indefinite' : undefined }
   return <g className="iso-packet" data-tone={packet.tone} opacity="0">
     {shape}
-    <animateMotion dur={packet.cycle + 's'} repeatCount="indefinite" calcMode="linear" path={d}
+    <animateMotion ref={motion} {...timing} calcMode="linear" path={d}
       keyTimes={times.map(n => fmt(n * 1000) / 1000).join(';')} keyPoints={keyPoints.map(n => fmt(n * 1000) / 1000).join(';')} />
-    <animate attributeName="opacity" dur={packet.cycle + 's'} repeatCount="indefinite" values={opacity.values} keyTimes={opacity.keyTimes.map(n => fmt(n * 1000) / 1000).join(';')} />
+    <animate ref={fade} {...timing} attributeName="opacity" values={opacity.values} keyTimes={opacity.keyTimes.map(n => fmt(n * 1000) / 1000).join(';')} />
   </g>
 }
 

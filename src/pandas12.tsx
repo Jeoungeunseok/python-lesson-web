@@ -2,6 +2,7 @@ import { Fragment, useState, type CSSProperties } from 'react'
 import { Choice } from './parts'
 import { DrawerColumn, type FrameValue } from './frame12'
 import { MovingTable } from './table12'
+import { BlockFlowDiagram, box, pad, tray, type BlockFlowSpec } from './blocks12'
 
 /* Lecture 12 · part 12-2 pandas scenes (chapters 12-2-1 to 12-2-4). Printed results are the
    notebook outputs from the Notion original, completed with pandas 2.2.3 where Notion cut them
@@ -769,8 +770,8 @@ const rate2022 = ['21.55', '-1.57', '4.65']
 type Bucket = { label: string; detail?: string }
 type BucketItem = { label: string; bucket: number; arriving?: boolean }
 
-function PracticeBuckets({ label, buckets, items, placed, showSourceLabels = false }: {
-  label: string; buckets: readonly Bucket[]; items: readonly BucketItem[]; placed: boolean; showSourceLabels?: boolean
+function PracticeBuckets({ label, buckets, items, placed }: {
+  label: string; buckets: readonly Bucket[]; items: readonly BucketItem[]; placed: boolean
 }) {
   return <figure className="practice-buckets" data-placed={placed} aria-label={label}
     style={{ '--buckets': buckets.length } as CSSProperties}>
@@ -785,26 +786,33 @@ function PracticeBuckets({ label, buckets, items, placed, showSourceLabels = fal
       const offset = (members.indexOf(item) - (members.length - 1) / 2) * 28
       return <span className="practice-token" data-bucket={placed ? item.bucket : undefined} key={index}
         data-arriving={item.arriving}
-        aria-label={placed || showSourceLabels ? item.label + ' · ' + buckets[item.bucket].label : item.label}
+        aria-label={placed ? item.label + ' · ' + buckets[item.bucket].label : item.label}
         style={{ '--start': (index + .5) * 100 / items.length + '%',
           '--end': `calc(${(item.bucket + .5) * 100 / buckets.length}% + ${offset}px)` } as CSSProperties}>
-        {showSourceLabels && !placed && <small>{buckets[item.bucket].label}</small>}{item.label}
+        {item.label}
       </span>
     })}
   </figure>
 }
 
-const toyItems = [{ label: '10', bucket: 1 }, { label: '4', bucket: 2 }, { label: '7', bucket: 1 },
-  { label: '1', bucket: 0 }, { label: '3', bucket: 2 }] as const
-const toyTotals = ['합계 1', '10 + 7 = 17', '4 + 3 = 7']
+const groupFlow: Pick<BlockFlowSpec, 'blocks' | 'routes' | 'beats'> = {
+  blocks: [
+    tray('t', 0, 0, 'toy', '연령대 · 건수 5행', 10), box('g', 6, 0, 'groupby', '"연령대"', 'grid', 'indigo'),
+    { ...box('m', 11, -3.2, '중장년', '4 + 3', 'folder', 'teal', 1), h: 1 },
+    { ...box('y', 11, 0, '청년', '10 + 7', 'folder', 'blue', 1), h: 1 },
+    { ...box('n', 11, 3.2, '청소년', '1', 'folder', 'amber', 1), h: 1 },
+    pad('pm', 15.5, -3.2, '7', 'sum()', 'teal', 2), pad('py', 15.5, 0, '17', 'sum()', 'blue', 2), pad('pn', 15.5, 3.2, '1', 'sum()', 'amber', 2),
+  ],
+  routes: [['t', 'g'], ['g', 'm', 'data', 'x'], ['g', 'y'], ['g', 'n', 'data', 'x'], ['m', 'pm', 'result'], ['y', 'py', 'result'], ['n', 'pn', 'result']],
+  beats: 3,
+}
 
 function GroupbyToy() {
   const [step, setStep] = useState(0)
-  return <div className="df-pilot marriage-demo">
+  return <div className="df-pilot marriage-demo marriage-groupby">
     <SceneSteps actions={['같은 연령대끼리 묶기', '묶음마다 더하기']} step={step} onChange={setStep} />
     <div className="marriage-visual">
-      <PracticeBuckets label="toy의 다섯 행을 연령대 봉투에 담기" items={toyItems} placed={step > 0} showSourceLabels
-        buckets={bands.map((label, i) => ({ label, detail: step === 2 ? toyTotals[i] : undefined }))} />
+      <BlockFlowDiagram spec={groupFlow} label="toy의 다섯 행이 groupby를 지나 연령대 상자 셋으로 모이고 상자마다 합계가 나오는 그림" step={step} once rotate />
     </div>
     <PilotResult code={step === 1 ? 'groups = toy.groupby("연령대")' : step === 2 ? 'groups["건수"].sum()' : undefined}
       caption={['toy의 다섯 행을 연령대별 봉투에 나눠 넣어 보세요.', '청년 값 10과 7처럼 같은 이름표의 행이 한 봉투에 모입니다.',
