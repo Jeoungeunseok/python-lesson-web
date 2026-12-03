@@ -1791,20 +1791,22 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 }
 
 /* Manual pandas scenes use the available width, with local scrolling for the widest tables. */
-.pandas-scene { min-width: 0; --pandas-table-unit: clamp(1.05px, .27cqi, 1.45px); --mt-room: calc(100cqi - 16px); }
+.pandas-scene { min-width: 0; --pandas-visual-gap: 16px; --pandas-table-unit: clamp(1.05px, .27cqi, 1.45px); --mt-room: calc(100cqi - 16px); }
 .intro-stage:has(.pandas-scene), .lesson-stage-scene:has(> .pandas-scene) { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 961px) and (min-height: 600px) {
   .intro-stage:has(.pandas-scene) { padding-block: clamp(10px, 1.5vh, 18px); }
   .lesson-stage-scene:has(> .pandas-scene) { container-type: size; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable both-edges; }
   .pandas-scene .df-pilot {
     /* Leave space for the controls and the longest result before any example is selected. */
-    --mt-row-unit: clamp(1px, calc((100cqh - var(--pandas-table-clearance, 170px)) / var(--pandas-table-base, 250)), 2.25px);
-    --pandas-table-unit: clamp(1.05px, .34cqi, calc(1.45 * var(--mt-row-unit)));
+    --pandas-visual-gap: clamp(16px, calc((100cqh - 410px) * .5), 32px);
+    --mt-row-unit: clamp(1px, calc((100cqh - var(--pandas-table-clearance, 170px) - var(--pandas-visual-gap) + 9px) / var(--pandas-table-base, 250)), calc(42px / 32));
+    --pandas-table-unit: clamp(1.05px, .34cqi, min(calc(23px / 13.75), calc(1.45 * var(--mt-row-unit))));
   }
+  .pandas-scene .series-drawer > svg { max-height: max(140px, calc(100cqh - 146px)); }
   @container scene (width > 620px) and (height > 400px) {
     .csv-windows {
       width: min(100%, 820px);
-      --csv-grid-row: clamp(26px, calc((100cqh - 175px) / 7), 46px);
+      --csv-grid-row: clamp(26px, calc((100cqh - 175px - var(--pandas-visual-gap) + 9px) / 7), 42px);
       --csv-grid-size: clamp(17px, 3cqi, 22px);
       --csv-text-size: var(--csv-grid-size);
       --csv-text-line: var(--csv-grid-row);
@@ -1831,6 +1833,9 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .pandas-scene .mt-chip { padding-inline: 5px; }
 .pandas-scene :is(.frame-caption, .frame-name) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .df-pilot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; min-width: 0; }
+.df-pilot > :is(.series-stage, .df-pilot-table, .csv-table, .csv-windows, .csv-flow-strip) { margin-block-start: calc(var(--pandas-visual-gap) - 9px); }
+.df-pilot > .csv-flow-strip + .csv-table { margin-block-start: 0; }
+.df-pilot-panel > .df-pilot-table { margin-block-start: calc(var(--pandas-visual-gap) - 11px); }
 .series-create { --pandas-table-base: 162; --pandas-table-clearance: 275px; }
 .series-select, .series-combine { --pandas-table-base: 220; }
 .series-combine { --pandas-table-clearance: 215px; }
