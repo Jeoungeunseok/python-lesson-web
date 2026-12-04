@@ -133,7 +133,7 @@ export function App() {
           <Icon name="panelLeft" size={16} /> {outlineCollapsed ? '목차 펼치기' : '목차 접기'}
         </button>
       </header>
-      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 12 ? ' lecture-12' : '') + (route.lecture === 3 ? ' lecture-03' : '')}
+      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : '') + (route.lecture === 12 ? ' lecture-12' : '') + (route.lecture === 3 ? ' lecture-03' : '')}
         ref={workspace} data-outline-collapsed={outlineCollapsed || undefined} data-presenting={presenting || undefined}>
         <aside className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">

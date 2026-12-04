@@ -124,10 +124,11 @@ export function CodeWindow({ file, lines, mark = [], bad = [], tags, start = 1, 
 }
 
 /** A notebook cell with its run number and what appears under it. */
-export function Cell({ n, lines, out, error, on = false, mark = [], kernel, errorMark }: {
+export function Cell({ n, lines, out, error, on = false, mark = [], kernel, errorMark, focus }: {
   n?: number | string; lines: readonly string[]; out?: readonly string[]; error?: readonly string[]; on?: boolean; mark?: readonly number[]; kernel?: string; errorMark?: number
+  focus?: 'input' | 'kernel' | 'output' | 'error'
 }) {
-  return <div className="nb-cell" data-on={on}>
+  return <div className="nb-cell" data-on={on} data-focus={focus}>
     {kernel && <div className="nb-kernel"><img src={brandUrl('python')} alt="" />{kernel}</div>}
     <div className="nb-in">
       <span className="nb-count">[{n ?? ' '}]:</span>
@@ -140,11 +141,11 @@ export function Cell({ n, lines, out, error, on = false, mark = [], kernel, erro
 
 /** A terminal: prompt lines typed by the student and what the computer answers. */
 export function Terminal({ title = '터미널', rows, on = false }: {
-  title?: string; rows: readonly { prompt?: string; text: string; tone?: 'out' | 'error' }[]; on?: boolean
+  title?: string; rows: readonly { prompt?: string; text: string; tone?: 'out' | 'error'; mark?: boolean }[]; on?: boolean
 }) {
   return <div className="term" data-on={on}>
     <div className="term-bar" aria-hidden="true"><Icon name="terminal" size={14} />{title}</div>
-    <pre>{rows.map((row, index) => <span key={index} className={'term-row' + (row.tone ? ' term-' + row.tone : '')}>
+    <pre>{rows.map((row, index) => <span key={index} className={'term-row' + (row.tone ? ' term-' + row.tone : '')} data-mark={row.mark}>
       {row.prompt && <span className="term-prompt">{row.prompt} </span>}{row.text}{'\n'}
     </span>)}</pre>
   </div>
@@ -169,9 +170,10 @@ export function Binary({ rows }: { rows: readonly string[] }) {
   return <pre className="binary" aria-label="0과 1로 된 기계어">{rows.join('\n')}</pre>
 }
 
-export function ReceiptPaper({ lines, on = false, shown }: { lines: readonly string[]; on?: boolean; shown?: number }) {
+export function ReceiptPaper({ lines, on = false, shown, mark = [] }: { lines: readonly string[]; on?: boolean; shown?: number; mark?: readonly number[] }) {
   return <div className="receipt-paper" data-on={on}>
-    <pre>{lines.map((line, index) => <span key={index} className="receipt-line" data-shown={shown === undefined || index < shown}>{line}{'\n'}</span>)}</pre>
+    <pre>{lines.map((line, index) => <span key={index} className="receipt-line" data-mark={mark.includes(index)}
+      data-shown={shown === undefined || index < shown}>{line}{'\n'}</span>)}</pre>
   </div>
 }
 

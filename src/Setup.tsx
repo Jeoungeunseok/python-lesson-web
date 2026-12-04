@@ -83,7 +83,8 @@ const promptFor = (path: SetupPath, mac: boolean) => mac ? '%' : path === 'anaco
 /* The workroom, the interpreter and the notebook, with a terminal or cell showing this step's command. */
 function SetupPicture({ path, step, mac }: { path: SetupPath; step: SetupStep; mac: boolean }) {
   const [beat, ref] = useBeat(2, 1400)
-  const active = step.active
+  const active = step.active === 'terminal' && path === 'colab' ? 'notebook' : step.active
+  const output = beat === 1
   const steps = step.byOS ? step.byOS[mac ? 1 : 0] : step.steps
   const commands = commandsIn(steps)
   const editor = path === 'vscode' ? { title: 'VS Code', sub: '작업실 · 코드를 쓰는 곳', logo: 'vscode' } : path === 'anaconda' ? { title: 'Anaconda Navigator', sub: '환경과 도구 관리', logo: 'anaconda' } : { title: 'Google Colab', sub: '브라우저 속 작업실', logo: 'colab' }
@@ -96,10 +97,12 @@ function SetupPicture({ path, step, mac }: { path: SetupPath; step: SetupStep; m
       <Card title="노트북" sub=".ipynb 연습장" logo="jupyter" icon="notebook" tone="teal" on={active === 'notebook'} dim={active === 'terminal'} />
     </Flow>
     {path === 'colab'
-      ? commands.length > 0 && <Cell n={beat === 1 ? 1 : undefined} lines={commands} out={commands.map(command => beat === 1 ? commandOutput[command] ?? '' : ' ')} on />
+      ? commands.length > 0 && <Cell n={output ? 1 : undefined} lines={commands} out={commands.map(command => output ? commandOutput[command] ?? '' : ' ')}
+        on focus={output ? 'output' : 'input'} />
       : commands.length > 0
         ? <Terminal title={path === 'anaconda' && !mac ? 'Anaconda Prompt' : mac ? '터미널' : 'PowerShell'} on={active === 'terminal' || active === 'python'}
-          rows={commands.flatMap(command => [{ prompt: promptFor(path, mac), text: command }, { text: beat === 1 ? commandOutput[command] ?? '' : ' ', tone: 'out' as const }])} />
+          rows={commands.flatMap(command => [{ prompt: promptFor(path, mac), text: command, mark: !output },
+            { text: output ? commandOutput[command] ?? '' : ' ', tone: 'out' as const, mark: output }])} />
         : <Note>이 단계는 화면에서 버튼을 눌러 진행합니다.</Note>}
   </div>
 }

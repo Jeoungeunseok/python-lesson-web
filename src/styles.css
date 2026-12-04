@@ -792,6 +792,29 @@ body:has(.workspace[data-presenting]) { overflow: hidden; }
 .receipt-paper pre { margin: 0; color: #152441; font: 700 .86rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
 .receipt-line { transition: opacity .3s; }
 .receipt-line[data-shown="false"] { opacity: 0; }
+
+/* Lecture 01: identify the current action in the flow and its result. */
+.lecture-01 :is(.flow-card[data-on="true"], .code-window[data-on="true"], .nb-cell[data-on="true"], .term[data-on="true"],
+  .flow-bubble[data-on="true"] p, .file-doc[data-on="true"] .file-doc-page) { border-color: #394fb9; }
+.lecture-01 :is(.flow-card[data-on="true"], .code-window[data-on="true"] .code-window-bar,
+  .flow-bubble[data-on="true"] p, .file-doc[data-on="true"] .file-doc-page) { background: #dfe7ff; }
+.lecture-01 .flow-card[data-on="true"][data-tone="teal"] { border-color: #16736a; background: #cfeee4; }
+.lecture-01 .term[data-on="true"] .term-bar { background: #394fb9; color: #fff; }
+.lecture-01 .flow-arrow[data-on="true"] .flow-arrow-label { color: #23358f; font-weight: 800; }
+.lecture-01 :is(.nb-cell[data-focus="input"] .nb-in, .nb-cell[data-focus="input"] .nb-in pre,
+  .nb-cell[data-focus="kernel"] .nb-kernel, .cell-notes[data-phase="1"] > :nth-child(3)) { background: #dfe7ff; }
+.lecture-01 :is(.nb-cell[data-focus="output"] .nb-out, .cell-notes[data-phase="2"] > :nth-child(-n+2),
+  .receipt-line[data-mark="true"]) { background: #cfeee4; color: #0b514a; }
+.lecture-01 :is(.nb-cell[data-focus="output"] .nb-out, .nb-cell[data-focus="kernel"] .nb-kernel, .nb-cell[data-focus="error"] .nb-error) {
+  box-shadow: inset 3px 0 currentColor;
+}
+.lecture-01 .nb-cell[data-focus="error"] { border-color: #9a3a1f; }
+.lecture-01 .term-row[data-mark="true"] { background: #cfeee4; color: #153b35; }
+.lecture-01 .term-row[data-mark="true"] .term-prompt { color: #285960; }
+.lecture-01 .term-error[data-mark="true"] { background: #ffd8cc; color: #772612; }
+.lecture-01 .receipt-paper[data-on="true"] { border-color: #16736a; }
+.lecture-01 .cell-notes > p { padding: 3px 6px; border-radius: 4px; }
+
 .chip-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
 .chip { padding: 2px 9px; border: 1.5px solid #152441; border-radius: 7px; background: #fff; color: #152441; font: 700 .86rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; transition: background .3s, transform .3s; }
 .chip[data-on="true"] { background: #fff1c2; transform: translateY(-2px); }

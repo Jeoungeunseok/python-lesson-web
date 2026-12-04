@@ -107,7 +107,7 @@ function CompileScene({ compiled }: { compiled: boolean }) {
     <Arrow on={beat === 3} label="파일로" />
     <FileDoc name="번역본" sub="app.exe · 기계어" on={beat === 3} ghost={beat < 3}><Binary rows={['1011', '0110', '1100']} /></FileDoc>
     <Arrow on={beat === 4} tone="result" label="실행" />
-    <Terminal title="실행 결과" on={beat >= 4} rows={beat >= 4 ? printed.map(text => ({ text, tone: 'out' as const })) : [{ text: '(번역이 끝나면', tone: 'out' }, { text: ' 한꺼번에 출력)', tone: 'out' }, { text: ' ' }]} />
+    <Terminal title="실행 결과" on={beat >= 4} rows={beat >= 4 ? printed.map(text => ({ text, tone: 'out' as const, mark: beat === 4 })) : [{ text: '(번역이 끝나면', tone: 'out' }, { text: ' 한꺼번에 출력)', tone: 'out' }, { text: ' ' }]} />
   </Flow>
   const line = Math.min(beat, 3)
   return <Flow beatRef={ref} row label="인터프리터 방식: 한 줄씩 통역하고 바로 결과 확인">
@@ -117,7 +117,9 @@ function CompileScene({ compiled }: { compiled: boolean }) {
       <small className="progress-label">{beat >= 1 && beat <= 3 ? `${beat}번째 줄 통역 중` : beat === 0 ? '대기' : '번역본 파일 없음'}</small>
     </Card>
     <Arrow on={beat >= 1 && beat <= 3} tone="result" label="바로" />
-    <Terminal title="실행 결과" on={beat >= 1 && beat <= 3} rows={[0, 1, 2].map(index => ({ text: index < line ? printed[index] : index === 0 && !line ? '(실행 전)' : ' ', tone: 'out' as const }))} />
+    <Terminal title="실행 결과" on={beat >= 1} rows={[0, 1, 2].map(index => ({
+      text: index < line ? printed[index] : index === 0 && !line ? '(실행 전)' : ' ', tone: 'out', mark: beat === index + 1,
+    }))} />
   </Flow>
 }
 
@@ -174,7 +176,7 @@ function ReadScene() {
   const [beat, ref] = useBeat(9, 1100)
   const scan = beat - 3
   return <Flow beatRef={ref} label="if 문을 말로 읽고 리스트에서 4를 찾는 흐름">
-    <Card title="코드를 말로 읽기" icon="chat" className="reading-card">
+    <Card title="코드를 말로 읽기" icon="chat" className="reading-card" on={beat < 3}>
       <dl className="reading">{reading.map(({ code, say }, index) => <div key={code} data-on={beat === index}>
         <dt><code><PyLine code={code} /></code></dt><dd>{say}</dd>
       </div>)}</dl>
@@ -184,7 +186,8 @@ function ReadScene() {
       <div className="chip-row" aria-label="리스트 [1, 2, 3, 4]">{[1, 2, 3, 4].map((value, index) =>
         <span key={value} className="chip" data-on={scan === index} data-hit={value === 4 && scan >= 3}>{value}</span>)}</div>
       <Note tone={scan >= 3 ? 'good' : undefined}>{scan < 0 ? '리스트를 앞에서부터 확인' : scan < 3 ? `${scan + 1}은(는) 4가 아님` : '4를 찾음 → 조건이 참'}</Note>
-      <Cell n={beat >= 7 ? 1 : undefined} lines={['if 4 in [1, 2, 3, 4]:', '    print("4가 있습니다.")']} out={[beat >= 7 ? '4가 있습니다.' : ' ']} on={beat >= 7} />
+      <Cell n={beat >= 7 ? 1 : undefined} lines={['if 4 in [1, 2, 3, 4]:', '    print("4가 있습니다.")']}
+        out={[beat >= 7 ? '4가 있습니다.' : ' ']} on={beat >= 7} focus={beat >= 7 ? 'output' : undefined} />
     </div>
   </Flow>
 }
@@ -201,9 +204,9 @@ function IndentScene({ wrong }: { wrong: boolean }) {
     </Card>
     <Arrow on={beat === 1} label="같은 원리" />
     <div className="flow-col wide">
-      <CodeWindow file="if 문" lines={['if 4 in [1, 2, 3, 4]:', (wrong ? '' : '    ') + 'print("4가 있습니다.")']} mark={beat >= 1 ? [1] : []} on={beat >= 1} />
+      <CodeWindow file="if 문" lines={['if 4 in [1, 2, 3, 4]:', (wrong ? '' : '    ') + 'print("4가 있습니다.")']} mark={beat >= 1 ? [1] : []} on={beat === 1 || (beat === 2 && !wrong)} />
       {wrong
-        ? <Terminal title="실행 결과" on rows={[{ text: "IndentationError: expected an indented block after 'if' statement on line 1", tone: 'error' }]} />
+        ? <Terminal title="실행 결과" on={beat === 2} rows={[{ text: "IndentationError: expected an indented block after 'if' statement on line 1", tone: 'error', mark: beat === 2 }]} />
         : <Note tone="good">4칸 들여쓴 print는 if 조건이 맞을 때만 실행</Note>}
     </div>
   </Flow>
@@ -262,15 +265,18 @@ const parcel = [
 function RunScene({ step, path }: { step: number; path: SetupPath }) {
   const [action, setAction] = useState(false)
   const [review, setReview] = useState(0)
-  const [beat, ref] = useBeat(step === 3 ? 4 : 3, step === 3 ? 1800 : 1300)
+  const [beat, ref] = useBeat(step === 3 ? 4 : step === 0 ? 3 : 1, step === 3 ? 1800 : 1300)
   const kernel = kernelNames[path]
   if (step === 0) return <><Flow beatRef={ref} label="노트북 셀을 실행하면 커널이 계산하고 결과가 셀 아래에 나오는 그림">
     <div className="flow-col wide">
-      <Cell kernel={kernel} n={beat === 1 ? '*' : beat === 2 ? 1 : undefined} lines={['3 + 7']} out={[beat === 2 ? '10' : ' ']} on={beat >= 1} />
+      <Cell kernel={kernel} n={beat === 1 ? '*' : beat === 2 ? 1 : undefined} lines={['3 + 7']}
+        out={[beat === 2 ? '10' : ' ']} on focus={(['input', 'kernel', 'output'] as const)[beat]} />
     </div>
     <Card title="커널 고르기" sub={pathNames[path]} icon="translate" className="help-card"><p className="help-text"><Rich text={kernelHelp[path]} /></p></Card>
   </Flow>
-    <div className="cell-notes"><Note tone="info">[1] 실행한 순서</Note><Note tone="good">결과는 셀 바로 아래</Note><Note>오른쪽 위 = 커널(통역사)</Note></div>
+    <div className="cell-notes" data-phase={beat}>
+      <Note tone="info">[1] 실행한 순서</Note><Note tone="good">결과는 셀 바로 아래</Note><Note>오른쪽 위 = 커널(통역사)</Note>
+    </div>
   </>
   if (step === 1) return <>
     <div className="chapter-switches"><button className="quiet" aria-pressed={action} onClick={() => setAction(value => !value)}>{action ? '제자리에 넣기' : '버전 명령을 셀에 넣어 보기'}</button></div>
@@ -283,7 +289,7 @@ function RunScene({ step, path }: { step: number; path: SetupPath }) {
       </div>
       <div className="flow-col wide">
         <Cell n={1} lines={[action ? 'python --version' : 'print(3 + 7)']} out={action ? undefined : ['10']}
-          error={action ? ['NameError: name \'python\' is not defined'] : undefined} on={action} />
+          error={action ? ['NameError: name \'python\' is not defined'] : undefined} on={action} focus={action ? 'error' : undefined} />
         <Note tone={action ? 'warn' : undefined}>{action ? '셀은 파이썬 코드만 알아들어요' : '파이썬 코드를 쓰는 연습장'}</Note>
       </div>
     </Flow>
@@ -292,18 +298,18 @@ function RunScene({ step, path }: { step: number; path: SetupPath }) {
     <div className="chapter-switches"><button className="quiet" aria-pressed={action} onClick={() => setAction(value => !value)}>{action ? '결과 가리기' : '예상한 뒤 결과 보기'}</button></div>
     <Flow label="셀 실행 결과 비교">
       <div className="flow-col wide">
-        <Cell n={action ? 1 : undefined} lines={['3 + 7', '10 * 2']} out={[action ? '20' : '?']} on={action} />
+        <Cell n={action ? 1 : undefined} lines={['3 + 7', '10 * 2']} out={[action ? '20' : '?']} on={action} focus={action ? 'output' : undefined} />
         <Note tone="info">셀은 마지막 줄의 값만 자동으로 보여 줌</Note>
       </div>
       <div className="flow-col wide">
-        <Cell n={action ? 2 : undefined} lines={['print("3 + 7")', 'print(3 + 7)']} out={action ? ['3 + 7', '10'] : ['?', '?']} on={action} />
+        <Cell n={action ? 2 : undefined} lines={['print("3 + 7")', 'print(3 + 7)']} out={action ? ['3 + 7', '10'] : ['?', '?']} on={action} focus={action ? 'output' : undefined} />
         <Note tone="info">따옴표가 있으면 글자, 없으면 계산</Note>
       </div>
     </Flow>
   </>
   if (step === 3) return <Flow beatRef={ref} row label="SyntaxError 메시지를 택배 배송 조회처럼 읽기">
     <div className="flow-col wide">
-      <Cell n={5} lines={['print("안녕하세요)']} error={syntaxLines} errorMark={parcel[beat].line} on />
+      <Cell n={5} lines={['print("안녕하세요)']} error={syntaxLines} errorMark={parcel[beat].line} on focus="error" />
     </div>
     <Card title="택배 배송 조회로 읽기" icon="search" className="parcel-card">
       <dl className="parcel">{parcel.map(({ part, role, read }, index) => <div key={role} data-on={beat === index}>
@@ -313,7 +319,7 @@ function RunScene({ step, path }: { step: number; path: SetupPath }) {
   </Flow>
   return <Flow row label="Traceback을 맨 아래 줄부터 읽기">
     <div className="flow-col wide">
-      <Cell n={6} lines={['# 나의 첫 파이썬 프로그램', 'Print("안녕하세요")']} error={traceLines} errorMark={traceFocus[review]} on />
+      <Cell n={6} lines={['# 나의 첫 파이썬 프로그램', 'Print("안녕하세요")']} error={traceLines} errorMark={traceFocus[review]} on focus="error" />
     </div>
     <Card title="읽는 순서" icon="search" className="parcel-card">
       <div className="order-buttons" role="group" aria-label="Traceback 읽는 순서">{['① 맨 아래 줄 · 결론', '② line 숫자 · 몇 번째 줄', '③ ----> · 문제가 된 줄'].map((label, index) =>
@@ -334,7 +340,8 @@ function ErrorQuiz() {
     const answer = answers[index]
     const right = answer === errorKinds[index]
     return <div key={index} className="flow-col wide">
-      <Cell n={answer ? index + 1 : undefined} lines={sample} error={answer ? errorOutputs[index] : undefined} />
+      <Cell n={answer ? index + 1 : undefined} lines={sample} error={answer ? errorOutputs[index] : undefined}
+        on={Boolean(answer)} focus={answer ? 'error' : undefined} />
       <label className="quiz-pick">셀 {index + 1}의 에러 종류 <select value={answer ?? ''} onChange={event => setAnswers(current => Object.assign([...current], { [index]: event.target.value }))}>
         <option value="">고르세요</option>{errorKinds.map(kind => <option key={kind}>{kind}</option>)}</select></label>
       {answer && <Note tone={right ? 'good' : 'warn'}>{right ? '맞았어요 · ' + errorReasons[index] : '맨 아래 줄의 에러 이름을 다시 보세요'}</Note>}
@@ -349,7 +356,8 @@ function RestartScene({ path }: { path: SetupPath }) {
     <MetricRow metrics={[{ label: '셀 실행 번호', value: runs ? '[' + runs + ']' : '[ ]', icon: 'hash' }, { label: '커널', value: restarted && runs === 0 ? '새 통역사 · 앞의 일을 모름' : '실행 중', icon: 'translate', tone: restarted ? 'warn' : undefined }]} />
     <Flow label="셀을 실행할 때마다 번호가 커지고 Restart 후 1부터 다시 시작하는 그림">
       <div className="flow-col wide">
-        <Cell kernel={kernelNames[path]} n={runs || undefined} lines={['4500 * 2 + 5000']} out={[runs ? '14000' : ' ']} on={runs > 0} />
+        <Cell kernel={kernelNames[path]} n={runs || undefined} lines={['4500 * 2 + 5000']} out={[runs ? '14000' : ' ']}
+          on={runs > 0 || restarted} focus={restarted ? 'kernel' : runs > 0 ? 'output' : undefined} />
         <div className="chapter-switches center">
           <button className="primary" onClick={() => { setRuns(value => value + 1); setRestarted(false) }}>셀 실행 (Shift + Enter)</button>
           <button className="quiet" onClick={() => { setRuns(0); setRestarted(true) }}>Restart</button>
@@ -387,6 +395,7 @@ export function Lecture01({ index, path, choosePath, go }: {
 
   return <ChapterFrame lecture={1} lectureName="파이썬 시작하기" number={index + 1} title={firstLecture[index].title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening}
+    manualScene={step => index === 3 ? step !== 0 && step !== 3 : index === 4 && step >= 2}
     nextChapter={index < firstLecture.length - 1 ? () => go(index + 1) : undefined}
     help={help}
     renderScene={step => <FitScene key={index + '-' + step}>{(() => {

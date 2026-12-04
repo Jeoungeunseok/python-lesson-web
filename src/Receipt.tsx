@@ -32,7 +32,8 @@ function Calculator() {
   const [beat, ref] = useBeat(3)
   return <><Flow beatRef={ref} label="셀에 계산식을 쓰고 실행하면 14000이 나오는 그림">
     <div className="flow-col wide">
-      <Cell n={beat >= 1 ? 1 : undefined} lines={['4500 * 2 + 5000']} out={[beat >= 1 ? '14000' : ' ']} on={beat >= 1} />
+      <Cell n={beat >= 1 ? 1 : undefined} lines={['4500 * 2 + 5000']} out={[beat >= 1 ? '14000' : ' ']}
+        on focus={beat === 0 ? 'input' : 'output'} />
     </div>
     <Card title="계산 기호" icon="calculator" className="help-card">
       <table className="op-table"><tbody>{operators.map(([sign, name, example]) => <tr key={sign}>
@@ -49,11 +50,12 @@ function PrintReceipt() {
   const [beat, ref] = useBeat(6, 1000)
   const lines = receiptCode(initial)
   const shown = Math.min(beat, 4)
+  const currentLine = beat >= 1 && beat <= 4 ? [beat - 1] : []
   return <Flow beatRef={ref} label="print 네 줄이 영수증 네 줄로 출력되는 그림">
-    <CodeWindow file="ch1_hello.ipynb" lines={lines} mark={beat >= 1 && beat <= 4 ? [beat - 1] : []} on={beat >= 1 && beat <= 4} />
-    <Arrow on={beat >= 1 && beat <= 4} tone="result" label="한 줄씩 출력" />
+    <CodeWindow file="ch1_hello.ipynb" lines={lines} mark={currentLine} on={currentLine.length > 0} />
+    <Arrow on={currentLine.length > 0} tone="result" label="한 줄씩 출력" />
     <div className="flow-col wide">
-      <ReceiptPaper lines={receiptText(initial)} shown={shown} on={beat >= 1 && beat <= 4} />
+      <ReceiptPaper lines={receiptText(initial)} shown={shown} on={shown > 0} mark={currentLine} />
       <Note tone="info">쉼표로 이은 값은 한 칸씩 띄어 출력</Note>
     </div>
   </Flow>
@@ -85,7 +87,7 @@ function Experiment() {
     <Flow label="코드를 바꾸면 영수증의 글과 합계가 각각 어떻게 바뀌는지 보는 실험">
       <CodeWindow file="ch1_hello.ipynb" lines={receiptCode(order)} mark={changed} on={changed.length > 0} />
       <Arrow on={ran} tone="result" label="실행" />
-      <ReceiptPaper lines={ran ? receiptText(order) : ['(실행 전)', '', '', '']} on={ran} />
+      <ReceiptPaper lines={ran ? receiptText(order) : ['(실행 전)', '', '', '']} on={ran} mark={ran ? changed : []} />
     </Flow>
     <div className="receipt-lab">
       {!ran
@@ -93,7 +95,12 @@ function Experiment() {
         : <>
           <p role="status">처음 예상 {won(submitted)} · 현재 합계 <strong>{won(total)}</strong>{order.printed !== order.cups && ' · 영수증 글과 실제 계산 수량이 달라요'}</p>
           <div className="chapter-switches">
-            {variants.map(({ label, values }) => <button className="quiet" type="button" key={label} onClick={() => setOrder(current => ({ ...initial, ...values, refund: current.refund }))}>{label}</button>)}
+            {variants.map(({ label, values }) => {
+              const variant = { ...initial, ...values }
+              return <button className="quiet" type="button" key={label}
+                aria-pressed={order.printed === variant.printed && order.cups === variant.cups}
+                onClick={() => setOrder(current => ({ ...variant, refund: current.refund }))}>{label}</button>
+            })}
             <label className="check-label"><input type="checkbox" checked={order.refund} onChange={event => setOrder({ ...order, refund: event.target.checked })} /> 환불 5,000원 빼기</label>
             <button className="quiet" type="button" onClick={() => setOrder(initial)}>기본 주문으로 되돌리기</button>
           </div>
