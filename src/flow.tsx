@@ -181,8 +181,9 @@ export function Note({ children, tone }: { children: ReactNode; tone?: 'good' | 
 }
 
 /* The largest zoom a screen allows. Phones keep the natural size and scroll instead. */
-function zoomCeiling() {
+function zoomCeiling(box: HTMLElement) {
   const w = innerWidth, h = innerHeight
+  if (w >= 961 && h >= 600 && box.closest('[data-presenting]')) return h >= 820 ? 2 : 1.7
   if (w >= 1700 && h >= 950) return 1.6
   if (w >= 1400 && h >= 820) return 1.45
   if (w >= 1180 && h >= 700) return 1.3
@@ -218,7 +219,7 @@ export function FitScene({ children, min, probe = false }: {
       const rect = content.getBoundingClientRect()
       if (rect.height > frame.height + 1 || rect.width > frame.width + 1) return false
       for (const pre of content.querySelectorAll('pre')) if (pre.scrollWidth > pre.clientWidth + 1) return false
-      for (const flow of content.querySelectorAll('.flow')) if (flow.scrollWidth > flow.clientWidth + 1) return false
+      for (const row of content.querySelectorAll('.flow, .compare-rows')) if (row.scrollWidth > row.clientWidth + 1) return false
       for (const card of content.querySelectorAll('.flow-card')) if (card.scrollWidth > card.clientWidth + 1) return false
       for (const words of content.querySelectorAll<HTMLElement>('.flow-bubble p')) if (words.clientHeight > parseFloat(getComputedStyle(words).lineHeight) * 4.6) return false
       for (const part of content.querySelectorAll('.flow-card, .code-window, .nb-cell, .term, .receipt-paper, .file-doc, .flow-bubble, .timeline, .chapter-switches')) {
@@ -242,13 +243,13 @@ export function FitScene({ children, min, probe = false }: {
       if (fits(zoom)) box.removeAttribute('data-overflow')
       else box.setAttribute('data-overflow', '')
     }
-    fit(zoomCeiling())
+    fit(zoomCeiling(box))
     let size = box.getBoundingClientRect()
     const resize = new ResizeObserver(() => {
       const next = box.getBoundingClientRect()
       if (Math.abs(next.width - size.width) < 1 && Math.abs(next.height - size.height) < 1) return
       size = next
-      fit(zoomCeiling())
+      fit(zoomCeiling(box))
       size = box.getBoundingClientRect()
     })
     resize.observe(box)

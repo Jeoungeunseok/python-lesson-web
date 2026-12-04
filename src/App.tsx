@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Lecture } from './Lecture'
-import { IntroLesson } from './IntroLesson'
+import { IntroLesson, PresentationContext } from './IntroLesson'
 import { Lecture01 } from './Lecture01'
 import { Lecture02 } from './Lecture02'
 import { Lecture03 } from './Lecture03'
@@ -24,6 +24,9 @@ export function App() {
   const [openMenu, setOpenMenu] = useState(false)
   const [showChapters, setShowChapters] = useState(false)
   const [preferredPath, setPreferredPath] = useState<SetupPath>(() => route.path ?? 'vscode')
+  const [outlineCollapsed, setOutlineCollapsed] = useState(false)
+  const [presenting, setPresenting] = useState(false)
+  const workspace = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     function handleHash() {
@@ -38,6 +41,43 @@ export function App() {
     window.addEventListener('hashchange', handleHash)
     return () => window.removeEventListener('hashchange', handleHash)
   }, [])
+
+  useEffect(() => {
+    const syncFullscreen = () => setPresenting(Boolean(workspace.current && document.fullscreenElement === workspace.current))
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen)
+  }, [])
+
+  useEffect(() => {
+    if (!presenting) return
+    const exitOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.fullscreenElement) setPresenting(false)
+    }
+    window.addEventListener('keydown', exitOnEscape)
+    return () => window.removeEventListener('keydown', exitOnEscape)
+  }, [presenting])
+
+  async function togglePresentation() {
+    const target = workspace.current
+    if (!target) return
+    if (presenting) {
+      if (document.fullscreenElement === target) {
+        await document.exitFullscreen().catch(() => setPresenting(document.fullscreenElement === target))
+      } else {
+        setPresenting(false)
+      }
+      return
+    }
+    if (document.fullscreenEnabled && target.requestFullscreen) {
+      try {
+        await target.requestFullscreen()
+        return
+      } catch {
+        // Keep the stage usable in previews and browsers that deny native fullscreen.
+      }
+    }
+    setPresenting(true)
+  }
 
   function navigate(next: Route) { location.hash = routeHash(next) }
   const lecture = (index: number) => navigate({ lecture: 0, index })
@@ -85,12 +125,16 @@ export function App() {
 
   return (
     <>
-      <a href="#main" className="skip" onClick={event => { event.preventDefault(); document.getElementById('main')?.querySelector('h1')?.focus() }}>본문으로 이동</a>
-      <header className="masthead">
+      <a href="#main" className="skip" hidden={presenting} onClick={event => { event.preventDefault(); document.getElementById('main')?.querySelector('h1')?.focus() }}>본문으로 이동</a>
+      <header className="masthead" inert={presenting}>
         <a className="brand" href={routeHash({ lecture: 0, index: 0 })}><span className="brand-icon"><Icon name="terminal" size={23} /></span><span>파이썬 작업실</span></a>
         <button className="mobile-menu" type="button" aria-expanded={openMenu} aria-controls="course-nav" onClick={() => setOpenMenu(value => !value)}><Icon name="menu" /> 목차</button>
+        <button className="outline-toggle" type="button" aria-expanded={!outlineCollapsed} aria-controls="course-nav" onClick={() => setOutlineCollapsed(value => !value)}>
+          <Icon name="panelLeft" size={16} /> {outlineCollapsed ? '목차 펼치기' : '목차 접기'}
+        </button>
       </header>
-      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 12 ? ' lecture-12' : '') + (route.lecture === 3 ? ' lecture-03' : '')}>
+      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 12 ? ' lecture-12' : '') + (route.lecture === 3 ? ' lecture-03' : '')}
+        ref={workspace} data-outline-collapsed={outlineCollapsed || undefined} data-presenting={presenting || undefined}>
         <aside className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
             <h2>강의 목차</h2>
@@ -104,21 +148,23 @@ export function App() {
               </li></ol>
             })}
             {(showChapters || hidden.length > 0) && <button className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => setShowChapters(value => !value)}>
-              {showChapters ? '목차 접기' : `강의 ${pad(hidden[0])}~${pad(hidden[hidden.length - 1])} · ${hidden.length}개 더 보기`}
+              {showChapters ? '추가 강의 접기' : `강의 ${pad(hidden[0])}~${pad(hidden[hidden.length - 1])} · ${hidden.length}개 더 보기`}
             </button>}
           </nav>
         </aside>
-        {route.lecture === 12
-          ? <Lecture12 key={route.index} index={route.index} go={index => navigate({ lecture: 12, index })} />
-          : route.lecture === 3
-          ? <Lecture03 key={route.index} index={route.index} go={index => navigate({ lecture: 3, index })} />
-          : route.lecture === 2
-          ? <Lecture02 key={route.index} index={route.index} go={index => navigate({ lecture: 2, index })} />
-          : route.lecture === 1
-          ? <Lecture01 key={route.index} index={route.index} path={lessonPath} choosePath={choosePath} go={index => navigate(firstRoute(index))} />
-          : route.index === 0
-          ? <IntroLesson nextChapter={() => lecture(1)} />
-          : <Lecture key={route.index} index={route.index} go={lecture} />}
+        <PresentationContext.Provider value={{ presenting, togglePresentation }}>
+          {route.lecture === 12
+            ? <Lecture12 key={route.index} index={route.index} go={index => navigate({ lecture: 12, index })} />
+            : route.lecture === 3
+            ? <Lecture03 key={route.index} index={route.index} go={index => navigate({ lecture: 3, index })} />
+            : route.lecture === 2
+            ? <Lecture02 key={route.index} index={route.index} go={index => navigate({ lecture: 2, index })} />
+            : route.lecture === 1
+            ? <Lecture01 key={route.index} index={route.index} path={lessonPath} choosePath={choosePath} go={index => navigate(firstRoute(index))} />
+            : route.index === 0
+            ? <IntroLesson nextChapter={() => lecture(1)} />
+            : <Lecture key={route.index} index={route.index} go={lecture} />}
+        </PresentationContext.Provider>
       </div>
     </>
   )
