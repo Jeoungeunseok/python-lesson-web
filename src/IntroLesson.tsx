@@ -384,7 +384,7 @@ export function IntroLesson({ nextChapter }: { nextChapter: () => void }) {
       {aiMetrics[step].length > 0 && <MetricRow metrics={aiMetrics[step]} />}
       {step === 2
         ? <ResearchCharts />
-        : <IsoScene build={buildAiScene} rotate step={step} steps={scenes.length} label="사람, AI, 결과물 사이에서 작업이 오가는 그림" />}
+        : <IsoScene build={buildAiScene} rotate frame="step" step={step} steps={scenes.length} label="사람, AI, 결과물 사이에서 작업이 오가는 그림" />}
       {step !== 2 && <div className="scene-footer">
         <Legend items={step === 3
           ? [{ tone: 'person', label: '기준' }, { tone: 'data', label: '구현' }, { tone: 'result', label: '실행 결과' }, { tone: 'unknown', label: '다시 수정' }]

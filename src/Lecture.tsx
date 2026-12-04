@@ -4,6 +4,7 @@ import { chapters, chapterActions, expenses, lessons, won } from './course'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { ExpensePromptScene } from './askAi'
 import { FitScene } from './flow'
+import { FpsAnalogy } from './fps'
 import { ARROW, GAP, IsoScene, Legend, MetricRow, type BlockSpec, type BubbleSpec, type Metric, type NodeState, type PacketSpec, type SceneSpec } from './iso'
 
 const expenseQuestions = [
@@ -25,17 +26,6 @@ export function LessonDetail({ label, children }: { label: string; children: Rea
       <div className="lesson-dialog-body">{children}</div>
     </dialog>
   </>
-}
-
-type CodeLine = { code: string; note?: string; on?: boolean }
-
-function CodePanel({ file, lines }: { file: string; lines: readonly CodeLine[] }) {
-  return <details className="code-details">
-    <summary><Icon name="terminal" size={15} />이 단계의 코드 보기<span>{file}</span></summary>
-    <pre className="code-panel"><code>{lines.map(({ code, note, on }, index) => <span key={index} className="code-line" data-on={on}>
-      {code || ' '}{note && <span className="code-note">{'  # ' + note}</span>}
-    </span>)}</code></pre>
-  </details>
 }
 
 const reviews = [
@@ -129,104 +119,30 @@ function pipelineScene(missing: boolean, step: number): SceneSpec {
   }
 }
 
-/* 0-2 · analogy: the same controls work in a familiar and a new FPS game.
-   With `mapped` the picture is relabelled as Python basics, expense practice and AI practice. */
-function analogyScene(mapped: boolean): SceneSpec {
-  const game = mapped ? 'hidden' : 'idle'
-  const keys: BlockSpec[] = [['A', -0.75, 0.75], ['S', 0, 0], ['D', 0.75, -0.75], ['W', -1.4, -0.85]].map(([label, dx, dy]) => ({
-    id: 'key-' + label, x: Number(dx), y: Number(dy), z: 0.35, w: 0.9, d: 0.9, h: 0.45, tone: 'slate', label: String(label), state: game,
-  }))
-  return {
-    blocks: [
-      { id: 'keyboard', kind: 'tray', x: 0, y: 0, w: 3.2, d: 3.2, tone: 'slate', label: '키보드', state: game },
-      ...keys,
-      { id: 'mouse', x: 0.2, y: 2.9, w: 0.9, d: 1.3, h: 0.55, tone: 'slate', sub: '마우스', state: game },
-      { id: 'basics', kind: 'tray', x: 0, y: 0, w: 3.2, d: 3.2, slots: 4, filled: 4, tone: 'blue', label: '파이썬 기초', state: mapped ? 'active' : 'hidden' },
-      { id: 'old-game', x: 6.4, y: -3, tone: 'teal', icon: mapped ? 'calculator' : 'target', label: mapped ? '지출 정리' : '익숙한 FPS', state: 'active' },
-      { id: 'new-game', x: 9.4, y: 0, tone: mapped ? 'indigo' : 'blue', icon: mapped ? 'chip' : 'target', label: mapped ? 'AI 실습' : '새 FPS', state: 'active' },
-    ],
-    routes: [
-      { id: 'play-old', from: 'keyboard', to: 'old-game', via: 'y', state: 'active' },
-      { id: 'play-new', from: 'keyboard', to: 'new-game', state: 'active' },
-    ],
-    packets: [
-      { route: 'play-old', tone: 'data', cycle: 3.6, start: 0.05, end: 0.5 },
-      { route: 'play-new', tone: 'data', cycle: 3.6, start: 0.05, end: 0.5 },
-      { route: 'play-old', tone: 'data', cycle: 3.6, start: 0.5, end: 0.95, still: 0.7 },
-      { route: 'play-new', tone: 'data', cycle: 3.6, start: 0.5, end: 0.95, still: 0.7 },
-    ],
-    bubbles: [
-      { id: 'controls', at: 'keyboard', side: 'bottom', width: 150, state: 'active', text: mapped ? '리스트·반복문·딕셔너리·파일' : <>WASD로 이동<br />마우스로 조준</> },
-      { id: 'old', at: 'old-game', side: 'right', width: 110, tone: 'good', state: 'active', text: mapped ? '기초로 바로 연습' : '바로 플레이' },
-      { id: 'new', at: 'new-game', side: 'right', width: 130, tone: 'warn', state: 'active', text: mapped ? <>새로 익힐 것<br />모델과 데이터</> : <>새로 익힐 것<br />맵과 규칙</> },
-    ],
-  }
-}
-
-const hideScene = (spec: SceneSpec): SceneSpec => ({
-  blocks: spec.blocks.map(block => ({ ...block, state: 'hidden' })),
-  routes: spec.routes?.map(route => ({ ...route, state: 'hidden' })),
-  packets: [],
-  bubbles: spec.bubbles?.map(bubble => ({ ...bubble, state: 'hidden' })),
-})
-
 const ANALOGY_STEP = 4
 
-function buildPythonScene(missing: boolean, mapped: boolean) {
-  return (_narrow: boolean, step: number): SceneSpec => {
-    const analogy = step === ANALOGY_STEP
-    const pipe = pipelineScene(missing, step > ANALOGY_STEP ? step - 1 : step)
-    const game = analogyScene(mapped)
-    const [a, b] = analogy ? [hideScene(pipe), game] : [pipe, hideScene(game)]
-    return {
-      blocks: [...a.blocks, ...b.blocks],
-      routes: [...(a.routes ?? []), ...(b.routes ?? [])],
-      packets: [...(a.packets ?? []), ...(b.packets ?? [])],
-      bubbles: [...(a.bubbles ?? []), ...(b.bubbles ?? [])],
-    }
+function pythonAnalogy(): SceneSpec {
+  return {
+    blocks: [
+      { id: 'basics', kind: 'tray', x: 0, y: 0, w: 3.2, d: 3.2, slots: 4, filled: 4, tone: 'blue', label: '파이썬 기초', state: 'active' },
+      { id: 'expenses', x: 6.4, y: -3, tone: 'teal', icon: 'calculator', label: '지출 정리', state: 'active' },
+      { id: 'ai', x: 9.4, y: 0, tone: 'indigo', icon: 'chip', label: 'AI 실습', state: 'active' },
+    ],
+    routes: [
+      { id: 'basics-expenses', from: 'basics', to: 'expenses', via: 'y', state: 'active' },
+      { id: 'basics-ai', from: 'basics', to: 'ai', state: 'active' },
+    ],
+    packets: [
+      { route: 'basics-expenses', tone: 'data', cycle: 3.6, start: 0.05, end: 0.85 },
+      { route: 'basics-ai', tone: 'data', cycle: 3.6, start: 0.05, end: 0.85 },
+    ],
+    bubbles: [
+      { id: 'controls', at: 'basics', side: 'bottom', width: 150, text: '리스트·반복문·딕셔너리·파일' },
+      { id: 'expenses', at: 'expenses', side: 'right', width: 110, tone: 'good', text: '기초로 바로 연습' },
+      { id: 'ai', at: 'ai', side: 'right', width: 130, tone: 'warn', text: <>새로 익힐 것<br />모델과 데이터</> },
+    ],
   }
 }
-
-const pythonCode: readonly { file: string; lines: readonly CodeLine[] }[] = [
-  {
-    file: 'read_reviews.py', lines: [
-      { code: 'reviews = []', on: true },
-      { code: 'try:' },
-      { code: '    with open("reviews.txt") as f:', on: true },
-      { code: '        for line in f:', on: true },
-      { code: '            reviews.append(line.strip())', on: true },
-      { code: 'except FileNotFoundError:' },
-      { code: '    print("reviews.txt 파일을 찾을 수 없어요")' },
-    ],
-  },
-  {
-    file: 'classify.py', lines: [
-      { code: 'from sentiment import predict', note: '예시 모듈' },
-      { code: '' },
-      { code: 'def classify(text):' },
-      { code: '    return predict(text)', note: '긍정 또는 부정' },
-      { code: '' },
-      { code: 'for review in reviews:', on: true },
-      { code: '    label = classify(review)', on: true },
-      { code: '    print(review, label)' },
-    ],
-  },
-  {
-    file: 'save_results.py', lines: [
-      { code: 'import csv' },
-      { code: 'results = []' },
-      { code: 'for review in reviews:' },
-      { code: '    label = classify(review)' },
-      { code: '    row = {"원문": review, "감정": label}', on: true },
-      { code: '    results.append(row)', on: true },
-      { code: 'with open("result.csv", "w") as f:', on: true },
-      { code: '    writer = csv.writer(f)' },
-      { code: '    writer.writerow(["원문", "감정"])' },
-      { code: '    for row in results:' },
-      { code: '        writer.writerow(row.values())', on: true },
-    ],
-  },
-]
 
 function PythonScene({ step: shown }: { step: number }) {
   const [missing, setMissing] = useState(false)
@@ -276,14 +192,19 @@ function PythonScene({ step: shown }: { step: number }) {
           ]
   return <>
     <MetricRow metrics={metrics} />
-    <IsoScene key={String(missing)} build={buildPythonScene(missing, mapped)} rotate={index => index !== ANALOGY_STEP} frame="step" step={shown} steps={6} label={analogy ? (mapped ? '파이썬 기초가 지출 정리와 AI 실습에 똑같이 쓰이는 그림' : '같은 키보드와 마우스 조작이 익숙한 게임과 새 게임에 똑같이 쓰이는 그림') : step === 4 ? '지출 파일에서 리스트, 합계 계산, 식비 고르기를 거쳐 결과 파일로 이어지는 흐름' : '리뷰 파일에서 리스트, 감정 모델, 딕셔너리를 거쳐 result.csv로 이어지는 흐름'} />
+    {analogy
+      ? mapped
+        ? <IsoScene build={pythonAnalogy} step={0} steps={1} label="파이썬 기초가 지출 정리와 AI 실습에 쓰이는 그림" />
+        : <FpsAnalogy />
+      : <IsoScene key={String(missing)} build={(_narrow, index) => pipelineScene(missing, index)} rotate frame="step" step={step} steps={5}
+        label={step === 4 ? '지출 파일에서 리스트, 합계 계산, 식비 고르기를 거쳐 결과 파일로 이어지는 흐름' : '리뷰 파일에서 리스트, 감정 모델, 딕셔너리를 거쳐 result.csv로 이어지는 흐름'} />}
     <div className="scene-footer">
-      <Legend items={analogy ? [{ tone: 'data', label: mapped ? '파이썬 기초' : '조작' }]
+      {(!analogy || mapped) && <Legend items={analogy ? [{ tone: 'data', label: '파이썬 기초' }]
         : step === 0 && missing ? [{ tone: 'error', label: '읽기 실패' }]
         : step === 2 ? [{ tone: 'result', label: '원문과 분류 결과' }]
           : step === 3 ? [{ tone: 'data', label: '리뷰 문장' }, { tone: 'result', label: '분류 결과' }]
             : step === 4 ? [{ tone: 'data', label: '지출 금액' }, { tone: 'result', label: '계산 결과' }]
-              : [{ tone: 'data', label: '리뷰 문장' }]} />
+              : [{ tone: 'data', label: '리뷰 문장' }]} />}
       <div className="scene-actions">
         {step === 0 && <button type="button" className="quiet" aria-pressed={missing} onClick={() => setMissing(value => !value)}>
           {missing ? '파일이 있을 때로 돌아가기' : '파일이 없을 때 보기'}
@@ -291,7 +212,6 @@ function PythonScene({ step: shown }: { step: number }) {
         {analogy && <button type="button" className="quiet" aria-pressed={mapped} onClick={() => setMapped(value => !value)}>
           {mapped ? '게임 예시로 돌아가기' : '파이썬에 대입해 보기'}
         </button>}
-        {!analogy && pythonCode[step] && <CodePanel {...pythonCode[step]} />}
       </div>
     </div>
   </>
