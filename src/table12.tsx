@@ -15,7 +15,7 @@ const y = (value: number) => `calc(${value} * var(--mt-row-unit, 1px))`
 export type Band = { from: number; to: number; end?: 'in' | 'out'; note?: string }
 
 export function MovingTable({
-  index, columns, values, indexName, series = false, positions = false, colPositions = false, positionLabel, hitPosition,
+  index, columns, values, indexName, series = false, showHeader = true, positions = false, colPositions = false, positionLabel, hitPosition,
   rowBand, colBand, chips, chipLabel = '체', hitRows = [], dimRows = [], hitCells = [], hitCols = [], markCols = [], markIndex = false,
   fold, extraRow, extraCol, removeRow, removeCol, caption, tone, rowHeight = 32, name, order,
   reserveChips = false, selectedRows, measureValues = [], keepSize = false, compact = false,
@@ -26,6 +26,8 @@ export function MovingTable({
   indexName?: string
   /** One value column with a faint 'value' head. */
   series?: boolean
+  /** Hide illustrative headings for a plain Series result. */
+  showHeader?: boolean
   positions?: boolean
   colPositions?: boolean
   positionLabel?: string
@@ -69,7 +71,7 @@ export function MovingTable({
   compact?: boolean
 }) {
   const R = rowHeight
-  const H = colPositions ? 44 : 34
+  const H = showHeader ? (colPositions ? 44 : 34) : 0
   const P = positions ? (positionLabel ? 45 : 28) : 0
   const IW = width([...(indexName ? [indexName] : []), ...index.map(String), ...(compact && extraRow ? [extraRow.label] : [])], 58, compact)
   const widths = columns.map((column, c) => width([column, ...values.map(row => text(row[c])), ...measureValues.map(row => text(row[c]))], series ? 76 : 70, compact))
@@ -95,6 +97,7 @@ export function MovingTable({
     {caption && <figcaption className="frame-caption">{caption}</figcaption>}
     <div className="mt-body" style={{ height: y(totalH) }}>
       {/* heads */}
+      {showHeader && <>
       {positions && positionLabel && <div className="mt-head mt-position-head" style={{ left: 0, top: 0, width: x(P), height: y(H) }}>{positionLabel}</div>}
       <div className="mt-head mt-index-head" data-mark={markIndex} style={{ left: x(P + selectionOffset), top: 0, width: x(IW), height: y(H) }}>{indexName ?? <span className="frame-faint">index</span>}</div>
       {columns.map((column, c) => <div key={column} className="mt-head" data-mark={markCols.includes(c)} data-hit={hitCols.includes(c)} data-gone={removeCol === c} aria-hidden={removeCol === c || undefined}
@@ -103,6 +106,7 @@ export function MovingTable({
       </div>)}
       {chips && <div className="mt-head" style={{ left: x(P + IW + bodyW), top: 0, width: x(chipW), height: y(H) }}><b>{chipLabel}</b></div>}
       {extraCol && <div className="mt-head mt-extra" data-on={extraCol.on} aria-hidden={!extraCol.on || undefined} style={{ left: x(P + IW + bodyW + chipW + 8), top: 0, width: x(extraW), height: y(H) }}><b>{extraCol.label}</b></div>}
+      </>}
       {/* rows */}
       {index.map((label, r) => {
         const gone = removeRow === r

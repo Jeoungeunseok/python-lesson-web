@@ -1927,7 +1927,13 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .df-pilot-result code:empty { display: none; }
 .df-pilot[data-mode="ranges"] .df-pilot-result code { display: none; }
 .df-pilot-result > span { max-width: 100%; padding: 5px 12px; border: 1px solid #c5d3e8; border-radius: 8px; background: #fff; color: #152441; font-weight: 680; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
-.indexing-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: min(100%, 480px); margin-inline: auto; }
+.indexing-overview {
+  --concept-table-text: clamp(.75rem, 3cqi, 1.375rem);
+  --pandas-table-unit: calc(var(--concept-table-text) / 13.75);
+  --mt-row-unit: clamp(1px, calc(var(--concept-table-text) / 20), calc(54px / 32));
+  --mt-room: calc(100cqi - 40px);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: min(100%, 480px); margin-inline: auto;
+}
 .indexing-concept { display: grid; align-content: start; gap: 7px; }
 .indexing-concept h2 { font-size: clamp(1.18rem, 3cqi, 1.5rem); }
 .indexing-concept h2 code { font-size: inherit; }
@@ -1938,7 +1944,9 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .indexing-expression b { padding-inline: 2px; border-radius: 3px; transition: background .3s; }
 .indexing-example .frame { width: min(100%, 470px); }
 .indexing-example .frame table { width: 100%; }
-.indexing-example .frame :is(th, td) { padding: clamp(4px, .8cqi, 9px) clamp(4px, 1.05cqi, 13px); font-size: clamp(.75rem, 2.1cqi, 1.125rem); }
+.indexing-example .frame :is(th, td) { padding: clamp(4px, calc(var(--concept-table-text) * .38), 13px) clamp(4px, calc(var(--concept-table-text) * .56), 19px); font-size: var(--concept-table-text); }
+.indexing-example .frame :is(.frame-caption, .frame-name) { font-size: max(.75rem, calc(var(--concept-table-text) * .82)); }
+.indexing-example[data-method] .frame thead th { white-space: normal; word-break: keep-all; }
 .indexing-example .frame tr[data-mark="true"] > td { background: white; }
 .indexing-example .frame tr[data-mark="true"] > .frame-pos { background: #fbfcfe; }
 .indexing-example .frame tr[data-mark="true"] > th { background: #f6f8fc; }
@@ -1956,18 +1964,30 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @media (prefers-reduced-motion: reduce) {
   .indexing-example :is(.indexing-expression b, .frame th, .frame td) { transition: none; }
 }
-.indexing-overview.dataframe-concept { display: block; width: min(100%, 660px); }
+.indexing-overview.dataframe-concept { display: block; width: min(100%, 780px); }
 .dataframe-concept > .indexing-concept { grid-template-rows: none; }
 .dataframe-concept .indexing-expression { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .dataframe-concept .indexing-result { min-height: 2.9em; line-height: 1.45; }
 .dataframe-concept .df-list-source { justify-content: center; flex-wrap: wrap; }
 .dataframe-concept .concept-merge { display: grid; width: 100%; justify-items: center; min-width: 0; }
-.concept-bracket-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 450px); gap: clamp(6px, 2cqi, 18px); }
+.concept-bracket-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 620px); gap: clamp(6px, 2cqi, 24px); }
 .concept-bracket-results > div { display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; }
-.concept-bracket-results > div > code { max-width: 100%; overflow-wrap: anywhere; text-align: center; font-size: clamp(.75rem, 2.1cqi, 1rem); }
+.concept-bracket-results > div > code { max-width: 100%; overflow-wrap: anywhere; text-align: center; font-size: max(.75rem, calc(var(--concept-table-text) * .86)); }
 .concept-bracket-results > div[data-revealed="false"] .frame { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .concept-bracket-results > div[data-revealed="true"] .frame { animation: df-bracket-reveal .45s both; }
+}
+@media (min-width: 961px) and (min-height: 600px) {
+  .workspace[data-presenting] .indexing-overview {
+    --concept-table-text: clamp(1.375rem, min(3.5cqi, 5.2cqh), var(--presentation-table-text));
+    --mt-room: calc(100cqi - 52px);
+  }
+  .workspace[data-presenting] .indexing-overview.dataframe-concept { width: min(100%, 1100px); }
+  .workspace[data-presenting] .indexing-example :is(.frame, .concept-bracket-results) { width: 100%; }
+  .workspace[data-presenting] .concept-bracket-results { max-width: 960px; }
+  @container scene (min-width: 500px) {
+    .workspace[data-presenting] .indexing-overview { width: min(100%, 1300px); }
+  }
 }
 @container scene (max-width: 440px) {
   .df-list[data-named="true"][data-bad="false"] .df-pilot-result code { font-size: .8125rem; padding-inline: 10px 6px; text-indent: -4px; }
@@ -2010,7 +2030,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .df-brackets .df-pilot-table { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 860px); min-height: 199px; }
 .df-bracket-output { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; min-height: 162px; }
 .df-bracket-output > .mtable { animation: df-bracket-reveal .45s both; }
-.df-bracket-output[data-result="series"] .mt-head:not(.mt-index-head) { visibility: hidden; }
 @keyframes df-bracket-reveal { from { opacity: 0; translate: -12px 0; } }
 
 @container scene (width > 600px) {
@@ -2125,6 +2144,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 }
 .workspace[data-presenting] .scene-stepper .stepper-label { display: none; }
 @media (min-width: 961px) {
-  .workspace[data-presenting] .lesson-stage-scene table :is(th, td) { font-size: max(1em, calc(var(--presentation-button-text) / var(--fit-scale, 1))); }
+  .workspace[data-presenting] .lesson-stage-scene table:not(:where(.indexing-example table)) :is(th, td) { font-size: max(1em, calc(var(--presentation-button-text) / var(--fit-scale, 1))); }
   .workspace[data-presenting] .lesson-stage-scene table :is(th, td) code { font-size: inherit; }
 }

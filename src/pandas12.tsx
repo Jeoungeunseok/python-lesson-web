@@ -401,7 +401,7 @@ function AddDrop() {
 }
 
 const pickColCases = [
-  { label: 'df["2020"]', type: ['<class', "'pandas.core.series.Series'>"], cols: [0], result: 'series', caption: '이름 하나를 넣으면 2020 열이 Series로 나옵니다.' },
+  { label: 'df["2020"]', type: ['<class', "'pandas.core.series.Series'>"], cols: [0], result: 'series', caption: '2020은 결과 Series의 이름이 되어 아래에 표시됩니다.' },
   { label: 'df[["2020"]]', type: ['<class', "'pandas.core.frame.DataFrame'>"], cols: [0], result: 'frame', caption: '이름 목록을 넣으면 열 하나도 DataFrame입니다.' },
   { label: 'df[["2010", "2020"]]', cols: [2, 0], result: 'frame', caption: '열이 목록에 적힌 2010년, 2020년 순서로 나옵니다.' },
   { label: 'df["서울":"부산"]', band: { from: 0, to: 2, end: 'in' }, result: 'rows', caption: '범위를 하나 넣으면 서울부터 부산까지 행을 고릅니다.' },
@@ -425,7 +425,7 @@ function OneTwoBrackets() {
           index={result === 'rows' ? cities.slice(0, 2) : cities}
           columns={result === 'rows' ? years3 : cols.map(col => years3[col])}
           values={result === 'rows' ? three.slice(0, 2) : three.map(row => cols.map(col => row[col]))}
-          indexName="도시" series={result === 'series'}
+          indexName="도시" series={result === 'series'} showHeader={result !== 'series'} name={result === 'series' ? years2[0] : undefined}
           caption={result === 'series' ? '결과 · Series' : '결과 · DataFrame'} />}
       </div>
     </div>
@@ -644,7 +644,7 @@ function DataFrameConceptExample({ step, beat }: { step: number; beat: number })
     return <div className="concept-bracket-results">
       <div data-revealed={beat >= 1}>
         <code>{pickColCases[0].label}</code>
-        <Frame index={cities} rows={populationColumns} valueLabel="2020" caption="Series" on />
+        <Frame index={cities} rows={populationColumns} name={years2[0]} showHeader={false} caption="Series" on />
       </div>
       <div data-revealed={beat >= 2}>
         <code>{pickColCases[1].label}</code>
@@ -679,7 +679,7 @@ const dataframeConcepts: readonly (ConceptDemo | null)[] = [
     code: ['df', 'df.drop("인천", axis=0)', 'df.drop("2015", axis=1)'],
     captions: ['같은 원본 표에서 행 하나와 열 하나를 각각 지워 봅니다.', 'axis=0은 행 이름표에서 찾아 인천 행을 뺍니다.', 'axis=1은 열 이름표에서 찾아 2015 열을 뺍니다.'] },
   { title: '열 이름 하나와 이름 목록', definition: '열 이름 하나를 넣으면 Series, 이름 목록을 넣으면 DataFrame을 고릅니다.',
-    captions: ['같은 2020년 인구 열을 두 방식으로 골라 봅니다.', '"2020"은 이름 하나라 Series가 나옵니다.', '["2020"]은 이름 목록이라 열 하나짜리 DataFrame이 나옵니다.'] },
+    captions: ['같은 2020년 인구 열을 두 방식으로 골라 봅니다.', 'Series의 2020은 아래에 Name으로 표시됩니다.', 'DataFrame의 2020은 위에 열 이름으로 표시됩니다.'] },
   null,
   { title: '기준 열', definition: '어떤 행을 남길지 판단할 때 비교하는 열입니다.',
     code: ['2020년 인구가 300만 명 이상인 도시는?', keyCases[0].code[0], keyCases[0].code[1]],

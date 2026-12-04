@@ -8,7 +8,7 @@ export type FrameValue = string | number | boolean | null
 
 const show = (value: FrameValue) => value === null ? 'NaN' : value === true ? 'True' : value === false ? 'False' : String(value)
 
-export function Frame({ index, rows, columns, indexName, name, positions = false, valueLabel = 'value', mark = [], hit = [], dim = [], markCols = [], hitCols = [], markIndex = false, markName = false, hitCells = [], colPositions = false, caption, on = false, small = false, tone }: {
+export function Frame({ index, rows, columns, indexName, name, showHeader = true, positions = false, valueLabel = 'value', mark = [], hit = [], dim = [], markCols = [], hitCols = [], markIndex = false, markName = false, hitCells = [], colPositions = false, caption, on = false, small = false, tone }: {
   index: readonly (string | number)[]
   /** One array of values per row. A Series has one value per row. */
   rows: readonly (readonly FrameValue[])[]
@@ -17,6 +17,8 @@ export function Frame({ index, rows, columns, indexName, name, positions = false
   indexName?: string
   /** Series name (Name: …) shown under the table. */
   name?: string
+  /** Hide the illustrative headings when matching pandas' plain Series output. */
+  showHeader?: boolean
   /** Shows the hidden position numbers (0, 1, 2 …) left of the index. */
   positions?: boolean
   valueLabel?: string
@@ -44,7 +46,7 @@ export function Frame({ index, rows, columns, indexName, name, positions = false
   return <figure className={'frame' + (small ? ' small' : '') + (series ? ' series' : '')} data-on={on} data-tone={tone}>
     {caption && <figcaption className="frame-caption">{caption}</figcaption>}
     <table>
-      <thead>
+      {showHeader && <thead>
         {colPositions && <tr className="frame-colpos">
           {positions && <th className="frame-pos" />}
           <th className="frame-pos" />
@@ -55,7 +57,7 @@ export function Frame({ index, rows, columns, indexName, name, positions = false
           <th className="frame-index-head" scope="col" data-mark={markIndex || (markName && !!indexName)}>{indexName ?? <span className="frame-faint">index</span>}</th>
           {heads.map(head => <th key={head} scope="col" data-mark={markCols.includes(head)} data-hit={hitCols.includes(head)} className={series ? 'frame-faint' : undefined}>{head}</th>)}
         </tr>
-      </thead>
+      </thead>}
       <tbody>
         {rows.map((values, rowNo) => {
           const key = String(index[rowNo])
