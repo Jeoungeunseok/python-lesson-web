@@ -1796,15 +1796,17 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
    instead of widening the row. */
 .lecture-12 .compare-line > .error-only { width: 19em; min-width: 0 !important; max-width: 19em; }
 
-/* Lecture 12 · switch rows stay on one line (2026-12-02 lecture owner request): compact buttons,
-   no wrapping, and the row is as wide as its buttons so FitScene zooms the scene to fit it. */
-.lecture-12 .fit-layer .chapter-switches { flex: none; flex-wrap: nowrap; width: max-content; max-width: none; gap: 6px; }
+/* Keep a single switch row when there is room, with the same button sizes when it wraps. */
+.lecture-12 .fit-layer .chapter-switches { flex: none; flex-wrap: wrap; width: fit-content; max-width: 100%; gap: 6px; }
 .lecture-12 .fit-layer .chapter-switches.center { align-self: center; }
 .lecture-12 .fit-layer .chapter-switches button { flex: none; padding: 5px 9px; white-space: nowrap; }
 .lecture-12 .fit-layer .chapter-switches button code { font-size: .8rem; }
+.lecture-12 .fit-scene .flow-dot { animation-iteration-count: 1; animation-fill-mode: both; }
+.lecture-12 .fit-scene .es-token[data-tone="op"] { animation: none; }
 
 /* moving egg trays (12-1) */
 .egg-stage { position: relative; flex: none; }
+.numpy-egg-viewport { display: contents; }
 .es-tray { position: absolute; border: 2px solid #152441; border-radius: 12px; background: #f6e7c8; box-shadow: 0 4px 0 #15244122; transition: left .6s, top .6s, width .6s, height .6s, opacity .4s, background .3s; }
 .es-tray[data-tone="ghost"] { border-style: dashed; border-color: #9fb0ca; background: transparent; box-shadow: none; }
 .es-tray[data-tone="warn"] { border-color: #c2410c; background: #fde3dc; }
@@ -1838,6 +1840,13 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .compare-grid.eggs > .compare-line > .error-only { width: auto; max-width: 15em; }
 .compare-grid.eggs .nb-cell { grid-column: auto; min-width: 150px; }
 @container scene (max-width: 600px) { .flow.compare-grid.eggs { grid-template-columns: max-content max-content; } .compare-grid.eggs > .compare-line > :is(.nb-cell, .error-only) { grid-column: 2; } }
+@container scene (max-width: 480px) {
+  .numpy-egg-viewport { display: block; flex: none; max-width: 100%; overflow-x: auto; }
+  .flow.compare-grid.eggs { grid-template-columns: minmax(0, 1fr); }
+  .compare-grid.eggs > .compare-line > :is(.nb-cell, .error-only) { grid-column: auto; }
+  .part-result.p3 { justify-self: stretch; }
+  .part-result.p3 .out-table td:not(:last-child) { white-space: normal; word-break: keep-all; }
+}
 
 /* Lecture 03 shares the probe layout. Its live choices and scene use the same width as the probe copies. */
 .lecture-03 .fit-layer > .chapter-switches { align-self: center; width: max-content; flex-wrap: nowrap; gap: 5px; }

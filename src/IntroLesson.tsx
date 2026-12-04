@@ -206,7 +206,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   help?: (step: number) => ReactNode
   nextChapter?: () => void
   /** A scene that stays put until the learner acts uses a reset control. */
-  manualScene?: (step: number) => boolean
+  manualScene?: (step: number, intro: boolean) => boolean
   initialStep?: number
   /** Optional demonstration for each numbered scene, before its regular content. */
   sceneIntros?: readonly (SceneIntro | undefined)[]
@@ -227,7 +227,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   const description = intro?.guide ?? scene
   const last = step === scenes.length - 1
   const complete = last && !intro
-  const manual = manualScene?.(step)
+  const manual = manualScene?.(step, Boolean(intro))
   const sceneDetails = details?.(step)
 
   useEffect(() => {

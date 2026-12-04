@@ -268,7 +268,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
     initialStep={locIloc ? locIlocStep : 0}
     sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : numpyIntros[index]}
     startInPractice={locIloc === 'practice'}
-    manualScene={ManualScene ? () => true : undefined}
+    manualScene={(_, intro) => Boolean(ManualScene) || !intro}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
     renderScene={step => {
       const key = index + '-' + step
