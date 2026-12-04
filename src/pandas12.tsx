@@ -1,9 +1,10 @@
-import { Fragment, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Choice } from './parts'
-import { DrawerColumn, type FrameValue } from './frame12'
+import { DrawerColumn, Frame, type FrameValue } from './frame12'
 import { useBeat } from './flow'
-import { MovingTable, type Band } from './table12'
+import { MovingTable } from './table12'
 import { BlockFlowDiagram, box, pad, tray, type BlockFlowSpec } from './blocks12'
+import { locIlocPracticeHash } from './course'
 
 /* Lecture 12 · part 12-2 pandas scenes (chapters 12-2-1 to 12-2-4). Printed results are the
    notebook outputs from the Notion original, completed with pandas 2.2.3 where Notion cut them
@@ -457,48 +458,65 @@ const naturalOrder = [0, 1, 2, 3]
 const rankOrder = [3, 2, 1, 0]
 const rankedRows = cities.map((city, row) => [city, people[row]])
 
-const rankedSelections: readonly {
-  method: 'loc' | 'iloc'
-  code: string
-  caption: string
-  rows: readonly number[]
-  position?: number
-  band?: Band
-}[] = [
-  { method: 'loc', code: 'loc[0]', caption: '이름표가 0인 서울을 찾습니다. 정렬 후에는 맨 아래에 있습니다.', rows: [0] },
-  { method: 'iloc', code: 'iloc[0]', caption: '위에서 0부터 셉니다. 위치 0인 광주를 고릅니다.', rows: [3], position: 0 },
-  { method: 'loc', code: 'loc[3:1]', caption: '이름표 3에서 시작해 마지막 이름표 1인 부산까지 고릅니다.', rows: [3, 2, 1], band: { from: 0, to: 3, end: 'in' } },
-  { method: 'iloc', code: 'iloc[0:2]', caption: '위치 0에서 시작해 위치 2인 부산 앞에서 멈춥니다.', rows: [3, 2], band: { from: 0, to: 2, end: 'out' } },
-]
+const orderedRows = rankOrder.map(row => rankedRows[row])
+const indexingConcepts = {
+  loc: {
+    expansion: 'location',
+    definition: 'pandas 표에서 행과 열의 이름표를 기준으로 고릅니다.',
+    row: 0,
+    captions: ['코드에 이름표 0을 넣습니다.', '표에서 이름표 열을 봅니다.', '이름표 0을 찾습니다.', '이름표 0인 서울 행을 고릅니다.'],
+  },
+  iloc: {
+    expansion: 'integer location',
+    definition: 'pandas 표에서 0부터 센 행과 열의 위치를 기준으로 고릅니다.',
+    row: rankOrder[0],
+    captions: ['코드에 위치 0을 넣습니다.', '표에서 위치 열을 봅니다.', '맨 위에 있는 위치 0을 찾습니다.', '위치 0인 광주 행을 고릅니다.'],
+  },
+} as const
 
-export function LocIlocConceptScene() {
-  const [beat, beatRef] = useBeat(rankedSelections.length + 3, 2400, 'once')
-  const selection = rankedSelections[beat - 2]
-  const finished = beat === rankedSelections.length + 2
-  const code = selection ? `ranked.${selection.code}` : beat === 0 ? 'df2' : 'ranked = df2.sort_values("2020")'
-  const caption = selection?.caption ?? (finished
-    ? '먼저 이름표를 쓸지, 현재 위치를 쓸지 정합니다.'
-    : beat === 0 ? '정렬 전에는 이름표 0인 서울이 맨 위에 있습니다.' : '인구가 적은 순으로 정렬했습니다. 행의 위치는 바뀌고 이름표는 행을 따라갑니다.')
+function IndexingExample({ method }: { method: keyof typeof indexingConcepts }) {
+  const concept = indexingConcepts[method]
+  const [started, setStarted] = useState(false)
+  const [beat, example] = useBeat(started ? concept.captions.length : 1, 1150, 'once')
 
-  return <div className="pandas-scene">
-    <div className="df-pilot loc-concept" ref={beatRef}>
-      <div className="loc-concept-command" data-method={selection?.method}>
-        {finished ? <strong>선택 결과 비교</strong> : <code>{code}</code>}
-      </div>
-      <div className="df-pilot-table" role="group" aria-label="정렬에 따라 위치가 바뀌는 도시별 인구 표">
-        <MovingTable index={naturalOrder} columns={['도시', '2020']} values={rankedRows} indexName="이름표" positions positionLabel="위치"
-          order={beat === 0 ? naturalOrder : rankOrder} hitRows={selection?.rows} hitPosition={selection?.position} rowBand={selection?.band} />
-      </div>
-      <p className="loc-concept-caption" aria-live={finished ? 'polite' : 'off'}>{caption}</p>
-      <div className="loc-concept-results" data-visible={finished} aria-hidden={!finished}>
-        {(['loc', 'iloc'] as const).map(method => <div key={method} data-method={method}>
-          {rankedSelections.filter(item => item.method === method).map(item => <p key={item.code}>
-            <code>{item.code}</code><span>{item.rows.map(row => cities[row]).join(' · ')}</span>
-          </p>)}
-        </div>)}
-      </div>
+  useEffect(() => {
+    const element = example.current
+    if (!element) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.45) return
+      setStarted(true)
+      observer.disconnect()
+    }, { threshold: 0.45 })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [example])
+
+  const finished = beat === concept.captions.length - 1
+  return <section className="indexing-concept" aria-labelledby={`indexing-${method}`}>
+    <h2 id={`indexing-${method}`}><code>{method}</code> <span>({concept.expansion})</span></h2>
+    <p>{concept.definition}</p>
+    <div className="indexing-example" ref={example} data-method={method} data-beat={beat}>
+      <div className="indexing-expression"><code>ranked.{method}[<b>0</b>]</code></div>
+      <Frame index={rankOrder} columns={['도시', '2020년 인구']} rows={orderedRows} indexName="이름표" positions
+        mark={beat === 2 ? [String(concept.row)] : []} hit={finished ? [String(concept.row)] : []} />
+      <p className="indexing-result" aria-live={finished ? 'polite' : 'off'}>{concept.captions[beat]}</p>
     </div>
-  </div>
+  </section>
+}
+
+export function LocIlocConceptPage() {
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { title.current?.focus() }, [])
+
+  return <main id="main" className="indexing-page">
+    <header className="indexing-header">
+      <a className="text-link" href={locIlocPracticeHash}>← DataFrame 실습</a>
+      <h1 tabIndex={-1} ref={title}>loc과 iloc</h1>
+      <p>2020년 인구가 적은 순서로 정렬한 같은 표에서 행을 골라 봅니다.</p>
+    </header>
+    <IndexingExample method="loc" />
+    <IndexingExample method="iloc" />
+  </main>
 }
 
 function SortedLoc() {

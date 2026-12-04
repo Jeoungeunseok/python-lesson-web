@@ -175,6 +175,11 @@ summary { cursor: pointer; font-weight: 700; }
   .workspace { grid-template-columns: minmax(176px, .8fr) minmax(0, 2.5fr); }
   .right-rail { grid-column: 2; }
 }
+@media (650px < width <= 960px) {
+  /* Keep the outline beside both content rows so its height cannot separate them. */
+  .workspace:not([data-presenting]) { grid-template-rows: auto 1fr; }
+  .workspace:not([data-presenting]) > .course-rail { grid-row: 1 / span 2; grid-column: 1; }
+}
 @media (max-width: 650px) {
   .masthead { flex-wrap: wrap; column-gap: 10px; row-gap: 6px; }
   .brand { font-size: 1rem; }
@@ -1922,30 +1927,32 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .df-pilot-result code:empty { display: none; }
 .df-pilot[data-mode="ranges"] .df-pilot-result code { display: none; }
 .df-pilot-result > span { max-width: 100%; padding: 5px 12px; border: 1px solid #c5d3e8; border-radius: 8px; background: #fff; color: #152441; font-weight: 680; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
-.loc-concept { --pandas-table-base: 175; --pandas-table-clearance: 235px; }
-.loc-concept-command {
-  display: grid;
-  place-items: center;
-  min-height: 42px;
-  max-width: 100%;
-  padding: 6px 13px;
-  border: 1px solid #b9cce6;
-  border-radius: 9px;
-  background: #fff;
-  color: #152441;
-  font-size: clamp(1rem, 3cqi, 1.5rem);
-  font-weight: 700;
-  text-align: center;
+.indexing-page { width: min(100%, 760px); margin-inline: auto; padding: clamp(20px, 4vw, 52px) clamp(14px, 4vw, 38px); }
+.indexing-header { display: grid; justify-items: start; gap: 8px; }
+.indexing-header h1 { margin-top: 3px; }
+.indexing-concept { display: grid; gap: 7px; margin-top: clamp(22px, 4vw, 36px); }
+.indexing-concept h2 { font-size: clamp(1.18rem, 2.5vw, 1.5rem); }
+.indexing-concept h2 code { font-size: inherit; }
+.indexing-concept h2 span { color: var(--muted); font-size: .78em; font-weight: 650; }
+.indexing-example { display: grid; justify-items: center; gap: 10px; padding: clamp(10px, 2.6vw, 22px); border: 1px solid #cbd9ec; border-radius: var(--radius); background: #f7faff; }
+.indexing-expression { padding: 5px 12px; border: 1px solid #d4dfef; border-radius: 8px; background: white; font-size: clamp(1rem, 2.6vw, 1.25rem); }
+.indexing-expression b { padding-inline: 2px; border-radius: 3px; transition: background .3s; }
+.indexing-example .frame { width: min(100%, 470px); }
+.indexing-example .frame table { width: 100%; }
+.indexing-example .frame :is(th, td) { padding: clamp(5px, 1vw, 9px) clamp(5px, 1.5vw, 13px); font-size: clamp(.79rem, 1.65vw, 1rem); }
+.indexing-example .frame tr[data-mark="true"] > td { background: white; }
+.indexing-example .frame tr[data-mark="true"] > .frame-pos { background: #fbfcfe; }
+.indexing-example .frame tr[data-mark="true"] > th { background: #f6f8fc; }
+.indexing-example[data-method="loc"][data-beat="1"] .frame :is(.frame-index-head, tbody th),
+.indexing-example[data-method="iloc"][data-beat="1"] .frame .frame-pos { background: #e8edfb; color: #263e68; }
+.indexing-example[data-method="loc"] .frame tr[data-mark="true"] > th,
+.indexing-example[data-method="iloc"] .frame tr[data-mark="true"] > .frame-pos,
+.indexing-example[data-beat="2"] .indexing-expression b { background: #fff1c2; color: #68480c; }
+.indexing-result { min-height: 1.5em; text-align: center; font-weight: 650; }
+.indexing-example[data-beat="3"] .indexing-result { color: #0b5e55; }
+@media (prefers-reduced-motion: reduce) {
+  .indexing-example :is(.indexing-expression b, .frame th, .frame td) { transition: none; }
 }
-.loc-concept-caption { min-height: 3em; max-width: min(100%, 36em); text-align: center; font-weight: 650; font-size: clamp(.9rem, 2.5cqi, 1.125rem); }
-.loc-concept-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; width: min(100%, 520px); }
-.loc-concept-results[data-visible="false"] { visibility: hidden; }
-.loc-concept-results > div { padding: 6px 9px; border: 1px solid #b9cce6; border-radius: 8px; background: white; }
-.loc-concept-results p { display: flex; flex-wrap: wrap; gap: 1px 8px; color: #152441; font-size: clamp(.8rem, 2.3cqi, 1rem); line-height: 1.45; }
-.loc-concept-results code { font-weight: 750; }
-.loc-concept [data-method="loc"] { background: #eef2ff; border-color: #a0b0de; }
-.loc-concept [data-method="iloc"] { background: #e8f6f1; border-color: #92c8b9; }
-.loc-concept-link { width: fit-content; text-decoration: none; }
 @container scene (max-width: 440px) {
   .df-list[data-named="true"][data-bad="false"] .df-pilot-result code { font-size: .8125rem; padding-inline: 10px 6px; text-indent: -4px; }
 }

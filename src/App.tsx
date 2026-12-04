@@ -5,6 +5,7 @@ import { Lecture01 } from './Lecture01'
 import { Lecture02 } from './Lecture02'
 import { Lecture03 } from './Lecture03'
 import { Lecture12 } from './Lecture12'
+import { LocIlocConceptPage } from './pandas12'
 import { chapters, getRoute, lectureGroups, lectureParts, routeHash, type Route, type SetupPath } from './course'
 import { Icon, type IconName } from './icons'
 
@@ -36,6 +37,7 @@ export function App() {
       if (next.path) setPreferredPath(next.path)
       setRoute(next)
       setOpenMenu(false)
+      if (next.locIloc === 'concept') setPresenting(false)
     }
     handleHash()
     window.addEventListener('hashchange', handleHash)
@@ -44,7 +46,7 @@ export function App() {
 
   useEffect(() => {
     const target = workspace.current
-    if (route.locIloc && !target?.hasAttribute('data-presenting')) target?.querySelector<HTMLElement>('#main h1')?.focus()
+    if (route.locIloc === 'practice' && !target?.hasAttribute('data-presenting')) target?.querySelector<HTMLElement>('#main h1')?.focus()
   }, [route.locIloc])
 
   useEffect(() => {
@@ -128,6 +130,8 @@ export function App() {
     </div>
   }
 
+  if (route.locIloc === 'concept') return <LocIlocConceptPage />
+
   return (
     <>
       <a href="#main" className="skip" hidden={presenting} onClick={event => { event.preventDefault(); document.getElementById('main')?.querySelector('h1')?.focus() }}>본문으로 이동</a>
@@ -159,7 +163,7 @@ export function App() {
         </aside>
         <PresentationContext.Provider value={{ presenting, togglePresentation }}>
           {route.lecture === 12
-            ? <Lecture12 key={route.index + '-' + (route.locIloc ?? '')} index={route.index} locIloc={route.locIloc} go={index => navigate({ lecture: 12, index })} />
+            ? <Lecture12 key={route.index + '-' + (route.locIloc ?? '')} index={route.index} openLocIloc={route.locIloc === 'practice'} go={index => navigate({ lecture: 12, index })} />
             : route.lecture === 3
             ? <Lecture03 key={route.index} index={route.index} go={index => navigate({ lecture: 3, index })} />
             : route.lecture === 2

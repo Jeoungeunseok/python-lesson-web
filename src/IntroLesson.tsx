@@ -215,7 +215,6 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   const scene = scenes[step]
   const last = step === scenes.length - 1
   const manual = manualScene?.(step)
-  const hasNavigation = scenes.length > 1 || Boolean(nextChapter)
   const sceneDetails = details?.(step)
 
   useEffect(() => {
@@ -297,7 +296,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
           {renderScene(step)}
         </div>
         {sceneDetails && <div className="chapter-details">{sceneDetails}</div>}
-        {hasNavigation && <div className="stage-footer">
+        <div className="stage-footer">
           <ol className="scene-stepper" aria-label="이 챕터의 장면">
             {scenes.map(({ label }, index) => <li key={label} data-done={index < step || last} aria-current={index === step ? 'step' : undefined}>
               <button type="button" onClick={() => changeStep(index)} aria-label={`${index + 1}단계 ${label}로 이동`} title={presentation?.presenting ? label : undefined}>
@@ -306,21 +305,21 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
             </li>)}
           </ol>
           <nav className="intro-controls stage-navigation" aria-label="무대 장면 이동">{sceneActions}</nav>
-        </div>}
+        </div>
       </section>
     </main>
     <aside className="right-rail intro-rail" ref={guide} aria-label="현재 장면 설명">
       <section className="panel intro-guide">
         <div aria-live="polite" aria-atomic="true">
-          {hasNavigation && <p className="eyebrow">{step + 1} / {scenes.length}단계</p>}
+          <p className="eyebrow">{step + 1} / {scenes.length}단계</p>
           <h2>{scene.title}</h2>
           <div className="intro-copy">{scene.paragraphs.map(paragraph => <p key={paragraph}><RichLines text={paragraph} /></p>)}</div>
           <div className="intro-takeaway"><Icon name="check" size={17} /><p><Rich text={scene.takeaway} /></p></div>
         </div>
-        {hasNavigation && <nav className="intro-controls" aria-label="현재 챕터 장면 이동">{sceneActions}</nav>}
+        <nav className="intro-controls" aria-label="현재 챕터 장면 이동">{sceneActions}</nav>
       </section>
       {help?.(step) && <section className="panel help-panel">{help(step)}</section>}
-      {hasNavigation && <section className="panel">
+      <section className="panel">
         <h2>배울 내용</h2>
         <ul className="checklist intro-checklist">
           {scenes.map(({ aim }, index) => {
@@ -331,15 +330,15 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
             </li>
           })}
         </ul>
-      </section>}
+      </section>
     </aside>
-    {hasNavigation && <nav className="scene-dock" aria-label="장면 이동">
+    <nav className="scene-dock" aria-label="장면 이동">
       <button type="button" className="quiet" disabled={step === 0} onClick={() => dockStep(step - 1)}>이전</button>
       <p><span>{step + 1} / {scenes.length}</span>{scene.label}</p>
       {!last && <button type="button" className="primary" onClick={() => dockStep(step + 1)}>다음<Icon name="arrow" size={16} /></button>}
       {last && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
       {last && !nextChapter && <span className="dock-end">마지막 장면</span>}
-    </nav>}
+    </nav>
   </>
 }
 
