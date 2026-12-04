@@ -241,8 +241,7 @@ export function Lecture12({ index, openLocIloc, go }: { index: number; openLocIl
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
     initialStep={openLocIloc ? locIlocStep : 0}
-    details={chapter.id === 'dataframe' ? step => step === locIlocStep
-      ? <a className="text-link" href={locIlocConceptHash}>loc과 iloc 개념 설명 →</a> : null : undefined}
+    stepHref={chapter.id === 'dataframe' ? step => step === locIlocStep ? locIlocConceptHash : undefined : undefined}
     manualScene={ManualScene ? () => true : undefined}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
     renderScene={step => {

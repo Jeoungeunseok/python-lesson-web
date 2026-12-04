@@ -1930,6 +1930,8 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .indexing-page { width: min(100%, 760px); margin-inline: auto; padding: clamp(20px, 4vw, 52px) clamp(14px, 4vw, 38px); }
 .indexing-header { display: grid; justify-items: start; gap: 8px; }
 .indexing-header h1 { margin-top: 3px; }
+.indexing-navigation { display: flex; justify-content: flex-end; margin-top: clamp(18px, 4vw, 28px); }
+.indexing-navigation .primary { min-width: 88px; min-height: 44px; }
 .indexing-concept { display: grid; gap: 7px; margin-top: clamp(22px, 4vw, 36px); }
 .indexing-concept h2 { font-size: clamp(1.18rem, 2.5vw, 1.5rem); }
 .indexing-concept h2 code { font-size: inherit; }

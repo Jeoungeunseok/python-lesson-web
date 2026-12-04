@@ -5,6 +5,7 @@ import { useBeat } from './flow'
 import { MovingTable } from './table12'
 import { BlockFlowDiagram, box, pad, tray, type BlockFlowSpec } from './blocks12'
 import { locIlocPracticeHash } from './course'
+import { Icon } from './icons'
 
 /* Lecture 12 · part 12-2 pandas scenes (chapters 12-2-1 to 12-2-4). Printed results are the
    notebook outputs from the Notion original, completed with pandas 2.2.3 where Notion cut them
@@ -510,12 +511,14 @@ export function LocIlocConceptPage() {
 
   return <main id="main" className="indexing-page">
     <header className="indexing-header">
-      <a className="text-link" href={locIlocPracticeHash}>← DataFrame 실습</a>
       <h1 tabIndex={-1} ref={title}>loc과 iloc</h1>
       <p>2020년 인구가 적은 순서로 정렬한 같은 표에서 행을 골라 봅니다.</p>
     </header>
     <IndexingExample method="loc" />
     <IndexingExample method="iloc" />
+    <nav className="indexing-navigation" aria-label="loc과 iloc 학습 진행">
+      <a className="primary" href={locIlocPracticeHash}>다음<Icon name="arrow" size={16} /></a>
+    </nav>
   </main>
 }
 

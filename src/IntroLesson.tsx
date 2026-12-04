@@ -183,7 +183,7 @@ const aiMetrics = [
 
 export const PresentationContext = createContext<{ presenting: boolean; togglePresentation: () => void } | null>(null)
 
-export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', part, scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter, manualScene, initialStep = 0 }: {
+export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', part, scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter, manualScene, initialStep = 0, stepHref }: {
   title: string
   /** The chapter's place in the lecture: 2 gives 챕터 1-2; a full label such as '12-1-1' is shown as is. */
   number: number | string
@@ -203,6 +203,8 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   /** A scene that stays put until the learner acts uses a reset control. */
   manualScene?: (step: number) => boolean
   initialStep?: number
+  /** Route through a separate page before opening a scene. */
+  stepHref?: (step: number) => string | undefined
 }) {
   const [step, setStep] = useState(initialStep)
   const [sequence, setSequence] = useState(0)
@@ -238,6 +240,11 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   }, [step])
 
   function changeStep(next: number) {
+    const href = stepHref?.(next)
+    if (href) {
+      location.hash = href
+      return
+    }
     if (presentation?.presenting) {
       stageSection.current?.closest('.workspace')?.scrollTo(0, 0)
       stageSection.current?.scrollTo(0, 0)
