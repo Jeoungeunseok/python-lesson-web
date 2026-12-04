@@ -1927,21 +1927,18 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .df-pilot-result code:empty { display: none; }
 .df-pilot[data-mode="ranges"] .df-pilot-result code { display: none; }
 .df-pilot-result > span { max-width: 100%; padding: 5px 12px; border: 1px solid #c5d3e8; border-radius: 8px; background: #fff; color: #152441; font-weight: 680; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
-.indexing-page { width: min(100%, 760px); margin-inline: auto; padding: clamp(20px, 4vw, 52px) clamp(14px, 4vw, 38px); }
-.indexing-header { display: grid; justify-items: start; gap: 8px; }
-.indexing-header h1 { margin-top: 3px; }
-.indexing-navigation { display: flex; justify-content: flex-end; margin-top: clamp(18px, 4vw, 28px); }
-.indexing-navigation .primary { min-width: 88px; min-height: 44px; }
-.indexing-concept { display: grid; gap: 7px; margin-top: clamp(22px, 4vw, 36px); }
-.indexing-concept h2 { font-size: clamp(1.18rem, 2.5vw, 1.5rem); }
+.indexing-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: min(100%, 480px); margin-inline: auto; }
+.indexing-concept { display: grid; align-content: start; gap: 7px; }
+.indexing-concept h2 { font-size: clamp(1.18rem, 3cqi, 1.5rem); }
 .indexing-concept h2 code { font-size: inherit; }
 .indexing-concept h2 span { color: var(--muted); font-size: .78em; font-weight: 650; }
-.indexing-example { display: grid; justify-items: center; gap: 10px; padding: clamp(10px, 2.6vw, 22px); border: 1px solid #cbd9ec; border-radius: var(--radius); background: #f7faff; }
-.indexing-expression { padding: 5px 12px; border: 1px solid #d4dfef; border-radius: 8px; background: white; font-size: clamp(1rem, 2.6vw, 1.25rem); }
+.indexing-concept > p { line-height: 1.45; }
+.indexing-example { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; padding: clamp(8px, 1.3cqi, 16px); border: 1px solid #cbd9ec; border-radius: var(--radius); background: #f7faff; }
+.indexing-expression { padding: 5px 12px; border: 1px solid #d4dfef; border-radius: 8px; background: white; font-size: clamp(1rem, 2.6cqi, 1.25rem); }
 .indexing-expression b { padding-inline: 2px; border-radius: 3px; transition: background .3s; }
 .indexing-example .frame { width: min(100%, 470px); }
 .indexing-example .frame table { width: 100%; }
-.indexing-example .frame :is(th, td) { padding: clamp(5px, 1vw, 9px) clamp(5px, 1.5vw, 13px); font-size: clamp(.79rem, 1.65vw, 1rem); }
+.indexing-example .frame :is(th, td) { padding: clamp(4px, .8cqi, 9px) clamp(4px, 1.05cqi, 13px); font-size: clamp(.75rem, 2.1cqi, 1.125rem); }
 .indexing-example .frame tr[data-mark="true"] > td { background: white; }
 .indexing-example .frame tr[data-mark="true"] > .frame-pos { background: #fbfcfe; }
 .indexing-example .frame tr[data-mark="true"] > th { background: #f6f8fc; }
@@ -1952,6 +1949,10 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .indexing-example[data-beat="2"] .indexing-expression b { background: #fff1c2; color: #68480c; }
 .indexing-result { min-height: 1.5em; text-align: center; font-weight: 650; }
 .indexing-example[data-beat="3"] .indexing-result { color: #0b5e55; }
+@container scene (min-width: 500px) {
+  .indexing-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2cqi, 24px); width: min(100%, 1000px); }
+  .indexing-concept { grid-template-rows: subgrid; grid-row: span 3; }
+}
 @media (prefers-reduced-motion: reduce) {
   .indexing-example :is(.indexing-expression b, .frame th, .frame td) { transition: none; }
 }

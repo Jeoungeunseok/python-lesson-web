@@ -183,7 +183,7 @@ const aiMetrics = [
 
 export const PresentationContext = createContext<{ presenting: boolean; togglePresentation: () => void } | null>(null)
 
-export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', part, scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter, manualScene, initialStep = 0, stepHref }: {
+export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', part, scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter, manualScene, initialStep = 0, sceneIntro, startInPractice = false }: {
   title: string
   /** The chapter's place in the lecture: 2 gives 챕터 1-2; a full label such as '12-1-1' is shown as is. */
   number: number | string
@@ -203,10 +203,12 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   /** A scene that stays put until the learner acts uses a reset control. */
   manualScene?: (step: number) => boolean
   initialStep?: number
-  /** Route through a separate page before opening a scene. */
-  stepHref?: (step: number) => string | undefined
+  /** Optional demonstration within a numbered scene, before its regular content. */
+  sceneIntro?: { step: number; content: ReactNode; guide: Pick<ChapterScene, 'title' | 'paragraphs' | 'takeaway'> }
+  startInPractice?: boolean
 }) {
   const [step, setStep] = useState(initialStep)
+  const [inPractice, setInPractice] = useState(startInPractice)
   const [sequence, setSequence] = useState(0)
   const [paused, setPaused] = useState(false)
   const presentation = useContext(PresentationContext)
@@ -214,7 +216,10 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   const stageSection = useRef<HTMLElement>(null)
   const guide = useRef<HTMLElement>(null)
   const fullscreenButton = useRef<HTMLButtonElement>(null)
+  const scrollToStage = useRef(false)
   const scene = scenes[step]
+  const intro = step === sceneIntro?.step && !inPractice ? sceneIntro : undefined
+  const description = intro?.guide ?? scene
   const last = step === scenes.length - 1
   const manual = manualScene?.(step)
   const sceneDetails = details?.(step)
@@ -239,11 +244,12 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
     stage.current?.querySelectorAll('svg.iso-svg').forEach(svg => (svg as SVGSVGElement).setCurrentTime(0))
   }, [step])
 
-  function changeStep(next: number) {
-    const href = stepHref?.(next)
-    if (href) {
-      location.hash = href
-      return
+  function changeStep(next: number, practice = false) {
+    const changesIntro = (step === sceneIntro?.step || next === sceneIntro?.step) && (step !== next || inPractice !== practice)
+    if (changesIntro) {
+      stage.current?.scrollTo(0, 0)
+      guide.current?.scrollTo(0, 0)
+      if (!presentation?.presenting) scrollToStage.current = true
     }
     if (presentation?.presenting) {
       stageSection.current?.closest('.workspace')?.scrollTo(0, 0)
@@ -251,15 +257,25 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
       guide.current?.scrollTo(0, 0)
     }
     setStep(next)
+    setInPractice(practice)
     setPaused(false)
+  }
+
+  function goPrevious() {
+    if (inPractice) changeStep(step)
+    else changeStep(step - 1, step - 1 === sceneIntro?.step)
+  }
+
+  function goNext() {
+    if (intro) changeStep(step, true)
+    else changeStep(step + 1)
   }
 
   /* Below the desktop layout the scene text sits under the stage, so the fixed bar
      brings the stage back into view after each move. */
-  const scrollToStage = useRef(false)
-  function dockStep(next: number) {
+  function dockMove(move: () => void) {
     scrollToStage.current = true
-    changeStep(next)
+    move()
   }
 
   useEffect(() => {
@@ -267,7 +283,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
     scrollToStage.current = false
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
     stageSection.current?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
-  }, [step])
+  }, [step, intro?.step])
 
   function replay() {
     setSequence(value => value + 1)
@@ -275,9 +291,9 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   }
 
   const sceneActions = <>
-    <button type="button" className="quiet" disabled={step === 0} onClick={() => changeStep(step - 1)}>이전</button>
-    {!last && <button type="button" className="primary" onClick={() => changeStep(step + 1)}>다음 장면<Icon name="arrow" size={16} /></button>}
-    {last && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
+    <button type="button" className="quiet" disabled={step === 0 && !inPractice} onClick={goPrevious}>이전</button>
+    {(!last || intro) && <button type="button" className="primary" onClick={goNext}>{intro ? '다음 · 예시 보기' : '다음 장면'}<Icon name="arrow" size={16} /></button>}
+    {last && !intro && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
   </>
 
   return <>
@@ -300,7 +316,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
         </div>
         {prompts?.[step] && <div className="intro-request"><p>{prompts[step]}</p></div>}
         <div className={'lesson-stage-scene' + (paused ? ' intro-paused' : '')} key={sequence} ref={stage}>
-          {renderScene(step)}
+          {intro ? intro.content : renderScene(step)}
         </div>
         {sceneDetails && <div className="chapter-details">{sceneDetails}</div>}
         <div className="stage-footer">
@@ -319,13 +335,13 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
       <section className="panel intro-guide">
         <div aria-live="polite" aria-atomic="true">
           <p className="eyebrow">{step + 1} / {scenes.length}단계</p>
-          <h2>{scene.title}</h2>
-          <div className="intro-copy">{scene.paragraphs.map(paragraph => <p key={paragraph}><RichLines text={paragraph} /></p>)}</div>
-          <div className="intro-takeaway"><Icon name="check" size={17} /><p><Rich text={scene.takeaway} /></p></div>
+          <h2>{description.title}</h2>
+          <div className="intro-copy">{description.paragraphs.map(paragraph => <p key={paragraph}><RichLines text={paragraph} /></p>)}</div>
+          <div className="intro-takeaway"><Icon name="check" size={17} /><p><Rich text={description.takeaway} /></p></div>
         </div>
         <nav className="intro-controls" aria-label="현재 챕터 장면 이동">{sceneActions}</nav>
       </section>
-      {help?.(step) && <section className="panel help-panel">{help(step)}</section>}
+      {!intro && help?.(step) && <section className="panel help-panel">{help(step)}</section>}
       <section className="panel">
         <h2>배울 내용</h2>
         <ul className="checklist intro-checklist">
@@ -340,11 +356,11 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
       </section>
     </aside>
     <nav className="scene-dock" aria-label="장면 이동">
-      <button type="button" className="quiet" disabled={step === 0} onClick={() => dockStep(step - 1)}>이전</button>
+      <button type="button" className="quiet" disabled={step === 0 && !inPractice} onClick={() => dockMove(goPrevious)}>이전</button>
       <p><span>{step + 1} / {scenes.length}</span>{scene.label}</p>
-      {!last && <button type="button" className="primary" onClick={() => dockStep(step + 1)}>다음<Icon name="arrow" size={16} /></button>}
-      {last && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
-      {last && !nextChapter && <span className="dock-end">마지막 장면</span>}
+      {(!last || intro) && <button type="button" className="primary" onClick={() => dockMove(goNext)}>다음<Icon name="arrow" size={16} /></button>}
+      {last && !intro && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
+      {last && !intro && !nextChapter && <span className="dock-end">마지막 장면</span>}
     </nav>
   </>
 }

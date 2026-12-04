@@ -1,11 +1,11 @@
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { Rich } from './rich'
 import { HelpList, type HelpItem, forScene } from './help'
-import { lectureParts, locIlocConceptHash, twelfthLecture } from './course'
+import { lectureParts, twelfthLecture, type Route } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
-import { CsvScene, DataFrameScene, MarriageScene, SeriesScene } from './pandas12'
+import { CsvScene, DataFrameScene, LocIlocConcept, MarriageScene, SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
@@ -210,8 +210,17 @@ const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4]
 const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage']
 
 const locIlocStep = 5
+const locIlocIntro = {
+  step: locIlocStep,
+  content: <div className="pandas-scene"><LocIlocConcept /></div>,
+  guide: {
+    title: '정렬한 표에서 0을 찾아요',
+    paragraphs: ['2020년 인구가 적은 순서로 정렬한 같은 표에 `loc[0]`과 `iloc[0]`을 써 봅니다. 어떤 도시를 고르는지 확인해 보세요.'],
+    takeaway: '정렬하면 이름표는 행을 따라가고, 위치는 새 순서에서 다시 셉니다.',
+  },
+}
 
-export function Lecture12({ index, openLocIloc, go }: { index: number; openLocIloc: boolean; go: (index: number) => void }) {
+export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Route['locIloc']; go: (index: number) => void }) {
   const chapter = twelfthLecture[index]
   const scenes = chapterScenes[index]
   const part = lectureParts[chapter.part]
@@ -240,8 +249,9 @@ export function Lecture12({ index, openLocIloc, go }: { index: number; openLocIl
   }
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
-    initialStep={openLocIloc ? locIlocStep : 0}
-    stepHref={chapter.id === 'dataframe' ? step => step === locIlocStep ? locIlocConceptHash : undefined : undefined}
+    initialStep={locIloc ? locIlocStep : 0}
+    sceneIntro={chapter.id === 'dataframe' ? locIlocIntro : undefined}
+    startInPractice={locIloc === 'practice'}
     manualScene={ManualScene ? () => true : undefined}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
     renderScene={step => {
