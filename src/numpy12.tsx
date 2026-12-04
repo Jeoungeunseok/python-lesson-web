@@ -1135,3 +1135,5 @@ export function NumpyMoviesScene({ step }: { step: number }) {
   if (step === 4) return <AboveAverage />
   return <SaveLoad />
 }
+
+export const numpyExamples = { heights, weights, meters, bmis, score, passMask, names, original, arr9, firstRows }

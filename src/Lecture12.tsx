@@ -5,6 +5,7 @@ import { lectureParts, twelfthLecture, type Route } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
+import { numpySceneIntros } from './numpyConcept12'
 import { CsvScene, DataFrameConcept, DataFrameScene, MarriageScene, SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
 
@@ -97,6 +98,7 @@ const marriage = [
 ] satisfies ChapterScene[]
 
 const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv, marriage]
+const numpyIntros = chapterScenes.map((scenes, chapter) => numpySceneIntros(chapter, scenes))
 
 /* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
@@ -264,7 +266,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
     initialStep={locIloc ? locIlocStep : 0}
-    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : undefined}
+    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : numpyIntros[index]}
     startInPractice={locIloc === 'practice'}
     manualScene={ManualScene ? () => true : undefined}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}

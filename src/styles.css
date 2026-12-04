@@ -1245,6 +1245,82 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .mask-row > div { display: flex; gap: 4px; }
 .mask-chip { min-width: 3.4em; padding: 2px 5px; border: 1.5px solid #9fb0ca; border-radius: 6px; background: #fff; color: #7d8fab; font: 700 .74rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; transition: background .3s; }
 .mask-chip[data-true="true"] { border-color: #0b5e55; background: #c9eee3; color: #0b5e55; }
+
+/* NumPy concepts share the existing lesson stage and get their own responsive figures. */
+.numpy-concept-scene {
+  --concept-text: clamp(1rem, 2.5cqi, 1.35rem);
+  display: grid; align-content: start; gap: 8px; width: min(100%, 900px); min-width: 0; margin-inline: auto;
+}
+.numpy-concept-scene h2 { margin: 0; font-size: clamp(1.35rem, 3.6cqi, 2rem); line-height: 1.22; word-break: keep-all; }
+.numpy-concept-scene > p { margin: 0; color: #33465f; font-size: var(--concept-text); line-height: 1.55; word-break: keep-all; }
+.numpy-concept-diagram {
+  display: grid; justify-items: center; align-content: start; gap: clamp(12px, 2cqi, 20px); min-width: 0;
+  padding: clamp(8px, 2.2cqi, 24px); border: 1px solid #c8d7ed; border-radius: 14px; background: #f5f8fc;
+}
+.numpy-concept-sequence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, 1.25cqi, 14px); width: 100%; }
+.numpy-concept-sequence[data-parts="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.numpy-concept-card {
+  display: grid; grid-template-rows: auto 1fr; align-items: center; gap: 6px; padding: clamp(6px, 1.3cqi, 14px);
+  border: 1px solid #b8cbe5; border-radius: 10px; background: #fff; min-width: 0; text-align: center;
+}
+.numpy-concept-card[data-current="true"] { border-color: #526cdf; background: #eef3ff; }
+.numpy-concept-card[data-visible="false"] { visibility: hidden; }
+.numpy-concept-card h3 { margin: 0; color: #263c63; font-size: var(--concept-text); line-height: 1.35; overflow-wrap: anywhere; word-break: keep-all; }
+.numpy-concept-figure { display: grid; justify-items: center; align-items: center; container-type: inline-size; min-width: 0; width: 100%; }
+.numpy-concept-code { width: 100%; margin: 0; color: #172b50; text-align: left; font-size: var(--concept-text); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.numpy-concept-code code { font-size: inherit; word-break: keep-all; }
+.numpy-concept-facts { display: grid; gap: 5px; width: 100%; margin: 0; font-size: var(--concept-text); line-height: 1.4; }
+.numpy-concept-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 4px 5px; background: #edf2fa; border-radius: 5px; }
+.numpy-concept-facts dt, .numpy-concept-facts dd { margin: 0; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+.numpy-concept-facts dd { color: #203c79; font-weight: 750; }
+.numpy-concept-caption { margin: 0; color: #263c63; font-size: var(--concept-text); font-weight: 700; line-height: 1.45; text-align: center; word-break: keep-all; }
+.numpy-concept-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.numpy-concept-map li { display: grid; gap: 4px; min-width: 0; padding: 6px 8px; border: 1px solid #b8cbe5; border-radius: 8px; background: #fff; font-size: var(--concept-text); overflow-wrap: anywhere; }
+.numpy-concept-map li[data-current="true"] { border-color: #526cdf; background: #e4ebff; }
+.numpy-concept-scene .tray-stack { flex-wrap: wrap; justify-content: center; }
+.numpy-concept-scene .egg { min-width: 1.95em; height: 1.95em; padding-inline: 2px; font-size: var(--concept-text); }
+.numpy-concept-scene .tray-no { min-width: 1.95em; font-size: var(--concept-text); }
+.numpy-concept-scene .tray-row > .tray-no:first-child:not(:empty) { min-width: 1.6em; font-size: var(--concept-text); }
+.numpy-concept-scene [data-level="1"] .tray-row > .tray-no:first-child:not(:empty) { min-width: 1.95em; justify-content: center; padding-right: 0; }
+.numpy-concept-figure :is(.egg, .tray-no, .tray-row > .tray-no:first-child:not(:empty)) { font-size: clamp(.7rem, 6.5cqi, var(--concept-text)); }
+.numpy-concept-scene .list-box > code { font-size: var(--concept-text); white-space: normal; }
+.numpy-concept-scene .mask-row { min-width: 0; max-width: 100%; }
+.numpy-concept-scene .mask-row > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.numpy-concept-scene .mask-chip { min-width: 0; padding-inline: 1px; color: #475a75; font-size: clamp(.625rem, 4.7cqi, var(--concept-text)); }
+.numpy-concept-scene .mask-chip[data-true="true"] { color: #0b5e55; }
+.numpy-concept-scene .folder-tree { width: min(100%, 530px); }
+.numpy-concept-scene .folder-tree li { flex-wrap: wrap; }
+.numpy-concept-scene .tree-name { min-width: 0; font-size: var(--concept-text); overflow-wrap: anywhere; }
+.numpy-concept-scene .illo-toolbox { width: min(100%, 300px); max-height: none; }
+.numpy-concept-scene .bar-chart { width: min(100%, 250px); }
+.numpy-concept-scene .egg-stage .es-egg { font-size: 1rem; }
+@container scene (min-width: 540px) { .numpy-concept-scene .egg-stage { zoom: 1.3; } }
+@container scene (max-width: 510px) {
+  .numpy-concept-sequence[data-parts="3"] { grid-template-columns: 1fr; }
+  .numpy-concept-card { align-content: start; grid-template-rows: auto auto; }
+  .numpy-concept-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container scene (max-width: 360px) {
+  .numpy-concept-sequence { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .lecture-12 .scene-stepper { flex-wrap: wrap; }
+  .lecture-12 .scene-stepper li[aria-current] { flex: 0 0 auto; }
+  .lecture-12 .scene-stepper .stepper-label { display: none; }
+  .lecture-12 .scene-stepper button { padding-inline: 3px; }
+}
+@media (min-width: 961px) and (min-height: 600px) {
+  .lesson-stage-scene:has(> .numpy-concept-scene) { overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable both-edges; }
+  .workspace[data-presenting] .numpy-concept-scene { --concept-text: clamp(1.25rem, 3.4cqi, 1.875rem); width: min(100%, 1180px); }
+  .workspace[data-presenting] .numpy-concept-scene h2 { font-size: clamp(1.8rem, 4.1cqi, 2.65rem); }
+  .workspace[data-presenting] .numpy-concept-scene .egg-stage { zoom: 1.65; }
+  .workspace[data-presenting] .numpy-concept-scene .illo-toolbox { width: min(100%, 400px); }
+  .workspace[data-presenting] .numpy-concept-scene .bar-chart { width: min(100%, 320px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .numpy-concept-card[data-visible="true"] { animation: numpy-concept-reveal .34s ease-out both; }
+  @keyframes numpy-concept-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+}
 .flow-col.sieve { gap: 10px; }
 .op-sign { align-self: center; color: #152441; font: 800 1.3rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .dict-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 10px; border: 2px solid #152441; border-radius: 10px; background: #e9f7f2; }
