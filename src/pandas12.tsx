@@ -503,7 +503,7 @@ function IndexingExample({ method }: { method: keyof typeof indexingConcepts }) 
   </section>
 }
 
-export function LocIlocConcept() {
+function LocIlocConcept() {
   return <div className="indexing-overview">
     <IndexingExample method="loc" />
     <IndexingExample method="iloc" />
@@ -610,6 +610,101 @@ function FilterRun({ item }: { item: typeof keyCases[number] }) {
     </div>
     <PilotResult code={step === 0 ? undefined : item.code[step - 1]} caption={caption} />
   </div>
+}
+
+const populationColumns = two.map(([value]) => [value])
+
+function DataFrameConceptExample({ step, beat }: { step: number; beat: number }) {
+  if (step === 0) {
+    return <div className="concept-merge df-meaning" data-joined={beat > 0}>
+      <MovingTable index={cities} columns={years2} values={two} compact
+        caption={beat === 0 ? 'Series 두 개' : 'DataFrame'} markIndex={beat === 1} markCols={beat === 2 ? [0, 1] : []} />
+    </div>
+  }
+  if (step === 1) {
+    const named = beat === 3
+    return <>
+      <div className="df-list-source" role="group" aria-label="안쪽 리스트 두 개">
+        {listRows.map((row, index) => <code key={index} data-placed={index < beat}>[{row.join(', ')}]</code>)}
+      </div>
+      <Frame index={named ? listIndex : [0, 1]} columns={named ? listColumns : ['0', '1', '2']}
+        rows={listRows.map((row, index) => index < beat ? row : ['', '', ''])}
+        hit={beat === 1 ? ['0'] : beat === 2 ? ['1'] : []} markIndex={named} markCols={named ? listColumns : []} />
+    </>
+  }
+  if (step === 2) {
+    return <Frame index={cities} indexName="도시" columns={years2} rows={two}
+      markIndex={beat === 1} markCols={beat === 2 || beat === 4 ? years2 : []} hitCols={beat === 3 ? years2 : []} />
+  }
+  if (step === 3) {
+    return <MovingTable index={cities} indexName="도시" columns={years2} values={two} compact keepSize
+      removeRow={beat === 1 ? 2 : null} removeCol={beat === 2 ? 1 : null} />
+  }
+  if (step === 4) {
+    return <div className="concept-bracket-results">
+      <div data-revealed={beat >= 1}>
+        <code>{pickColCases[0].label}</code>
+        <Frame index={cities} rows={populationColumns} valueLabel="2020" caption="Series" on />
+      </div>
+      <div data-revealed={beat >= 2}>
+        <code>{pickColCases[1].label}</code>
+        <Frame index={cities} columns={years2.slice(0, 1)} rows={populationColumns} caption="DataFrame" on />
+      </div>
+    </div>
+  }
+  const { mask } = keyCases[0]
+  const selected = mask.flatMap((keep, row) => keep ? [row] : [])
+  return <MovingTable index={cities} indexName="도시" columns={years2} values={two} compact reserveChips chipLabel="2020년 조건"
+    chips={beat === 1 ? mask : null} markCols={beat === 0 ? [0] : []}
+    hitRows={beat === 2 ? selected : []} selectedRows={beat === 2 ? selected : undefined} />
+}
+
+type ConceptDemo = {
+  title: string
+  definition: string
+  code?: readonly string[]
+  captions: readonly string[]
+}
+
+const dataframeConcepts: readonly (ConceptDemo | null)[] = [
+  { title: 'DataFrame', definition: '행과 열에 이름표가 붙은 2차원 표입니다.',
+    captions: ['2020년과 2015년 인구를 담은 Series 두 개입니다.', '같은 도시 이름표에 값이 나란히 놓입니다.', '딕셔너리의 키인 2020과 2015가 열 이름표가 됩니다.'] },
+  { title: '2차원 리스트', definition: '리스트 안에 리스트가 들어 있습니다. 안쪽 리스트 하나가 표의 한 행이 됩니다.',
+    code: ['pd.DataFrame([[10, 20, 30], [40, 50, 60]])'],
+    captions: ['안쪽 리스트 두 개가 행 두 개를 만듭니다.', '10, 20, 30이 첫 행에 들어갑니다.', '40, 50, 60이 둘째 행에 들어갑니다.', 'index=로 행 이름표, columns=로 열 이름표를 붙입니다.'] },
+  { title: '표의 속성', definition: '속성은 이미 만들어진 표의 모양, 이름표, 값, 자료형을 알려 줍니다.',
+    code: checkCases.slice(0, 5).map(({ label }) => label),
+    captions: ['shape는 행 4개와 열 2개를 (4, 2)로 알려 줍니다.', 'index는 왼쪽 행 이름표입니다.', 'columns는 위쪽 열 이름표입니다.', 'values는 숫자 칸만 담은 배열입니다.', 'dtypes는 열마다 자료형을 알려 줍니다. 두 열 모두 int64입니다.'] },
+  { title: 'axis', definition: '표에서 어느 방향의 이름표를 찾을지 정합니다. drop은 그 이름표를 뺀 새 표를 돌려줍니다.',
+    code: ['df', 'df.drop("인천", axis=0)', 'df.drop("2015", axis=1)'],
+    captions: ['같은 원본 표에서 행 하나와 열 하나를 각각 지워 봅니다.', 'axis=0은 행 이름표에서 찾아 인천 행을 뺍니다.', 'axis=1은 열 이름표에서 찾아 2015 열을 뺍니다.'] },
+  { title: '열 이름 하나와 이름 목록', definition: '열 이름 하나를 넣으면 Series, 이름 목록을 넣으면 DataFrame을 고릅니다.',
+    captions: ['같은 2020년 인구 열을 두 방식으로 골라 봅니다.', '"2020"은 이름 하나라 Series가 나옵니다.', '["2020"]은 이름 목록이라 열 하나짜리 DataFrame이 나옵니다.'] },
+  null,
+  { title: '기준 열', definition: '어떤 행을 남길지 판단할 때 비교하는 열입니다.',
+    code: ['2020년 인구가 300만 명 이상인 도시는?', keyCases[0].code[0], keyCases[0].code[1]],
+    captions: ['2020년 인구 열을 기준으로 정합니다.', '2020년 인구를 비교해 도시마다 True 또는 False가 하나 생깁니다.', 'True인 서울과 부산의 행 전체가 남습니다.'] },
+]
+
+function DataFrameConceptDemo({ step, concept }: { step: number; concept: ConceptDemo }) {
+  const [beat, example] = useBeat(concept.captions.length, 1050, 'once')
+  const code = concept.code?.[beat] ?? concept.code?.[0]
+  return <section className="indexing-overview dataframe-concept" aria-label={concept.title + ' 개념 시연'}>
+    <div className="indexing-concept">
+      <h2>{concept.title}</h2>
+      <p>{concept.definition}</p>
+      <div className="indexing-example" ref={example} data-beat={beat}>
+        {code && <div className="indexing-expression"><code>{code}</code></div>}
+        <DataFrameConceptExample step={step} beat={beat} />
+        <p className="indexing-result" aria-live={beat === concept.captions.length - 1 ? 'polite' : 'off'}>{concept.captions[beat]}</p>
+      </div>
+    </div>
+  </section>
+}
+
+export function DataFrameConcept({ step }: { step: number }) {
+  const concept = dataframeConcepts[step]
+  return concept ? <DataFrameConceptDemo key={step} step={step} concept={concept} /> : <LocIlocConcept />
 }
 
 

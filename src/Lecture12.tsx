@@ -5,7 +5,7 @@ import { lectureParts, twelfthLecture, type Route } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
-import { CsvScene, DataFrameScene, LocIlocConcept, MarriageScene, SeriesScene } from './pandas12'
+import { CsvScene, DataFrameConcept, DataFrameScene, MarriageScene, SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
@@ -210,15 +210,29 @@ const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4]
 const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage']
 
 const locIlocStep = 5
-const locIlocIntro = {
-  step: locIlocStep,
-  content: <div className="pandas-scene"><LocIlocConcept /></div>,
-  guide: {
-    title: '정렬한 표에서 0을 찾아요',
+const dataframeIntros = [
+  { title: '같은 도시끼리 한 행에 놓아요',
+    paragraphs: ['2020년과 2015년 인구는 각각 Series입니다. 같은 도시 이름표를 맞춰 옆에 놓으면 두 해의 값을 한 행에서 읽을 수 있습니다.'],
+    takeaway: '도시는 행 이름표, 연도는 열 이름표입니다.' },
+  { title: '리스트 한 묶음이 표의 한 행이에요',
+    paragraphs: ['먼저 안쪽 리스트 개수로 행 수를 셉니다. 각 리스트에서 값의 위치가 열 위치가 됩니다.'],
+    takeaway: '리스트 2개에 값 3개씩이면 2행 3열입니다.' },
+  { title: '계산하기 전에 표의 구조를 읽어요',
+    paragraphs: ['`shape`로 자료가 얼마나 있는지, `index`와 `columns`로 무엇을 고를 수 있는지, `values`와 `dtypes`로 어떤 값이 들었는지 확인합니다.'],
+    takeaway: '계산할 열을 고르기 전에 자료형을 확인합니다.' },
+  { title: '같은 drop도 axis에 따라 달라요',
+    paragraphs: ['인천을 뺄 때는 왼쪽의 행 이름표를, 2015년을 뺄 때는 위쪽의 열 이름표를 찾습니다.'],
+    takeaway: '`drop`에서 `axis=0`은 행, `axis=1`은 열입니다.' },
+  { title: '같은 열을 두 가지 모양으로 받아요',
+    paragraphs: ['2020년 값만 한 줄의 자료로 쓸 때는 이름 하나를, 표 모양이 필요할 때는 이름 목록을 넣습니다.'],
+    takeaway: '안쪽 대괄호 `[…]`가 고를 열 이름의 목록입니다.' },
+  { title: '정렬한 표에서 0을 찾아요',
     paragraphs: ['2020년 인구가 적은 순서로 정렬한 같은 표에 `loc[0]`과 `iloc[0]`을 써 봅니다. 어떤 도시를 고르는지 확인해 보세요.'],
-    takeaway: '정렬하면 이름표는 행을 따라가고, 위치는 새 순서에서 다시 셉니다.',
-  },
-}
+    takeaway: '정렬하면 이름표는 행을 따라가고, 위치는 새 순서에서 다시 셉니다.' },
+  { title: '한 열로 판단하고 행 전체를 남겨요',
+    paragraphs: ['2020년 인구를 비교하려면 2020 열만 기준으로 삼습니다. 조건을 통과한 도시는 2015년 값도 함께 남습니다.'],
+    takeaway: '기준 열 하나 → 행마다 판정 하나 → 통과한 행 전체' },
+].map((guide, step) => ({ guide, content: <div className="pandas-scene"><DataFrameConcept key={step} step={step} /></div> }))
 
 export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Route['locIloc']; go: (index: number) => void }) {
   const chapter = twelfthLecture[index]
@@ -250,7 +264,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
     initialStep={locIloc ? locIlocStep : 0}
-    sceneIntro={chapter.id === 'dataframe' ? locIlocIntro : undefined}
+    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : undefined}
     startInPractice={locIloc === 'practice'}
     manualScene={ManualScene ? () => true : undefined}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}

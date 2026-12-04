@@ -1956,15 +1956,28 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @media (prefers-reduced-motion: reduce) {
   .indexing-example :is(.indexing-expression b, .frame th, .frame td) { transition: none; }
 }
+.indexing-overview.dataframe-concept { display: block; width: min(100%, 660px); }
+.dataframe-concept > .indexing-concept { grid-template-rows: none; }
+.dataframe-concept .indexing-expression { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.dataframe-concept .indexing-result { min-height: 2.9em; line-height: 1.45; }
+.dataframe-concept .df-list-source { justify-content: center; flex-wrap: wrap; }
+.dataframe-concept .concept-merge { display: grid; width: 100%; justify-items: center; min-width: 0; }
+.concept-bracket-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 450px); gap: clamp(6px, 2cqi, 18px); }
+.concept-bracket-results > div { display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; }
+.concept-bracket-results > div > code { max-width: 100%; overflow-wrap: anywhere; text-align: center; font-size: clamp(.75rem, 2.1cqi, 1rem); }
+.concept-bracket-results > div[data-revealed="false"] .frame { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .concept-bracket-results > div[data-revealed="true"] .frame { animation: df-bracket-reveal .45s both; }
+}
 @container scene (max-width: 440px) {
   .df-list[data-named="true"][data-bad="false"] .df-pilot-result code { font-size: .8125rem; padding-inline: 10px 6px; text-indent: -4px; }
 }
-.intro-stage:has(.df-pilot) .scene-stepper button { color: #293d5d; font-size: .82rem; font-weight: 650; }
+.intro-stage:has(.pandas-scene) .scene-stepper button { color: #293d5d; font-size: .82rem; font-weight: 650; }
 @media (min-width: 961px) {
-  .intro-stage:has(.df-pilot) .scene-stepper li { flex: auto; }
+  .intro-stage:has(.pandas-scene) .scene-stepper li { flex: auto; }
 }
-.intro-lesson:has(.df-pilot) ~ .scene-dock p { font-size: .94rem; }
-.intro-lesson:has(.df-pilot) ~ .scene-dock p span { color: #3f5272; font-size: .82rem; }
+.intro-lesson:has(.pandas-scene) ~ .scene-dock p { font-size: .94rem; }
+.intro-lesson:has(.pandas-scene) ~ .scene-dock p span { color: #3f5272; font-size: .82rem; }
 .mt-position-head { justify-content: center; padding-inline: 0; color: #536987; }
 .mt-pos[data-hit=true] { color: #0b5e55; background: #c9eee3; }
 .df-pilot :is(.mt-index-head, .mt-pos, .mt-idx) { transition-property: top, left, opacity, transform, background; }
