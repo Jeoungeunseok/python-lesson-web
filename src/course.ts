@@ -106,14 +106,21 @@ export const lectureGroup = (number: LectureNumber) => lectureGroups.find(group 
 
 export const setupPaths = ['vscode', 'anaconda', 'colab'] as const
 export type SetupPath = typeof setupPaths[number]
-export type Route = { lecture: LectureNumber; index: number; path?: SetupPath }
+export const locIlocConceptHash = '#/lecture/dataframe/loc-iloc'
+export const locIlocPracticeHash = '#/lecture/dataframe?scene=loc-iloc'
+export type Route = { lecture: LectureNumber; index: number; path?: SetupPath; locIloc?: 'concept' | 'practice' }
 
 export function getRoute(hash: string): Route {
   const [pathname, query] = hash.split('?', 2)
-  const id = pathname.startsWith('#/lecture/') ? pathname.slice(10) : ''
+  const locConcept = pathname === locIlocConceptHash
+  const id = locConcept ? 'dataframe' : pathname.startsWith('#/lecture/') ? pathname.slice(10) : ''
   const intro = lessons.findIndex(item => item.id === id)
   const twelfth = twelfthLecture.findIndex(item => item.id === id)
-  if (twelfth >= 0) return { lecture: 12, index: twelfth }
+  if (twelfth >= 0) {
+    if (locConcept) return { lecture: 12, index: twelfth, locIloc: 'concept' }
+    if (id === 'dataframe' && new URLSearchParams(query).get('scene') === 'loc-iloc') return { lecture: 12, index: twelfth, locIloc: 'practice' }
+    return { lecture: 12, index: twelfth }
+  }
   const third = thirdLecture.findIndex(item => item.id === id)
   if (third >= 0) return { lecture: 3, index: third }
   const second = secondLecture.findIndex(item => item.id === id)
@@ -129,5 +136,6 @@ export function getRoute(hash: string): Route {
 
 export function routeHash(route: Route) {
   const { id } = lectureGroup(route.lecture).chapters[route.index]
+  if (id === 'dataframe' && route.locIloc) return route.locIloc === 'concept' ? locIlocConceptHash : locIlocPracticeHash
   return '#/lecture/' + id + (route.path && (id === 'setup' || id === 'run') ? '?path=' + route.path : '')
 }

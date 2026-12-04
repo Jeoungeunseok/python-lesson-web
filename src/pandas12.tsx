@@ -1,7 +1,8 @@
 import { Fragment, useState, type CSSProperties } from 'react'
 import { Choice } from './parts'
 import { DrawerColumn, type FrameValue } from './frame12'
-import { MovingTable } from './table12'
+import { useBeat } from './flow'
+import { MovingTable, type Band } from './table12'
 import { BlockFlowDiagram, box, pad, tray, type BlockFlowSpec } from './blocks12'
 
 /* Lecture 12 · part 12-2 pandas scenes (chapters 12-2-1 to 12-2-4). Printed results are the
@@ -455,6 +456,50 @@ const pilotModes = [
 const naturalOrder = [0, 1, 2, 3]
 const rankOrder = [3, 2, 1, 0]
 const rankedRows = cities.map((city, row) => [city, people[row]])
+
+const rankedSelections: readonly {
+  method: 'loc' | 'iloc'
+  code: string
+  caption: string
+  rows: readonly number[]
+  position?: number
+  band?: Band
+}[] = [
+  { method: 'loc', code: 'loc[0]', caption: '이름표가 0인 서울을 찾습니다. 정렬 후에는 맨 아래에 있습니다.', rows: [0] },
+  { method: 'iloc', code: 'iloc[0]', caption: '위에서 0부터 셉니다. 위치 0인 광주를 고릅니다.', rows: [3], position: 0 },
+  { method: 'loc', code: 'loc[3:1]', caption: '이름표 3에서 시작해 마지막 이름표 1인 부산까지 고릅니다.', rows: [3, 2, 1], band: { from: 0, to: 3, end: 'in' } },
+  { method: 'iloc', code: 'iloc[0:2]', caption: '위치 0에서 시작해 위치 2인 부산 앞에서 멈춥니다.', rows: [3, 2], band: { from: 0, to: 2, end: 'out' } },
+]
+
+export function LocIlocConceptScene() {
+  const [beat, beatRef] = useBeat(rankedSelections.length + 3, 2400, 'once')
+  const selection = rankedSelections[beat - 2]
+  const finished = beat === rankedSelections.length + 2
+  const code = selection ? `ranked.${selection.code}` : beat === 0 ? 'df2' : 'ranked = df2.sort_values("2020")'
+  const caption = selection?.caption ?? (finished
+    ? '먼저 이름표를 쓸지, 현재 위치를 쓸지 정합니다.'
+    : beat === 0 ? '정렬 전에는 이름표 0인 서울이 맨 위에 있습니다.' : '인구가 적은 순으로 정렬했습니다. 행의 위치는 바뀌고 이름표는 행을 따라갑니다.')
+
+  return <div className="pandas-scene">
+    <div className="df-pilot loc-concept" ref={beatRef}>
+      <div className="loc-concept-command" data-method={selection?.method}>
+        {finished ? <strong>선택 결과 비교</strong> : <code>{code}</code>}
+      </div>
+      <div className="df-pilot-table" role="group" aria-label="정렬에 따라 위치가 바뀌는 도시별 인구 표">
+        <MovingTable index={naturalOrder} columns={['도시', '2020']} values={rankedRows} indexName="이름표" positions positionLabel="위치"
+          order={beat === 0 ? naturalOrder : rankOrder} hitRows={selection?.rows} hitPosition={selection?.position} rowBand={selection?.band} />
+      </div>
+      <p className="loc-concept-caption" aria-live={finished ? 'polite' : 'off'}>{caption}</p>
+      <div className="loc-concept-results" data-visible={finished} aria-hidden={!finished}>
+        {(['loc', 'iloc'] as const).map(method => <div key={method} data-method={method}>
+          {rankedSelections.filter(item => item.method === method).map(item => <p key={item.code}>
+            <code>{item.code}</code><span>{item.rows.map(row => cities[row]).join(' · ')}</span>
+          </p>)}
+        </div>)}
+      </div>
+    </div>
+  </div>
+}
 
 function SortedLoc() {
   const [sorted, setSorted] = useState(false)

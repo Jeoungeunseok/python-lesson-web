@@ -1,11 +1,11 @@
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { Rich } from './rich'
 import { HelpList, type HelpItem, forScene } from './help'
-import { lectureParts, twelfthLecture } from './course'
+import { lectureParts, locIlocConceptHash, locIlocPracticeHash, twelfthLecture, type Route } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene } from './numpy12'
-import { CsvScene, DataFrameScene, MarriageScene, SeriesScene } from './pandas12'
+import { CsvScene, DataFrameScene, LocIlocConceptScene, MarriageScene, SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
@@ -209,10 +209,17 @@ const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4]
 
 const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage']
 
-export function Lecture12({ index, go }: { index: number; go: (index: number) => void }) {
+const locIlocStep = 5
+
+export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Route['locIloc']; go: (index: number) => void }) {
   const chapter = twelfthLecture[index]
   const scenes = chapterScenes[index]
   const part = lectureParts[chapter.part]
+  if (locIloc === 'concept') return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no}
+    title="loc과 iloc 개념 애니메이션" scenes={[dataframe[locIlocStep]]} stageTitles={['같은 표에서 행을 골라요']}
+    renderScene={() => <LocIlocConceptScene />}
+    details={() => <a className="quiet loc-concept-link" href={locIlocPracticeHash}>← loc과 iloc 실습으로 돌아가기</a>} />
+
   const ManualScene = index >= 5 ? [SeriesScene, DataFrameScene, CsvScene, MarriageScene][index - 5] : undefined
   const opening = index === 0
     ? <section className="panel intro-goals">
@@ -238,6 +245,9 @@ export function Lecture12({ index, go }: { index: number; go: (index: number) =>
   }
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
+    initialStep={locIloc === 'practice' ? locIlocStep : 0}
+    details={chapter.id === 'dataframe' ? step => step === locIlocStep
+      ? <a className="quiet loc-concept-link" href={locIlocConceptHash}>개념 애니메이션 보기 →</a> : null : undefined}
     manualScene={ManualScene ? () => true : undefined}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
     renderScene={step => {

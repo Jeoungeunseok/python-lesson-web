@@ -43,6 +43,11 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    const target = workspace.current
+    if (route.locIloc && !target?.hasAttribute('data-presenting')) target?.querySelector<HTMLElement>('#main h1')?.focus()
+  }, [route.locIloc])
+
+  useEffect(() => {
     const syncFullscreen = () => setPresenting(Boolean(workspace.current && document.fullscreenElement === workspace.current))
     document.addEventListener('fullscreenchange', syncFullscreen)
     return () => document.removeEventListener('fullscreenchange', syncFullscreen)
@@ -154,7 +159,7 @@ export function App() {
         </aside>
         <PresentationContext.Provider value={{ presenting, togglePresentation }}>
           {route.lecture === 12
-            ? <Lecture12 key={route.index} index={route.index} go={index => navigate({ lecture: 12, index })} />
+            ? <Lecture12 key={route.index + '-' + (route.locIloc ?? '')} index={route.index} locIloc={route.locIloc} go={index => navigate({ lecture: 12, index })} />
             : route.lecture === 3
             ? <Lecture03 key={route.index} index={route.index} go={index => navigate({ lecture: 3, index })} />
             : route.lecture === 2
