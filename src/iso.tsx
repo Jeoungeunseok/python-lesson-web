@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
 /* A small isometric scene kit for the lesson stage.
@@ -22,6 +22,17 @@ export function project(x: number, y: number, z = 0): Point {
 const fmt = (n: number) => Number(n.toFixed(1))
 const pointList = (list: readonly Point[]) => list.map(([a, b]) => fmt(a) + ',' + fmt(b)).join(' ')
 
+type SceneInterval = { cycle: number; start: number; end: number }
+
+export function pulseStyle({ cycle, start, end }: SceneInterval): CSSProperties {
+  const hold = fmt((end - start) * 100) + '%'
+  return {
+    '--pulse-cycle': cycle + 's',
+    '--pulse-delay': start * cycle + 's',
+    '--pulse-ease': `linear(1 0%, 1 ${hold}, 0 ${hold}, 0 100%)`,
+  } as CSSProperties
+}
+
 export type BlockSpec = {
   id: string
   x: number
@@ -39,6 +50,7 @@ export type BlockSpec = {
   slots?: number
   filled?: number
   state?: NodeState
+  pulse?: SceneInterval
 }
 
 export type RouteSpec = { id: string; from: string; to: string; via?: 'x' | 'y'; state?: NodeState; warn?: boolean }
@@ -65,7 +77,7 @@ export type BubbleSpec = {
   tone?: 'plain' | 'warn' | 'good' | 'info'
   state?: NodeState
   width?: number
-  blink?: { cycle: number; start: number; end: number }
+  blink?: SceneInterval
 }
 
 export type SceneSpec = { blocks: readonly BlockSpec[]; routes?: readonly RouteSpec[]; packets?: readonly PacketSpec[]; bubbles?: readonly BubbleSpec[] }
@@ -190,7 +202,8 @@ function Block({ block }: { block: BlockSpec }) {
       <polygon className="face top" points={pointList(top)} />
     </>
   }
-  return <g className="iso-node" data-state={state} data-tone={block.tone} style={{ transform: `translate(${fmt(px)}px, ${fmt(py)}px)` }}>
+  return <g className="iso-node" data-state={state} data-tone={block.tone} data-pulse={block.pulse ? '' : undefined}
+    style={{ transform: `translate(${fmt(px)}px, ${fmt(py)}px)`, ...(block.pulse && pulseStyle(block.pulse)) }}>
     <polygon className="iso-glow" points={pointList(glow)} />
     <g className="iso-body">
       {body}
@@ -337,7 +350,8 @@ export function IsoScene({ build: source, step, steps, label, narrowAt = 520, fr
         const block = blockMap.get(bubble.at)
         if (!block || (bubble.blink && reduced)) return null
         const [ax, ay] = bubbleAnchor(blockBox(block), bubble.side)
-        return <g key={bubble.id} className="iso-bubble-layer" data-state={bubble.state ?? 'active'}>
+        return <g key={bubble.id} className="iso-bubble-layer" data-state={bubble.state ?? 'active'}
+          data-pulse={block.pulse ? '' : undefined} style={block.pulse && pulseStyle(block.pulse)}>
           {bubble.blink && !reduced && (bubble.state ?? 'active') === 'active' && <animate {...blinkAttrs(bubble.blink.cycle, bubble.blink.start, bubble.blink.end)} />}
           <foreignObject x={fmt(ax - 150)} y={fmt(ay - 110)} width="300" height="220">
             <div className="iso-bubble-box">
@@ -350,9 +364,13 @@ export function IsoScene({ build: source, step, steps, label, narrowAt = 520, fr
       })}
     </svg>
     {narrow && <ul className="iso-notes">
-      {(scene.bubbles ?? []).filter(bubble => (bubble.state ?? 'active') === 'active').map(bubble => <li key={bubble.id} data-tone={bubble.tone ?? 'plain'}>
-        {blockMap.get(bubble.at)?.label && <span className="note-at">{blockMap.get(bubble.at)?.label}</span>}{bubble.text}
-      </li>)}
+      {(scene.bubbles ?? []).filter(bubble => (bubble.state ?? 'active') === 'active').map(bubble => {
+        const block = blockMap.get(bubble.at)
+        return <li key={bubble.id} data-tone={bubble.tone ?? 'plain'}
+          data-pulse={block?.pulse ? '' : undefined} style={block?.pulse && pulseStyle(block.pulse)}>
+          {block?.label && <span className="note-at">{block.label}</span>}{bubble.text}
+        </li>
+      })}
     </ul>}
   </div>
 }

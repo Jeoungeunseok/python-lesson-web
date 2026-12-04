@@ -5,7 +5,7 @@ import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { ExpensePromptScene } from './askAi'
 import { FitScene } from './flow'
 import { FpsAnalogy } from './fps'
-import { ARROW, GAP, IsoScene, Legend, MetricRow, type BlockSpec, type BubbleSpec, type Metric, type NodeState, type PacketSpec, type SceneSpec } from './iso'
+import { ARROW, GAP, IsoScene, Legend, MetricRow, pulseStyle, type BlockSpec, type BubbleSpec, type Metric, type NodeState, type PacketSpec, type SceneSpec } from './iso'
 
 const expenseQuestions = [
   ['기간', '어느 날부터 어느 날까지 계산할까요?'],
@@ -226,11 +226,11 @@ const ruleMethods = [
   { id: 'hold', name: '계산 보류', method: '누락 금액을 먼저 확인', result: '최종 합계 보류', effect: '빠진 금액을 채운 뒤 계산합니다. 합계를 확정할 때까지 기다려야 합니다.', use: '최종 정산처럼 누락 없이 정확한 금액이 필요할 때 적절합니다.' },
 ] as const
 
-const postFractions = [0.12, 0.31, 0.5, 0.69, 0.88]
-const checkStart = 0.04
-const checkGap = 0.17
-const checkHold = 0.12
 const checkCycle = 7.5
+const checkpoints = expenseQuestions.map(([name, question], index) => {
+  const start = 0.04 + index * 0.17
+  return { name, question, fraction: 0.12 + index * 0.19, pulse: { cycle: checkCycle, start, end: start + 0.12 } }
+})
 
 function buildRulesScene(foodOnly: boolean, selection: number | null) {
   return (_narrow: boolean, step: number): SceneSpec => {
@@ -239,8 +239,9 @@ function buildRulesScene(foodOnly: boolean, selection: number | null) {
     const fileHw = 1.3
     const routeStart = fileHw + GAP
     const routeEnd = sumX - (1.3 + GAP + ARROW)
-    const posts: BlockSpec[] = expenseQuestions.map((_, index) => ({
-      id: 'post-' + index, kind: 'post', x: routeStart + (routeEnd - routeStart) * postFractions[index], y: 0, tone: 'blue', state: step === 1 ? 'active' : 'hidden',
+    const posts: BlockSpec[] = checkpoints.map(({ fraction, pulse }, index) => ({
+      id: 'post-' + index, kind: 'post', x: routeStart + (routeEnd - routeStart) * fraction, y: 0, tone: 'blue', state: step === 1 ? 'idle' : 'hidden',
+      pulse: step === 1 ? pulse : undefined,
     }))
     const total = expenses.filter(({ category }) => !foodOnly || category === '식비').reduce((sum, { amount }) => sum + amount, 0)
     const blocks: BlockSpec[] = [
@@ -266,14 +267,13 @@ function buildRulesScene(foodOnly: boolean, selection: number | null) {
     } else if (step === 1) {
       const times = [0]
       const points = [0]
-      postFractions.forEach((fraction, index) => {
-        const arrive = checkStart + index * checkGap
-        times.push(arrive, arrive + checkHold)
+      checkpoints.forEach(({ fraction, pulse }) => {
+        times.push(pulse.start, pulse.end)
         points.push(fraction, fraction)
       })
       times.push(0.92, 1)
       points.push(1, 1)
-      packets.push({ route: 'file-sum', tone: 'data', cycle: checkCycle, start: 0.001, end: 0.999, keys: { times, points }, still: postFractions[0] })
+      packets.push({ route: 'file-sum', tone: 'data', cycle: checkCycle, start: 0.001, end: 0.999, keys: { times, points }, still: checkpoints[0].fraction })
     } else {
       const chosen = selection === null ? null : ruleMethods[selection].id
       ;[0, 0.1].forEach((start, index) => packets.push({ route: 'file-gate', tone: 'data', cycle: 4, start, end: start + 0.28, still: 0.4 + index * 0.2 }))
@@ -289,7 +289,7 @@ function buildRulesScene(foodOnly: boolean, selection: number | null) {
     const bubbles: BubbleSpec[] = [
       { id: 'total', at: 'sum', side: 'right', width: 90, tone: 'good', state: step === 0 ? 'active' : 'hidden', text: <strong>{won(total)}</strong> },
       { id: 'out', at: 'out', side: 'bottom', width: 96, tone: 'warn', state: step === 0 && foodOnly ? 'active' : 'hidden', text: '1,500원 제외' },
-      ...expenseQuestions.map(([name], index): BubbleSpec => ({ id: 'n-' + index, at: 'post-' + index, side: 'top', width: 48, state: step === 1 ? 'active' : 'hidden', text: name })),
+      ...checkpoints.map(({ name }, index): BubbleSpec => ({ id: 'n-' + index, at: 'post-' + index, side: 'top', width: 48, state: step === 1 ? 'active' : 'hidden', text: name })),
       { id: 'unknown', at: 'gate', side: 'top', width: 120, tone: 'warn', state: step === 2 && selection === null ? 'active' : 'hidden', text: '?원은 아직 모르는 값' },
       ...ruleMethods.map(({ id, result }, index): BubbleSpec => ({
         id: 'r-' + id, at: id, side: 'right', width: index === 1 ? 130 : 120, tone: index === 2 ? 'warn' : 'good',
@@ -350,7 +350,7 @@ function RulesScene({ step }: { step: number }) {
         {ruleMethods.map(({ name }, index) => <button key={name} type="button" className="option" data-rule={index} aria-pressed={selection === index} onClick={() => setSelection(index)}>{name}</button>)}
       </div>}
     </div>
-    {step === 1 && <dl className="question-strip">{expenseQuestions.map(([name, question], index) => <div key={name} style={{ animationDelay: (checkStart + index * checkGap) * checkCycle + 's' }}><dt>{name}</dt><dd>{question}</dd></div>)}</dl>}
+    {step === 1 && <dl className="question-strip">{checkpoints.map(({ name, question, pulse }) => <div key={name} data-pulse="" style={pulseStyle(pulse)}><dt>{name}</dt><dd>{question}</dd></div>)}</dl>}
     {step === 2 && <div className="rule-panel">
       <div className="rules-takeaway" role="status">{rule
         ? <><strong>{rule.method}</strong> <span>{rule.effect} {rule.use}</span></>

@@ -574,8 +574,18 @@ summary { cursor: pointer; font-weight: 700; }
 .choice-row .option[data-rule="1"][aria-pressed="true"] { background: #0b5e55; }
 .choice-row .option[data-rule="2"][aria-pressed="true"] { background: #8a4b14; }
 .question-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; }
-.question-strip div { min-width: 0; padding: 4px 7px; border: 1.5px solid #c5d4e8; border-radius: 8px; background: #fff; animation: question-on 7.5s linear infinite; }
-@keyframes question-on { 0%, 18% { border-color: #4156cc; background: #eaefff; box-shadow: 0 0 0 3px #4156cc33; } 19%, 100% { border-color: #c5d4e8; background: #fff; box-shadow: none; } }
+.question-strip > div { min-width: 0; padding: 4px 7px; border: 1.5px solid #c5d4e8; border-radius: 8px; background: #fff; }
+.iso-node[data-pulse] .face.top { --pulse-fill: #aabaff; }
+.iso-node[data-pulse] .face.left { --pulse-fill: #6b81e7; }
+.iso-node[data-pulse] .face.right { --pulse-fill: #4358c9; }
+.iso-node[data-pulse] .face { animation: checkpoint-face var(--pulse-cycle) var(--pulse-ease) var(--pulse-delay) infinite var(--checkpoint-play-state, running); }
+.iso-node[data-pulse] .iso-glow { animation: checkpoint-floor var(--pulse-cycle) var(--pulse-ease) var(--pulse-delay) infinite var(--checkpoint-play-state, running); }
+:is(.iso-bubble-layer[data-pulse] .iso-bubble, .iso-notes li[data-pulse], .question-strip > div[data-pulse]) {
+  animation: checkpoint-label var(--pulse-cycle) var(--pulse-ease) var(--pulse-delay) infinite var(--checkpoint-play-state, running);
+}
+@keyframes checkpoint-face { to { fill: var(--pulse-fill); stroke-width: 2.8; } }
+@keyframes checkpoint-floor { to { opacity: 1; stroke-opacity: .85; } }
+@keyframes checkpoint-label { to { border-color: #4156cc; background: #e1e7ff; box-shadow: 0 0 0 2px #4156cc; } }
 .question-strip dt { font-size: .78rem; font-weight: 800; }
 .question-strip dd { margin: 2px 0 0; color: var(--muted); font-size: .74rem; line-height: 1.4; }
 @container scene (max-width: 600px) {
@@ -586,10 +596,11 @@ summary { cursor: pointer; font-weight: 700; }
 .rules-takeaway { margin-top: 0; }
 .rules-key { margin: 0; color: #162744; font-size: .84rem; font-weight: 700; }
 
-.intro-paused .metric-card, .intro-paused .iso-body, .intro-paused .question-strip div { animation-play-state: paused; }
+.intro-paused { --checkpoint-play-state: paused; }
+.intro-paused .metric-card, .intro-paused .iso-body { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .iso-node, .iso-body, .iso-glow, .iso-route, .iso-bubble-layer { transition: none; }
-  .iso-node .iso-body, .metric-card, .question-strip div { animation: none !important; }
+  :is(.iso-node .iso-body, .metric-card, [data-pulse], [data-pulse] *) { animation: none !important; }
 }
 @media (max-width: 650px) {
   .iso-svg, .intro-lesson:has(.intro-goals) .iso-svg, .lesson-stage-scene:has(.rule-panel) .iso-svg { max-height: none; }
