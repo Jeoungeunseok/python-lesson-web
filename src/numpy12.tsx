@@ -511,16 +511,17 @@ function ArangeReshape() {
   const item = reshapeCases[pick]
   const moved = beat === 1
   const stage = reshapeStage(pick, moved)
+  const height = [1, 4.55, 3.55, 6.55][pick]
   return <>
     <Choice label="만들기와 모양 바꾸기" value={pick} onChange={value => { setPick(value); reset() }} options={reshapeCases.map((item, index) => ({ value: index, label: <code>{item.label}</code> }))} />
     {controls}
-    <Flow wrap label="arange로 만들고 reshape로 모양 바꾸기">
-      <EggStage key={pick} {...stage} w={12} h={6.55} unit={36} label="12칸 한 줄이 같은 순서로 새 모양의 판에 옮겨 담기는 그림" />
-      <div className="flow-col wide">
+    <div className="numpy-reshape" data-shape={pick} role="group" aria-label="arange로 만들고 reshape로 모양 바꾸기">
+      <EggStage key={pick} {...stage} w={12} h={height} unit={40} label="12칸 한 줄이 같은 순서로 새 모양의 판에 옮겨 담기는 그림" />
+      <div className="flow-col numpy-reshape-output">
         <Cell key={pick} n={pick + 1} lines={item.code} out={'out' in item ? (moved ? item.out : item.out.map(() => ' ')) : undefined} error={'error' in item && moved ? item.error : undefined} errorMark={'error' in item ? 0 : undefined} on />
         {moved && <Note tone={item.tone}>{item.note}</Note>}
       </div>
-    </Flow>
+    </div>
   </>
 }
 

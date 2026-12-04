@@ -181,13 +181,16 @@ export function Note({ children, tone }: { children: ReactNode; tone?: 'good' | 
 }
 
 /* The largest zoom a screen allows. Phones keep the natural size and scroll instead. */
-function zoomCeiling(box: HTMLElement) {
+function zoomCeiling(box: HTMLElement, fitWidth: boolean) {
   const w = innerWidth, h = innerHeight
-  if (w >= 961 && h >= 600 && box.closest('[data-presenting]')) return h >= 820 ? 2 : 1.7
+  if (w >= 961 && h >= 600 && box.closest('[data-presenting]')) {
+    if (fitWidth) return h >= 820 ? 1.65 : 1.4
+    return h >= 820 ? 2 : 1.7
+  }
   if (w >= 1700 && h >= 950) return 1.6
-  if (w >= 1400 && h >= 820) return 1.45
-  if (w >= 1180 && h >= 700) return 1.3
-  if (w >= 961 && h >= 600) return 1.2
+  if (w >= 1400 && h >= 820) return fitWidth ? 1.25 : 1.45
+  if (w >= 1180 && h >= 700) return fitWidth ? 1.1 : 1.3
+  if (w >= 961 && h >= 600) return fitWidth ? 1.05 : 1.2
   return 1
 }
 
@@ -195,13 +198,15 @@ function zoomCeiling(box: HTMLElement) {
     at which nothing is taller than the stage, wider than the stage, or cut off inside a code box.
     The zoom is fitted again when the stage is resized; while the scene plays it may only shrink,
     so beats never make the picture jump. Scenes reserve space for results that appear later. */
-export function FitScene({ children, min, probe = false }: {
+export function FitScene({ children, min, probe = false, fitWidth = false }: {
   children: ReactNode
   /** Smallest zoom allowed; defaults to 0.75 on desktop and 0.85 on phones. */
   min?: number
   /** Also draw hidden copies of the scene at its last beat, one per switch option, so the zoom and
       the switch row stay put whichever button is pressed (lecture 12). */
   probe?: boolean
+  /** Fit the stage width and let vertically dense content scroll. */
+  fitWidth?: boolean
 }) {
   const outer = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
@@ -217,7 +222,12 @@ export function FitScene({ children, min, probe = false }: {
       content.style.setProperty('--fit-scale', String(value))
       const frame = box.getBoundingClientRect()
       const rect = content.getBoundingClientRect()
-      if (rect.height > frame.height + 1 || rect.width > frame.width + 1) return false
+      if ((!fitWidth && rect.height > frame.height + 1) || rect.width > frame.width + 1) return false
+      if (fitWidth) {
+        // Scrollable figures and code panes already manage their own contents. Fit their outer layout.
+        const layers = probe ? Array.from(content.querySelectorAll('.fit-layer')) : [content]
+        return layers.every(layer => layer.scrollWidth <= layer.clientWidth + 2)
+      }
       for (const pre of content.querySelectorAll('pre')) if (pre.scrollWidth > pre.clientWidth + 1) return false
       for (const row of content.querySelectorAll('.flow, .compare-rows')) if (row.scrollWidth > row.clientWidth + 1) return false
       for (const card of content.querySelectorAll('.flow-card')) if (card.scrollWidth > card.clientWidth + 1) return false
@@ -243,13 +253,13 @@ export function FitScene({ children, min, probe = false }: {
       if (fits(zoom)) box.removeAttribute('data-overflow')
       else box.setAttribute('data-overflow', '')
     }
-    fit(zoomCeiling(box))
+    fit(zoomCeiling(box, fitWidth))
     let size = box.getBoundingClientRect()
     const resize = new ResizeObserver(() => {
       const next = box.getBoundingClientRect()
       if (Math.abs(next.width - size.width) < 1 && Math.abs(next.height - size.height) < 1) return
       size = next
-      fit(zoomCeiling(box))
+      fit(zoomCeiling(box, fitWidth))
       size = box.getBoundingClientRect()
     })
     resize.observe(box)
@@ -262,13 +272,15 @@ export function FitScene({ children, min, probe = false }: {
     })
     change.observe(content, { childList: true, subtree: true, characterData: true })
     return () => { resize.disconnect(); change.disconnect() }
-  }, [])
-  return <div className="fit-scene" data-probe={probe || undefined} ref={outer}><div className="fit-inner" ref={inner}>
+  }, [fitWidth, min, probe])
+  return <div className="fit-scene" data-probe={probe || undefined} data-fit-width={fitWidth || undefined} ref={outer}><div className="fit-inner" ref={inner}>
     {probe ? <div className="fit-layers">
       <ProbeContext.Provider value={live}><div className="fit-layer">{children}</div></ProbeContext.Provider>
-      {Array.from({ length: ghosts }, (_, ghost) => <ProbeContext.Provider key={ghost} value={{ ghost, report: ignore }}>
-        <div className="fit-layer fit-ghost" aria-hidden="true" inert>{children}</div>
-      </ProbeContext.Provider>)}
+      <div className="fit-probes">
+        {Array.from({ length: ghosts }, (_, ghost) => <ProbeContext.Provider key={ghost} value={{ ghost, report: ignore }}>
+          <div className="fit-layer fit-ghost" aria-hidden="true" inert>{children}</div>
+        </ProbeContext.Provider>)}
+      </div>
     </div> : children}
   </div></div>
 }

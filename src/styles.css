@@ -860,10 +860,16 @@ body:has(.workspace[data-presenting]) { overflow: hidden; }
    takes the room of its biggest state and the live copy starts at the top of that room. */
 .fit-layers { display: grid; min-width: 0; }
 .fit-layer { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; align-self: start; }
+.fit-probes { display: contents; }
 .fit-ghost { visibility: hidden; pointer-events: none; }
 .fit-scene[data-overflow] { justify-content: flex-start; overflow: auto; overscroll-behavior: contain; }
 .fit-ghost * { animation-play-state: paused !important; }
 .fit-scene[data-probe]:has(.fit-layer:not(.fit-ghost) > :is(.chapter-switches, .choice-pair):first-child) { justify-content: flex-start; }
+/* Width-fitted scenes leave their controls at the normal screen scale. */
+.fit-scene[data-fit-width] { justify-content: flex-start; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable both-edges; }
+.fit-scene[data-fit-width] .fit-layers { position: relative; }
+.fit-scene[data-fit-width] .fit-probes { display: block; position: absolute; inset: 0 0 auto; height: 0; overflow: clip; }
+.fit-scene[data-fit-width] .chapter-switches:not(.chapter-switches .chapter-switches) { zoom: calc(1 / var(--fit-scale, 1)); }
 .nb-cell { grid-template-columns: minmax(0, 1fr); }
 /* Card titles and short results never wrap letter by letter; a squeezed flow makes the scene smaller instead. */
 .flow-card-head { min-width: max-content; }
@@ -1801,6 +1807,53 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .lecture-12 .fit-layer .chapter-switches.center { align-self: center; }
 .lecture-12 .fit-layer .chapter-switches button { flex: none; padding: 5px 9px; white-space: nowrap; }
 .lecture-12 .fit-layer .chapter-switches button code { font-size: .8rem; }
+.lecture-12 .fit-scene[data-fit-width] .chapter-switches { justify-content: center; align-items: stretch; margin-inline: auto; }
+.lecture-12 .fit-scene[data-fit-width] .chapter-switches > .chapter-switches { flex: 0 1 auto; margin-inline: 0; }
+.lecture-12 .fit-scene[data-fit-width] .chapter-switches button {
+  min-height: var(--presentation-button-height, 42px); min-width: 42px; max-width: 100%;
+  padding: 4px 12px; font-size: var(--presentation-button-text, 15px); line-height: 1.2;
+  white-space: normal; overflow-wrap: anywhere; word-break: keep-all;
+}
+.lecture-12 .fit-scene[data-fit-width] .chapter-switches button code { font-size: .94em; }
+.lecture-12 .fit-scene[data-fit-width] .numpy-example-steps .primary { min-width: min(100%, 160px); }
+.workspace[data-presenting] .fit-scene[data-fit-width] .numpy-example-steps .primary { min-width: min(100%, 180px); }
+.lecture-12 .fit-scene[data-fit-width] .code-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lecture-12 .fit-scene[data-fit-width] :is(.nb-out, .nb-error, .memo) { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lecture-12 .fit-scene[data-fit-width] .flow { flex-wrap: wrap; }
+.lecture-12 .fit-scene[data-fit-width] .flow-stack { width: 100%; }
+.lecture-12 .fit-scene[data-fit-width] .flow > * { max-width: 100%; }
+.lecture-12 .fit-scene[data-fit-width] .flow > .flow-card { min-width: 0; }
+.lecture-12 .fit-scene[data-fit-width] .flow > .help-card { width: fit-content; }
+.lecture-12 .fit-scene[data-fit-width] .flow > .flow-col.wide { flex: 1 1 17rem; min-width: 0; }
+.lecture-12 .fit-scene[data-fit-width] :is(.nb-cell, .code-window) { min-width: 0; }
+.lecture-12 .fit-scene[data-fit-width] .flow > .array-grid { min-width: 0; }
+.lecture-12 .fit-scene[data-fit-width] .flow > .array-grid > .tray { max-width: 100%; overflow-x: auto; }
+.lecture-12 .fit-scene[data-fit-width] .numpy-egg-viewport { display: block; flex: none; width: fit-content; max-width: 100%; overflow-x: auto; }
+.lecture-12 .fit-scene[data-fit-width] .why-table { grid-template-columns: 8.5em minmax(0, 1fr); }
+.lecture-12 .fit-scene[data-fit-width] .why-table .nb-cell { min-width: 0; }
+.lecture-12 .fit-scene[data-fit-width] .part-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lecture-12 .fit-scene[data-fit-width] .part-result { min-width: 0; max-width: 100%; overflow-x: auto; }
+.numpy-reshape { display: grid; gap: 10px; min-width: 0; align-items: start; justify-items: center; }
+.numpy-reshape-output { width: 100%; min-width: 0; }
+.numpy-reshape-output .nb-cell { width: 100%; }
+@container scene (min-width: 620px) {
+  .numpy-reshape:not([data-shape="0"]) { justify-items: start; }
+  .numpy-reshape:not([data-shape="0"]) > * { grid-area: 1 / 1; }
+  .numpy-reshape:not([data-shape="0"]) .numpy-reshape-output { justify-self: end; margin-top: 90px; width: calc(100% - 195px); }
+  .numpy-reshape[data-shape="2"] .numpy-reshape-output { width: calc(100% - 315px); }
+}
+@container scene (max-width: 520px) {
+  .lecture-12 .fit-scene[data-fit-width] :is(.why-table, .part-results) { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+  .lecture-12 .fit-scene[data-fit-width] .mini-table :is(th, td):not(:last-child),
+  .lecture-12 .fit-scene[data-fit-width] .check-table :is(th, td) { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  .lecture-12 .fit-scene[data-fit-width] .array-label { max-width: 100%; overflow-wrap: anywhere; }
+  .lecture-12 .fit-scene[data-fit-width] .tree-name { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .lecture-12 .fit-scene[data-fit-width] .alias-table code { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 960px) {
+  .fit-scene[data-fit-width] { scrollbar-gutter: auto; }
+  .lecture-12 .fit-scene[data-fit-width] .chapter-switches button { min-height: 44px; min-width: 44px; }
+}
 .lecture-12 .fit-scene .flow-dot { animation-iteration-count: 1; animation-fill-mode: both; }
 .lecture-12 .fit-scene .es-token[data-tone="op"] { animation: none; }
 
@@ -1840,6 +1893,10 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .compare-grid.eggs > .compare-line > .error-only { width: auto; max-width: 15em; }
 .compare-grid.eggs .nb-cell { grid-column: auto; min-width: 150px; }
 @container scene (max-width: 600px) { .flow.compare-grid.eggs { grid-template-columns: max-content max-content; } .compare-grid.eggs > .compare-line > :is(.nb-cell, .error-only) { grid-column: 2; } }
+@container scene (min-width: 481px) and (max-width: 850px) {
+  .fit-scene[data-fit-width] .flow.compare-grid.eggs { grid-template-columns: auto minmax(0, 1fr); }
+  .fit-scene[data-fit-width] .compare-grid.eggs > .compare-line > :is(.nb-cell, .error-only) { grid-column: 2; justify-self: stretch; }
+}
 @container scene (max-width: 480px) {
   .numpy-egg-viewport { display: block; flex: none; max-width: 100%; overflow-x: auto; }
   .flow.compare-grid.eggs { grid-template-columns: minmax(0, 1fr); }

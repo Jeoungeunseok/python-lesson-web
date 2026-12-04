@@ -275,7 +275,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
       if (ManualScene) return <div className="pandas-scene" key={key}>
         <ManualScene step={step} />
       </div>
-      return <FitScene key={key} min={0.68} probe>{(() => {
+      return <FitScene key={key} min={0.82} probe fitWidth>{(() => {
         if (index === 0) return <LibraryScene step={step} />
         if (index === 1) return <ArrayScene step={step} />
         if (index === 2) return <ArrayMathScene step={step} />
