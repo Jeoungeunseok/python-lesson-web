@@ -1,12 +1,17 @@
-import type { ReactNode } from 'react'
+import { useState, type ComponentType, type ReactNode } from 'react'
 import type { ChapterScene } from './IntroLesson'
-import { ArrayGrid, BarChart, FolderTree, ListBox, Mask, Toolbox, sixPartData, type ArrayData } from './data12'
+import { ArrayGrid, BarChart, FolderTree, ListBox, Mask, Toolbox, type ArrayData } from './data12'
 import { EggStage, lay } from './eggs12'
 import { useBeat } from './flow'
+import { ImportPaths, InstallTimeline, LibraryWorkbench, type LibraryConceptProps } from './libraryConcept12'
 import { numpyExamples, records } from './numpy12'
 
 type ConceptStep = { label: string; figure: ReactNode; caption: string }
-type Concept = { title: string; definition: string; guide: string; takeaway?: string; steps: readonly ConceptStep[]; illustration?: (beat: number) => ReactNode }
+type Concept = {
+  title: string; definition: string; guide: string; takeaway?: string; steps: readonly ConceptStep[]
+  illustration?: (beat: number) => ReactNode
+  interactive?: ComponentType<LibraryConceptProps>
+}
 
 const step = (label: string, figure: ReactNode, caption: string): ConceptStep => ({ label, figure, caption })
 const code = (...lines: string[]) => <pre className="numpy-concept-code"><code>{lines.join('\n')}</code></pre>
@@ -63,31 +68,34 @@ const library: readonly Concept[] = [
     ],
   },
   {
-    title: '코드를 하는 일로 나누기', definition: '여섯 칸은 분석 코드를 하는 일에 따라 나눈 지도입니다.',
-    guide: '예시 보기에서 칸을 직접 선택하면 해당 코드 줄이 강조됩니다.',
-    illustration: beat => <ol className="numpy-concept-map">{sixPartData.map(({ name, code: example }, index) =>
-      <li key={name} data-current={index === beat}><b>{name}</b><code>{example}</code></li>)}</ol>,
+    title: '작업대를 하나씩 둘러봐요', definition: '여섯 칸을 눌러 영화 자료로 어떤 일을 하는지 확인합니다.',
+    guide: '표 칸에서는 100만 명 이상인 두 행을 새 표로 옮깁니다. 예시 보기에서 각 칸에 해당하는 코드도 볼 수 있습니다.',
+    takeaway: '자료를 읽고 계산하는 일을 여섯 칸으로 나눕니다.',
+    interactive: LibraryWorkbench,
     steps: [
-      step('도구', null, '쓸 라이브러리를 가져옵니다.'), step('숫자 판', null, '배열로 수치를 계산합니다.'),
-      step('표', null, '조건에 맞는 행을 고릅니다.'), step('파일', null, '결과를 파일로 저장합니다.'),
-      step('묶기', null, '같은 등급끼리 관객 수를 더합니다.'), step('그림', null, '막대그래프로 합계를 비교합니다.'),
+      step('도구', null, '가져온 세 라이브러리에 짧은 이름을 붙입니다.'), step('숫자 판', null, '관객 수를 각각 10,000으로 나눕니다.'), step('표', null, '조건을 통과한 두 행이 새 표에 들어갑니다.'),
+      step('파일', null, '영화 네 편의 전체 표를 CSV로 저장합니다.'), step('묶기', null, '같은 등급끼리 관객 수를 더합니다.'), step('그림', null, '막대 높이로 관람등급별 합계를 비교합니다.'),
     ],
   },
   {
-    title: '설치와 import', definition: '설치는 환경에 도구를 준비하는 일이고, import는 현재 실행에서 쓸 이름을 가져오는 일입니다.',
-    guide: '커널을 다시 시작하면 np라는 이름을 다시 가져와야 합니다. 설치는 현재 환경에 남아 있습니다.',
+    title: '설치한 곳과 이름을 쓰는 곳', definition: '설치는 파이썬 환경에, import는 현재 커널에 영향을 줍니다.',
+    guide: '같은 환경에서 커널을 다시 시작하면 `import numpy as np`를 다시 실행해 이름을 가져옵니다.',
+    takeaway: '설치된 NumPy는 환경에 남습니다.',
+    interactive: InstallTimeline,
     steps: [
-      step('환경에 설치', code('%pip install numpy'), '현재 노트북 커널의 환경에 NumPy를 준비합니다.'),
-      step('실행에서 가져오기', code('import numpy as np', 'np.array([1, 2, 3])'), '현재 실행에 np가 생기면 그 이름으로 함수를 쓸 수 있습니다.'),
+      step('환경에 설치', null, '파이썬 환경에 NumPy가 설치됩니다.'),
+      step('커널에서 가져오기', null, '현재 커널에 np라는 이름표가 생깁니다.'),
+      step('커널 다시 시작', null, '커널의 np 이름표가 사라지고 환경에는 NumPy가 남습니다.'),
     ],
   },
   {
-    title: '가져오는 두 문법', definition: '가져올 모듈의 위치를 두 방식으로 적고, 같은 별명으로 쓸 수 있습니다.',
-    guide: '둘 다 matplotlib의 pyplot을 가져옵니다. 별명 뒤의 점은 어떤 도구에서 기능을 꺼내 쓰는지 알려 줍니다.',
+    title: '두 문장을 같은 이름표에 연결해요', definition: '두 문장 모두 matplotlib 안의 pyplot을 가져옵니다.',
+    guide: '문장에서 `pyplot`이 놓인 자리를 비교해 보세요. 두 번 모두 `plt`라는 이름으로 같은 기능을 쓸 수 있습니다.',
+    takeaway: '`as plt`는 `pyplot`에 붙이는 별명입니다.',
+    interactive: ImportPaths,
     steps: [
-      step('전체 경로로', code('import matplotlib.pyplot as plt'), '라이브러리와 모듈 이름을 점으로 연결합니다.'),
-      step('라이브러리 안에서', code('from matplotlib import pyplot as plt'), '라이브러리를 먼저 쓰고 가져올 모듈을 적습니다.'),
-      step('같은 사용법', code('plt.bar(x, y)'), '어느 쪽이든 plt로 막대를 그립니다.'),
+      step('전체 경로로', null, '점 뒤의 pyplot이 plt에 연결됩니다.'),
+      step('라이브러리 안에서', null, 'import 뒤의 pyplot도 같은 plt에 연결됩니다.'),
     ],
   },
 ]
@@ -257,13 +265,17 @@ const movies: readonly Concept[] = [
 const numpyConcepts = [library, array, arithmetic, selection, movies] as const
 
 function NumpyConcept({ concept }: { concept: Concept }) {
-  const [beat, stage] = useBeat(concept.steps.length, 1150, 'once')
+  const [automaticBeat, stage] = useBeat(concept.steps.length, concept.interactive ? 2100 : 1150, 'once')
+  const [pick, setPick] = useState<{ beat: number; revision: number } | null>(null)
+  const beat = pick?.beat ?? automaticBeat
   const current = concept.steps[beat]
+  const Interactive = concept.interactive
   return <section className="numpy-concept-scene" aria-label={concept.title + ' 개념 시연'}>
     <h2>{concept.title}</h2>
     <p>{concept.definition}</p>
     <div className="numpy-concept-diagram" ref={stage}>
-      {concept.illustration ? concept.illustration(beat) :
+      {Interactive ? <Interactive beat={beat} revision={pick?.revision ?? 0}
+        onPick={next => setPick(previous => ({ beat: next, revision: (previous?.revision ?? 0) + 1 }))} /> : concept.illustration ? concept.illustration(beat) :
         <div className="numpy-concept-sequence" data-parts={concept.steps.length}>
           {concept.steps.map(({ label, figure }, index) => <div className="numpy-concept-card" key={label}
             data-current={index === beat} data-visible={index <= beat}>
@@ -271,7 +283,7 @@ function NumpyConcept({ concept }: { concept: Concept }) {
             <div className="numpy-concept-figure">{figure}</div>
           </div>)}
         </div>}
-      <p className="numpy-concept-caption" aria-live={beat === concept.steps.length - 1 ? 'polite' : 'off'}>{current.caption}</p>
+      <p className="numpy-concept-caption" aria-live={pick || beat === concept.steps.length - 1 ? 'polite' : 'off'}>{current.caption}</p>
     </div>
   </section>
 }
