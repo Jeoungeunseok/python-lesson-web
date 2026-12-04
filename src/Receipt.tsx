@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { cafeTotal, readAmount, won } from './course'
-import { Arrow, Card, Cell, CodeWindow, Flow, Note, ReceiptPaper, useBeat } from './flow'
+import { Arrow, Card, Cell, CodeWindow, Flow, Note, ReceiptPaper } from './flow'
+import { useExampleSteps } from './parts'
 import { Legend, MetricRow } from './iso'
 
 /* 1-5 · steps 1-3: the cafe receipt from Notion 1-5. The receipt text and the calculation are
@@ -29,8 +30,8 @@ function receiptText(order: Order) {
 const operators = [['+', '더하기', '4500 + 5000'], ['-', '빼기', '20000 - 14000'], ['*', '곱하기', '4500 * 2'], ['/', '나누기', '14000 / 2']] as const
 
 function Calculator() {
-  const [beat, ref] = useBeat(3)
-  return <><Flow beatRef={ref} label="셀에 계산식을 쓰고 실행하면 14000이 나오는 그림">
+  const { beat, controls } = useExampleSteps(['계산식 실행'])
+  return <>{controls}<Flow label="셀에 계산식을 쓰고 실행하면 14000이 나오는 그림">
     <div className="flow-col wide">
       <Cell n={beat >= 1 ? 1 : undefined} lines={['4500 * 2 + 5000']} out={[beat >= 1 ? '14000' : ' ']}
         on focus={beat === 0 ? 'input' : 'output'} />
@@ -47,18 +48,18 @@ function Calculator() {
 }
 
 function PrintReceipt() {
-  const [beat, ref] = useBeat(6, 1000)
+  const { beat, controls } = useExampleSteps(['제목 출력', '아메리카노 출력', '카페라테 출력', '합계 출력'])
   const lines = receiptCode(initial)
   const shown = Math.min(beat, 4)
   const currentLine = beat >= 1 && beat <= 4 ? [beat - 1] : []
-  return <Flow beatRef={ref} label="print 네 줄이 영수증 네 줄로 출력되는 그림">
+  return <>{controls}<Flow label="print 네 줄이 영수증 네 줄로 출력되는 그림">
     <CodeWindow file="ch1_hello.ipynb" lines={lines} mark={currentLine} on={currentLine.length > 0} />
-    <Arrow on={currentLine.length > 0} tone="result" label="한 줄씩 출력" />
+    <Arrow key={beat} on={currentLine.length > 0} tone="result" label="한 줄씩 출력" />
     <div className="flow-col wide">
       <ReceiptPaper lines={receiptText(initial)} shown={shown} on={shown > 0} mark={currentLine} />
       <Note tone="info">쉼표로 이은 값은 한 칸씩 띄어 출력</Note>
     </div>
-  </Flow>
+  </Flow></>
 }
 
 function Experiment() {
@@ -86,7 +87,7 @@ function Experiment() {
     ]} />
     <Flow label="코드를 바꾸면 영수증의 글과 합계가 각각 어떻게 바뀌는지 보는 실험">
       <CodeWindow file="ch1_hello.ipynb" lines={receiptCode(order)} mark={changed} on={changed.length > 0} />
-      <Arrow on={ran} tone="result" label="실행" />
+      <Arrow key={`${order.printed}-${order.cups}-${order.refund}`} on={ran} tone="result" label="실행" />
       <ReceiptPaper lines={ran ? receiptText(order) : ['(실행 전)', '', '', '']} on={ran} mark={ran ? changed : []} />
     </Flow>
     <div className="receipt-lab">

@@ -85,6 +85,20 @@ export function Choice<T extends string | number>({ label, options, value, onCha
   </div>
 }
 
+/** Each action advances one example state. Only FitScene's invisible measuring copy shows the end immediately. */
+export function useExampleSteps(actions: readonly string[]) {
+  const probe = useContext(ProbeContext)
+  const [progress, setProgress] = useState(0)
+  const beat = probe?.ghost != null ? actions.length : progress
+  const controls = <div className="chapter-switches center example-steps" role="group" aria-label="예시 동작">
+    <button type="button" className="quiet" aria-label="이전 동작" disabled={beat === 0}
+      onClick={() => setProgress(current => Math.max(0, current - 1))}>◀</button>
+    <button type="button" className="primary" disabled={beat === actions.length}
+      onClick={() => setProgress(current => Math.min(actions.length, current + 1))}>{actions[beat] ?? '완료'}</button>
+  </div>
+  return { beat, controls, reset: () => setProgress(0) }
+}
+
 /** Error output on its own, the way a notebook prints it under the cell. */
 export function ErrorOut({ lines, mark }: { lines: readonly string[]; mark?: number }) {
   return <div className="nb-cell error-only"><pre className="nb-error">{lines.map((line, index) => <span key={index} className="err-row" data-mark={mark === index}>{line}{'\n'}</span>)}</pre></div>

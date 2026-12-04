@@ -2,7 +2,9 @@ import { useState, type ReactNode } from 'react'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { HelpList, type HelpItem } from './help'
 import { NotebookLink } from './notebooks'
-import { Arrow, brandUrl, Card, Cell, FitScene, Flow, Note, Terminal, useBeat } from './flow'
+import { Arrow, brandUrl, Card, Cell, FitScene, Flow, Note, Terminal } from './flow'
+import { useExampleSteps } from './parts'
+import { chapterOneIntro } from './concept01'
 import { Rich } from './rich'
 import { firstLecture, setupPaths, type SetupPath } from './course'
 
@@ -63,9 +65,17 @@ export function troubleItems(path: SetupPath): HelpItem[] {
   ]
 }
 
-/* Instructions read as numbered step cards; a command to type sits on its own line with a copy button. */
+/* Follow the instructions one at a time, with copyable commands. */
 function Steps({ steps }: { steps: readonly string[] }): ReactNode {
-  return <ol className="setup-steps">{steps.map((item, index) => <li key={item}><span className="step-no" aria-hidden="true">{index + 1}</span><div><Rich text={item} /></div></li>)}</ol>
+  const { beat, controls } = useExampleSteps(steps.slice(1).map((_, index) => `설치 ${index + 2}단계 보기`))
+  const item = steps[beat]
+  if (!item) return null
+  return <>
+    <ol className="setup-steps" start={beat + 1}>
+      <li aria-current="step"><span className="step-no" aria-hidden="true">{beat + 1}</span><div><Rich text={item} /></div></li>
+    </ol>
+    {steps.length > 1 && controls}
+  </>
 }
 
 const commandOutput: Record<string, string> = {
@@ -82,28 +92,30 @@ const promptFor = (path: SetupPath, mac: boolean) => mac ? '%' : path === 'anaco
 
 /* The workroom, the interpreter and the notebook, with a terminal or cell showing this step's command. */
 function SetupPicture({ path, step, mac }: { path: SetupPath; step: SetupStep; mac: boolean }) {
-  const [beat, ref] = useBeat(2, 1400)
   const active = step.active === 'terminal' && path === 'colab' ? 'notebook' : step.active
-  const output = beat === 1
   const steps = step.byOS ? step.byOS[mac ? 1 : 0] : step.steps
   const commands = commandsIn(steps)
+  const { beat, controls } = useExampleSteps(commands.map((_, index) => path === 'colab'
+    ? '셀 실행' : commands.length === 1 ? '명령 실행' : `${index + 1}번째 명령 실행`))
+  const output = (command: string, index: number) => index < beat ? commandOutput[command] ?? '' : ' '
   const editor = path === 'vscode' ? { title: 'VS Code', sub: '작업실 · 코드를 쓰는 곳', logo: 'vscode' } : path === 'anaconda' ? { title: 'Anaconda Navigator', sub: '환경과 도구 관리', logo: 'anaconda' } : { title: 'Google Colab', sub: '브라우저 속 작업실', logo: 'colab' }
-  return <div className="setup-picture" ref={ref}>
+  return <div className="setup-picture">
+    {commands.length > 0 && controls}
     <Flow row label="작업실, 통역사, 연습장이 이어지는 개발 환경">
       <Card title={editor.title} sub={editor.sub} logo={editor.logo} icon="editor" on={active === 'editor'} dim={active === 'terminal'} />
-      <Arrow on={active === 'editor' && beat === 1} label="코드" />
+      <Arrow key={beat + '-code'} on={active === 'editor' && beat > 0} label="코드" />
       <Card title={path === 'colab' ? 'Colab 런타임' : 'Python 3.13'} sub={path === 'colab' ? '원격 컴퓨터의 통역사' : '통역사 · 코드를 실행'} logo="python" icon="translate" tone="blue" on={active === 'python'} dim={active === 'terminal'} />
-      <Arrow on={(active === 'python' || active === 'notebook') && beat === 1} tone="result" label="실행" />
+      <Arrow key={beat + '-run'} on={(active === 'python' || active === 'notebook') && beat > 0} tone="result" label="실행" />
       <Card title="노트북" sub=".ipynb 연습장" logo="jupyter" icon="notebook" tone="teal" on={active === 'notebook'} dim={active === 'terminal'} />
     </Flow>
     {path === 'colab'
-      ? commands.length > 0 && <Cell n={output ? 1 : undefined} lines={commands} out={commands.map(command => output ? commandOutput[command] ?? '' : ' ')}
-        on focus={output ? 'output' : 'input'} />
+      ? commands.length > 0 && <Cell n={beat || undefined} lines={commands} out={commands.map(output)}
+        on focus={beat > 0 ? 'output' : 'input'} />
       : commands.length > 0
         ? <Terminal title={path === 'anaconda' && !mac ? 'Anaconda Prompt' : mac ? '터미널' : 'PowerShell'} on={active === 'terminal' || active === 'python'}
-          rows={commands.flatMap(command => [{ prompt: promptFor(path, mac), text: command, mark: !output },
-            { text: output ? commandOutput[command] ?? '' : ' ', tone: 'out' as const, mark: output }])} />
-        : <Note>이 단계는 화면에서 버튼을 눌러 진행합니다.</Note>}
+          rows={commands.flatMap((command, index) => [{ prompt: promptFor(path, mac), text: command, mark: beat === 0 && index === 0 },
+            { text: output(command, index), tone: 'out' as const, mark: beat === index + 1 }])} />
+        : null}
   </div>
 }
 
@@ -113,6 +125,7 @@ export function Setup({ path, choosePath, nextChapter }: { path: SetupPath; choo
   const [mac, setMac] = useState(() => typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent))
   return <ChapterFrame lecture={1} lectureName="파이썬 시작하기" title={firstLecture[2].title} number={3} scenes={scenes}
     stageTitles={content.map(item => item.label)} nextChapter={nextChapter}
+    sceneIntros={chapterOneIntro(2)} manualScene={(_, intro) => !intro}
     help={step => step === content.length - 1 ? <NotebookLink notebook="setup" note="설치가 끝났다면 첫 노트북으로 버전과 연결을 확인합니다." /> : null}
     renderScene={step => <FitScene key={path + step + mac}>
       {step === 0 && <div className="chapter-switches" role="group" aria-label="설치 경로">
@@ -128,7 +141,7 @@ export function Setup({ path, choosePath, nextChapter }: { path: SetupPath; choo
           <button type="button" aria-pressed={mac} onClick={() => setMac(true)}>Mac</button>
         </div>}
       </header>
-      <Steps steps={content[step].byOS ? content[step].byOS[mac ? 1 : 0] : content[step].steps} />
+      <Steps key={`${path}-${step}-${mac}`} steps={content[step].byOS ? content[step].byOS[mac ? 1 : 0] : content[step].steps} />
       {content[step].source && <a className="text-link setup-source" href={content[step].source[1]} target="_blank" rel="noreferrer">{content[step].source[0]} ↗</a>}
       <HelpList title="설치가 막혔을 때" items={troubleItems(path)} />
     </section>}

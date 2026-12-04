@@ -794,6 +794,13 @@ body:has(.workspace[data-presenting]) { overflow: hidden; }
 .receipt-line[data-shown="false"] { opacity: 0; }
 
 /* Lecture 01: identify the current action in the flow and its result. */
+.lesson-one-concept { display: grid; gap: 12px; width: min(100%, 780px); margin-inline: auto; }
+.lesson-one-concept h2 { margin: 0; font-size: clamp(1.35rem, 3cqi, 1.85rem); }
+.lesson-one-concept p { margin: 0; line-height: 1.5; }
+.lesson-one-concept .flow-card p[data-ready="false"] { visibility: hidden; }
+.lecture-01 .flow-dot { animation-iteration-count: 1; animation-fill-mode: both; }
+.lecture-01 .example-steps > .primary { min-width: min(100%, 9rem); }
+.lecture-01 .tool-grid [data-revealed="false"] { visibility: hidden; }
 .lecture-01 :is(.flow-card[data-on="true"], .code-window[data-on="true"], .nb-cell[data-on="true"], .term[data-on="true"],
   .flow-bubble[data-on="true"] p, .file-doc[data-on="true"] .file-doc-page) { border-color: #394fb9; }
 .lecture-01 :is(.flow-card[data-on="true"], .code-window[data-on="true"] .code-window-bar,
@@ -1941,8 +1948,8 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   white-space: normal; overflow-wrap: anywhere; word-break: keep-all;
 }
 .lecture-12 .fit-scene[data-fit-width] .chapter-switches button code { font-size: .94em; }
-.lecture-12 .fit-scene[data-fit-width] .numpy-example-steps .primary { min-width: min(100%, 160px); }
-.workspace[data-presenting] .fit-scene[data-fit-width] .numpy-example-steps .primary { min-width: min(100%, 180px); }
+.lecture-12 .fit-scene[data-fit-width] .example-steps .primary { min-width: min(100%, 160px); }
+.workspace[data-presenting] .fit-scene[data-fit-width] .example-steps .primary { min-width: min(100%, 180px); }
 .lecture-12 .fit-scene[data-fit-width] .code-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lecture-12 .fit-scene[data-fit-width] :is(.nb-out, .nb-error, .memo) { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lecture-12 .fit-scene[data-fit-width] .flow { flex-wrap: wrap; }

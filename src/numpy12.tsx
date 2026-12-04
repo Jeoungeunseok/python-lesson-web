@@ -1,6 +1,6 @@
-import { useContext, useState, type ComponentProps, type ReactNode } from 'react'
-import { Arrow, Card, Cell, CodeWindow, FileDoc, Flow, Note, ProbeContext } from './flow'
-import { Choice, ErrorOut } from './parts'
+import { useState, type ComponentProps, type ReactNode } from 'react'
+import { Arrow, Card, Cell, CodeWindow, FileDoc, Flow, Note } from './flow'
+import { Choice, ErrorOut, useExampleSteps } from './parts'
 import { Icon } from './icons'
 import { EggStage as MovingEggStage, lay, type Egg, type TrayBox } from './eggs12'
 import { ArrayGrid, BarChart, FolderTree, ListBox, Mask, Toolbox, sixPartData, type ArrayData, type TreeRow } from './data12'
@@ -12,20 +12,6 @@ const won = (value: number) => value.toLocaleString('ko-KR')
 
 function EggStage(props: ComponentProps<typeof MovingEggStage>) {
   return <div className="numpy-egg-viewport"><MovingEggStage {...props} /></div>
-}
-
-/** Each action advances one example state. Only FitScene's invisible measuring copy shows the end immediately. */
-function useExampleSteps(actions: readonly string[]) {
-  const probe = useContext(ProbeContext)
-  const [progress, setProgress] = useState(0)
-  const beat = probe?.ghost != null ? actions.length : progress
-  const controls = <div className="chapter-switches center numpy-example-steps" role="group" aria-label="예시 동작">
-    <button type="button" className="quiet" aria-label="이전 동작" disabled={beat === 0}
-      onClick={() => setProgress(current => Math.max(0, current - 1))}>◀</button>
-    <button type="button" className="primary" disabled={beat === actions.length}
-      onClick={() => setProgress(current => Math.min(actions.length, current + 1))}>{actions[beat] ?? '완료'}</button>
-  </div>
-  return { beat, controls, reset: () => setProgress(0) }
 }
 
 function Out({ lines, title }: { lines: readonly string[]; title?: string }) {

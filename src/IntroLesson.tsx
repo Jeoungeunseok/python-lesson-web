@@ -228,7 +228,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   const last = step === scenes.length - 1
   const complete = last && !intro
   const manual = manualScene?.(step, Boolean(intro))
-  const sceneDetails = details?.(step)
+  const sceneDetails = intro ? undefined : details?.(step)
 
   useEffect(() => {
     if (!presentation?.presenting) return
@@ -324,7 +324,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
         <div className={'lesson-stage-scene' + (paused ? ' intro-paused' : '')} key={sequence} ref={stage}>
           {intro ? intro.content : renderScene(step)}
         </div>
-        {sceneDetails && <div className="chapter-details">{sceneDetails}</div>}
+        {sceneDetails && <div className="chapter-details" key={`details-${sequence}`}>{sceneDetails}</div>}
         <div className="stage-footer">
           <ol className="scene-stepper" aria-label="이 챕터의 장면">
             {scenes.map(({ label }, index) => <li key={label} data-done={index < step || complete} aria-current={index === step ? 'step' : undefined}>
