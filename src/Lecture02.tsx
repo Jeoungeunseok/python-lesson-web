@@ -3,8 +3,9 @@ import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { Rich } from './rich'
 import { HelpList, type HelpItem, forScene } from './help'
 import { secondLecture } from './course'
-import { Arrow, Card, Cell, CodeWindow, FitScene, Flow, Note, ReceiptPaper, useBeat } from './flow'
-import { Choice, FourParts, VarBox, partNames } from './parts'
+import { Arrow, Card, Cell, CodeWindow, FitScene, Flow, Note, ReceiptPaper } from './flow'
+import { Choice, FourParts, VarBox, partNames, useExampleSteps } from './parts'
+import { chapterTwoIntro } from './concept02'
 import { Fridge, MovingBox, OrderTicket, TypePicture } from './illustrations'
 import { StringScene } from './strings'
 import { ConvertScene, ReceiptToolScene } from './convert'
@@ -155,16 +156,18 @@ const previewParts = [[0, 1], [2, 3], [6, 7, 8], [4]]
 const previewTags = ['①', '①', '②', '②', '④', '', '③', '③', '③']
 
 function PreviewScene() {
-  const [beat, ref] = useBeat(4, 1700)
+  const { beat, controls } = useExampleSteps(['변수 줄 보기', '자료형 확인', '문자열 처리 보기', '형변환 확인', '영수증 출력'])
   const [qty, setQty] = useState(2)
+  const printed = beat === 5
   return <>
     <Choice label="입력할 수량" value={qty} onChange={setQty} options={[{ value: 2, label: '입력 2' }, { value: 3, label: '입력 3' }]} />
-    <Flow beatRef={ref} label="영수증 코드의 네 칸과 출력 결과">
-      <CodeWindow file="영수증 · 미리 보기" lines={previewCode} mark={previewParts[beat]} tags={previewTags} on />
-      <Arrow on tone="result" label="실행" />
+    {controls}
+    <Flow label="영수증 코드의 네 칸과 출력 결과">
+      <CodeWindow file="영수증 · 미리 보기" lines={previewCode} mark={previewParts[beat - 1]} tags={previewTags} on={beat > 0 && !printed} />
+      <Arrow key={qty} on={printed} tone="result" label="실행" />
       <div className="flow-col">
-        <ReceiptPaper lines={['=== 누리 카페 영수증 ===', '09월 25일', `아메리카노 ${qty}잔 = ${4500 * qty}원`]} />
-        <ol className="part-list">{partNames.map((name, index) => <li key={name} data-on={beat === index}>{name}<small>2-{index + 1}</small></li>)}</ol>
+        <ReceiptPaper lines={printed ? ['=== 누리 카페 영수증 ===', '09월 25일', `아메리카노 ${qty}잔 = ${4500 * qty}원`] : ['(실행 전)', '', '']} on={printed} />
+        <ol className="part-list">{partNames.map((name, index) => <li key={name} data-on={beat === index + 1}>{name}<small>2-{index + 1}</small></li>)}</ol>
       </div>
     </Flow>
   </>
@@ -179,8 +182,9 @@ const boxParts = [
 ] as const
 
 function MeaningScene() {
-  const [beat, ref] = useBeat(4, 1700)
-  return <div className="flow-stack meaning" ref={ref} role="group" aria-label="변수의 정의와 이름표 붙은 상자 비유">
+  const { beat, controls } = useExampleSteps(boxParts.map(({ thing }) => thing + ' 확인'))
+  return <div className="flow-stack meaning" role="group" aria-label="변수의 정의와 이름표 붙은 상자 비유">
+    {controls}
     <Card title="변수 (variable)" sub="IT 용어로서의 뜻" icon="book" className="define-card">
       <dl className="define">
         <div><dt>정의</dt><dd>실행 중에 값을 저장해 두는 메모리 공간과 그 공간에 붙인 <b>이름</b></dd></div>
@@ -190,8 +194,8 @@ function MeaningScene() {
     </Card>
     <div className="analogy">
       <p className="analogy-title">비유 · 이름표 붙은 이사 상자</p>
-      <MovingBox on={beat} />
-      <ol className="analogy-map">{boxParts.map(({ thing, code, means }, index) => <li key={thing} data-on={beat === index}>
+      <MovingBox on={beat - 1} />
+      <ol className="analogy-map">{boxParts.map(({ thing, code, means }, index) => <li key={thing} data-on={beat === index + 1}>
         <span className="analogy-no">{index + 1}</span><b>{thing}</b><span>→ {means}</span><code>{code}</code>
       </li>)}</ol>
     </div>
@@ -200,12 +204,13 @@ function MeaningScene() {
 
 /* 2-1 · step 3: name = value, the value goes into the box, the name brings it back. */
 function BoxScene() {
-  const [beat, ref] = useBeat(3, 1500)
+  const { beat, controls } = useExampleSteps(['변수에 값 담기', 'print 실행'])
   const [quoted, setQuoted] = useState(false)
   const call = quoted ? 'print("shop_name")' : 'print(shop_name)'
   return <>
     <Choice label="print 안에 무엇을 넣을까" value={quoted ? 1 : 0} onChange={value => setQuoted(value === 1)} options={[{ value: 0, label: <>이름표 부르기 <code>shop_name</code></> }, { value: 1, label: <>따옴표 붙이기 <code>"shop_name"</code></> }]} />
-    <Flow beatRef={ref} label="변수에 값을 담고 이름으로 꺼내는 흐름">
+    {controls}
+    <Flow label="변수에 값을 담고 이름으로 꺼내는 흐름">
       <Card title="코드 읽기" icon="search" on={beat === 0} className="anatomy-card">
         <dl className="anatomy">
           <div><dt><code>shop_name</code></dt><dd>이름표 · 변수 이름</dd></div>
@@ -215,7 +220,7 @@ function BoxScene() {
       </Card>
       <Arrow on={beat === 1} label="담기" />
       <VarBox name="shop_name" value={beat >= 1 ? '"누리 카페"' : '(비어 있음)'} kind={beat >= 1 ? '내용물이 담김' : '아직 담기 전'} on={beat === 1} ghost={beat === 0} />
-      <Arrow on={beat === 2} tone="result" label="꺼내기" />
+      <Arrow key={String(quoted)} on={beat === 2} tone="result" label="꺼내기" />
       <div className="flow-col wide">
         <Cell n={beat === 2 ? 1 : undefined} lines={['shop_name = "누리 카페"', call, call]} mark={[1, 2]} out={beat === 2 ? quoted ? ['shop_name', 'shop_name'] : ['누리 카페', '누리 카페'] : [' ', ' ']} on={beat === 2} />
       </div>
@@ -238,13 +243,13 @@ const countBeats = [
 ] as const
 
 function AssignScene() {
-  const [beat, ref] = useBeat(countBeats.length, 1250)
+  const { beat, controls } = useExampleSteps(['0 꺼내기', '1 더하기', '1 저장', '1 꺼내기', '1 더하기', '2 저장', 'count 출력'])
   const now = countBeats[beat]
   const before = now.part === 2 ? now.box - 1 : now.box
   const steps = [`① 꺼낸다 · count에 든 ${before}`, `② 1을 더한다 · ${before} + 1 → ${before + 1}`, `③ 담는다 · count ← ${before + 1}`]
-  return <Flow beatRef={ref} label="count = count + 1을 오른쪽부터 읽는 흐름">
+  return <>{controls}<Flow label="count = count + 1을 오른쪽부터 읽는 흐름">
     <CodeWindow file="재할당" lines={countCode} mark={[now.line]} on />
-    <Arrow on={now.part >= 0} label="오른쪽부터" />
+    <Arrow key={beat} on={now.part >= 0} label="오른쪽부터" />
     <Card title="오른쪽부터 읽기" icon="arrow" tone="blue" on={now.part >= 0} className="steps-card">
       <ol className="step-list">{steps.map((text, index) => <li key={index} data-on={now.part === index} data-dim={now.part < 0}>{now.part < 0 ? ['① 꺼낸다', '② 1을 더한다', '③ 담는다'][index] : text}</li>)}</ol>
     </Card>
@@ -253,7 +258,7 @@ function AssignScene() {
       <VarBox name="count" value={String(now.box)} old={now.old} kind="int" on={now.part === 2 || now.line === 0} />
       <Note tone={now.line === 3 ? 'good' : now.part === 2 ? 'info' : undefined}>{now.line === 3 ? 'print(count) → 2' : now.part === 2 ? '이전 값은 사라짐 · 재할당' : '상자에는 값 하나'}</Note>
     </div>
-  </Flow>
+  </Flow></>
 }
 
 /* 2-1 · step 5: pick a name and see what Python says. Error texts checked with Python 3.13. */
@@ -284,7 +289,7 @@ function NamingScene() {
       <div className="name-grid" role="group" aria-label="변수 이름 후보">{names.map(({ name, kind }, index) =>
         <button type="button" key={name} className="name-chip" data-kind={picked === index ? kind : undefined} aria-pressed={picked === index} onClick={() => setPicked(index)}><code>{name}</code></button>)}</div>
     </Card>
-    <Arrow on={item !== undefined} tone={item?.kind === 'error' ? 'error' : 'result'} label="실행" />
+    <Arrow key={picked} on={item !== undefined} tone={item?.kind === 'error' ? 'error' : 'result'} label="실행" />
     <div className="flow-col wide">
       {item
         ? <Cell n={item.kind === 'error' ? undefined : 5} lines={item.kind === 'error' ? [`${item.name} = ${item.value}`] : [`${item.name} = ${item.value}`, `print(${item.name})`]}
@@ -307,26 +312,27 @@ const typoOrder = [5, 1, 3]
 function NameErrorScene() {
   const [cause, setCause] = useState<'typo' | 'restart'>('typo')
   const [fixed, setFixed] = useState(false)
-  const [beat, ref] = useBeat(3, 1600)
-  function pick(next: 'typo' | 'restart') { setCause(next); setFixed(false) }
+  const { beat, controls, reset } = useExampleSteps(['에러 이름 보기', '줄 번호 보기', '오타 찾기'])
+  function pick(next: 'typo' | 'restart') { setCause(next); setFixed(false); reset() }
   return <>
     <div className="chapter-switches" role="group" aria-label="NameError 원인 고르기">
       <button type="button" className="quiet" aria-pressed={cause === 'typo'} onClick={() => pick('typo')}>이름표 오타</button>
       <button type="button" className="quiet" aria-pressed={cause === 'restart'} onClick={() => pick('restart')}>Restart 뒤 아래 셀만 실행</button>
-      <button type="button" className="primary" onClick={() => setFixed(value => !value)}>{fixed ? '에러 다시 보기' : cause === 'typo' ? '철자 고치기' : 'Run All'}</button>
+      <button type="button" className="primary" onClick={() => { setFixed(value => !value); reset() }}>{fixed ? '에러 다시 보기' : cause === 'typo' ? '철자 고치기' : 'Run All'}</button>
     </div>
+    {cause === 'typo' && !fixed && controls}
     {cause === 'typo'
-      ? <Flow beatRef={ref} row label="이름표 오타로 생긴 NameError 읽기">
+      ? <Flow row label="이름표 오타로 생긴 NameError 읽기">
         <div className="flow-col wide grow">
           {fixed
             ? <Cell n={7} lines={['user_name = "은석"', 'print(user_name)']} out={['은석']} mark={[1]} on />
-            : <Cell n={6} lines={['user_name = "은석"', 'print(usr_name)']} error={typoTrace} errorMark={typoOrder[beat]} on />}
+            : <Cell n={6} lines={['user_name = "은석"', 'print(usr_name)']} error={typoTrace} errorMark={typoOrder[beat - 1]} on={beat > 0} />}
         </div>
         <Card title="철자 비교" icon="search" className="parcel-card">
           <dl className="parcel">
-            <div data-on={!fixed && beat === 0}><dt>① 맨 아래 줄</dt><dd><code className="inline-code keep">usr_name</code>이라는 이름을 모름</dd></div>
-            <div data-on={!fixed && beat === 1}><dt>② line 숫자</dt><dd>셀의 2번째 줄</dd></div>
-            <div data-on={!fixed && beat === 2}><dt>③ <code>----&gt;</code> 화살표</dt><dd>만든 이름은 <code className="inline-code keep">user_name</code> · <b>e</b> 하나가 빠짐</dd></div>
+            <div data-on={!fixed && beat === 1}><dt>① 맨 아래 줄</dt><dd><code className="inline-code keep">usr_name</code>이라는 이름을 모름</dd></div>
+            <div data-on={!fixed && beat === 2}><dt>② line 숫자</dt><dd>셀의 2번째 줄</dd></div>
+            <div data-on={!fixed && beat === 3}><dt>③ <code>----&gt;</code> 화살표</dt><dd>만든 이름은 <code className="inline-code keep">user_name</code> · <b>e</b> 하나가 빠짐</dd></div>
           </dl>
         </Card>
       </Flow>
@@ -348,18 +354,19 @@ function NameErrorScene() {
 
 /* 2-2 · step 0: four lines to predict, beside the fridge with its compartments. */
 function KindsScene() {
-  const [shown, setShown] = useState(false)
+  const { beat, controls } = useExampleSteps(['숫자의 자료형 확인', '글자의 자료형 확인', '숫자 더하기', '글자 이어 붙이기'])
+  const out = ["<class 'int'>", "<class 'str'>", '9500', '45005000']
   return <>
-    <div className="chapter-switches"><button type="button" className="quiet" aria-pressed={shown} onClick={() => setShown(value => !value)}>{shown ? '결과 가리기' : '예상한 뒤 결과 보기'}</button></div>
+    {controls}
     <Flow label="숫자와 글자의 자료형과 + 결과 비교">
       <div className="flow-col wide">
-        <Cell n={shown ? 1 : undefined} lines={['print(type(4500))', 'print(type("4500"))', 'print(4500 + 5000)', 'print("4500" + "5000")']}
-          out={shown ? ["<class 'int'>", "<class 'str'>", '9500', '45005000'] : ['?', '?', '?', '?']} on={shown} />
+        <Cell n={beat > 0 ? 1 : undefined} lines={['print(type(4500))', 'print(type("4500"))', 'print(4500 + 5000)', 'print("4500" + "5000")']}
+          out={out.map((value, index) => index < beat ? value : '?')} mark={[beat - 1]} on={beat > 0} />
       </div>
       <Card title="냉장고 칸" sub="칸마다 다루는 법이 다름" icon="grid" className="fridge-card">
-        <div className="fridge-pair"><Fridge on={shown} /><div className="fridge">
-          <div data-on={shown}><b>숫자 칸</b><code>4500</code><small>더하고 빼기 → 9500</small></div>
-          <div data-on={shown}><b>글자 칸</b><code>"4500"</code><small>이어 붙이고 자르기 → 45005000</small></div>
+        <div className="fridge-pair"><Fridge on={beat > 0} /><div className="fridge">
+          <div data-on={beat === 1 || beat === 3}><b>숫자 칸</b><code>4500</code><small>{beat >= 3 ? '더하고 빼기 → 9500' : '더하고 빼기'}</small></div>
+          <div data-on={beat === 2 || beat === 4}><b>글자 칸</b><code>"4500"</code><small>{beat >= 4 ? '이어 붙이기 → 45005000' : '이어 붙이기'}</small></div>
         </div></div>
       </Card>
     </Flow>
@@ -376,15 +383,16 @@ const basicTypes = [
 ] as const
 
 function TypesScene() {
-  const [beat, ref] = useBeat(4, 1600)
-  return <div className="flow-stack" ref={ref}>
+  const { beat, controls } = useExampleSteps(basicTypes.map(({ name }) => name + ' 보기'))
+  return <div className="flow-stack">
+    {controls}
     <div className="type-grid">{basicTypes.map(({ name, ko, like, example, use, icon }, index) =>
-      <Card key={name} title={name + ' · ' + ko} sub={like} icon={icon} tone={index === beat ? 'blue' : 'slate'} on={index === beat}>
+      <Card key={name} title={name + ' · ' + ko} sub={like} icon={icon} tone={index + 1 === beat ? 'blue' : 'slate'} on={index + 1 === beat}>
         <TypePicture name={name} />
         <dl className="type-facts"><div><dt>예</dt><dd><code>{example}</code></dd></div><div><dt>실무</dt><dd>{use}</dd></div></dl>
       </Card>)}</div>
     <div className="flow-row-center">
-      <CodeWindow file="네 가지 자료형" lines={['item_id = 3            # int', 'rating = 4.5           # float', 'item_name = "아메리카노"  # str', 'is_sold_out = False    # bool']} mark={[beat]} on />
+      <CodeWindow file="네 가지 자료형" lines={['item_id = 3            # int', 'rating = 4.5           # float', 'item_name = "아메리카노"  # str', 'is_sold_out = False    # bool']} mark={[beat - 1]} on={beat > 0} />
       <Note tone="warn">True·False는 대문자로 시작 · true는 NameError</Note>
     </div>
   </div>
@@ -392,24 +400,26 @@ function TypesScene() {
 
 /* 2-2 · step 2: read print(type(4500)) from the inside, then the last-line rule. */
 function TypeCallScene() {
-  const [beat, ref] = useBeat(3, 1500)
+  const { beat, controls } = useExampleSteps(['type() 호출', '반환값 확인', '셀 실행'])
   const [wrapped, setWrapped] = useState(true)
   const lines = ['3', '3.5', '"3"', 'True'].map(value => wrapped ? `print(type(${value}))` : `type(${value})`)
   return <>
     <Choice label="출력 방법" value={wrapped ? 1 : 0} onChange={value => setWrapped(value === 1)} options={[{ value: 1, label: 'print로 감싸기' }, { value: 0, label: 'print 없이 네 줄' }]} />
-    <Flow beatRef={ref} label="함수 호출을 안쪽부터 읽고 셀 결과 보기">
+    {controls}
+    <Flow label="함수 호출을 안쪽부터 읽고 셀 결과 보기">
       <Card title="안쪽부터 읽기" icon="search" tone="blue" className="call-card">
-        <OrderTicket step={beat} />
-        <p className="call-code"><span className="call-outer" data-on={beat === 2}>print(<span className="call-inner" data-on={beat >= 0 && beat < 2}>type(4500)</span>)</span></p>
+        <OrderTicket step={beat - 1} />
+        <p className="call-code"><span className="call-outer" data-on={beat === 3}>print(<span className="call-inner" data-on={beat === 1 || beat === 2}>type(4500)</span>)</span></p>
         <ol className="step-list">
-          <li data-on={beat === 0}>① <code>type(4500)</code> 자료형 확인</li>
-          <li data-on={beat === 1}>→ <code>{"<class 'int'>"}</code> 돌려줌</li>
-          <li data-on={beat === 2}>② <code>print(…)</code> 화면에 보여 줌</li>
+          <li data-on={beat === 1}>① <code>type(4500)</code> 자료형 확인</li>
+          <li data-on={beat === 2}>→ <code>{"<class 'int'>"}</code> 돌려줌</li>
+          <li data-on={beat === 3}>② <code>print(…)</code> 화면에 보여 줌</li>
         </ol>
       </Card>
-      <Arrow on tone="result" label="실습 2" />
+      <Arrow key={String(wrapped)} on={beat === 3} tone="result" label="실습 2" />
       <div className="flow-col wide">
-        <Cell n={1} lines={lines} out={wrapped ? ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'bool'>"] : ['bool']} on />
+        <Cell n={beat === 3 ? 1 : undefined} lines={lines}
+          out={beat === 3 ? wrapped ? ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'bool'>"] : ['bool'] : [' ', ' ', ' ', ' ']} on={beat === 3} />
       </div>
     </Flow>
     <Note tone={wrapped ? 'good' : 'warn'}>{wrapped ? '줄마다 print로 감싸면 네 결과가 모두 보임' : '셀은 마지막 줄 값만 보여 줌 · 고장이 아님'}</Note>
@@ -450,8 +460,8 @@ const plusCases = [
 ] as const
 
 function PlusScene() {
-  const [pick, setPick] = useState(0)
-  const item = plusCases[pick]
+  const [pick, setPick] = useState(-1)
+  const item = plusCases[Math.max(0, pick)]
   return <>
     <Choice label="계산할 식" value={pick} onChange={setPick} options={plusCases.map((item, index) => ({ value: index, label: <code>{item.code}</code> }))} />
     <Flow label="자료형에 따라 달라지는 + 결과">
@@ -461,19 +471,20 @@ function PlusScene() {
         </tr>)}</tbody></table>
         <Note>나머지 계산 기호와 비교 기호는 강의 03에서</Note>
       </Card>
-      <Arrow on tone={'error' in item ? 'error' : 'result'} label="실행" />
+      <Arrow key={pick} on={pick >= 0} tone={'error' in item ? 'error' : 'result'} label="실행" />
       <div className="flow-col wide">
-        <Cell key={pick} n={4} lines={[`print(${item.code})`]} out={'out' in item ? item.out : undefined} error={'error' in item ? item.error : undefined} errorMark={'error' in item ? item.error.length - 1 : undefined} on />
+        <Cell key={pick} n={pick >= 0 ? 4 : undefined} lines={[`print(${item.code})`]} out={pick < 0 ? [' '] : 'out' in item ? item.out : undefined}
+          error={pick >= 0 && 'error' in item ? item.error : undefined} errorMark={'error' in item ? item.error.length - 1 : undefined} on={pick >= 0} />
       </div>
     </Flow>
-    <Note tone={item.tone}>{item.note}</Note>
+    <Note tone={pick >= 0 ? item.tone : undefined}>{pick >= 0 ? item.note : '식을 골라 결과를 확인해 보세요.'}</Note>
   </>
 }
 
 /* 2-2 · step 5: division always gives float; comparing gives bool. */
 function DivideScene() {
-  const [beat, ref] = useBeat(3, 1500)
-  return <><Flow beatRef={ref} label="나누기와 비교의 결과 자료형">
+  const { beat, controls } = useExampleSteps(['나누기 셀 실행', '비교 셀 실행'])
+  return <>{controls}<Flow label="나누기와 비교의 결과 자료형">
     <div className="flow-col wide">
       <Cell n={beat >= 1 ? 1 : undefined} lines={['print(10 / 2)', 'print(5000 * 0.1)']} out={beat >= 1 ? ['5.0', '500.0'] : [' ', ' ']} on={beat === 1} />
     </div>
@@ -535,6 +546,7 @@ export function Lecture02({ index, go }: { index: number; go: (index: number) =>
   </>
   return <ChapterFrame lecture={2} lectureName="변수와 자료형" number={index + 1} title={secondLecture[index].title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
+    sceneIntros={chapterTwoIntro(index)} manualScene={(_, intro) => !intro}
     nextChapter={index < secondLecture.length - 1 ? () => go(index + 1) : undefined}
     renderScene={step => <FitScene key={index + '-' + step}>{(() => {
       if (index === 0) return <VariableScene step={step} />

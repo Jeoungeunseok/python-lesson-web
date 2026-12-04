@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { readAmount, won } from './course'
-import { Arrow, Card, Cell, CodeWindow, Flow, Note, ReceiptPaper, useBeat } from './flow'
+import { Arrow, Card, Cell, CodeWindow, Flow, Note, ReceiptPaper } from './flow'
 import { MetricRow } from './iso'
-import { Choice, ErrorOut, InputPrompt, TraceTable, VarBox } from './parts'
+import { Choice, ErrorOut, InputPrompt, TraceTable, VarBox, useExampleSteps } from './parts'
 import { ReceiptPromptScene } from './askAi'
 import { CupToBottle } from './illustrations'
 
@@ -21,20 +21,21 @@ const plusTrace = ['TypeError     Traceback (most recent call last)', 'Cell In[2
 const readOrder = [4, 1, 2]
 
 function TextPlusScene() {
-  const [beat, ref] = useBeat(3, 1600)
-  return <Flow beatRef={ref} row label="문자열에 정수를 더할 때 나는 TypeError 읽기">
+  const { beat, controls } = useExampleSteps(['에러 메시지 보기', '줄 번호 확인', '+ 양쪽 자료형 확인'])
+  return <>{controls}<Flow row label="문자열에 정수를 더할 때 나는 TypeError 읽기">
     <div className="flow-col wide grow">
       <Cell n={1} lines={['# 현재 파일에서 사용할 초기값', 'amount_text = "10000"']} />
-      <Cell n={2} lines={['print(amount_text + 500)']} error={plusTrace} errorMark={readOrder[beat]} on />
+      <Cell n={beat > 0 ? 2 : undefined} lines={['print(amount_text + 500)']}
+        error={beat > 0 ? plusTrace : undefined} errorMark={readOrder[beat - 1]} on={beat > 0} />
     </div>
     <Card title="+ 양쪽 확인" icon="search" className="parcel-card">
       <dl className="parcel">
-        <div data-on={beat === 0}><dt>① 맨 아래 줄</dt><dd>문자열에는 문자열만 이어 붙일 수 있음</dd></div>
-        <div data-on={beat === 1}><dt>② line 숫자</dt><dd>셀의 1번째 줄</dd></div>
-        <div data-on={beat === 2}><dt>③ + 양쪽</dt><dd><code className="inline-code keep">amount_text</code>는 str, <code className="inline-code keep">500</code>은 int</dd></div>
+        <div data-on={beat === 1}><dt>① 맨 아래 줄</dt><dd>문자열에는 문자열만 이어 붙일 수 있음</dd></div>
+        <div data-on={beat === 2}><dt>② line 숫자</dt><dd>셀의 1번째 줄</dd></div>
+        <div data-on={beat === 3}><dt>③ + 양쪽</dt><dd><code className="inline-code keep">amount_text</code>는 str, <code className="inline-code keep">500</code>은 int</dd></div>
       </dl>
     </Card>
-  </Flow>
+  </Flow></>
 }
 
 /* 2-4 · step 1: int() pours the value into a new container; the old one stays. */
@@ -42,21 +43,23 @@ function IntScene() {
   const [text, setText] = useState('10000')
   const [refund, setRefund] = useState(1000)
   const amount = Number(text)
-  const [beat, ref] = useBeat(3, 1500)
+  const { beat, controls } = useExampleSteps(['int()로 변환', '환불 금액 빼기'])
   return <>
     <div className="choice-pair">
       <Choice label="준비 셀의 값" value={text} onChange={setText} options={[{ value: '10000', label: <>준비 값 <code>"10000"</code></> }, { value: '4500', label: <>준비 값 <code>"4500"</code></> }]} />
       <Choice label="환불 금액" value={refund} onChange={setRefund} options={[{ value: 1000, label: '환불 1,000원' }, { value: 500, label: '환불 500원 · 실습 5' }]} />
     </div>
-    <div className="flow-stack" ref={ref} role="group" aria-label="문자열을 int()로 정수로 바꾼 뒤 계산하는 흐름">
+    {controls}
+    <div className="flow-stack" role="group" aria-label="문자열을 int()로 정수로 바꾼 뒤 계산하는 흐름">
       <div className="flow-row-center">
         <CupToBottle text={text} step={beat} />
-        <Arrow on={beat === 2} tone="result" label="계산" />
-        <Note tone="good">{`${won(amount)} - ${won(refund)} = ${won(amount - refund)}`}</Note>
+        <Arrow key={text + refund} on={beat === 2} tone="result" label="계산" />
+        <Note tone={beat === 2 ? 'good' : 'info'}>{beat === 2 ? `${won(amount)} - ${won(refund)} = ${won(amount - refund)}` : beat === 1 ? 'amount는 정수 · amount_text는 문자열' : '먼저 문자열을 정수로 바꿔 보세요.'}</Note>
       </div>
       <div className="flow-row-center">
-        <Cell key={text + refund} n={3} lines={['amount = int(amount_text)', `refund = ${refund}`, 'print(type(amount))', 'print(f"환불 후 금액: {amount - refund}원")']}
-          out={beat === 2 ? ["<class 'int'>", `환불 후 금액: ${amount - refund}원`] : [' ', ' ']} on={beat === 2} />
+        <Cell key={text + refund} n={beat > 0 ? 3 : undefined} lines={['amount = int(amount_text)', `refund = ${refund}`, 'print(type(amount))', 'print(f"환불 후 금액: {amount - refund}원")']}
+          mark={beat === 1 ? [0, 2] : beat === 2 ? [1, 3] : []}
+          out={[beat >= 1 ? "<class 'int'>" : ' ', beat === 2 ? `환불 후 금액: ${amount - refund}원` : ' ']} on={beat > 0} />
       </div>
     </div>
   </>
@@ -66,22 +69,26 @@ function IntScene() {
 function InputScene() {
   const [typed, setTyped] = useState<string | null>(null)
   const qty = typed === null ? null : toInt(typed)
+  const { beat, controls, reset } = useExampleSteps(qty === null ? ['int()로 바꾸기'] : ['int()로 바꾸기', '금액 출력'])
+  const invalid = beat > 0 && typed !== null && qty === null
   const lines = ['qty_text = input("아메리카노는 몇 잔인가요? ")', 'print(type(qty_text))', 'qty = int(qty_text)', 'print(f"아메리카노 {qty}잔 = {4500 * qty}원")']
   return <div className="flow-stack" role="group" aria-label="input()으로 받은 글자를 int()로 바꿔 계산하는 실험">
     <div className="flow-row-center">
       {typed === null
         ? <InputPrompt prompt="아메리카노는 몇 잔인가요?" placeholder="예: 2" onSubmit={setTyped} />
-        : <button type="button" className="quiet" onClick={() => setTyped(null)}>셀 다시 실행</button>}
+        : <button type="button" className="quiet" onClick={() => { setTyped(null); reset() }}>셀 다시 실행</button>}
     </div>
+    {typed !== null && controls}
     <div className="flow-row-center">
       <VarBox name="qty_text" value={typed === null ? ' ' : `"${typed}"`} kind="str · input()이 돌려준 글자" on={typed !== null} />
-      <Arrow on={typed !== null} tone={qty === null && typed !== null ? 'error' : 'result'} label="int()" />
-      <VarBox name="qty" value={qty === null ? typed === null ? ' ' : '✕' : String(qty)} kind={qty === null && typed !== null ? 'int()로 바꿀 수 없음' : 'int · 계산할 수 있는 수'} on={qty !== null} ghost={qty === null} />
+      <Arrow on={beat > 0} tone={invalid ? 'error' : 'result'} label="int()" />
+      <VarBox name="qty" value={beat === 0 ? ' ' : qty === null ? '✕' : String(qty)} kind={invalid ? 'int()로 바꿀 수 없음' : 'int · 계산할 수 있는 수'}
+        on={beat > 0 && qty !== null} ghost={beat === 0 || qty === null} />
     </div>
     <div className="flow-row-center">
-      <Cell n={typed === null ? '*' : 1} lines={lines} on
-        out={typed === null ? ['(입력을 기다리는 중)'] : qty === null ? ["<class 'str'>"] : ["<class 'str'>", `아메리카노 ${qty}잔 = ${4500 * qty}원`]}
-        error={typed !== null && qty === null ? [valueError(typed)] : undefined} errorMark={0} />
+      <Cell n={typed === null ? '*' : 1} lines={lines} mark={typed === null ? [0] : beat === 0 ? [1] : beat === 1 ? [2] : [3]} on
+        out={typed === null ? ['(입력을 기다리는 중)'] : ["<class 'str'>", beat === 2 && qty !== null ? `아메리카노 ${qty}잔 = ${4500 * qty}원` : ' ']}
+        error={invalid && typed !== null ? [valueError(typed)] : undefined} errorMark={0} />
     </div>
   </div>
 }
@@ -92,16 +99,17 @@ const conversions = [
 ] as const
 
 function FloatStrScene() {
-  const [beat, ref] = useBeat(4, 1500)
-  return <><Flow beatRef={ref} label="자료형 이름으로 값을 바꾸고 문장을 만드는 두 방법">
+  const { beat, controls } = useExampleSteps(['int() 실행', 'float() 실행', 'str() 실행', '문자열 연결로 출력', 'f-string으로 출력'])
+  return <>{controls}<Flow label="자료형 이름으로 값을 바꾸고 문장을 만드는 두 방법">
     <Card title="자료형 이름 = 바꾸는 함수" icon="loop" tone="blue" className="help-card">
-      <table className="op-table convert-table"><tbody>{conversions.map(({ code, out, kind }, index) => <tr key={code} data-on={beat === index}>
-        <td><code>{code}</code></td><td>→</td><td><code>{out}</code></td><td>{kind}</td>
+      <table className="op-table convert-table"><tbody>{conversions.map(({ code, out, kind }, index) => <tr key={code} data-on={beat === index + 1}>
+        <td><code>{code}</code></td><td>→</td><td data-ready={beat > index}><code>{out}</code></td><td data-ready={beat > index}>{kind}</td>
       </tr>)}</tbody></table>
     </Card>
-    <Arrow on={beat === 3} tone="result" label="문장 만들기" />
+    <Arrow key={beat} on={beat >= 4} tone="result" label="문장 만들기" />
     <div className="flow-col wide">
-      <Cell n={4} lines={['price = 4500', 'print("가격: " + str(price) + "원")', 'print(f"가격: {price}원")']} out={['가격: 4500원', '가격: 4500원']} mark={beat === 3 ? [1, 2] : []} on={beat === 3} />
+      <Cell n={beat >= 4 ? 4 : undefined} lines={['price = 4500', 'print("가격: " + str(price) + "원")', 'print(f"가격: {price}원")']}
+        out={[beat >= 4 ? '가격: 4500원' : ' ', beat === 5 ? '가격: 4500원' : ' ']} mark={beat >= 4 ? [beat - 3] : []} on={beat >= 4} />
     </div>
   </Flow>
     <Note tone="info">두 줄의 결과는 같음 · f-string 뒤에도 price는 int</Note>
@@ -118,22 +126,24 @@ const valueCases = [
 ] as const
 
 function ValueErrorScene() {
-  const [pick, setPick] = useState(1)
-  const item = valueCases[pick]
+  const [pick, setPick] = useState(-1)
+  const item = valueCases[pick < 0 ? 1 : pick]
+  const error = pick >= 0 && 'error' in item
   return <>
     <Choice label="바꿀 값" value={pick} onChange={setPick} options={valueCases.map((item, index) => ({ value: index, label: <code>{item.code}</code> }))} />
     <Flow label="변환할 수 없는 값과 두 에러 비교">
       <div className="flow-col wide">
-        <Cell key={pick} n={5} lines={[item.code]} out={'out' in item ? [item.out] : undefined} error={'error' in item ? [item.error] : undefined} errorMark={0} on />
+        <Cell key={pick} n={pick >= 0 ? 5 : undefined} lines={[item.code]} out={pick < 0 ? [' '] : 'out' in item ? [item.out] : undefined}
+          error={error ? [item.error] : undefined} errorMark={0} on={pick >= 0} />
       </div>
       <Card title="두 에러 구분" icon="alert" className="help-card">
         <dl className="anatomy">
-          <div data-on={'error' in item}><dt><code>ValueError</code></dt><dd>값을 해석할 수 없음 · <code className="inline-code keep">int("두잔")</code></dd></div>
+          <div data-on={error}><dt><code>ValueError</code></dt><dd>값을 해석할 수 없음 · <code className="inline-code keep">int("두잔")</code></dd></div>
           <div><dt><code>TypeError</code></dt><dd>그 자료형으로 할 수 없는 동작 · <code className="inline-code keep">"10000" + 500</code></dd></div>
         </dl>
       </Card>
     </Flow>
-    <Note tone={'error' in item ? 'warn' : 'good'}>{item.note}</Note>
+    <Note tone={pick < 0 ? undefined : error ? 'warn' : 'good'}>{pick < 0 ? '식을 골라 변환 결과를 확인해 보세요.' : item.note}</Note>
   </>
 }
 
@@ -218,7 +228,7 @@ function QtyRefundScene() {
     ]} />
     <Flow label="수량과 환불을 바꿔 영수증 합계를 확인하는 실험">
       <CodeWindow file="바뀌는 줄" lines={[`refund = ${money}`, `americano_qty = input("아메리카노는 몇 잔인가요? ")  # ${qty} 입력`, 'americano_qty = int(americano_qty)', 'total = amount - refund']} mark={ran === null ? [] : [0, 1]} on={ran !== null} />
-      <Arrow on={ran !== null} tone="result" label="실행" />
+      <Arrow key={`${qty}-${money}`} on={ran !== null} tone="result" label="실행" />
       <ReceiptPaper lines={ran === null ? ['(실행 전)', '', '', '', '', ''] : receiptLines(qty, money)} on={ran !== null} />
     </Flow>
     <div className="receipt-lab">
@@ -239,15 +249,15 @@ function QtyRefundScene() {
 
 /* 2-5 · step 2: float results and int() cutting off. */
 function DecimalScene() {
-  const [beat, ref] = useBeat(3, 1500)
-  return <><Flow beatRef={ref} label="소수가 섞인 계산과 int()의 버림">
+  const { beat, controls } = useExampleSteps(['부가세 계산', 'int()로 바꾸기'])
+  return <>{controls}<Flow label="소수가 섞인 계산과 int()의 버림">
     <div className="flow-col wide">
       <Cell n={beat >= 1 ? 1 : undefined} lines={['amount = 9000', 'vat = amount * 0.1', 'print(vat)', 'print(int(vat))']} out={beat >= 1 ? ['900.0', beat >= 2 ? '900' : ' '] : [' ', ' ']} mark={beat === 1 ? [1, 2] : beat === 2 ? [3] : []} on={beat > 0} />
     </div>
     <Card title="버림과 반올림" icon="calculator" className="help-card">
       <table className="op-table convert-table"><tbody>
-        <tr data-on={beat === 1}><td><code>9000 * 0.1</code></td><td>→</td><td><code>900.0</code></td><td>float</td></tr>
-        <tr data-on={beat === 2}><td><code>int(900.0)</code></td><td>→</td><td><code>900</code></td><td>int</td></tr>
+        <tr data-on={beat === 1}><td><code>9000 * 0.1</code></td><td>→</td><td data-ready={beat >= 1}><code>900.0</code></td><td data-ready={beat >= 1}>float</td></tr>
+        <tr data-on={beat === 2}><td><code>int(vat)</code></td><td>→</td><td data-ready={beat >= 2}><code>900</code></td><td data-ready={beat >= 2}>int</td></tr>
         <tr><td><code>int(3.9)</code></td><td>→</td><td><code>3</code></td><td>버림</td></tr>
       </tbody></table>
       <Note tone="warn">반올림할지 버릴지는 따로 정하는 처리 규칙</Note>
@@ -280,18 +290,21 @@ const traceCases = {
 } as const
 
 function ErrorTraceScene() {
-  const [which, setWhich] = useState<keyof typeof traceCases>('drop')
-  const item = traceCases[which]
-  const tags = item.lines.map((_, index) => index === item.stop && index === item.mistake ? '실수·멈춤' : index === item.stop ? '멈춤' : index === item.mistake ? '실수' : '')
+  const [which, setWhich] = useState<keyof typeof traceCases | ''>('')
+  const item = traceCases[which || 'drop']
+  const tags = which ? item.lines.map((_, index) => index === item.stop && index === item.mistake ? '실수·멈춤' : index === item.stop ? '멈춤' : index === item.mistake ? '실수' : '') : []
   return <>
     <Choice label="실행해 볼 경우" value={which} onChange={setWhich} options={(Object.keys(traceCases) as (keyof typeof traceCases)[]).map(key => ({ value: key, label: traceCases[key].label }))} />
     <div className="trace-stack" role="group" aria-label="에러가 난 줄에서 값의 출처를 거슬러 올라가기">
       <div>
-        <CodeWindow file="2-5 · 8~13번째 줄" start={8} lines={item.lines} tags={tags} mark={item.mistake >= 0 && item.mistake !== item.stop ? [item.mistake] : []} bad={item.stop >= 0 ? [item.stop] : []} on />
+        <CodeWindow file="2-5 · 8~13번째 줄" start={8} lines={item.lines} tags={tags} mark={which && item.mistake >= 0 && item.mistake !== item.stop ? [item.mistake] : []}
+          bad={which && item.stop >= 0 ? [item.stop] : []} on={!!which} />
       </div>
-      {item.error ? <ErrorOut lines={item.error} mark={3} /> : <Note tone="good">오류 없이 합계 14000</Note>}
-      <TraceTable caption="거슬러 올라가기 · 줄마다 담긴 값과 자료형" rows={item.rows} />
-      <Note tone={item.error ? 'warn' : 'good'}>{item.note}</Note>
+      {which ? <>
+        {item.error ? <ErrorOut lines={item.error} mark={3} /> : <Note tone="good">오류 없이 합계 14000</Note>}
+        <TraceTable caption="거슬러 올라가기 · 줄마다 담긴 값과 자료형" rows={item.rows} />
+        <Note tone={item.error ? 'warn' : 'good'}>{item.note}</Note>
+      </> : <Note>실행 조건을 골라 값이 바뀌는 줄을 확인해 보세요.</Note>}
     </div>
   </>
 }

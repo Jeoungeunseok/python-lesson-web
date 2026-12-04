@@ -793,21 +793,22 @@ body:has(.workspace[data-presenting]) { overflow: hidden; }
 .receipt-line { transition: opacity .3s; }
 .receipt-line[data-shown="false"] { opacity: 0; }
 
-/* Lecture 01: identify the current action in the flow and its result. */
-.lesson-one-concept { display: grid; gap: 12px; width: min(100%, 780px); margin-inline: auto; }
-.lesson-one-concept h2 { margin: 0; font-size: clamp(1.35rem, 3cqi, 1.85rem); }
-.lesson-one-concept p { margin: 0; line-height: 1.5; }
-.lesson-one-concept .flow-card p[data-ready="false"] { visibility: hidden; }
-.lecture-01 .flow-dot { animation-iteration-count: 1; animation-fill-mode: both; }
-.lecture-01 .example-steps > .primary { min-width: min(100%, 9rem); }
+/* Opening demonstrations and active states in the introductory lessons. */
+.lesson-concept { display: grid; gap: 12px; width: min(100%, 780px); margin-inline: auto; }
+.lesson-concept h2 { margin: 0; font-size: clamp(1.35rem, 3cqi, 1.85rem); }
+.lesson-concept p { margin: 0; line-height: 1.5; }
+.lesson-concept .flow-card p[data-ready="false"] { visibility: hidden; }
+.lecture-02 .convert-table [data-ready="false"] { visibility: hidden; }
+:is(.lecture-01, .lecture-02) .flow-dot { animation-iteration-count: 1; animation-fill-mode: both; }
+:is(.lecture-01, .lecture-02) .example-steps > .primary { min-width: min(100%, 9rem); }
 .lecture-01 .tool-grid [data-revealed="false"] { visibility: hidden; }
-.lecture-01 :is(.flow-card[data-on="true"], .code-window[data-on="true"], .nb-cell[data-on="true"], .term[data-on="true"],
+:is(.lecture-01, .lecture-02) :is(.flow-card[data-on="true"], .code-window[data-on="true"], .nb-cell[data-on="true"], .term[data-on="true"],
   .flow-bubble[data-on="true"] p, .file-doc[data-on="true"] .file-doc-page) { border-color: #394fb9; }
-.lecture-01 :is(.flow-card[data-on="true"], .code-window[data-on="true"] .code-window-bar,
+:is(.lecture-01, .lecture-02) :is(.flow-card[data-on="true"], .code-window[data-on="true"] .code-window-bar,
   .flow-bubble[data-on="true"] p, .file-doc[data-on="true"] .file-doc-page) { background: #dfe7ff; }
-.lecture-01 .flow-card[data-on="true"][data-tone="teal"] { border-color: #16736a; background: #cfeee4; }
-.lecture-01 .term[data-on="true"] .term-bar { background: #394fb9; color: #fff; }
-.lecture-01 .flow-arrow[data-on="true"] .flow-arrow-label { color: #23358f; font-weight: 800; }
+:is(.lecture-01, .lecture-02) .flow-card[data-on="true"][data-tone="teal"] { border-color: #16736a; background: #cfeee4; }
+:is(.lecture-01, .lecture-02) .term[data-on="true"] .term-bar { background: #394fb9; color: #fff; }
+:is(.lecture-01, .lecture-02) .flow-arrow[data-on="true"] .flow-arrow-label { color: #23358f; font-weight: 800; }
 .lecture-01 :is(.nb-cell[data-focus="input"] .nb-in, .nb-cell[data-focus="input"] .nb-in pre,
   .nb-cell[data-focus="kernel"] .nb-kernel, .cell-notes[data-phase="1"] > :nth-child(3)) { background: #dfe7ff; }
 .lecture-01 :is(.nb-cell[data-focus="output"] .nb-out, .cell-notes[data-phase="2"] > :nth-child(-n+2),

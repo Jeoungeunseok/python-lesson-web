@@ -126,7 +126,7 @@ export function CupToBottle({ text, step }: { text: string; step: number }) {
     <path d="M211 44 L222 55 L208 58" stroke={step === 1 ? hot : ink} strokeWidth={2.4} fill="none" strokeLinejoin="round" />
     <text x="180" y="22" textAnchor="middle" fontSize={13} fontWeight={800} fill={step === 1 ? hot : ink} fontFamily="ui-monospace, monospace">int()</text>
     <path d="M262 30 h20 v16 q22 10 22 30 v46 h-64 v-46 q0 -20 22 -30 z" fill="#e9f7f2" stroke={step >= 1 ? hot : ink} strokeWidth={step >= 1 ? 3.2 : 2.4} strokeLinejoin="round" />
-    <text x="272" y="100" textAnchor="middle" fontSize={16} fontWeight={800} fill={ink} fontFamily="ui-monospace, monospace">{text}</text>
+    <text x="272" y="100" textAnchor="middle" fontSize={16} fontWeight={800} fill={ink} fontFamily="ui-monospace, monospace">{step >= 1 ? text : ''}</text>
     <text x="272" y="140" textAnchor="middle" fontSize={12} fontWeight={800} fill="#4d607a">병 · amount · int</text>
   </svg>
 }
