@@ -23,6 +23,7 @@ npm run dev
 
 ## 문서
 
+- [웹 교안 정리](docs/web-lesson-summary.md) · 강의별 구현 상태, 장면 상호작용, 전체 화면 B안
 - [CLAUDE.md](CLAUDE.md): 강의 제작 순서, 강의안 작성과 교정, 실습 노트북, 화면·검증·배포 기준(모든 에이전트 공통)
 - [AGENTS.md](AGENTS.md): Codex 등 다른 에이전트가 처음 읽는 안내(CLAUDE.md로 연결)
 - [docs/chapters/](docs/chapters/): 강의별 범위, 주소, 장면 구성, 실습 파일 위치
