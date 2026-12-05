@@ -121,3 +121,43 @@ export function ReceiptPromptScene() {
   return <PromptLab label="코드, 에러, 하려던 것, 값 추적, 질문 방식을 넣을 때마다 AI의 답이 바뀌는 실험" request="이 코드를 실행하면 에러가 나요. 왜 그런가요?" rules={receiptRules}
     assumptionTitle="AI가 모르거나 대신 정한 것" answer={receiptAnswer} />
 }
+
+/* 3-6 · Notion "AI와 함께 확인하기": describe your own data and rules first, and ask the AI to
+   question you instead of handing over the code. Each rule removes one thing the AI decided alone. */
+const operatorRules: readonly PromptRule[] = [
+  { id: 'data', label: '자료', sentence: '아메리카노 4500원, 카페라테 5000원, 수량과 환불로 합계를 계산하고 3명이 나누려 합니다.', assumption: '가격·수량·인원을 몰라서 임의의 값으로 코드를 짰어요.' },
+  { id: 'rule', label: '판단 규칙', sentence: '식비이고 합계가 15000원 이상인지도 확인합니다.', assumption: '확인할 조건을 몰라서 계산만 했어요.' },
+  { id: 'coach', label: '정답 대신 질문', sentence: '정답 코드는 먼저 주지 말고, 수량 2·3과 환불 0·5000일 때 제가 결과를 예상하도록 질문해 주세요.', assumption: '완성 코드를 바로 줘서 예상해 볼 틈이 없어요.' },
+  { id: 'edge', label: '경계값', sentence: '15000원 바로 아래·같은 값·바로 위도 물어봐 주세요.', assumption: '기준과 같은 값에서 >=와 >가 다른지는 묻지 않았어요.' },
+]
+
+function operatorAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const data = on.has('data'), rule = on.has('rule'), coach = on.has('coach'), edge = on.has('edge')
+  if (coach && !data) return { verdict: '되물음', tone: 'warn', text: <p>좋아요, 질문으로 도와 드릴게요. 먼저 가격·수량·환불·인원처럼 계산에 쓸 자료를 알려 주세요.</p> }
+  if (coach) return {
+    verdict: rule && edge ? '질문으로 안내 · 경계값까지' : '질문으로 안내', tone: rule && edge ? 'good' : 'info',
+    text: <><p>코드를 쓰기 전에 결과를 먼저 예상해 볼까요?</p><ol className="answer-questions">
+      <li>수량 2, 환불 0원이면 합계는 얼마일까요?</li>
+      <li>그 합계를 3명이 나누면 한 사람당 얼마이고, 몇 원이 남을까요?</li>
+      <li>수량 3, 환불 5,000원이면 합계는 얼마일까요?</li>
+      {rule && <li>각 경우에 “식비이고 15,000원 이상인가?”의 답은 <code className="inline-code keep">True</code>일까요, <code className="inline-code keep">False</code>일까요?</li>}
+      {edge && <li>합계가 14,999원·15,000원·15,001원일 때 <code className="inline-code keep">total &gt;= 15000</code>과 <code className="inline-code keep">total &gt; 15000</code>은 각각 무엇일까요?</li>}
+    </ol><p>답을 적은 뒤 직접 실행해 비교해 보세요.</p></>,
+  }
+  if (data) return {
+    verdict: rule ? '완성 코드부터 줌' : '계산만 한 코드', tone: 'warn',
+    text: <p>요청하신 영수증 계산 코드입니다. 실행하면 결과가 바로 나옵니다.</p>,
+    detail: <Cell n={1} lines={[...(rule ? ['category = "식비"'] : []), 'total = 4500 * 2 + 5000 - 0', ...(rule ? ['matches_rule = category == "식비" and total >= 15000'] : []), 'print(total, total // 3, total % 3' + (rule ? ', matches_rule)' : ')')]}
+      out={[rule ? '14000 4666 2 False' : '14000 4666 2']} />,
+  }
+  return {
+    verdict: 'AI가 다 정함', tone: 'warn',
+    text: <p>가격과 수량을 정해서 영수증 코드를 만들었어요.</p>,
+    detail: <Cell n={1} lines={['price = 3000', 'qty = 2', 'print(price * qty)']} out={['6000']} />,
+  }
+}
+
+export function OperatorPromptScene() {
+  return <PromptLab label="자료, 판단 규칙, 질문 방식, 경계값을 넣을 때마다 AI의 답이 바뀌는 실험" request="영수증 계산 코드 짜 줘." rules={operatorRules}
+    answer={operatorAnswer} />
+}

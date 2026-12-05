@@ -1,4 +1,12 @@
 import type { ChapterScene } from './IntroLesson'
+import type { HelpItem } from './help'
+
+/** What one button press shows: the value before, the operation, and the value after. */
+export type TraceFrame = readonly [input: string, operator: string, output: string]
+
+/** One learner action: the line(s) it runs, the motion it plays, how many output lines are then visible,
+    and the numbered part of the comparison picture it belongs to. */
+export type Step = { act: string; mark: readonly number[]; trace?: TraceFrame; shown?: number; part?: number }
 
 export type Example = {
   label: string
@@ -6,255 +14,449 @@ export type Example = {
   out?: readonly string[]
   error?: string
   note?: string
+  steps: readonly Step[]
 }
 
-type ScenePicture = 'pizza' | 'total' | 'boundary' | 'logic' | 'membership' | 'receipt'
+export type ScenePicture = 'pizza' | 'piggy' | 'refund' | 'trap' | 'height' | 'boundary' | 'scale'
+  | 'gates' | 'switch' | 'bag' | 'membership' | 'receipt' | 'prompt'
 
-type OperatorScene = ChapterScene & {
+export type OperatorScene = ChapterScene & {
   examples?: readonly Example[]
   picture?: ScenePicture
   exercise?: { question: string; steps: readonly string[] }
 }
 
-export const practiceFiles = [
-  '3-1_산술_연산자.ipynb',
-  '3-2_복합_대입_연산자.ipynb',
-  '3-3_비교_연산자.ipynb',
-  '3-4_논리_연산자.ipynb',
-  '3-5_in.ipynb',
-  '3-6_종합_실습.ipynb',
-] as const
+/** The numbered parts of each comparison picture, paired with the code they stand for. */
+export const analogyParts = {
+  piggy: [
+    { thing: '빈 저금통', means: '변수 만들기', code: 'total = 0' },
+    { thing: '돈 넣기', means: '더해서 다시 담기', code: '+=' },
+    { thing: '돈 빼기', means: '빼서 다시 담기', code: '-=' },
+    { thing: '들어 있는 돈', means: '지금 값', code: 'print(total)' },
+  ],
+  height: [
+    { thing: '재는 키', means: '비교할 값', code: 'total' },
+    { thing: '기준선', means: '기준값', code: '15000' },
+    { thing: '재 보기', means: '비교 연산자', code: '>=' },
+    { thing: '탈 수 있나', means: 'bool 결과', code: 'True / False' },
+  ],
+  scale: [
+    { thing: '상자에 담기', means: '대입', code: 'total = 15000' },
+    { thing: '저울에 올리기', means: '같은지 비교', code: '==' },
+    { thing: '저울의 답', means: 'bool 결과', code: 'True / False' },
+  ],
+  gates: [
+    { thing: '첫째 문지기', means: '첫 질문의 답', code: 'is_food' },
+    { thing: '둘째 문지기', means: '둘째 질문의 답', code: 'is_high_amount' },
+    { thing: '문 통과', means: '묶은 결과', code: 'and / or' },
+  ],
+  switch: [
+    { thing: '스위치 상태', means: 'bool 값', code: 'is_refund' },
+    { thing: '뒤집기', means: '논리 연산자', code: 'not' },
+    { thing: '뒤집은 상태', means: '새 bool 값', code: 'not is_refund' },
+  ],
+  bag: [
+    { thing: '가방', means: '찾을 곳', code: 'shop_name' },
+    { thing: '찾는 물건', means: '찾을 글자', code: '"카페"' },
+    { thing: '안을 살피기', means: '포함 여부 연산자', code: 'in' },
+    { thing: '들어 있나', means: 'bool 결과', code: 'True / False' },
+  ],
+} as const
+
+const run = (label: string, lines: readonly string[], frame: TraceFrame, result: Pick<Example, 'out' | 'error' | 'note'>): Example =>
+  ({ label, lines, ...result, steps: [{ act: '실행', mark: [lines.length - 1], trace: frame, shown: result.out?.length }] })
 
 const receiptLines = [
-  'americano_price, americano_qty = 4500, 2',
-  'latte_price, latte_qty = 5000, 1',
+  'americano_price = 4500',
+  'americano_qty = 2',
+  'latte_price = 5000',
+  'latte_qty = 1',
   'refund = 0',
-  'amount = americano_price * americano_qty',
-  'amount = amount + latte_price * latte_qty',
+  'amount = americano_price * americano_qty + latte_price * latte_qty',
   'total = amount - refund',
-  'print(total)',
+  'print(f"환불 후 합계: {total}원")',
+]
+
+const longTotal = ['total = 0', 'total = total + 4500 * 2', 'total = total + 5000', 'total = total - 0', 'print(total)']
+const shortTotal = ['total = 0', 'total += 4500 * 2', 'total += 5000', 'refund = 0', 'total -= refund', 'print(f"환불 후 합계: {total}원")']
+
+const totalSteps = (long: boolean): Step[] => [
+  { act: '저금통 비우기', mark: [0], part: 0 },
+  { act: '9,000원 넣기', mark: [1], part: 1, trace: ['0 + 4500 * 2', long ? 'total + …' : '+=', 'total: 9000'] },
+  { act: '5,000원 넣기', mark: [2], part: 1, trace: ['9000 + 5000', long ? 'total + …' : '+=', 'total: 14000'] },
+  { act: '환불 0원 빼기', mark: long ? [3] : [3, 4], part: 2, trace: ['14000 - 0', long ? 'total - …' : '-=', 'total: 14000'] },
+  { act: '합계 출력', mark: [long ? 4 : 5], part: 3, shown: 1 },
 ]
 
 export const operatorScenes: readonly (readonly OperatorScene[])[] = [
   [
     {
-      label: '영수증부터', title: '영수증의 금액을 계산해요', aim: '연산자가 하는 일',
-      paragraphs: ['**연산자**는 값에 계산이나 비교를 적용하는 기호입니다. 앞 강의의 누리 카페 영수증에서 `*`는 가격에 잔 수를 곱합니다.', '아메리카노 두 잔과 카페라테 한 잔의 합계를 먼저 예상해 보세요.'],
-      takeaway: '곱셈으로 메뉴별 금액을 구하고, 더해서 합계를 구합니다.',
-      examples: [{ label: '기본 영수증', lines: receiptLines, out: ['14000'] }],
+      label: '영수증부터', title: '영수증의 금액을 계산해요', aim: '산술 연산자로 합계 구하기',
+      paragraphs: ['`+`, `-`, `*`, `/`는 더하기·빼기·곱하기·나누기를 하는 **산술 연산자**입니다. 곱하기는 더하기·빼기보다 먼저 계산합니다.', '강의 02의 누리 카페 영수증을 다시 계산합니다. 버튼을 누르기 전에 합계를 먼저 예상해 보세요.'],
+      takeaway: '곱하기로 메뉴별 금액을 구하고, 더하고 빼서 합계를 구합니다.',
+      examples: [{
+        label: '기본 영수증', lines: receiptLines, out: ['환불 후 합계: 14000원'],
+        steps: [
+          { act: '아메리카노 금액', mark: [5], trace: ['4500 * 2', '* 곱하기', '9000'] },
+          { act: '카페라테 금액 더하기', mark: [5], trace: ['9000 + 5000 * 1', '곱하기 먼저 → +', '14000'] },
+          { act: '환불 빼기', mark: [6], trace: ['14000 - 0', '- 빼기', 'total: 14000'] },
+          { act: '합계 출력', mark: [7], trace: ['total', 'print()', '14000원'], shown: 1 },
+        ],
+      }],
     },
     {
       label: '몫과 나머지', title: '세 사람이 똑같이 나누면?', aim: '몫과 나머지 구분',
-      paragraphs: ['피자 7조각을 세 명에게 똑같이 나누면 2조각씩 받고 1조각이 남습니다. 영수증도 원 단위로 같은 금액을 나눠 볼 수 있습니다.', '`/`의 결과는 소수점이 있는 `float`입니다. `//`는 나눈 결과를 내리고, `%`는 나머지를 구합니다.'],
-      takeaway: '4,666원씩 세 명이 내면 2원이 부족합니다. 남은 2원을 누가 낼지는 규칙으로 정합니다.',
+      paragraphs: ['`//`는 나눈 **몫**을, `%`는 나누고 남은 **나머지**를 구합니다. `/`는 소수점까지 나누고, 정수끼리 나누어 떨어져도 결과가 `float`입니다.', '피자 7조각을 세 명이 똑같이 나누면 2조각씩 받고 1조각이 남습니다. 몫은 똑같이 나눈 양, 나머지는 남은 양입니다.', '`%`는 퍼센트가 아니라 나머지입니다. 10% 계산은 `amount * 0.1`처럼 0.1을 곱합니다.'],
+      takeaway: '14,000원을 세 명이 나누면 4,666원씩이고 2원이 남습니다. 남은 2원을 누가 낼지는 따로 정하는 규칙입니다.',
       picture: 'pizza',
-      exercise: { question: '실습 1 · 페이지와 시간은 어떻게 나눌까요?', steps: ['글 23개를 10개씩 보여 줄 때 꽉 찬 페이지 수와 남는 글 수를 구합니다.', '135분을 시간과 분으로 바꿉니다. 글을 20개, 시간을 120분으로 바꾸고 나머지를 설명합니다.'] },
+      exercise: { question: '실습 1 · 페이지와 시간은 어떻게 나눌까요?', steps: ['글 23개를 10개씩 보여 줄 때 꽉 찬 페이지 수와 남는 글 수를 구합니다. 전체 페이지 수(3)와 꽉 찬 페이지 수(2)는 다릅니다.', '135분을 `2 시간 15 분`으로 출력합니다.', '글을 20개, 시간을 120분으로 바꾸면 나머지가 왜 0인지 설명합니다.'] },
     },
     {
-      label: '계산 순서', title: '괄호를 어디에 넣을까요?', aim: '괄호와 계산 순서',
-      paragraphs: ['곱셈과 나눗셈은 덧셈과 뺄셈보다 먼저 계산합니다. 괄호가 있으면 괄호 안부터 계산합니다.', '같은 숫자를 써도 먼저 계산하는 부분이 바뀌면 결과가 달라집니다.'],
-      takeaway: '괄호로 먼저 계산할 부분을 정합니다.',
+      label: '계산 순서', title: '무엇을 먼저 계산할까요?', aim: '괄호와 계산 순서',
+      paragraphs: ['곱하기·나누기 계열(`*`, `/`, `//`, `%`)은 더하기·빼기보다 먼저 계산합니다. 괄호가 있으면 괄호 안부터 계산합니다.', '영수증의 두 식은 처리 규칙 자체가 다릅니다. 괄호를 넣을 때는 원하는 계산 순서인지 확인합니다.'],
+      takeaway: '괄호의 위치가 바뀌면 먼저 계산하는 부분과 결과가 달라집니다.',
       examples: [
-        { label: '곱셈 먼저', lines: ['print(10 - 2 * 3)'], out: ['4'], note: '2 × 3 = 6 → 10 − 6 = 4' },
-        { label: '괄호 먼저', lines: ['print((10 - 2) * 3)'], out: ['24'], note: '10 − 2 = 8 → 8 × 3 = 24' },
+        { label: '영수증 식', lines: ['print(4500 * 2 + 5000 - 5000)'], out: ['9000'], steps: [
+          { act: '곱하기 먼저', mark: [0], trace: ['4500 * 2', '곱하기 먼저', '9000'] },
+          { act: '왼쪽부터 더하기', mark: [0], trace: ['9000 + 5000', '더하기', '14000'] },
+          { act: '빼기', mark: [0], trace: ['14000 - 5000', '빼기', '9000'], shown: 1 },
+        ] },
+        { label: '괄호 영수증', lines: ['print(4500 * (2 + 1))'], out: ['13500'], steps: [
+          { act: '괄호 먼저', mark: [0], trace: ['2 + 1', '괄호 안 먼저', '3'] },
+          { act: '곱하기', mark: [0], trace: ['4500 * 3', '곱하기', '13500'], shown: 1 },
+        ] },
+        { label: '곱셈 먼저', lines: ['print(10 - 2 * 3)'], out: ['4'], steps: [
+          { act: '곱하기 먼저', mark: [0], trace: ['2 * 3', '곱하기 먼저', '6'] },
+          { act: '빼기', mark: [0], trace: ['10 - 6', '빼기', '4'], shown: 1 },
+        ] },
+        { label: '괄호 먼저', lines: ['print((10 - 2) * 3)'], out: ['24'], steps: [
+          { act: '괄호 먼저', mark: [0], trace: ['10 - 2', '괄호 안 먼저', '8'] },
+          { act: '곱하기', mark: [0], trace: ['8 * 3', '곱하기', '24'], shown: 1 },
+        ] },
       ],
     },
     {
       label: '거듭제곱', title: '같은 수를 여러 번 곱해요', aim: '거듭제곱 연산자',
-      paragraphs: ['`**`는 거듭제곱입니다. `2 ** 3`은 2를 세 번 곱한 값입니다.'],
-      takeaway: '복잡한 식에서는 괄호로 계산 순서를 드러냅니다.',
-      examples: [{ label: '거듭제곱', lines: ['print(2 ** 3)', 'print(10 ** 6)'], out: ['8', '1000000'], note: '2 × 2 × 2 = 8' }],
+      paragraphs: ['`**`는 같은 수를 여러 번 곱하는 거듭제곱입니다. `2 ** 3`은 `2 × 2 × 2`입니다.', '거듭제곱은 곱하기보다 먼저 계산합니다. 순서표를 외우기보다 괄호로 의도를 드러냅니다.'],
+      takeaway: '`2 ** 3`은 8, `10 ** 6`은 1000000입니다.',
+      examples: [{ label: '거듭제곱', lines: ['print(2 ** 3)', 'print(10 ** 6)'], out: ['8', '1000000'], steps: [
+        { act: '2 ** 3 계산', mark: [0], trace: ['2 ** 3', '2를 3번 곱하기', '8'], shown: 1 },
+        { act: '10 ** 6 계산', mark: [1], trace: ['10 ** 6', '10을 6번 곱하기', '1000000'], shown: 2 },
+      ] }],
     },
     {
       label: '0으로 나누면', title: '어느 줄에서 멈출까요?', aim: 'ZeroDivisionError 읽기',
-      paragraphs: ['`/`, `//`, `%`에서 나누는 수가 0이면 `ZeroDivisionError`가 납니다.', '에러의 맨 아래 줄에서 종류를 보고, 그 위에서 문제 줄을 찾습니다. 실습 노트북에서는 한 셀씩 실행합니다.'],
-      takeaway: '나누는 값이 0인지 확인합니다.',
+      paragraphs: ['`/`, `//`, `%`에서 나누는 수가 0이면 `ZeroDivisionError`가 납니다.', '에러는 맨 아래 줄에서 종류를 보고, 줄 번호로 문제 줄을 찾습니다. 실습 노트북에서는 에러 셀을 한 칸씩 실행합니다.'],
+      takeaway: '나누기 전에 나누는 값이 0인지 확인합니다. 0일 때 다르게 실행하는 방법은 강의 04에서 배웁니다.',
       examples: [
-        { label: '/', lines: ['print(14000 / 0)'], error: 'ZeroDivisionError: division by zero' },
-        { label: '//', lines: ['print(14000 // 0)'], error: 'ZeroDivisionError: integer division or modulo by zero' },
-        { label: '%', lines: ['print(14000 % 0)'], error: 'ZeroDivisionError: integer modulo by zero' },
+        run('/', ['print(14000 / 0)'], ['14000 / 0', '0으로 나누기', '중단'], { error: 'ZeroDivisionError: division by zero' }),
+        run('//', ['print(14000 // 0)'], ['14000 // 0', '0으로 몫 구하기', '중단'], { error: 'ZeroDivisionError: integer division or modulo by zero' }),
+        run('%', ['print(14000 % 0)'], ['14000 % 0', '0으로 나머지', '중단'], { error: 'ZeroDivisionError: integer modulo by zero' }),
       ],
-      exercise: { question: '한 걸음 더 · 음수의 몫은?', steps: ['-7 // 2는 -4입니다. int(-7 / 2)는 -3입니다.', '내림은 더 작은 정수로 내려가고, int()는 소수 부분을 버립니다.'] },
     },
   ],
   [
     {
-      label: '다시 담기', title: '지금 값에 더해 같은 곳에 담아요', aim: '복합 대입과 누적',
-      paragraphs: ['`total += 9000`은 이 정수 예제에서 `total = total + 9000`과 결과가 같습니다.', '이름표가 붙은 상자처럼 같은 `total`에 새 합계를 담습니다.'],
-      takeaway: '다시 실행할 때도 같은 값에서 시작하도록 `total = 0`을 함께 둡니다.',
-      picture: 'total',
+      label: '다시 담기', title: '지금 값에 더해 다시 담아요', aim: '복합 대입의 뜻과 저금통 비유',
+      paragraphs: ['**복합 대입 연산자**는 변수의 지금 값에 계산을 적용하고, 그 결과를 같은 변수에 다시 담는 기호입니다. `total += 5000`은 `total = total + 5000`을 줄여 쓴 것입니다.', '저금통에 돈을 넣으면 들어 있던 돈에 새 돈이 더해집니다. `total`이라는 저금통에 메뉴 금액을 차례로 넣는다고 생각합니다.', '두 방식으로 써도 결과는 같습니다. 버튼으로 바꿔 비교해 보세요.'],
+      takeaway: '다시 실행해도 같은 값에서 시작하도록 `total = 0`을 함께 둡니다.',
+      picture: 'piggy',
+      examples: [
+        { label: '길게 쓰기', lines: longTotal, out: ['14000'], steps: totalSteps(true) },
+        { label: '줄여 쓰기', lines: shortTotal, out: ['환불 후 합계: 14000원'], steps: totalSteps(false) },
+      ],
     },
     {
       label: '환불 반영', title: '합계에서 환불을 빼요', aim: '합계 누적과 환불',
-      paragraphs: ['아메리카노가 세 잔이면 환불 전 합계는 18,500원입니다.', '`-=`로 환불 금액을 뺀 뒤 결과를 같은 `total`에 담습니다.'],
+      paragraphs: ['아메리카노가 세 잔이면 환불 전 합계는 18,500원입니다.', '`-=`로 환불 금액을 뺀 뒤 결과를 같은 `total`에 담습니다. 환불이 0원이면 합계는 그대로입니다.'],
       takeaway: '환불액만 바꾸면 앞에서 더한 메뉴 금액은 그대로입니다.',
-      examples: [
-        { label: '환불 없음', lines: ['total = 0', 'total += 4500 * 3', 'total += 5000', 'total -= 0', 'print(total)'], out: ['18500'] },
-        { label: '5,000원 환불', lines: ['total = 0', 'total += 4500 * 3', 'total += 5000', 'total -= 5000', 'print(total)'], out: ['13500'] },
-      ],
-      exercise: { question: '실습 2 · 환불이 0원이면?', steps: ['가격·수량·환불을 변수에 담고 +=와 -=로 합계를 작성합니다.', '환불을 5,000원에서 0원으로 바꾼 뒤 어떤 줄이 합계를 바꿨는지 설명합니다.'] },
+      picture: 'refund',
+      examples: [5000, 0].map(refund => ({
+        label: refund ? '5,000원 환불' : '환불 없음',
+        lines: ['americano_price = 4500', 'americano_qty = 3', 'latte_price = 5000', 'latte_qty = 1', `refund = ${refund}`, 'total = 0',
+          'total += americano_price * americano_qty', 'total += latte_price * latte_qty', 'total -= refund', 'print(f"환불 후 합계: {total}원")'],
+        out: [`환불 후 합계: ${18500 - refund}원`],
+        steps: [
+          { act: '아메리카노 넣기', mark: [6], trace: ['0 + 4500 * 3', '+=', 'total: 13500'] },
+          { act: '카페라테 넣기', mark: [7], trace: ['13500 + 5000 * 1', '+=', 'total: 18500'] },
+          { act: `환불 ${refund ? '5,000' : '0'}원 빼기`, mark: [8], trace: [`18500 - ${refund}`, '-=', `total: ${18500 - refund}`] },
+          { act: '합계 출력', mark: [9], shown: 1 },
+        ],
+      })),
+      exercise: { question: '실습 2 · 환불이 0원이면?', steps: ['가격·수량·환불을 변수에 담고 `+=`와 `-=`로 합계를 작성합니다. 결과는 `환불 후 합계: 13500원`입니다.', '환불을 5,000원에서 0원으로 바꾸기 전에 합계를 예상하고, 어떤 줄이 합계를 바꿨는지 설명합니다.'] },
     },
     {
       label: '=+ 함정', title: '에러 없이 값이 달라져요', aim: '+=와 =+의 차이',
-      paragraphs: ['`total =+ 5000`은 양수 5000을 새로 담습니다. `+=`는 기존 값에 더합니다.'],
+      paragraphs: ['`total =+ 5000`은 에러가 나지 않습니다. `=+ 5000`은 양수 `5000`을 새로 담으라는 뜻이어서 들어 있던 9,000원이 사라집니다.', '`+=`는 기존 값에 더한 뒤 다시 담습니다. 기호의 순서가 바뀌면 다른 일을 합니다.'],
       takeaway: '에러가 없어도 출력이 예상과 같은지 확인합니다.',
+      picture: 'trap',
       examples: [
-        { label: '=+', lines: ['total = 9000', 'total =+ 5000', 'print(total)'], out: ['5000'], note: '양수 5000을 새로 담습니다.' },
-        { label: '+=', lines: ['total = 9000', 'total += 5000', 'print(total)'], out: ['14000'], note: '9000에 5000을 더하고 다시 담습니다.' },
+        { label: '=+', lines: ['total = 9000', 'total =+ 5000', 'print(total)'], out: ['5000'], note: '양수 5000을 새로 담았습니다. 9,000원은 사라졌습니다.', steps: [
+          { act: '9,000원 담기', mark: [0] },
+          { act: '=+ 실행', mark: [1], trace: ['+5000', '= 새로 담기', 'total: 5000'] },
+          { act: '출력', mark: [2], shown: 1 },
+        ] },
+        { label: '+=', lines: ['total = 9000', 'total += 5000', 'print(total)'], out: ['14000'], note: '9,000원에 5,000원을 더하고 다시 담았습니다.', steps: [
+          { act: '9,000원 담기', mark: [0] },
+          { act: '+= 실행', mark: [1], trace: ['9000 + 5000', '+= 더해서 담기', 'total: 14000'] },
+          { act: '출력', mark: [2], shown: 1 },
+        ] },
       ],
     },
     {
       label: '다른 값에 쓰기', title: '재고를 줄이고 문장을 이어요', aim: '자료형에 따른 복합 대입',
-      paragraphs: ['정수에는 뺄셈을 할 수 있고, 문자열에 문자열을 더하면 글자가 이어집니다.'],
+      paragraphs: ['정수에 `-=`를 쓰면 빼서 다시 담고, 문자열에 `+=`를 쓰면 글자를 이어 붙여 다시 담습니다.', '같은 `+=`라도 값의 자료형에 따라 하는 일이 다릅니다. 강의 02의 `+`와 같은 규칙입니다.'],
       takeaway: '자료형을 먼저 보고 어떤 계산이 적용되는지 읽습니다.',
       examples: [
-        { label: '재고', lines: ['stock = 10', 'stock -= 1', 'print(stock)'], out: ['9'] },
-        { label: '인사말', lines: ['message = "안녕"', 'message += "하세요"', 'print(message)'], out: ['안녕하세요'] },
+        { label: '재고', lines: ['stock = 10', 'stock -= 1', 'print(f"남은 재고: {stock}")'], out: ['남은 재고: 9'], steps: [
+          { act: '재고 담기', mark: [0] },
+          { act: '-= 실행', mark: [1], trace: ['10 - 1', '-= 빼서 담기', 'stock: 9'] },
+          { act: '출력', mark: [2], shown: 1 },
+        ] },
+        { label: '인사말', lines: ['message = "안녕"', 'message += "하세요"', 'print(message)'], out: ['안녕하세요'], steps: [
+          { act: '인사말 담기', mark: [0] },
+          { act: '+= 실행', mark: [1], trace: ['"안녕" + "하세요"', '+= 이어 붙이기', '"안녕하세요"'] },
+          { act: '출력', mark: [2], shown: 1 },
+        ] },
       ],
     },
   ],
   [
     {
-      label: '기준과 비교', title: '합계가 기준 이상인가요?', aim: '비교와 bool 결과',
-      paragraphs: ['**비교 연산자**는 두 값을 비교해 `True` 또는 `False`를 돌려줍니다.', '놀이공원에서 키를 기준과 비교하듯, 여기서는 합계가 연습 기준인 15,000원 이상인지 묻습니다.'],
-      takeaway: '비교 결과도 값입니다. 변수에 담을 수 있습니다.',
-      examples: [{ label: '기준 비교', lines: ['total = 14000', 'is_high_amount = total >= 15000', 'print(is_high_amount)', 'print(type(is_high_amount))'], out: ['False', "<class 'bool'>"] }],
+      label: '기준과 비교', title: '합계가 기준 이상인가요?', aim: '비교의 뜻과 bool 결과',
+      paragraphs: ['**비교 연산자**는 두 값을 비교해 `True` 또는 `False`를 돌려주는 연산자입니다. 결과의 자료형은 `bool`이고, 변수에 담을 수 있습니다.', '놀이공원의 키 재기 막대처럼 값이 기준을 넘는지 묻습니다. “합계가 15,000원 이상인가?”는 이번 실습을 위해 정한 규칙입니다.'],
+      takeaway: '비교 결과도 값입니다. 변수에 담아 다시 쓸 수 있습니다.',
+      picture: 'height',
+      examples: [{
+        label: '기준 비교', lines: ['total = 14000', 'is_high_amount = total >= 15000', 'print(is_high_amount)', 'print(type(is_high_amount))'], out: ['False', "<class 'bool'>"],
+        steps: [
+          { act: '합계 담기', mark: [0], part: 0 },
+          { act: '기준과 비교', mark: [1], part: 2 },
+          { act: '결과 출력', mark: [2], part: 3, shown: 1 },
+          { act: '자료형 확인', mark: [3], part: 3, shown: 2 },
+        ],
+      }],
     },
     {
-      label: '경계값', title: '경계값을 포함하나요?', aim: '이상과 초과의 경계',
-      paragraphs: ['합계가 기준과 같은 15,000원입니다. `>=`에서 `>`로 바꾸기 전에 결과를 예상하세요.', '채운 점은 기준을 포함하고, 빈 점은 기준을 제외합니다.'],
-      takeaway: '이상·이하는 기준값을 포함합니다. 초과·미만은 기준값을 제외합니다.',
+      label: '경계값', title: '기준과 같으면 어떻게 될까요?', aim: '이상·초과·이하·미만의 경계',
+      paragraphs: ['비교 기호는 여섯 개입니다. `==` 같다, `!=` 다르다, `>` 크다, `<` 작다, `>=` 크거나 같다, `<=` 작거나 같다를 묻습니다.', '이상·이하(`>=`, `<=`)는 기준값을 포함하고, 초과·미만(`>`, `<`)은 포함하지 않습니다. 채운 점은 포함, 빈 점은 제외입니다.', '기호를 고른 뒤 기준 바로 아래·같은 값·바로 위를 차례로 재 보세요.'],
+      takeaway: '15,000원은 “이상”에 포함되고 “초과”에는 포함되지 않습니다.',
       picture: 'boundary',
-      exercise: { question: '실습 3 · 비교 기호 여섯 개로 바꾸면?', steps: ['15,000원에서 ==, !=, >, <, >=, <=의 순서대로 예상합니다.', '합계를 14,999원과 15,001원으로 바꿔 >=와 >가 언제 다른지 설명합니다.'] },
+      exercise: { question: '실습 3 · 비교 기호 여섯 개로 바꾸면?', steps: ['`total = 15000`에서 `==`, `!=`, `>`, `<`, `>=`, `<=`의 결과를 순서대로 예상합니다. 답은 `True`, `False`, `False`, `False`, `True`, `True`입니다.', '같은 원리를 나이에 적용합니다. `age = 19`에서 `age >= 19`는 `True`, `age > 19`는 `False`입니다.'] },
     },
     {
-      label: '=와 ==', title: '등호 하나와 두 개를 구분해요', aim: '대입과 같음 비교',
-      paragraphs: ['`total = 15000`은 값을 담습니다. `==`는 같은지, `!=`는 다른지 묻습니다.', '`print(total = 15000)`에서 파이썬은 `total`을 인자 이름으로 읽습니다. `print()`가 받는 이름이 아니어서 `TypeError`가 납니다.'],
-      takeaway: '값을 담은 뒤, 같음을 확인할 때는 `==`를 씁니다.',
+      label: '=와 ==', title: '담기와 묻기를 구분해요', aim: '대입과 같음 비교',
+      paragraphs: ['`=`는 오른쪽 값을 왼쪽 변수에 담는 대입이고, `==`는 두 값이 같은지 묻는 비교입니다. `!=`는 다른지 묻습니다.', '`=`는 상자에 담기, `==`는 저울에 올려 비교하기입니다.', '`print(total = 15000)`의 `=`는 비교가 아닙니다. `print()`에 `total`이라는 이름으로 값을 전달하는 다른 문법으로 읽혀 `TypeError`가 납니다.'],
+      takeaway: '값을 담을 때는 `=`, 같은지 물을 때는 `==`를 씁니다.',
+      picture: 'scale',
       examples: [
-        { label: '== 같다', lines: ['total = 15000', 'print(total == 15000)', 'print(total == 14000)'], out: ['True', 'False'] },
-        { label: '!= 다르다', lines: ['total = 15000', 'print(total != 15000)', 'print(total != 14000)'], out: ['False', 'True'] },
-        { label: '= 하나', lines: ['print(total = 15000)'], error: "TypeError: 'total' is an invalid keyword argument for print()" },
+        { label: '== 같다', lines: ['total = 15000', 'print(total == 15000)', 'print(total == 14000)'], out: ['True', 'False'], steps: [
+          { act: '상자에 담기', mark: [0], part: 0 },
+          { act: '15000과 비교', mark: [1], part: 1, shown: 1 },
+          { act: '14000과 비교', mark: [2], part: 2, shown: 2 },
+        ] },
+        { label: '!= 다르다', lines: ['total = 15000', 'print(total != 15000)', 'print(total != 14000)'], out: ['False', 'True'], steps: [
+          { act: '상자에 담기', mark: [0], part: 0 },
+          { act: '15000과 비교', mark: [1], part: 1, shown: 1 },
+          { act: '14000과 비교', mark: [2], part: 2, shown: 2 },
+        ] },
+        { label: '= 하나', lines: ['print(total = 15000)'], error: "TypeError: print() got an unexpected keyword argument 'total'", steps: [
+          { act: '실행', mark: [0], part: 0 },
+        ] },
       ],
     },
     {
       label: '자료형', title: '금액의 모양이 같아 보여요', aim: '문자열과 정수 비교',
-      paragraphs: ['따옴표가 있는 `"15000"`은 문자열이고 `15000`은 정수입니다. 같음 비교와 크기 비교가 어떻게 다른지 확인하세요.', '앞 강의에서처럼 `input()` 값은 문자열입니다. 금액으로 비교하려면 먼저 `int()`로 변환합니다.'],
-      takeaway: '비교에 쓰는 값이 어떤 자료형인지 확인합니다.',
+      paragraphs: ['따옴표가 있는 `"15000"`은 문자열이고 `15000`은 정수입니다. 같은 모양의 숫자라도 자료형이 다르면 같지 않습니다.', '`input()` 결과도 문자열이므로 금액을 비교하려면 먼저 `int()`로 바꿉니다. 숫자가 아닌 글자는 바꿀 수 없습니다(`ValueError`).'],
+      takeaway: '비교에 쓰는 두 값의 자료형을 먼저 확인합니다.',
       examples: [
-        { label: '같은가', lines: ['print("15000" == 15000)'], out: ['False'] },
-        { label: '크기는', lines: ['print("15000" >= 15000)'], error: "TypeError: '>=' not supported between instances of 'str' and 'int'" },
-        { label: '정수로 바꿔', lines: ['print(int("15000") == 15000)'], out: ['True'] },
+        run('같은가', ['print("15000" == 15000)'], ['"15000" · 15000', '== 비교', 'False'], { out: ['False'] }),
+        run('크기는', ['print("15000" >= 15000)'], ['"15000" · 15000', '>= 크기 비교', '중단'], { error: "TypeError: '>=' not supported between instances of 'str' and 'int'" }),
+        { label: '정수로 바꿔', lines: ['print(int("15000") == 15000)'], out: ['True'], steps: [
+          { act: 'int()로 바꾸기', mark: [0], trace: ['"15000"', 'int() 변환', '15000'] },
+          { act: '같은지 비교', mark: [0], trace: ['15000 · 15000', '== 비교', 'True'], shown: 1 },
+        ] },
+        run('글자는', ['print(int("금액 미입력"))'], ['"금액 미입력"', 'int() 변환', '중단'], { error: "ValueError: invalid literal for int() with base 10: '금액 미입력'" }),
       ],
     },
     {
-      label: '문자열', title: '분류 이름이 같은지 물어요', aim: '문자열의 같은 값 비교',
-      paragraphs: ['지출 분류를 `"식비"`와 비교합니다. 값이 달라지면 비교 결과도 달라집니다.'],
-      takeaway: '`==`는 문자의 전체 값이 같은지 묻습니다.',
+      label: '문자열', title: '글자가 같은지 물어요', aim: '문자열의 같은 값 비교',
+      paragraphs: ['문자열도 `==`, `!=`로 비교합니다. 글자가 하나라도 다르면 같지 않습니다.', '파이썬은 대문자와 소문자를 다른 글자로 봅니다. 이메일을 소문자로 맞춰 비교하는 것은 이번 실습에서 정한 규칙이며, 실제 서비스의 처리 정책과는 구분합니다.'],
+      takeaway: '`==`는 문자열 전체가 글자 하나까지 같은지 묻습니다.',
       examples: [
-        { label: '식비', lines: ['category = "식비"', 'print(category == "식비")'], out: ['True'] },
-        { label: '교통비', lines: ['category = "교통비"', 'print(category == "식비")'], out: ['False'] },
+        { label: '분류', lines: ['category = "식비"', 'print(category == "식비")', 'print(category != "교통비")'], out: ['True', 'True'], steps: [
+          { act: '분류 담기', mark: [0] },
+          { act: '식비와 같은가', mark: [1], trace: ['"식비" · "식비"', '== 같다?', 'True'], shown: 1 },
+          { act: '교통비와 다른가', mark: [2], trace: ['"식비" · "교통비"', '!= 다르다?', 'True'], shown: 2 },
+        ] },
+        { label: '이메일', lines: ['saved = "nuri@example.com"', 'typed = "Nuri@Example.COM"', 'print(saved == typed)', 'print(saved == typed.lower())'], out: ['False', 'True'], steps: [
+          { act: '두 이메일 담기', mark: [0, 1] },
+          { act: '그대로 비교', mark: [2], trace: ['nuri · Nuri', '== 같다?', 'False'], shown: 1 },
+          { act: '소문자로 맞춰 비교', mark: [3], trace: ['typed.lower()', '== 같다?', 'True'], shown: 2 },
+        ] },
       ],
     },
   ],
   [
     {
       label: '질문 둘', title: '질문을 하나씩 확인해요', aim: '비교 두 개의 결과',
-      paragraphs: ['“식비인가?”와 “15,000원 이상인가?”를 먼저 따로 묻습니다. 각 결과를 예상하고 셀을 보세요.'],
-      takeaway: '각 비교의 결과를 알면 묶었을 때의 답도 설명할 수 있습니다.',
-      examples: [{ label: '질문 둘', lines: ['category = "식비"', 'total = 14000', 'is_food = category == "식비"', 'is_high_amount = total >= 15000', 'print(is_food, is_high_amount)'], out: ['True False'] }],
+      paragraphs: ['규칙을 “식비이면서 합계가 15,000원 이상인가?”로 정합니다. 이 규칙에는 질문이 두 개 들어 있습니다.', '두 질문의 답을 먼저 따로 구합니다. 버튼을 누르기 전에 각 답을 예상해 보세요.'],
+      takeaway: '각 질문의 답을 알면 묶었을 때의 답도 설명할 수 있습니다.',
+      examples: [{
+        label: '질문 둘', lines: ['category = "식비"', 'total = 14000', 'is_food = category == "식비"', 'is_high_amount = total >= 15000', 'print(is_food)', 'print(is_high_amount)'], out: ['True', 'False'],
+        steps: [
+          { act: '자료 담기', mark: [0, 1] },
+          { act: '식비인가?', mark: [2], trace: ['"식비"', '식비와 같은가?', 'True'] },
+          { act: '15,000원 이상인가?', mark: [3], trace: ['14000', '15000 이상?', 'False'] },
+          { act: '두 답 출력', mark: [4, 5], shown: 2 },
+        ],
+      }],
     },
     {
       label: 'and와 or', title: '둘 다 필요한가요, 하나면 되나요?', aim: 'and와 or 비교',
-      paragraphs: ['**논리 연산자**는 비교 결과를 묶거나 뒤집습니다. `and`는 모든 조건을 확인하는 두 문지기와 같습니다.', '`or`에서는 둘 중 하나만 `True`여도 통과합니다. 둘 다 `True`여도 통과합니다.'],
+      paragraphs: ['**논리 연산자**는 `True`·`False` 값을 묶거나 뒤집어 하나의 `True`·`False`를 만듭니다. `and`는 모두 `True`일 때만, `or`는 하나 이상 `True`이면 `True`입니다.', '`and`는 문지기 두 명을 차례로 모두 통과해야 열리는 문입니다. `or`는 문지기가 지키는 길 두 개 중 하나만 통과해도 열리는 문입니다.', '둘 다 `True`이면 `and`와 `or` 모두 `True`입니다. `or`는 결과를 뒤집는 연산이 아닙니다.'],
       takeaway: '같은 두 답이라도 묶는 규칙에 따라 전체 결과가 달라집니다.',
-      picture: 'logic',
-      exercise: { question: '실습 4 · 어떤 질문의 답이 바뀔까요?', steps: ['18,500원 식비에서 두 질문을 and로 묶고 결과를 예상합니다.', '금액만 14,000원으로 바꿉니다. 다음에는 금액을 복원하고 분류만 교통비로 바꿔 각각 설명합니다.'] },
+      picture: 'gates',
+      examples: (['and', 'or'] as const).map(kind => ({
+        label: kind === 'and' ? 'and · 모두' : 'or · 하나 이상',
+        lines: ['is_food = True', 'is_high_amount = False', `print(is_food ${kind} is_high_amount)`],
+        out: [kind === 'and' ? 'False' : 'True'],
+        steps: [
+          { act: '첫째 문지기', mark: [0], part: 0 },
+          { act: '둘째 문지기', mark: [1], part: 1 },
+          { act: `${kind}로 묶기`, mark: [2], part: 2, shown: 1 },
+        ],
+      })),
+      exercise: { question: '실습 4 · 어떤 질문의 답이 바뀔까요?', steps: ['18,500원 식비에서 두 질문을 `and`로 묶어 `matches_rule`에 담고 결과를 예상합니다. 출력은 `True True True`입니다.', '금액만 14,000원으로 바꾸면 `True False False`, 금액을 되돌리고 분류만 교통비로 바꾸면 `False True False`입니다.', '`and`를 `or`로 바꾸면 규칙이 어떻게 달라지는지 말합니다.'] },
     },
     {
       label: 'not', title: '참과 거짓을 뒤집어요', aim: 'not으로 결과 뒤집기',
-      paragraphs: ['`not`은 질문의 답을 반대로 바꿉니다. “환불이 아닌가?”에는 `not is_refund`를 씁니다.'],
+      paragraphs: ['`not`은 `True`를 `False`로, `False`를 `True`로 뒤집는 논리 연산자입니다.', '스위치를 반대쪽으로 넘기듯 답을 반대로 바꿉니다. `not is_refund`는 “환불이 아닌가?”만 묻습니다.'],
       takeaway: '`not False`는 `True`, `not True`는 `False`입니다.',
-      examples: [
-        { label: '환불 없음', lines: ['is_refund = False', 'print(not is_refund)'], out: ['True'] },
-        { label: '환불 있음', lines: ['is_refund = True', 'print(not is_refund)'], out: ['False'] },
-      ],
+      picture: 'switch',
+      examples: [false, true].map(value => ({
+        label: value ? '환불 있음' : '환불 없음',
+        lines: [`is_refund = ${value ? 'True' : 'False'}`, 'print(not is_refund)'],
+        out: [value ? 'False' : 'True'],
+        steps: [
+          { act: '스위치 상태', mark: [0], part: 0 },
+          { act: 'not으로 뒤집기', mark: [1], part: 2, shown: 1 },
+        ],
+      })),
     },
     {
       label: '19세와 로그인', title: '다른 규칙에도 적용해요', aim: '조건에 값 바꿔 적용',
-      paragraphs: ['“19세 이상이면서 로그인했는가?”도 비교와 논리를 묶은 질문입니다. 18세와 19세, 로그인 여부를 각각 바꿔 보세요.', '`is_`, `has_`, `can_`으로 시작하는 이름은 어떤 참·거짓을 들고 있는지 보여 줍니다.'],
-      takeaway: '기준값과 로그인 여부 중 어떤 답이 바뀌었는지 먼저 설명합니다.',
-      examples: [
-        { label: '19세·로그인', lines: ['age = 19', 'is_login = True', 'can_order = age >= 19 and is_login', 'print(can_order)'], out: ['True'] },
-        { label: '18세', lines: ['age = 18', 'is_login = True', 'can_order = age >= 19 and is_login', 'print(can_order)'], out: ['False'] },
-        { label: '로그아웃', lines: ['age = 19', 'is_login = False', 'can_order = age >= 19 and is_login', 'print(can_order)'], out: ['False'] },
-      ],
+      paragraphs: ['“19세 이상이면서 로그인한 상태인가?”도 비교와 논리를 묶은 질문입니다. 이번 실습에서 정한 조건입니다.', '`is_`, `has_`, `can_`으로 시작하는 이름은 `bool` 값의 뜻을 알아보기 쉽게 하는 이름 관례입니다.'],
+      takeaway: '나이와 로그인 중 어떤 답이 바뀌었는지 먼저 설명합니다.',
+      examples: ([[18, true], [19, true], [20, true], [19, false]] as const).map(([age, login]) => ({
+        label: login ? `${age}세` : `${age}세·로그아웃`,
+        lines: [`age = ${age}`, `is_login = ${login ? 'True' : 'False'}`, 'can_order = age >= 19 and is_login', 'print(can_order)'],
+        out: [age >= 19 && login ? 'True' : 'False'],
+        steps: [
+          { act: '나이 질문', mark: [2], trace: [`${age}세`, '19세 이상?', age >= 19 ? 'True' : 'False'] },
+          { act: 'and로 묶기', mark: [2], trace: [`${age >= 19 ? 'True' : 'False'} · ${login ? 'True' : 'False'}`, 'and', age >= 19 && login ? 'True' : 'False'] },
+          { act: '출력', mark: [3], shown: 1 },
+        ],
+      })),
     },
     {
       label: '완전한 질문', title: '두 비교를 각각 완성해요', aim: '논리 연산의 문법과 묶음',
-      paragraphs: ['`and` 뒤에도 무엇을 비교하는지 적습니다. 파이썬의 논리 연산에는 `and`, `or`, `not`을 씁니다.', '`and`가 `or`보다 먼저 계산되지만, 괄호를 써서 어느 질문을 묶는지 보여 줍니다.'],
+      paragraphs: ['파이썬의 논리 연산자는 소문자 `and`, `or`, `not`입니다. 다른 언어의 `&&`나 대문자 `AND`는 `SyntaxError`입니다.', '`and` 뒤에도 무엇을 비교하는지 완전한 질문을 적습니다. `and`는 `or`보다 먼저 계산하지만, 괄호로 묶음을 드러냅니다.'],
       takeaway: '완전한 질문을 만들고, 함께 평가할 질문을 괄호로 묶습니다.',
       examples: [
-        { label: '비교 두 개', lines: ['age = 19', 'print(age >= 19 and age <= 65)'], out: ['True'] },
-        { label: '비교 생략', lines: ['print(age >= 19 and <= 65)'], error: 'SyntaxError: invalid syntax' },
-        { label: '&& 사용', lines: ['print(age >= 19 && is_login)'], error: 'SyntaxError: invalid syntax' },
-        { label: '괄호', lines: ['is_vip, age, is_login = False, 19, True', 'adult = age >= 19', 'print(is_vip or (adult and is_login))'], out: ['True'] },
+        run('비교 두 개', ['age = 19', 'print(age >= 19 and age <= 65)'], ['19세', '19 이상 and 65 이하', 'True'], { out: ['True'] }),
+        run('비교 생략', ['print(age >= 19 and <= 65)'], ['and <= 65', '비교할 값 없음', '중단'], { error: 'SyntaxError: invalid syntax' }),
+        run('&& 사용', ['print(age >= 19 && is_login)'], ['&&', '파이썬 문법 검사', '중단'], { error: 'SyntaxError: invalid syntax' }),
+        { label: '괄호', lines: ['age = 19', 'is_login = True', 'is_vip = False', 'can_enter = is_vip or (age >= 19 and is_login)', 'print(can_enter)'], out: ['True'], steps: [
+          { act: '괄호 안 먼저', mark: [3], trace: ['True · True', '괄호 안 and', 'True'] },
+          { act: 'or로 묶기', mark: [3], trace: ['False · True', 'or', 'True'] },
+          { act: '출력', mark: [4], shown: 1 },
+        ] },
       ],
-      exercise: { question: '한 걸음 더 · 항상 bool일까요?', steps: ['이 강의에서는 bool 값을 묶습니다. 일반적으로 and와 or는 피연산자 중 하나를 돌려줍니다.', 'and는 왼쪽이 거짓이면, or는 왼쪽이 참이면 오른쪽 값을 평가하지 않습니다.'] },
     },
   ],
   [
     {
-      label: '포함과 같은 값', title: '가게 이름 안에 카페가 있나요?', aim: '포함 검사와 전체 값 비교',
-      paragraphs: ['`in`은 가방에서 물병을 찾듯 문자열 안에 특정 글자가 있는지 묻습니다. `not in`은 없는지 확인합니다.', '가게 이름에서 찾은 글자와 지출 분류는 별개의 자료입니다.'],
+      label: '가방 안에', title: '가방 안에 들어 있나요?', aim: 'in의 뜻과 가방 비유',
+      paragraphs: ['**`in`**은 왼쪽 값이 오른쪽 값 안에 들어 있는지 확인해 `True` 또는 `False`를 돌려주는 연산자입니다. `not in`은 들어 있지 않은지 확인합니다.', '가방 안에 물병이 있는지 찾듯, 문자열 안에 특정 글자가 있는지 묻습니다.'],
+      takeaway: '`in`은 일부 글자가 들어 있는지 묻습니다.',
+      picture: 'bag',
+      examples: [{
+        label: '카페 찾기', lines: ['shop_name = "누리 카페"', 'print("카페" in shop_name)'], out: ['True'],
+        steps: [
+          { act: '가방 준비', mark: [0], part: 0 },
+          { act: '찾을 글자', mark: [1], part: 1 },
+          { act: 'in으로 찾기', mark: [1], part: 3, shown: 1 },
+        ],
+      }],
+    },
+    {
+      label: '포함과 같은 값', title: '일부와 전체를 구분해요', aim: '포함 검사와 전체 값 비교',
+      paragraphs: ['`in`은 문자열 안을 앞에서부터 살펴 일부 글자가 있는지 묻습니다. `==`는 전체 값이 같은지 한 번에 묻습니다.', '가게 이름에 `카페`가 있다고 모든 지출이 식비가 되지는 않습니다. 분류 규칙은 따로 정합니다.'],
       takeaway: '`in`은 일부 글자의 포함 여부, `==`는 전체 값의 같음을 묻습니다.',
       picture: 'membership',
     },
     {
       label: '대소문자와 자료형', title: '어떤 글자를 찾는지 확인해요', aim: '문자열 안에서 찾기',
-      paragraphs: ['파이썬은 대문자와 소문자를 다른 글자로 봅니다. 숫자 모양이어도 따옴표가 있어야 문자열로 찾을 수 있습니다.'],
+      paragraphs: ['파이썬은 대문자와 소문자를 다른 글자로 봅니다. `"a"`는 `"Apple"` 안에 없습니다.', '문자열 안에서는 문자열을 찾습니다. 숫자 `3`을 찾으면 `TypeError`이고, 따옴표를 붙인 `"3"`은 찾을 수 있습니다.'],
       takeaway: '문자열 안에서는 문자열을 찾습니다.',
       examples: [
-        { label: '대소문자', lines: ['print("a" in "Apple")'], out: ['False'] },
-        { label: '정수 3', lines: ['print(3 in "a3")'], error: "TypeError: 'in <string>' requires string as left operand, not int" },
-        { label: '문자열 "3"', lines: ['print("3" in "a3")'], out: ['True'] },
+        run('대소문자', ['print("a" in "Apple")'], ['"a"', 'Apple에 있나?', 'False'], { out: ['False'] }),
+        run('정수 3', ['print(3 in "a3")'], ['정수 3', 'a3에서 찾기', '중단'], { error: "TypeError: 'in <string>' requires string as left operand, not int" }),
+        run('문자열 "3"', ['print("3" in "a3")'], ['문자열 "3"', 'a3에서 찾기', 'True'], { out: ['True'] }),
       ],
     },
     {
       label: '이메일 조건', title: '다듬은 값에 조건을 붙여요', aim: '포함 검사 두 개 묶기',
-      paragraphs: ['앞 강의에서처럼 `strip()`과 `lower()`로 문자열을 다듬습니다.', '다듬은 값에 `@`가 있고 일반 공백이 없는지를 각각 확인한 뒤 두 답을 묶습니다.'],
-      takeaway: '결과는 이 실습에서 정한 두 조건의 통과 여부입니다.',
+      paragraphs: ['강의 02에서처럼 `strip()`과 `lower()`로 이메일을 다듬습니다.', '다듬은 값에 `@`가 있고 일반 공백 `" "`이 없는지를 묶어 `passes_rule`에 담습니다. 이 결과는 이번 실습에서 정한 두 조건의 통과 여부입니다.'],
+      takeaway: '어느 질문 때문에 결과가 달라졌는지 설명합니다.',
       examples: emailExamples(false),
-      exercise: { question: '실습 5 · 어느 질문에서 탈락했을까요?', steps: ['앞뒤 공백을 없애고 소문자로 바꿉니다. @ 포함과 일반 공백 없음 조건을 passes_rule에 담습니다.', 'nuri.example.com과 nuri @example.com을 비교해 어느 질문의 결과가 다른지 설명합니다.'] },
+      exercise: { question: '실습 5 · 어느 질문에서 탈락했을까요?', steps: ['앞뒤 공백을 없애고 소문자로 바꿉니다. `@` 포함과 일반 공백 없음 조건을 `passes_rule`에 담습니다.', '`nuri.example.com`과 `nuri @example.com`으로 바꿔 어느 질문의 결과가 다른지 설명합니다.'] },
     },
     {
       label: '조건 하나 더', title: '길이 조건을 더해요', aim: '검사 규칙이 보장하는 범위',
-      paragraphs: ['이 실습에서는 길이가 6 이상이어야 한다는 조건을 추가합니다.', '`a@b`는 길이에서 실패하지만 `x@@abc`는 주어진 조건을 통과합니다. 결과는 실제 주소의 형식이나 존재까지 확인해 주지는 않습니다.'],
+      paragraphs: ['이번 실습에서는 길이가 6 이상이어야 한다는 조건을 더합니다. 길이 6글자도 실습에서 임의로 정한 규칙입니다.', '`a@b`는 길이에서 탈락하지만 `x@@abc`는 세 조건을 모두 통과합니다. 이 코드는 일반 공백 한 종류만 검사하며 이메일 형식을 완전히 검증하지 않습니다.'],
       takeaway: '출력된 `True`가 어떤 질문에 대한 답인지 설명합니다.',
       examples: emailExamples(true),
+      exercise: { question: '추가 실습 · admin을 막으려면?', steps: ['`admin`이 들어 있으면 연습 조건을 통과하지 않도록 마지막 조건식에 붙입니다. ``passes_rule = has_at and not has_space and len(clean_email) >= 6 and "admin" not in clean_email``', '`admin@cafe.com`으로 바꿔 결과가 `False`인지 확인합니다.'] },
     },
   ],
   [
     {
       label: '예상하고 실행', title: '영수증 결과를 먼저 예상해요', aim: '합계·몫·나머지·조건 예측',
-      paragraphs: ['아메리카노 두 잔, 카페라테 한 잔을 주문하고 세 명이 나눕니다. 합계, 한 사람당 낼 돈, 나머지와 식비 조건을 예상하세요.', '예상한 뒤 결과를 공개하고, 어느 코드가 어떤 값을 만들었는지 확인합니다.'],
-      takeaway: '계산한 값과 조건을 판단한 값을 각각 읽습니다.',
+      paragraphs: ['아메리카노 두 잔, 카페라테 한 잔을 주문하고 세 명이 나눕니다. 합계, 한 사람당 낼 돈, 나머지, 식비·금액 조건을 먼저 예상하세요.', '버튼을 누를 때마다 코드 한 묶음이 실행되고 영수증의 `?`가 채워집니다. 어느 코드가 어떤 값을 만들었는지 확인합니다.'],
+      takeaway: '`matches_rule`은 정한 두 조건의 통과 여부입니다. 승인이나 거절을 실행하는 코드는 아직 없습니다.',
       picture: 'receipt',
     },
     {
-      label: '코드 한눈에', title: '영수증 코드에서 어떤 일을 하나요?', aim: '입력·계산·판단·분담 연결',
-      paragraphs: ['입력에서 수량을 준비하고, 합계와 환불을 계산합니다. 이어서 식비와 금액 기준, 가게 이름을 확인합니다.', '탭마다 쓰는 값에 주목하세요. 노트북 종합 실습에서는 이 과정이 위에서부터 이어집니다.'],
+      label: '코드 한눈에', title: '영수증 코드는 어떤 일을 하나요?', aim: '입력·계산·판단·분담 연결',
+      paragraphs: ['영수증 코드는 입력 → 합계 누적 → 판단 → 나누기 순서로 이어집니다.', '버튼으로 부분을 고르고, 그 부분이 앞에서 만든 어떤 값을 다시 쓰는지 살펴보세요.'],
       takeaway: '계산에서 만든 `total`을 비교와 나눗셈에 다시 씁니다.',
       examples: [
-        { label: '입력', lines: ['qty_text = "2"  # input()에서 받은 값', 'americano_qty = int(qty_text)', 'print(americano_qty)'], out: ['2'] },
-        { label: '합계', lines: ['americano_qty = 2', 'total = 0', 'total += 4500 * americano_qty', 'total += 5000', 'total -= 0', 'print(total)'], out: ['14000'] },
-        { label: '판단', lines: ['total, category = 14000, "식비"', 'shop_name = "누리 카페"', 'is_food = category == "식비"', 'is_high_amount = total >= 15000', 'print(is_food and is_high_amount)', 'print("카페" in shop_name)'], out: ['False', 'True'] },
-        { label: '나누기', lines: ['total, people = 14000, 3', 'per_person = total // people', 'left = total % people', 'print(per_person, left)'], out: ['4666 2'] },
+        { label: '입력', lines: ['americano_qty_text = "2"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], out: ['2'], steps: [
+          { act: 'int()로 바꾸기', mark: [1], trace: ['"2"', 'int() 변환', '2'] },
+          { act: '출력', mark: [2], shown: 1 },
+        ] },
+        { label: '합계', lines: ['total = 0', 'total += 4500 * 2', 'total += 5000 * 1', 'total -= 0', 'print(total)'], out: ['14000'], steps: [
+          { act: '아메리카노 더하기', mark: [0, 1], trace: ['0 + 9000', '+=', 'total: 9000'] },
+          { act: '카페라테 더하기', mark: [2], trace: ['9000 + 5000', '+=', 'total: 14000'] },
+          { act: '환불 빼고 출력', mark: [3, 4], trace: ['14000 - 0', '-=', 'total: 14000'], shown: 1 },
+        ] },
+        { label: '판단', lines: ['total = 14000', 'category = "식비"', 'shop_name = "누리 카페"', 'is_food = category == "식비"', 'is_high_amount = total >= 15000', 'matches_rule = is_food and is_high_amount', 'print(matches_rule)', 'print("카페" in shop_name)'], out: ['False', 'True'], steps: [
+          { act: '두 질문', mark: [3, 4], trace: ['식비 · 14000', '== · >=', 'True · False'] },
+          { act: 'and로 묶기', mark: [5, 6], trace: ['True · False', 'and', 'False'], shown: 1 },
+          { act: '포함 검사', mark: [7], trace: ['누리 카페', '"카페" in', 'True'], shown: 2 },
+        ] },
+        { label: '나누기', lines: ['total = 14000', 'people = 3', 'per_person = total // people', 'left = total % people', 'print(per_person, left)'], out: ['4666 2'], steps: [
+          { act: '몫 구하기', mark: [2], trace: ['14000 // 3', '몫', '4666'] },
+          { act: '나머지 구하기', mark: [3], trace: ['14000 % 3', '나머지', '2'] },
+          { act: '출력', mark: [4], shown: 1 },
+        ] },
       ],
     },
     {
       label: '수량과 환불', title: '금액을 바꾸면 답도 달라질까요?', aim: '자료 변경과 결과 설명',
-      paragraphs: ['수량을 세 잔으로 바꾸고, 다음에는 5,000원을 환불합니다. 그때마다 합계와 15,000원 이상인지 먼저 예상합니다.'],
+      paragraphs: ['수량을 세 잔으로 바꾸고, 다음에는 5,000원을 환불합니다. 그때마다 합계와 15,000원 이상인지 먼저 예상합니다.', '어떤 계산이 어느 판단 결과를 바꿨는지 설명해 보세요.'],
       takeaway: '합계가 달라지면 합계를 쓰는 비교와 나눗셈도 다시 확인합니다.',
       picture: 'receipt',
     },
@@ -262,31 +464,53 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       label: '분류 바꾸기', title: '합계를 그대로 두고 분류만 바꿔요', aim: '계산과 조건 변화 구분',
       paragraphs: ['금액을 고정하고 분류만 바꿉니다. 식비인지에 대한 답과, 두 조건을 묶은 답을 비교하세요.', '기본 14,000원에서는 금액 조건이 이미 `False`이므로, 분류를 바꿔도 전체 결과는 `False`입니다. 18,500원에서는 분류가 전체 결과를 바꿉니다.'],
       takeaway: '두 질문을 따로 보면 어떤 값이 전체 결과를 바꿨는지 알 수 있습니다.',
-      examples: [
-        { label: '14,000·식비', lines: ['is_food = True', 'is_high_amount = 14000 >= 15000', 'print(is_food, is_high_amount)', 'print(is_food and is_high_amount)'], out: ['True False', 'False'] },
-        { label: '14,000·교통비', lines: ['is_food = False', 'is_high_amount = 14000 >= 15000', 'print(is_food, is_high_amount)', 'print(is_food and is_high_amount)'], out: ['False False', 'False'] },
-        { label: '18,500·식비', lines: ['is_food = True', 'is_high_amount = 18500 >= 15000', 'print(is_food, is_high_amount)', 'print(is_food and is_high_amount)'], out: ['True True', 'True'] },
-        { label: '18,500·교통비', lines: ['is_food = False', 'is_high_amount = 18500 >= 15000', 'print(is_food, is_high_amount)', 'print(is_food and is_high_amount)'], out: ['False True', 'False'] },
-      ],
+      examples: ([[14000, '식비'], [14000, '교통비'], [18500, '식비'], [18500, '교통비']] as const).map(([total, category]) => {
+        const food = category === '식비', high = total >= 15000
+        const py = (value: boolean) => value ? 'True' : 'False'
+        return {
+          label: `${total === 14000 ? '14,000' : '18,500'}·${category}`,
+          lines: [`category = "${category}"`, `total = ${total}`, 'is_food = category == "식비"', 'is_high_amount = total >= 15000', 'print(is_food, is_high_amount)', 'print(is_food and is_high_amount)'],
+          out: [`${py(food)} ${py(high)}`, py(food && high)],
+          steps: [
+            { act: '두 질문', mark: [2, 3], trace: [`${category} · ${total}`, '== · >=', `${py(food)} · ${py(high)}`], shown: 1 },
+            { act: 'and로 묶기', mark: [5], trace: [`${py(food)} · ${py(high)}`, 'and', py(food && high)], shown: 2 },
+          ],
+        }
+      }),
     },
     {
       label: '0명으로 나누면', title: '판단은 했는데 왜 멈췄나요?', aim: '판단과 실행 흐름 구분',
-      paragraphs: ['`people > 0`의 답은 `False`이고 그 값은 출력됩니다. 그 다음 줄의 나눗셈은 계속 실행을 시도합니다.', '오류가 일어난 뒤의 줄에서는 나머지를 구하거나 출력하지 못합니다.'],
-      takeaway: '비교 결과를 담는 것만으로 다음 줄의 실행이 바뀌지는 않습니다.',
-      examples: [
-        { label: '3명', lines: ['total, people = 14000, 3', 'can_split = people > 0', 'print(can_split)', 'print(total // people, total % people)'], out: ['True', '4666 2'] },
-        { label: '0명', lines: ['total, people = 14000, 0', 'can_split = people > 0', 'print(can_split)', 'print(total // people, total % people)'], out: ['False'], error: 'ZeroDivisionError: integer division or modulo by zero' },
-      ],
+      paragraphs: ['`can_split = people > 0`의 답은 `False`이고 그 값은 출력됩니다. 그런데 다음 줄의 나눗셈은 계속 실행을 시도합니다.', '에러가 난 줄 아래는 실행되지 않습니다. 이미 출력된 내용과 실행되지 않은 줄을 구분해 보세요.'],
+      takeaway: '질문을 변수에 담는 것만으로 다음 줄의 실행이 바뀌지는 않습니다.',
+      examples: [3, 0].map(people => ({
+        label: `${people}명`,
+        lines: ['total = 14000', `people = ${people}`, 'can_split = people > 0', 'print(f"인원이 양수인가: {can_split}")', 'per_person = total // people', 'left = total % people', 'print(f"한 사람당 {per_person}원, 추가 부담할 돈 {left}원")'],
+        out: people ? ['인원이 양수인가: True', '한 사람당 4666원, 추가 부담할 돈 2원'] : ['인원이 양수인가: False'],
+        error: people ? undefined : 'ZeroDivisionError: integer division or modulo by zero',
+        steps: [
+          { act: '인원 질문', mark: [2], trace: [`인원 ${people}명`, '0보다 큰가?', people ? 'True' : 'False'] },
+          { act: '판단 출력', mark: [3], shown: 1 },
+          { act: '나누기', mark: people ? [4, 5, 6] : [4], trace: people ? ['14000 // 3', '몫 · 나머지', '4666 · 2'] : ['14000 // 0', '0으로 나누기', '중단'], shown: people ? 2 : 1 },
+        ],
+      })),
     },
     {
-      label: '입력과 다음 강의', title: '어디에서 실행이 멈추는지 확인해요', aim: 'ValueError와 다음 챕터 연결',
-      paragraphs: ['`input()`에서 받은 `"2"`는 정수로 바꿀 수 있습니다. `"두잔"`을 넣으면 정수로 바꾸는 줄에서 `ValueError`가 납니다.', '실습에서는 `people = 3`과 수량 2로 복원한 뒤 저장합니다. 다음 강의에서는 `if`로 조건이 맞을 때 실행할 줄을 고릅니다.'],
+      label: 'AI와 확인하기', title: 'AI에게 정답 대신 질문을 받아요', aim: '예상을 먼저 하게 돕는 프롬프트',
+      paragraphs: ['AI에게 정답 코드부터 받으면 예상하고 확인하는 과정을 건너뛰게 됩니다. 내 자료와 규칙을 먼저 설명하고, 정답 대신 질문을 해 달라고 요청합니다.', '규칙을 하나씩 켜면 프롬프트에 문장이 붙고 AI의 답이 바뀝니다. 답은 수업마다 같도록 미리 준비한 예시입니다.'],
+      takeaway: 'AI의 질문에 답한 뒤 직접 실행해 비교합니다. 에러가 나면 코드·기대한 결과·에러 전문을 함께 전달합니다.',
+      picture: 'prompt',
+    },
+    {
+      label: '입력과 다음 강의', title: '어디에서 실행이 멈추는지 확인해요', aim: 'ValueError와 다음 강의 연결',
+      paragraphs: ['`input()`에서 받은 `"2"`는 정수로 바꿀 수 있습니다. `"두잔"`을 넣으면 정수로 바꾸는 줄에서 `ValueError`가 납니다.', '실습에서는 `people = 3`과 수량 2로 복원한 뒤 저장합니다. 다음 강의에서는 `if`로 “인원이 양수일 때만 나누고, 아니면 안내하기”처럼 판단 결과에 따라 실행할 줄을 고릅니다.'],
       takeaway: '입력값을 바꾸고, 어느 줄이 실행됐는지 설명할 수 있습니다.',
       examples: [
-        { label: '2 입력', lines: ['americano_qty_text = "2"', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], out: ['2'] },
-        { label: '두잔 입력', lines: ['americano_qty_text = "두잔"', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], error: "ValueError: invalid literal for int() with base 10: '두잔'" },
+        { label: '2 입력', lines: ['americano_qty_text = "2"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], out: ['2'], steps: [
+          { act: 'int()로 바꾸기', mark: [1], trace: ['"2"', 'int() 변환', '2'] },
+          { act: '출력', mark: [2], shown: 1 },
+        ] },
+        run('두잔 입력', ['americano_qty_text = "두잔"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], ['"두잔"', 'int() 변환', '중단'], { error: "ValueError: invalid literal for int() with base 10: '두잔'" }),
       ],
-      exercise: { question: 'AI와 함께 확인하기', steps: ['코드와 에러 전문, 입력값, 예상한 결과를 함께 전달합니다.', '고친 코드부터 받기 전에 실행이 멈춘 줄과 이유를 설명해 달라고 요청합니다.'] },
     },
   ],
 ]
@@ -295,22 +519,70 @@ function emailExamples(withLength: boolean): Example[] {
   const inputs = withLength
     ? [{ label: '짧은 값', value: 'a@b' }, { label: '@가 두 개', value: 'x@@abc' }]
     : [{ label: '기본', value: '  Nuri@Example.COM ' }, { label: '@ 없음', value: 'nuri.example.com' }, { label: '중간 공백', value: 'nuri @example.com' }]
+  const py = (value: boolean) => value ? 'True' : 'False'
   return inputs.map(({ label, value }) => {
     const clean = value.trim().toLowerCase()
-    const passes = clean.includes('@') && !clean.includes(' ') && (!withLength || clean.length >= 6)
+    const hasAt = clean.includes('@'), hasSpace = clean.includes(' '), long = clean.length >= 6
+    const passes = hasAt && !hasSpace && (!withLength || long)
+    const lines = [
+      `email = "${value}"`,
+      'clean_email = email.strip().lower()',
+      'has_at = "@" in clean_email',
+      'has_space = " " in clean_email',
+      withLength ? 'passes_rule = has_at and not has_space and len(clean_email) >= 6' : 'passes_rule = has_at and not has_space',
+      'print(f"{clean_email} → 연습 조건 통과: {passes_rule}")',
+    ]
     return {
-      label,
-      lines: [
-        `email = "${value}"`,
-        'clean_email = email.strip().lower()',
-        'has_at = "@" in clean_email',
-        'has_space = " " in clean_email',
-        ...(withLength ? ['long_enough = len(clean_email) >= 6'] : []),
-        'passes_rule = has_at and not has_space',
-        ...(withLength ? ['passes_rule = passes_rule and long_enough'] : []),
-        'print(clean_email, passes_rule)',
+      label, lines, out: [`${clean} → 연습 조건 통과: ${py(passes)}`],
+      steps: [
+        { act: '다듬기', mark: [1], trace: [value.trim() === value ? value : `"${value}"`, 'strip · lower', clean] },
+        { act: '@ 찾기', mark: [2], trace: [clean, '"@" in', py(hasAt)] },
+        { act: '공백 찾기', mark: [3], trace: [clean, '" " in', py(hasSpace)] },
+        ...(withLength ? [{ act: '길이 세기', mark: [4], trace: [clean, 'len() >= 6', `${clean.length}글자 → ${py(long)}`] as const }] : []),
+        { act: '조건 묶기', mark: [4, 5], trace: [withLength ? `${py(hasAt)} · not ${py(hasSpace)} · ${py(long)}` : `${py(hasAt)} · not ${py(hasSpace)}`, 'and', py(passes)], shown: 1 },
       ],
-      out: [`${clean} ${passes ? 'True' : 'False'}`],
     }
   })
 }
+
+/* Notion "이번 챕터에서 자주 만나는 에러" and "📎 더 알아보기", split by chapter. `at` = 0-based scenes. */
+export const stuck: readonly (readonly HelpItem[])[] = [
+  [
+    { q: '결과가 하나만 나와요', at: [1, 3], steps: ['셀은 **마지막 줄의 값만** 자동으로 보여 줍니다. `7 // 3`, `7 % 3` 두 줄이면 `1`만 나옵니다.', '모두 보려면 줄마다 `print()`로 감쌉니다. ``print(7 // 3)``'] },
+    { q: 'ZeroDivisionError', at: [4], steps: ['맨 아래 줄에서 0으로 나눴다는 뜻을 확인합니다.', '나누는 값이 0인지 확인합니다. 0일 때 다르게 실행하는 방법은 강의 04의 조건문에서 배웁니다.'] },
+    { q: "NameError: name '...' is not defined", at: [0], steps: ['노트북의 커널은 **실행한 셀만** 기억합니다. 필요한 변수를 만드는 위 셀을 실행했는지 확인합니다.', '커널을 다시 시작했다면 준비 셀부터 한 칸씩 다시 실행합니다.'] },
+  ],
+  [
+    { q: '에러 없이 값이 5000이 돼요', at: [2], steps: ['`+=`를 `=+`로 거꾸로 썼는지 봅니다.', '`total += 5000`처럼 `+`를 `=` 앞에 씁니다.'] },
+    { q: "NameError: name 'count' is not defined", at: [0], steps: ['상자를 만들기 전에 `count += 1`부터 실행했는지 봅니다.', '먼저 처음 값을 담습니다. ``count = 0``'] },
+    { q: '다시 실행할 때마다 합계가 커져요', at: [0, 1], steps: ['`total = 0` 줄 없이 `+=` 셀만 다시 실행했는지 봅니다.', '처음 값을 담는 줄을 같은 셀에 두면 다시 실행해도 같은 값에서 시작합니다.'] },
+  ],
+  [
+    { q: "TypeError: '>=' not supported between instances of 'str' and 'int'", at: [3], steps: ['글자와 숫자의 크기를 비교했는지 봅니다(`"10" > 9`, `input()` 값 `>= 19`).', '`int()`로 자료형을 맞춘 뒤 비교합니다.'] },
+    { q: '에러 없이 False가 나와요', at: [3, 4], steps: ['`"3" == 3`처럼 자료형이 다른지 `type()`으로 확인합니다.', '대소문자가 다른지 봅니다. 이메일 비교라면 양쪽을 `lower()`로 맞춥니다.'] },
+    { q: 'TypeError: print() got an unexpected keyword argument', at: [2], steps: ['`print(total = 15000)`처럼 비교하려던 곳에 `=` 하나를 썼는지 봅니다.', '같은지 물을 때는 `==`를 씁니다.'] },
+    { q: 'SyntaxError: invalid syntax', at: [1], steps: ['`age =< 19`, `age => 19`처럼 기호 순서를 거꾸로 썼는지 봅니다.', '`<=`, `>=`처럼 `=`를 **뒤**에 씁니다.'] },
+  ],
+  [
+    { q: 'SyntaxError: invalid syntax', at: [4], steps: ['`and` 뒤의 질문이 불완전한지 봅니다(`age >= 19 and <= 65`). ``age >= 19 and age <= 65``', '`&&`, `AND`처럼 다른 언어 문법이나 대문자를 썼는지 봅니다. 파이썬은 소문자 `and`, `or`, `not`을 씁니다.'] },
+    { q: "NameError: name 'age' is not defined", at: [3, 4], steps: ['위 셀의 `age = 19`를 아직 실행하지 않았는지 봅니다.', '필요한 처음 값 셀부터 한 칸씩 실행합니다.'] },
+  ],
+  [
+    { q: "TypeError: 'in <string>' requires string as left operand", at: [2], steps: ['문자열 안에서 숫자를 찾았는지 봅니다(`3 in "a3"`).', '찾을 값도 문자열로 씁니다. ``"3" in "a3"``'] },
+    { q: '분명히 있는데 False가 나와요', at: [2, 3], steps: ['대문자와 소문자가 다른지 봅니다.', '양쪽을 `lower()`로 맞춘 뒤 찾습니다.'] },
+  ],
+  [
+    { q: 'ZeroDivisionError', at: [4], steps: ['`people = 0`이면 `can_split`이 `False`여도 나눗셈 줄이 실행됩니다.', '`people = 3`으로 되돌리고 다시 실행합니다. 0명일 때 나누지 않게 하는 방법은 강의 04에서 배웁니다.'] },
+    { q: 'ValueError: invalid literal for int()', at: [6], steps: ['수량에 숫자만 넣었는지 확인합니다. `두잔`, `2잔`은 정수로 바꿀 수 없습니다.'] },
+    { q: '셀이 [*]인 채로 끝나지 않아요', at: [0, 2], steps: ['`input()`이 입력을 기다리는 중입니다.', 'VS Code는 창 **맨 위 가운데** 입력 칸에, Colab과 Jupyter Notebook은 셀 바로 아래 입력 칸에 값을 넣고 Enter를 누릅니다.'] },
+  ],
+]
+
+export const deeper: readonly (readonly HelpItem[])[] = [
+  [{ q: '음수의 몫은 어떻게 되나요?', at: [1], steps: ['`-7 // 2`는 `-4`이고 `int(-7 / 2)`는 `-3`입니다.', '`//`는 더 작은 쪽 정수로 내리고, `int()`는 소수 부분을 버리므로 음수에서 차이가 납니다.'] }],
+  [],
+  [],
+  [{ q: 'and와 or는 항상 bool을 돌려주나요?', at: [4], steps: ['이번 예제처럼 bool끼리 묶으면 결과도 bool입니다. 일반적으로 `and`, `or`는 두 값 중 하나를 돌려줍니다.', '`name = ""`일 때 `name or "손님"`은 문자열 `"손님"`입니다.', '`and`는 왼쪽이 거짓이면, `or`는 왼쪽이 참이면 오른쪽을 평가하지 않습니다(단축 평가).'] }],
+  [],
+  [],
+]

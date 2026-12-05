@@ -2,7 +2,7 @@ import { brandUrl } from './flow'
 import { Icon } from './icons'
 
 /* Student practice notebooks kept in the course Google Drive (chapter1, chapter2 and
-   chapter12, each in 절별_실습_1201; lecture 12 also keeps its data/ there). Only the student
+   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; lecture 12 also keeps its data/ there). Only the student
    copies are linked here; the 강사용 folder is never linked from the public site.
    Replacing a file in Drive gives it a new id, so update the id here when a
    notebook is uploaded again. */
@@ -15,6 +15,12 @@ export const notebooks = {
   strings: { file: '2-3_문자열_다루기.ipynb', id: '1oBCzCpwuuCPths435UbkY1Vm83ZipBiU' },
   convert: { file: '2-4_형변환.ipynb', id: '1rVz1mWz3SpXCL2R_k04UB0kRxPuKjO0a' },
   receiptTool: { file: '2-5_종합_실습.ipynb', id: '1IlM-Z26dOL6Fbwx3Xf69TXAI2Vdxa9AT' },
+  operators: { file: '3-1_산술_연산자.ipynb', id: '1iQLB8u7-_mmV_avo2i1BFdtrr2j5kQz2' },
+  augmentedAssignment: { file: '3-2_복합_대입_연산자.ipynb', id: '1Sodz7REtvyq6TFOSAoD8EY80PUhvcJCk' },
+  comparison: { file: '3-3_비교_연산자.ipynb', id: '1GxnwfL9fjA5cZeQR1gT9f5KNV68WvDvN' },
+  logic: { file: '3-4_논리_연산자.ipynb', id: '1zXbn77k2hAHZpwk-csQJCzc6d2Hqcooj' },
+  membership: { file: '3-5_in.ipynb', id: '1hOz9Uj6_DsaCR-jcqxYY9I4xXDzHP-HN' },
+  receiptOperators: { file: '3-6_종합_실습.ipynb', id: '1A3dcaQEG94l8ET4Q06c4V1pPIq82QYZ2' },
   install12: { file: '12-0_설치_확인.ipynb', id: '1B-f45snAOJm14NPGUekY2UpxeGOTjZTX' },
   library: { file: '12-1-1_라이브러리_가져오기.ipynb', id: '1_K5oZDVW0rx2MmUni5R8WG5BiBBw36zY' },
   array: { file: '12-1-2_배열_만들고_확인하기.ipynb', id: '1HWPjhnbswt4N3yF8nGJNik3aCm_ucX1Z' },

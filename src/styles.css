@@ -2043,7 +2043,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .lecture-03 .fit-layer > .chapter-switches { align-self: center; width: max-content; flex-wrap: nowrap; gap: 5px; }
 .lecture-03 .fit-layer > .chapter-switches button { flex: none; padding: 5px 8px; white-space: nowrap; font-size: .82rem; font-weight: 700; }
 .lecture-03 .fit-layer > .chapter-switches [aria-pressed="true"] { color: white; background: #4156cc; border-color: #4156cc; }
-.operator-content { display: grid; align-content: start; gap: 9px; width: min(100%, 35rem); margin-inline: auto; padding-block: 1px 3px; }
+.operator-content { display: grid; align-content: start; gap: 9px; width: min(100%, 42rem); margin-inline: auto; padding-block: 1px 3px; }
 .operator-content .nb-cell { min-width: 0; }
 .operator-content .nb-error { contain: inline-size; }
 .operator-content .code-text { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -2061,8 +2061,8 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .trace-places { position: absolute; inset: 7px 3%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .trace-places > * { display: flex; justify-content: center; align-items: end; padding: 0 3px 6px; border: 1px dashed #a5b6dd; border-radius: 8px; color: #34476b; font-size: .73rem; font-weight: 750; text-align: center; }
 .trace-places strong { border-style: solid; border-color: #a9b4e7; }
-.trace-picture:not([data-phase="0"]) .trace-places strong { border-color: #4156cc; color: #243a9b; }
-.trace-picture[data-failed="true"]:is([data-phase="2"], [data-phase="3"]) .trace-places strong { border-color: #ba5a40; color: #8c2a19; }
+.trace-picture[data-played="true"] .trace-places strong { border-color: #4156cc; color: #243a9b; }
+.trace-picture[data-failed="true"] .trace-places strong { border-color: #ba5a40; color: #8c2a19; }
 
 .operator-total { display: grid; grid-template-columns: 42% 1fr; align-items: center; justify-items: center; min-height: 100px; padding: 5px 8px; }
 .operator-total::before { position: absolute; inset: 47% 28% auto 20%; border-top: 2px dashed #a5b6dd; content: ''; }
@@ -2097,9 +2097,9 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .boundary-test-token { z-index: 3; }
 .boundary-scene .flow-note { min-height: 1.5em; margin-top: 6px; }
 
-.division-board { height: 127px; }
+.division-board { height: 150px; }
 .division-source { position: absolute; inset: 5px 5% auto; color: #34476b; font-size: .82rem; text-align: center; }
-.division-trays { position: absolute; inset: 51% 2% 5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.division-trays { position: absolute; inset: 42% 2% 5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 .division-trays > div { position: relative; display: grid; justify-items: center; align-content: space-between; padding: 3px 2px; border: 1px dashed #bfcde4; border-radius: 8px; background: #f8faff; text-align: center; }
 .division-trays > div[data-on="true"] { background: #eef1ff; border-color: #4156cc; }
 .division-trays small { font-size: .69rem; font-weight: 700; }
@@ -2511,3 +2511,41 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .workspace[data-presenting] .lesson-stage-scene table:not(:where(.indexing-example table)) :is(th, td) { font-size: max(1em, calc(var(--presentation-button-text) / var(--fit-scale, 1))); }
   .workspace[data-presenting] .lesson-stage-scene table :is(th, td) code { font-size: inherit; }
 }
+
+/* Lecture 03 · learner-controlled examples and comparison pictures */
+.operator-wide { display: grid; align-content: start; gap: 9px; width: min(100%, 58rem); margin-inline: auto; padding-block: 1px 3px; }
+.operator-pair { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(15rem, 1fr); align-items: stretch; gap: 12px; }
+.operator-pair > .nb-cell, .operator-stack { min-width: 0; }
+.operator-stack { display: grid; align-content: start; gap: 8px; }
+.operator-pair .code-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+@container scene (max-width: 460px) { .operator-pair, .receipt-operator.operator-pair { grid-template-columns: minmax(0, 1fr); } }
+.operator-analogy { position: relative; flex-direction: column; justify-content: center; gap: 6px; margin: 0; padding: 20px 10px 8px; border: 1.5px dashed #9fb0ca; border-radius: 12px; }
+.operator-analogy .illo { width: 100%; max-width: 270px; }
+.operator-analogy .analogy-map { width: 100%; }
+.operator-note[data-visible="false"] { visibility: hidden; }
+.trace-enter[data-moving="true"] { animation: operator-travel .55s cubic-bezier(.25, .65, .32, 1) both, trace-fade .25s .55s both; }
+@keyframes trace-fade { to { opacity: 0; } }
+.trace-stop { animation: trace-appear .3s var(--motion-delay) both; }
+@keyframes trace-appear { from { opacity: 0; transform: translate(-50%, -50%) scale(.7); } }
+.illo-drop-in { animation: illo-drop-in .65s cubic-bezier(.3, .6, .4, 1) both; }
+@keyframes illo-drop-in { from { transform: translateY(-14px); opacity: 0; } 70% { opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+.illo-drop-out { animation: illo-drop-out .7s ease-out both; }
+@keyframes illo-drop-out { from { transform: translate(-22px, -24px); opacity: 0; } 30% { opacity: 1; } }
+.illo-pop { animation: trace-appear .3s both; transform-box: fill-box; transform-origin: center; }
+.illo-grow { transition: y .5s, height .5s; }
+.illo-knob { transition: cx .45s cubic-bezier(.3, .6, .4, 1); }
+.membership-answer { color: #243a9b; font-size: .78rem; font-weight: 750; }
+.membership-answer[data-visible="false"] { visibility: hidden; }
+.division-float { color: #8c2a19; }
+.operator-axis li[data-on="true"] { color: #243a9b; }
+.receipt-operator dl > div[data-filled="true"] dd { animation: trace-appear .35s both; }
+.receipt-operator .flow-card { align-self: start; }
+.intro-paused :is(.illo-drop-in, .illo-drop-out, .illo-pop, .trace-stop) { animation-play-state: paused; }
+.fit-ghost :is(.illo-drop-in, .illo-drop-out, .illo-pop, .trace-stop, .trace-enter) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.illo-drop-in, .illo-drop-out, .illo-pop, .trace-stop) { animation: none; }
+  .trace-enter { display: none; }
+  .illo-grow, .illo-knob { transition: none; }
+}
+.receipt-operator.operator-pair { grid-template-columns: minmax(0, 1.75fr) minmax(12rem, 1fr); }
+.receipt-operator dl { grid-template-columns: minmax(0, 1fr); }
