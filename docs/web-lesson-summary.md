@@ -1,6 +1,6 @@
 # 파이썬 작업실 웹 교안 정리
 
-2026-12-05 · 정리 기준 커밋 `4b85f5d`
+2026-12-05 · 정리 기준 커밋 `4b85f5d`, 강의 03 항목은 같은 날 공통 규칙 적용 후 갱신
 
 웹에서 개념을 보고 결과를 예상한 뒤, Jupyter 노트북에서 코드를 직접 실행하는 초보자용 파이썬 교안이다. ‘공통기능 제안’ 채팅에서 확인한 B안과 DataFrame 화면 전환 결정을 현재 저장소의 코드, 챕터 문서, 커밋 기록과 대조했다. 채팅은 검색에서 확인된 발췌를 참고했다.
 
@@ -15,7 +15,7 @@
 | [00 · AI와 코딩](chapters/chapter-0.md) | 0-1~0-4, 17장면. `ai`, `why`, `rules`, `map` | 개념 교안으로 구성했다. 학습 지도의 마지막에서 마치고 강의 01은 목차에서 연다. |
 | [01 · 파이썬 시작하기](chapters/chapter-1.md) | 1-1~1-5, 24장면. `language`, `python`, `setup`, `run`, `receipt` | 1-3의 마지막 장면과 1-4·1-5의 첫 장면에 실습 노트북을 연결했다. |
 | [02 · 변수와 자료형](chapters/chapter-2.md) | 2-1~2-5, 30장면. `variable`, `types`, `strings`, `convert`, `receipt-tool` | 각 챕터 첫 장면에 실습 노트북을 연결했다. |
-| [03 · 연산자](chapters/chapter-03.md) | 3-1~3-6, 29장면. `operators`, `augmented-assignment`, `comparison`, `logic`, `membership`, `receipt-operators` | 선택한 예시를 한 번 재생한다. 로컬 실습 파일 6개가 있고 공개 Drive 링크 연결은 남아 있다. |
+| [03 · 연산자](chapters/chapter-03.md) | 3-1~3-6, 31장면. `operators`, `augmented-assignment`, `comparison`, `logic`, `membership`, `receipt-operators` | 각 챕터 첫 장면에 개념 시연과 실습 노트북을 연결했다. 예시는 버튼으로 한 단계씩 진행하고, 저금통·키 재기 막대·상자와 저울·문지기·스위치·가방 비유 그림을 코드 옆에 둔다. |
 | 04~11 | 목차와 0-4 학습 지도에 이름 표시 | 웹 장면 구현 대기. |
 | [12-1 · NumPy](chapters/chapter-12.md#12-1-numpy-1) | 5챕터, 31장면. `library`, `array`, `array-math`, `array-select`, `numpy-movies` | 모든 장면의 개념 시연과 조작 예시를 구현했다. 실습 노트북 연결을 완료했다. |
 | [12-2 · pandas](chapters/chapter-12.md#12-2-pandas-1) | 4챕터, 27장면. `series`, `dataframe`, `csv`, `marriage` | Series·DataFrame·CSV·결혼 건수 실습의 조작 예시와 노트북을 연결했다. DataFrame 7장면에는 예시 앞에 개념 시연이 있다. |
@@ -25,6 +25,7 @@
 - **강의 00의 나머지 챕터**는 0-2 감정 분류의 입력·출력 흐름과 WASD·마우스 조준 비유, 0-3 지출 규칙과 0원·미입력의 차이, 0-4 학습 지도로 구성한다. 지출이 규칙 블록에 도착하면 이름표와 아래 질문 카드도 함께 강조된다. 미입력 사례에서는 0원 처리, 누락 표시, 계산 보류의 결과를 비교하고 프롬프트의 조건을 바꿔 본다.
 - **강의 01**은 VS Code·Anaconda·Colab의 설치 경로마다 6장면을 둔다. 선택한 경로는 `?path=`에 남아 첫 실행까지 이어진다. Windows와 macOS의 절차가 다른 경우 안내를 나눠 표시한다. 영수증에서는 수량·환불 규칙·출력 문구를 바꿔 합계가 언제 달라지는지 확인한다.
 - **강의 02**는 영수증의 수량을 한 곳에서 관리하는 변수로 시작한다. 자료형·문자열·형변환을 거쳐 입력받는 영수증으로 이어진다. 용어의 프로그래밍 정의를 먼저 설명하고 코드 옆에 이름표 상자, 기차 칸, 컵과 병 같은 비유를 둔다.
+- **강의 03**은 같은 영수증을 나누고(`//`, `%`), 합계를 다시 담고(`+=`), 기준과 비교한 답을 묶는다(`and`, `or`, `not`, `in`). 버튼을 누를 때마다 시작 값이 연산 칸을 지나 결과 칸으로 이동하고, 3-6에서는 영수증 카드의 `?`가 계산과 판단 순서로 채워진다. 0명으로 나누면 판단은 출력되지만 나눗셈 줄에서 멈추는 장면으로 강의 04의 `if`에 연결한다.
 
 ## 장면과 상호작용
 
@@ -32,7 +33,7 @@
 
 | 적용 범위 | 개념을 보는 방식 | 예시를 조작하는 방식 |
 | --- | --- | --- |
-| 강의 01·02 | **각 챕터 첫 장면**에서 이름·정의와 동작을 자동으로 한 번 보여 준다. | 첫 장면의 ‘예시 보기’와 나머지 장면에서 버튼을 눌러 한 동작씩 확인한다. |
+| 강의 01·02·03 | **각 챕터 첫 장면**에서 이름·정의와 동작을 자동으로 한 번 보여 준다. | 첫 장면의 ‘예시 보기’와 나머지 장면에서 버튼을 눌러 한 동작씩 확인한다. |
 | 12-1 NumPy | 31개 장면마다 예시 앞에 한 번 재생하는 개념 시연이 있다. | 버튼을 눌러 배열·달걀판·코드·출력을 바꾼다. |
 | 12-2-2 DataFrame | 7개 장면마다 그 단계에서 다룰 개념과 표의 움직임을 먼저 보여 준다. | 예시로 전환하고 버튼을 눌러 비교하거나 표를 한 단계씩 조작한다. |
 | 12-2의 Series·CSV·결혼 건수 | 현재 장면에 필요한 개념을 설명한다. | 선택·실행 버튼으로 표와 결과를 확인한다. `groupby`는 단계별로 열린 경로의 점이 한 번 이동한다. |
@@ -85,7 +86,7 @@ Vite·React·TypeScript로 만든 정적 사이트다. 목차와 장면 데이�
 | [src/App.tsx](../src/App.tsx), [src/course.ts](../src/course.ts) | 강의 목차, 해시 주소, 전체 화면과 목차 상태 |
 | [src/IntroLesson.tsx](../src/IntroLesson.tsx) | 공통 `ChapterFrame`, 개념·예시 전환, 장면 설명과 체크 |
 | [src/styles.css](../src/styles.css), [src/flow.tsx](../src/flow.tsx) | 전체 화면 B안, 반응형 스타일, `FitScene`과 카드 장면 |
-| [src/concept01.tsx](../src/concept01.tsx), [src/concept02.tsx](../src/concept02.tsx) | 강의 01·02의 챕터별 첫 개념 시연 |
+| [src/concept01.tsx](../src/concept01.tsx), [src/concept02.tsx](../src/concept02.tsx), [src/concept03.tsx](../src/concept03.tsx) | 강의 01·02·03의 챕터별 첫 개념 시연 |
 | [src/numpyConcept12.tsx](../src/numpyConcept12.tsx), [src/numpy12.tsx](../src/numpy12.tsx), [src/pandas12.tsx](../src/pandas12.tsx) | NumPy 개념·예시, pandas 시연·예시 |
 | [src/promptLab.tsx](../src/promptLab.tsx), [src/notebooks.tsx](../src/notebooks.tsx) | 프롬프트 실험과 공개 실습 노트북 연결 |
 
