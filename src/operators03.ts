@@ -1,12 +1,11 @@
 import type { ChapterScene } from './IntroLesson'
 import type { HelpItem } from './help'
 
-/** What one button press shows: the value before, the operation, and the value after. */
-export type TraceFrame = readonly [input: string, operator: string, output: string]
-
-/** One learner action: the line(s) it runs, the motion it plays, how many output lines are then visible,
-    and the numbered part of the comparison picture it belongs to. */
-export type Step = { act: string; mark: readonly number[]; trace?: TraceFrame; shown?: number; part?: number }
+/** One learner action, drawn as one fold of an expression: `from` is the expression with the part
+    computed now wrapped in ⟦ ⟧, `to` is the same line with that part replaced by its value in ⟦ ⟧
+    (⟦!Name⟧ for an error that stops the cell). `mark` and `shown` drive the folded notebook cell,
+    `part` the numbered part of the comparison picture. */
+export type Step = { act: string; from: string; to: string; note?: string; mark?: readonly number[]; shown?: number; part?: number }
 
 export type Example = {
   label: string
@@ -63,8 +62,11 @@ export const analogyParts = {
   ],
 } as const
 
-const run = (label: string, lines: readonly string[], frame: TraceFrame, result: Pick<Example, 'out' | 'error' | 'note'>): Example =>
-  ({ label, lines, ...result, steps: [{ act: '실행', mark: [lines.length - 1], trace: frame, shown: result.out?.length }] })
+/** An example that runs in one press: one fold from the whole expression to its value or error. */
+const once = (label: string, lines: readonly string[], from: string, to: string, note: string, result: Pick<Example, 'out' | 'error'>): Example =>
+  ({ label, lines, ...result, steps: [{ act: '실행', from, to, note, mark: [lines.length - 1], shown: result.out?.length }] })
+
+const py = (value: boolean) => value ? 'True' : 'False'
 
 const receiptLines = [
   'americano_price = 4500',
@@ -81,26 +83,26 @@ const longTotal = ['total = 0', 'total = total + 4500 * 2', 'total = total + 500
 const shortTotal = ['total = 0', 'total += 4500 * 2', 'total += 5000', 'refund = 0', 'total -= refund', 'print(f"환불 후 합계: {total}원")']
 
 const totalSteps = (long: boolean): Step[] => [
-  { act: '저금통 비우기', mark: [0], part: 0 },
-  { act: '9,000원 넣기', mark: [1], part: 1, trace: ['0 + 4500 * 2', long ? 'total + …' : '+=', 'total: 9000'] },
-  { act: '5,000원 넣기', mark: [2], part: 1, trace: ['9000 + 5000', long ? 'total + …' : '+=', 'total: 14000'] },
-  { act: '환불 0원 빼기', mark: long ? [3] : [3, 4], part: 2, trace: ['14000 - 0', long ? 'total - …' : '-=', 'total: 14000'] },
-  { act: '합계 출력', mark: [long ? 4 : 5], part: 3, shown: 1 },
+  { act: '저금통 비우기', from: 'total = ⟦0⟧', to: 'total: ⟦0⟧', note: '빈 저금통에서 시작', mark: [0], part: 0 },
+  { act: '9,000원 넣기', from: long ? 'total = ⟦total + 4500 * 2⟧' : 'total ⟦+= 4500 * 2⟧', to: 'total: ⟦9000⟧', note: '지금 값 0 + 9000 → 다시 담기', mark: [1], part: 1 },
+  { act: '5,000원 넣기', from: long ? 'total = ⟦total + 5000⟧' : 'total ⟦+= 5000⟧', to: 'total: ⟦14000⟧', note: '지금 값 9000 + 5000 → 다시 담기', mark: [2], part: 1 },
+  { act: '환불 0원 빼기', from: long ? 'total = ⟦total - 0⟧' : 'total ⟦-= refund⟧', to: 'total: ⟦14000⟧', note: long ? '14000 - 0 → 다시 담기' : 'refund는 0 · 14000 - 0 → 다시 담기', mark: long ? [3] : [3, 4], part: 2 },
+  { act: '합계 출력', from: long ? '⟦print(total)⟧' : '⟦f"환불 후 합계: {total}원"⟧', to: long ? '⟦14000⟧' : '⟦환불 후 합계: 14000원⟧', note: '저금통에 든 돈을 꺼내 봅니다', mark: [long ? 4 : 5], part: 3, shown: 1 },
 ]
 
 export const operatorScenes: readonly (readonly OperatorScene[])[] = [
   [
     {
       label: '영수증부터', title: '영수증의 금액을 계산해요', aim: '산술 연산자로 합계 구하기',
-      paragraphs: ['`+`, `-`, `*`, `/`는 더하기·빼기·곱하기·나누기를 하는 **산술 연산자**입니다. 곱하기는 더하기·빼기보다 먼저 계산합니다.', '강의 02의 누리 카페 영수증을 다시 계산합니다. 버튼을 누르기 전에 합계를 먼저 예상해 보세요.'],
+      paragraphs: ['`+`, `-`, `*`, `/`는 더하기·빼기·곱하기·나누기를 하는 **산술 연산자**입니다. 곱하기는 더하기·빼기보다 먼저 계산합니다.', '강의 02의 누리 카페 영수증 식에 변수 대신 담긴 값을 넣었습니다. 버튼을 누를 때마다 상자 친 부분이 값으로 접힙니다. 누르기 전에 합계를 예상해 보세요.'],
       takeaway: '곱하기로 메뉴별 금액을 구하고, 더하고 빼서 합계를 구합니다.',
       examples: [{
         label: '기본 영수증', lines: receiptLines, out: ['환불 후 합계: 14000원'],
         steps: [
-          { act: '아메리카노 금액', mark: [5], trace: ['4500 * 2', '* 곱하기', '9000'] },
-          { act: '카페라테 금액 더하기', mark: [5], trace: ['9000 + 5000 * 1', '곱하기 먼저 → +', '14000'] },
-          { act: '환불 빼기', mark: [6], trace: ['14000 - 0', '- 빼기', 'total: 14000'] },
-          { act: '합계 출력', mark: [7], trace: ['total', 'print()', '14000원'], shown: 1 },
+          { act: '아메리카노 금액', from: '⟦4500 * 2⟧ + 5000 * 1 - 0', to: '⟦9000⟧ + 5000 * 1 - 0', note: '곱하기는 더하기보다 먼저', mark: [5] },
+          { act: '카페라테 금액', from: '9000 + ⟦5000 * 1⟧ - 0', to: '9000 + ⟦5000⟧ - 0', note: '남은 곱하기 먼저', mark: [5] },
+          { act: '더하기', from: '⟦9000 + 5000⟧ - 0', to: '⟦14000⟧ - 0', note: '이제 왼쪽부터 차례로', mark: [5] },
+          { act: '환불 빼기', from: '⟦14000 - 0⟧', to: '⟦14000⟧', note: '출력: 환불 후 합계: 14000원', mark: [6, 7], shown: 1 },
         ],
       }],
     },
@@ -117,21 +119,21 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       takeaway: '괄호의 위치가 바뀌면 먼저 계산하는 부분과 결과가 달라집니다.',
       examples: [
         { label: '영수증 식', lines: ['print(4500 * 2 + 5000 - 5000)'], out: ['9000'], steps: [
-          { act: '곱하기 먼저', mark: [0], trace: ['4500 * 2', '곱하기 먼저', '9000'] },
-          { act: '왼쪽부터 더하기', mark: [0], trace: ['9000 + 5000', '더하기', '14000'] },
-          { act: '빼기', mark: [0], trace: ['14000 - 5000', '빼기', '9000'], shown: 1 },
+          { act: '곱하기 먼저', from: '⟦4500 * 2⟧ + 5000 - 5000', to: '⟦9000⟧ + 5000 - 5000', note: '곱하기는 더하기보다 먼저', mark: [0] },
+          { act: '왼쪽부터 더하기', from: '⟦9000 + 5000⟧ - 5000', to: '⟦14000⟧ - 5000', note: '더하기·빼기는 왼쪽부터', mark: [0] },
+          { act: '빼기', from: '⟦14000 - 5000⟧', to: '⟦9000⟧', note: '값 하나가 남으면 출력', mark: [0], shown: 1 },
         ] },
         { label: '괄호 영수증', lines: ['print(4500 * (2 + 1))'], out: ['13500'], steps: [
-          { act: '괄호 먼저', mark: [0], trace: ['2 + 1', '괄호 안 먼저', '3'] },
-          { act: '곱하기', mark: [0], trace: ['4500 * 3', '곱하기', '13500'], shown: 1 },
+          { act: '괄호 먼저', from: '4500 * ⟦(2 + 1)⟧', to: '4500 * ⟦3⟧', note: '괄호 안을 가장 먼저', mark: [0] },
+          { act: '곱하기', from: '⟦4500 * 3⟧', to: '⟦13500⟧', note: '아메리카노 3잔 값', mark: [0], shown: 1 },
         ] },
         { label: '곱셈 먼저', lines: ['print(10 - 2 * 3)'], out: ['4'], steps: [
-          { act: '곱하기 먼저', mark: [0], trace: ['2 * 3', '곱하기 먼저', '6'] },
-          { act: '빼기', mark: [0], trace: ['10 - 6', '빼기', '4'], shown: 1 },
+          { act: '곱하기 먼저', from: '10 - ⟦2 * 3⟧', to: '10 - ⟦6⟧', note: '곱하기는 빼기보다 먼저', mark: [0] },
+          { act: '빼기', from: '⟦10 - 6⟧', to: '⟦4⟧', mark: [0], shown: 1 },
         ] },
         { label: '괄호 먼저', lines: ['print((10 - 2) * 3)'], out: ['24'], steps: [
-          { act: '괄호 먼저', mark: [0], trace: ['10 - 2', '괄호 안 먼저', '8'] },
-          { act: '곱하기', mark: [0], trace: ['8 * 3', '곱하기', '24'], shown: 1 },
+          { act: '괄호 먼저', from: '⟦(10 - 2)⟧ * 3', to: '⟦8⟧ * 3', note: '괄호 안을 가장 먼저', mark: [0] },
+          { act: '곱하기', from: '⟦8 * 3⟧', to: '⟦24⟧', mark: [0], shown: 1 },
         ] },
       ],
     },
@@ -140,18 +142,18 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       paragraphs: ['`**`는 같은 수를 여러 번 곱하는 거듭제곱입니다. `2 ** 3`은 `2 × 2 × 2`입니다.', '거듭제곱은 곱하기보다 먼저 계산합니다. 순서표를 외우기보다 괄호로 의도를 드러냅니다.'],
       takeaway: '`2 ** 3`은 8, `10 ** 6`은 1000000입니다.',
       examples: [{ label: '거듭제곱', lines: ['print(2 ** 3)', 'print(10 ** 6)'], out: ['8', '1000000'], steps: [
-        { act: '2 ** 3 계산', mark: [0], trace: ['2 ** 3', '2를 3번 곱하기', '8'], shown: 1 },
-        { act: '10 ** 6 계산', mark: [1], trace: ['10 ** 6', '10을 6번 곱하기', '1000000'], shown: 2 },
+        { act: '2 ** 3 계산', from: '⟦2 ** 3⟧', to: '⟦8⟧', note: '2 × 2 × 2', mark: [0], shown: 1 },
+        { act: '10 ** 6 계산', from: '⟦10 ** 6⟧', to: '⟦1000000⟧', note: '10을 6번 곱하기 · 백만', mark: [1], shown: 2 },
       ] }],
     },
     {
-      label: '0으로 나누면', title: '어느 줄에서 멈출까요?', aim: 'ZeroDivisionError 읽기',
+      label: '0으로 나누면', title: '어디에서 멈출까요?', aim: 'ZeroDivisionError 읽기',
       paragraphs: ['`/`, `//`, `%`에서 나누는 수가 0이면 `ZeroDivisionError`가 납니다.', '에러는 맨 아래 줄에서 종류를 보고, 줄 번호로 문제 줄을 찾습니다. 실습 노트북에서는 에러 셀을 한 칸씩 실행합니다.'],
       takeaway: '나누기 전에 나누는 값이 0인지 확인합니다. 0일 때 다르게 실행하는 방법은 강의 04에서 배웁니다.',
       examples: [
-        run('/', ['print(14000 / 0)'], ['14000 / 0', '0으로 나누기', '중단'], { error: 'ZeroDivisionError: division by zero' }),
-        run('//', ['print(14000 // 0)'], ['14000 // 0', '0으로 몫 구하기', '중단'], { error: 'ZeroDivisionError: integer division or modulo by zero' }),
-        run('%', ['print(14000 % 0)'], ['14000 % 0', '0으로 나머지', '중단'], { error: 'ZeroDivisionError: integer modulo by zero' }),
+        once('/', ['print(14000 / 0)'], '⟦14000 / 0⟧', '⟦!ZeroDivisionError⟧', 'division by zero · 값이 나오지 않고 멈춥니다', { error: 'ZeroDivisionError: division by zero' }),
+        once('//', ['print(14000 // 0)'], '⟦14000 // 0⟧', '⟦!ZeroDivisionError⟧', 'integer division or modulo by zero', { error: 'ZeroDivisionError: integer division or modulo by zero' }),
+        once('%', ['print(14000 % 0)'], '⟦14000 % 0⟧', '⟦!ZeroDivisionError⟧', 'integer modulo by zero', { error: 'ZeroDivisionError: integer modulo by zero' }),
       ],
     },
   ],
@@ -177,10 +179,10 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
           'total += americano_price * americano_qty', 'total += latte_price * latte_qty', 'total -= refund', 'print(f"환불 후 합계: {total}원")'],
         out: [`환불 후 합계: ${18500 - refund}원`],
         steps: [
-          { act: '아메리카노 넣기', mark: [6], trace: ['0 + 4500 * 3', '+=', 'total: 13500'] },
-          { act: '카페라테 넣기', mark: [7], trace: ['13500 + 5000 * 1', '+=', 'total: 18500'] },
-          { act: `환불 ${refund ? '5,000' : '0'}원 빼기`, mark: [8], trace: [`18500 - ${refund}`, '-=', `total: ${18500 - refund}`] },
-          { act: '합계 출력', mark: [9], shown: 1 },
+          { act: '아메리카노 넣기', from: 'total ⟦+= 4500 * 3⟧', to: 'total: ⟦13500⟧', note: '0 + 13500', mark: [6] },
+          { act: '카페라테 넣기', from: 'total ⟦+= 5000 * 1⟧', to: 'total: ⟦18500⟧', note: '13500 + 5000', mark: [7] },
+          { act: `환불 ${refund ? '5,000' : '0'}원 빼기`, from: `total ⟦-= ${refund}⟧`, to: `total: ⟦${18500 - refund}⟧`, note: `18500 - ${refund}`, mark: [8] },
+          { act: '합계 출력', from: '⟦f"환불 후 합계: {total}원"⟧', to: `⟦환불 후 합계: ${18500 - refund}원⟧`, mark: [9], shown: 1 },
         ],
       })),
       exercise: { question: '실습 2 · 환불이 0원이면?', steps: ['가격·수량·환불을 변수에 담고 `+=`와 `-=`로 합계를 작성합니다. 결과는 `환불 후 합계: 13500원`입니다.', '환불을 5,000원에서 0원으로 바꾸기 전에 합계를 예상하고, 어떤 줄이 합계를 바꿨는지 설명합니다.'] },
@@ -192,14 +194,14 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       picture: 'trap',
       examples: [
         { label: '=+', lines: ['total = 9000', 'total =+ 5000', 'print(total)'], out: ['5000'], note: '양수 5000을 새로 담았습니다. 9,000원은 사라졌습니다.', steps: [
-          { act: '9,000원 담기', mark: [0] },
-          { act: '=+ 실행', mark: [1], trace: ['+5000', '= 새로 담기', 'total: 5000'] },
-          { act: '출력', mark: [2], shown: 1 },
+          { act: '9,000원 담기', from: 'total = ⟦9000⟧', to: 'total: ⟦9000⟧', mark: [0] },
+          { act: '=+ 실행', from: 'total = ⟦+5000⟧', to: 'total: ⟦5000⟧', note: '+5000은 양수 5000 · 새로 담기', mark: [1] },
+          { act: '출력', from: '⟦print(total)⟧', to: '⟦5000⟧', note: '14000을 예상했다면 기호를 확인합니다', mark: [2], shown: 1 },
         ] },
         { label: '+=', lines: ['total = 9000', 'total += 5000', 'print(total)'], out: ['14000'], note: '9,000원에 5,000원을 더하고 다시 담았습니다.', steps: [
-          { act: '9,000원 담기', mark: [0] },
-          { act: '+= 실행', mark: [1], trace: ['9000 + 5000', '+= 더해서 담기', 'total: 14000'] },
-          { act: '출력', mark: [2], shown: 1 },
+          { act: '9,000원 담기', from: 'total = ⟦9000⟧', to: 'total: ⟦9000⟧', mark: [0] },
+          { act: '+= 실행', from: 'total ⟦+= 5000⟧', to: 'total: ⟦14000⟧', note: '9000 + 5000 → 다시 담기', mark: [1] },
+          { act: '출력', from: '⟦print(total)⟧', to: '⟦14000⟧', mark: [2], shown: 1 },
         ] },
       ],
     },
@@ -209,14 +211,12 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       takeaway: '자료형을 먼저 보고 어떤 계산이 적용되는지 읽습니다.',
       examples: [
         { label: '재고', lines: ['stock = 10', 'stock -= 1', 'print(f"남은 재고: {stock}")'], out: ['남은 재고: 9'], steps: [
-          { act: '재고 담기', mark: [0] },
-          { act: '-= 실행', mark: [1], trace: ['10 - 1', '-= 빼서 담기', 'stock: 9'] },
-          { act: '출력', mark: [2], shown: 1 },
+          { act: '-= 실행', from: 'stock ⟦-= 1⟧', to: 'stock: ⟦9⟧', note: '지금 값 10 - 1 → 다시 담기', mark: [0, 1] },
+          { act: '출력', from: '⟦f"남은 재고: {stock}"⟧', to: '⟦남은 재고: 9⟧', mark: [2], shown: 1 },
         ] },
         { label: '인사말', lines: ['message = "안녕"', 'message += "하세요"', 'print(message)'], out: ['안녕하세요'], steps: [
-          { act: '인사말 담기', mark: [0] },
-          { act: '+= 실행', mark: [1], trace: ['"안녕" + "하세요"', '+= 이어 붙이기', '"안녕하세요"'] },
-          { act: '출력', mark: [2], shown: 1 },
+          { act: '+= 실행', from: 'message ⟦+= "하세요"⟧', to: 'message: ⟦"안녕하세요"⟧', note: '문자열은 이어 붙여 다시 담기', mark: [0, 1] },
+          { act: '출력', from: '⟦print(message)⟧', to: '⟦안녕하세요⟧', mark: [2], shown: 1 },
         ] },
       ],
     },
@@ -230,10 +230,10 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       examples: [{
         label: '기준 비교', lines: ['total = 14000', 'is_high_amount = total >= 15000', 'print(is_high_amount)', 'print(type(is_high_amount))'], out: ['False', "<class 'bool'>"],
         steps: [
-          { act: '합계 담기', mark: [0], part: 0 },
-          { act: '기준과 비교', mark: [1], part: 2 },
-          { act: '결과 출력', mark: [2], part: 3, shown: 1 },
-          { act: '자료형 확인', mark: [3], part: 3, shown: 2 },
+          { act: '합계 담기', from: 'total = ⟦14000⟧', to: 'total: ⟦14000⟧', mark: [0], part: 0 },
+          { act: '기준과 비교', from: 'is_high_amount = ⟦14000 >= 15000⟧', to: 'is_high_amount: ⟦False⟧', note: '14000은 15000보다 작음', mark: [1], part: 2 },
+          { act: '결과 출력', from: '⟦print(is_high_amount)⟧', to: '⟦False⟧', mark: [2], part: 3, shown: 1 },
+          { act: '자료형 확인', from: '⟦type(is_high_amount)⟧', to: "⟦<class 'bool'>⟧", note: '비교 결과는 bool', mark: [3], part: 3, shown: 2 },
         ],
       }],
     },
@@ -250,19 +250,16 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       takeaway: '값을 담을 때는 `=`, 같은지 물을 때는 `==`를 씁니다.',
       picture: 'scale',
       examples: [
-        { label: '== 같다', lines: ['total = 15000', 'print(total == 15000)', 'print(total == 14000)'], out: ['True', 'False'], steps: [
-          { act: '상자에 담기', mark: [0], part: 0 },
-          { act: '15000과 비교', mark: [1], part: 1, shown: 1 },
-          { act: '14000과 비교', mark: [2], part: 2, shown: 2 },
-        ] },
-        { label: '!= 다르다', lines: ['total = 15000', 'print(total != 15000)', 'print(total != 14000)'], out: ['False', 'True'], steps: [
-          { act: '상자에 담기', mark: [0], part: 0 },
-          { act: '15000과 비교', mark: [1], part: 1, shown: 1 },
-          { act: '14000과 비교', mark: [2], part: 2, shown: 2 },
-        ] },
-        { label: '= 하나', lines: ['print(total = 15000)'], error: "TypeError: print() got an unexpected keyword argument 'total'", steps: [
-          { act: '실행', mark: [0], part: 0 },
-        ] },
+        ...(['==', '!='] as const).map(sign => ({
+          label: sign === '==' ? '== 같다' : '!= 다르다',
+          lines: ['total = 15000', `print(total ${sign} 15000)`, `print(total ${sign} 14000)`], out: sign === '==' ? ['True', 'False'] : ['False', 'True'],
+          steps: [
+            { act: '상자에 담기', from: 'total = ⟦15000⟧', to: 'total: ⟦15000⟧', note: '= 는 담기', mark: [0], part: 0 },
+            { act: '15000과 비교', from: `⟦15000 ${sign} 15000⟧`, to: `⟦${py(sign === '==')}⟧`, note: `${sign} 는 ${sign === '==' ? '같은지' : '다른지'} 묻기`, mark: [1], part: 1, shown: 1 },
+            { act: '14000과 비교', from: `⟦15000 ${sign} 14000⟧`, to: `⟦${py(sign !== '==')}⟧`, mark: [2], part: 2, shown: 2 },
+          ],
+        })),
+        once('= 하나', ['print(total = 15000)'], 'print(⟦total = 15000⟧)', '⟦!TypeError⟧', 'print()에 total이라는 이름의 값을 넘긴 것으로 읽힘', { error: "TypeError: print() got an unexpected keyword argument 'total'" }),
       ],
     },
     {
@@ -270,13 +267,13 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       paragraphs: ['따옴표가 있는 `"15000"`은 문자열이고 `15000`은 정수입니다. 같은 모양의 숫자라도 자료형이 다르면 같지 않습니다.', '`input()` 결과도 문자열이므로 금액을 비교하려면 먼저 `int()`로 바꿉니다. 숫자가 아닌 글자는 바꿀 수 없습니다(`ValueError`).'],
       takeaway: '비교에 쓰는 두 값의 자료형을 먼저 확인합니다.',
       examples: [
-        run('같은가', ['print("15000" == 15000)'], ['"15000" · 15000', '== 비교', 'False'], { out: ['False'] }),
-        run('크기는', ['print("15000" >= 15000)'], ['"15000" · 15000', '>= 크기 비교', '중단'], { error: "TypeError: '>=' not supported between instances of 'str' and 'int'" }),
+        once('같은가', ['print("15000" == 15000)'], '⟦"15000" == 15000⟧', '⟦False⟧', '문자열과 정수는 다른 값', { out: ['False'] }),
+        once('크기는', ['print("15000" >= 15000)'], '⟦"15000" >= 15000⟧', '⟦!TypeError⟧', '문자열과 정수는 크기를 비교할 수 없음', { error: "TypeError: '>=' not supported between instances of 'str' and 'int'" }),
         { label: '정수로 바꿔', lines: ['print(int("15000") == 15000)'], out: ['True'], steps: [
-          { act: 'int()로 바꾸기', mark: [0], trace: ['"15000"', 'int() 변환', '15000'] },
-          { act: '같은지 비교', mark: [0], trace: ['15000 · 15000', '== 비교', 'True'], shown: 1 },
+          { act: 'int()로 바꾸기', from: '⟦int("15000")⟧ == 15000', to: '⟦15000⟧ == 15000', note: '문자열을 정수로', mark: [0] },
+          { act: '같은지 비교', from: '⟦15000 == 15000⟧', to: '⟦True⟧', note: '이제 둘 다 정수', mark: [0], shown: 1 },
         ] },
-        run('글자는', ['print(int("금액 미입력"))'], ['"금액 미입력"', 'int() 변환', '중단'], { error: "ValueError: invalid literal for int() with base 10: '금액 미입력'" }),
+        once('글자는', ['print(int("금액 미입력"))'], '⟦int("금액 미입력")⟧', '⟦!ValueError⟧', '숫자가 아닌 글자는 정수로 바꿀 수 없음', { error: "ValueError: invalid literal for int() with base 10: '금액 미입력'" }),
       ],
     },
     {
@@ -285,14 +282,13 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       takeaway: '`==`는 문자열 전체가 글자 하나까지 같은지 묻습니다.',
       examples: [
         { label: '분류', lines: ['category = "식비"', 'print(category == "식비")', 'print(category != "교통비")'], out: ['True', 'True'], steps: [
-          { act: '분류 담기', mark: [0] },
-          { act: '식비와 같은가', mark: [1], trace: ['"식비" · "식비"', '== 같다?', 'True'], shown: 1 },
-          { act: '교통비와 다른가', mark: [2], trace: ['"식비" · "교통비"', '!= 다르다?', 'True'], shown: 2 },
+          { act: '식비와 같은가', from: '⟦"식비" == "식비"⟧', to: '⟦True⟧', note: 'category에 담긴 값은 "식비"', mark: [1], shown: 1 },
+          { act: '교통비와 다른가', from: '⟦"식비" != "교통비"⟧', to: '⟦True⟧', note: '다른지 물었으므로 True', mark: [2], shown: 2 },
         ] },
         { label: '이메일', lines: ['saved = "nuri@example.com"', 'typed = "Nuri@Example.COM"', 'print(saved == typed)', 'print(saved == typed.lower())'], out: ['False', 'True'], steps: [
-          { act: '두 이메일 담기', mark: [0, 1] },
-          { act: '그대로 비교', mark: [2], trace: ['nuri · Nuri', '== 같다?', 'False'], shown: 1 },
-          { act: '소문자로 맞춰 비교', mark: [3], trace: ['typed.lower()', '== 같다?', 'True'], shown: 2 },
+          { act: '그대로 비교', from: '⟦"nuri@example.com" == "Nuri@Example.COM"⟧', to: '⟦False⟧', note: '대문자와 소문자는 다른 글자', mark: [2], shown: 1 },
+          { act: '소문자로 바꾸기', from: '"nuri@example.com" == ⟦"Nuri@Example.COM".lower()⟧', to: '"nuri@example.com" == ⟦"nuri@example.com"⟧', note: 'lower()는 소문자로 바꾼 새 값', mark: [3] },
+          { act: '다시 비교', from: '⟦"nuri@example.com" == "nuri@example.com"⟧', to: '⟦True⟧', mark: [3], shown: 2 },
         ] },
       ],
     },
@@ -305,10 +301,8 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       examples: [{
         label: '질문 둘', lines: ['category = "식비"', 'total = 14000', 'is_food = category == "식비"', 'is_high_amount = total >= 15000', 'print(is_food)', 'print(is_high_amount)'], out: ['True', 'False'],
         steps: [
-          { act: '자료 담기', mark: [0, 1] },
-          { act: '식비인가?', mark: [2], trace: ['"식비"', '식비와 같은가?', 'True'] },
-          { act: '15,000원 이상인가?', mark: [3], trace: ['14000', '15000 이상?', 'False'] },
-          { act: '두 답 출력', mark: [4, 5], shown: 2 },
+          { act: '식비인가?', from: 'is_food = ⟦"식비" == "식비"⟧', to: 'is_food: ⟦True⟧', mark: [2], shown: 1 },
+          { act: '15,000원 이상인가?', from: 'is_high_amount = ⟦14000 >= 15000⟧', to: 'is_high_amount: ⟦False⟧', mark: [3], shown: 2 },
         ],
       }],
     },
@@ -320,11 +314,11 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       examples: (['and', 'or'] as const).map(kind => ({
         label: kind === 'and' ? 'and · 모두' : 'or · 하나 이상',
         lines: ['is_food = True', 'is_high_amount = False', `print(is_food ${kind} is_high_amount)`],
-        out: [kind === 'and' ? 'False' : 'True'],
+        out: [py(kind === 'or')],
         steps: [
-          { act: '첫째 문지기', mark: [0], part: 0 },
-          { act: '둘째 문지기', mark: [1], part: 1 },
-          { act: `${kind}로 묶기`, mark: [2], part: 2, shown: 1 },
+          { act: '첫째 문지기', from: `⟦is_food⟧ ${kind} is_high_amount`, to: `⟦True⟧ ${kind} is_high_amount`, note: '첫째 질문의 답', mark: [0], part: 0 },
+          { act: '둘째 문지기', from: `True ${kind} ⟦is_high_amount⟧`, to: `True ${kind} ⟦False⟧`, note: '둘째 질문의 답', mark: [1], part: 1 },
+          { act: `${kind}로 묶기`, from: `⟦True ${kind} False⟧`, to: `⟦${py(kind === 'or')}⟧`, note: kind === 'and' ? '하나가 False라 문이 닫힘' : '하나가 True라 문이 열림', mark: [2], part: 2, shown: 1 },
         ],
       })),
       exercise: { question: '실습 4 · 어떤 질문의 답이 바뀔까요?', steps: ['18,500원 식비에서 두 질문을 `and`로 묶어 `matches_rule`에 담고 결과를 예상합니다. 출력은 `True True True`입니다.', '금액만 14,000원으로 바꾸면 `True False False`, 금액을 되돌리고 분류만 교통비로 바꾸면 `False True False`입니다.', '`and`를 `or`로 바꾸면 규칙이 어떻게 달라지는지 말합니다.'] },
@@ -336,11 +330,11 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       picture: 'switch',
       examples: [false, true].map(value => ({
         label: value ? '환불 있음' : '환불 없음',
-        lines: [`is_refund = ${value ? 'True' : 'False'}`, 'print(not is_refund)'],
-        out: [value ? 'False' : 'True'],
+        lines: [`is_refund = ${py(value)}`, 'print(not is_refund)'],
+        out: [py(!value)],
         steps: [
-          { act: '스위치 상태', mark: [0], part: 0 },
-          { act: 'not으로 뒤집기', mark: [1], part: 2, shown: 1 },
+          { act: '스위치 상태', from: 'not ⟦is_refund⟧', to: `not ⟦${py(value)}⟧`, note: 'is_refund에 담긴 값', mark: [0], part: 0 },
+          { act: 'not으로 뒤집기', from: `⟦not ${py(value)}⟧`, to: `⟦${py(!value)}⟧`, note: '반대쪽으로 넘기기', mark: [1], part: 2, shown: 1 },
         ],
       })),
     },
@@ -350,12 +344,12 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       takeaway: '나이와 로그인 중 어떤 답이 바뀌었는지 먼저 설명합니다.',
       examples: ([[18, true], [19, true], [20, true], [19, false]] as const).map(([age, login]) => ({
         label: login ? `${age}세` : `${age}세·로그아웃`,
-        lines: [`age = ${age}`, `is_login = ${login ? 'True' : 'False'}`, 'can_order = age >= 19 and is_login', 'print(can_order)'],
-        out: [age >= 19 && login ? 'True' : 'False'],
+        lines: [`age = ${age}`, `is_login = ${py(login)}`, 'can_order = age >= 19 and is_login', 'print(can_order)'],
+        out: [py(age >= 19 && login)],
         steps: [
-          { act: '나이 질문', mark: [2], trace: [`${age}세`, '19세 이상?', age >= 19 ? 'True' : 'False'] },
-          { act: 'and로 묶기', mark: [2], trace: [`${age >= 19 ? 'True' : 'False'} · ${login ? 'True' : 'False'}`, 'and', age >= 19 && login ? 'True' : 'False'] },
-          { act: '출력', mark: [3], shown: 1 },
+          { act: '나이 질문', from: `⟦${age} >= 19⟧ and is_login`, to: `⟦${py(age >= 19)}⟧ and is_login`, note: `age는 ${age}`, mark: [2] },
+          { act: '로그인 값', from: `${py(age >= 19)} and ⟦is_login⟧`, to: `${py(age >= 19)} and ⟦${py(login)}⟧`, mark: [2] },
+          { act: 'and로 묶기', from: `⟦${py(age >= 19)} and ${py(login)}⟧`, to: `can_order: ⟦${py(age >= 19 && login)}⟧`, mark: [2, 3], shown: 1 },
         ],
       })),
     },
@@ -364,13 +358,16 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       paragraphs: ['파이썬의 논리 연산자는 소문자 `and`, `or`, `not`입니다. 다른 언어의 `&&`나 대문자 `AND`는 `SyntaxError`입니다.', '`and` 뒤에도 무엇을 비교하는지 완전한 질문을 적습니다. `and`는 `or`보다 먼저 계산하지만, 괄호로 묶음을 드러냅니다.'],
       takeaway: '완전한 질문을 만들고, 함께 평가할 질문을 괄호로 묶습니다.',
       examples: [
-        run('비교 두 개', ['age = 19', 'print(age >= 19 and age <= 65)'], ['19세', '19 이상 and 65 이하', 'True'], { out: ['True'] }),
-        run('비교 생략', ['print(age >= 19 and <= 65)'], ['and <= 65', '비교할 값 없음', '중단'], { error: 'SyntaxError: invalid syntax' }),
-        run('&& 사용', ['print(age >= 19 && is_login)'], ['&&', '파이썬 문법 검사', '중단'], { error: 'SyntaxError: invalid syntax' }),
+        { label: '비교 두 개', lines: ['age = 19', 'print(age >= 19 and age <= 65)'], out: ['True'], steps: [
+          { act: '첫 비교', from: '⟦19 >= 19⟧ and 19 <= 65', to: '⟦True⟧ and 19 <= 65', note: 'age는 19', mark: [1] },
+          { act: '둘째 비교', from: 'True and ⟦19 <= 65⟧', to: 'True and ⟦True⟧', mark: [1] },
+          { act: 'and로 묶기', from: '⟦True and True⟧', to: '⟦True⟧', mark: [1], shown: 1 },
+        ] },
+        once('비교 생략', ['print(age >= 19 and <= 65)'], 'age >= 19 and ⟦<= 65⟧', '⟦!SyntaxError⟧', 'and 뒤에 무엇을 비교할지 없음', { error: 'SyntaxError: invalid syntax' }),
+        once('&& 사용', ['print(age >= 19 && is_login)'], 'age >= 19 ⟦&&⟧ is_login', '⟦!SyntaxError⟧', '파이썬은 && 대신 and', { error: 'SyntaxError: invalid syntax' }),
         { label: '괄호', lines: ['age = 19', 'is_login = True', 'is_vip = False', 'can_enter = is_vip or (age >= 19 and is_login)', 'print(can_enter)'], out: ['True'], steps: [
-          { act: '괄호 안 먼저', mark: [3], trace: ['True · True', '괄호 안 and', 'True'] },
-          { act: 'or로 묶기', mark: [3], trace: ['False · True', 'or', 'True'] },
-          { act: '출력', mark: [4], shown: 1 },
+          { act: '괄호 안 먼저', from: 'is_vip or ⟦(age >= 19 and is_login)⟧', to: 'is_vip or ⟦True⟧', note: 'True and True', mark: [3] },
+          { act: 'or로 묶기', from: '⟦False or True⟧', to: 'can_enter: ⟦True⟧', note: 'is_vip는 False', mark: [3, 4], shown: 1 },
         ] },
       ],
     },
@@ -384,9 +381,9 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       examples: [{
         label: '카페 찾기', lines: ['shop_name = "누리 카페"', 'print("카페" in shop_name)'], out: ['True'],
         steps: [
-          { act: '가방 준비', mark: [0], part: 0 },
-          { act: '찾을 글자', mark: [1], part: 1 },
-          { act: 'in으로 찾기', mark: [1], part: 3, shown: 1 },
+          { act: '가방 준비', from: 'shop_name = ⟦"누리 카페"⟧', to: 'shop_name: ⟦"누리 카페"⟧', mark: [0], part: 0 },
+          { act: '가방 열기', from: '"카페" in ⟦shop_name⟧', to: '"카페" in ⟦"누리 카페"⟧', note: '찾을 글자는 "카페"', mark: [1], part: 1 },
+          { act: 'in으로 찾기', from: '⟦"카페" in "누리 카페"⟧', to: '⟦True⟧', mark: [1], part: 3, shown: 1 },
         ],
       }],
     },
@@ -401,9 +398,9 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       paragraphs: ['파이썬은 대문자와 소문자를 다른 글자로 봅니다. `"a"`는 `"Apple"` 안에 없습니다.', '문자열 안에서는 문자열을 찾습니다. 숫자 `3`을 찾으면 `TypeError`이고, 따옴표를 붙인 `"3"`은 찾을 수 있습니다.'],
       takeaway: '문자열 안에서는 문자열을 찾습니다.',
       examples: [
-        run('대소문자', ['print("a" in "Apple")'], ['"a"', 'Apple에 있나?', 'False'], { out: ['False'] }),
-        run('정수 3', ['print(3 in "a3")'], ['정수 3', 'a3에서 찾기', '중단'], { error: "TypeError: 'in <string>' requires string as left operand, not int" }),
-        run('문자열 "3"', ['print("3" in "a3")'], ['문자열 "3"', 'a3에서 찾기', 'True'], { out: ['True'] }),
+        once('대소문자', ['print("a" in "Apple")'], '⟦"a" in "Apple"⟧', '⟦False⟧', '소문자 a는 없음 · A는 대문자', { out: ['False'] }),
+        once('정수 3', ['print(3 in "a3")'], '⟦3 in "a3"⟧', '⟦!TypeError⟧', '문자열 안에서는 문자열을 찾음', { error: "TypeError: 'in <string>' requires string as left operand, not int" }),
+        once('문자열 "3"', ['print("3" in "a3")'], '⟦"3" in "a3"⟧', '⟦True⟧', '따옴표를 붙이면 찾을 수 있음', { out: ['True'] }),
       ],
     },
     {
@@ -424,7 +421,7 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
   [
     {
       label: '예상하고 실행', title: '영수증 결과를 먼저 예상해요', aim: '합계·몫·나머지·조건 예측',
-      paragraphs: ['아메리카노 두 잔, 카페라테 한 잔을 주문하고 세 명이 나눕니다. 합계, 한 사람당 낼 돈, 나머지, 식비·금액 조건을 먼저 예상하세요.', '버튼을 누를 때마다 코드 한 묶음이 실행되고 영수증의 `?`가 채워집니다. 어느 코드가 어떤 값을 만들었는지 확인합니다.'],
+      paragraphs: ['아메리카노 두 잔, 카페라테 한 잔을 주문하고 세 명이 나눕니다. 합계, 한 사람당 낼 돈, 나머지, 식비·금액 조건을 먼저 예상하세요.', '버튼을 누를 때마다 코드 한 묶음이 값으로 접히고 영수증의 `?`가 채워집니다. 어느 계산이 어떤 값을 만들었는지 확인합니다.'],
       takeaway: '`matches_rule`은 정한 두 조건의 통과 여부입니다. 승인이나 거절을 실행하는 코드는 아직 없습니다.',
       picture: 'receipt',
     },
@@ -433,24 +430,21 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       paragraphs: ['영수증 코드는 입력 → 합계 누적 → 판단 → 나누기 순서로 이어집니다.', '버튼으로 부분을 고르고, 그 부분이 앞에서 만든 어떤 값을 다시 쓰는지 살펴보세요.'],
       takeaway: '계산에서 만든 `total`을 비교와 나눗셈에 다시 씁니다.',
       examples: [
-        { label: '입력', lines: ['americano_qty_text = "2"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], out: ['2'], steps: [
-          { act: 'int()로 바꾸기', mark: [1], trace: ['"2"', 'int() 변환', '2'] },
-          { act: '출력', mark: [2], shown: 1 },
-        ] },
+        once('입력', ['americano_qty_text = "2"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], 'americano_qty = ⟦int("2")⟧', 'americano_qty: ⟦2⟧', 'input()이 준 문자열 "2"를 정수로', { out: ['2'] }),
         { label: '합계', lines: ['total = 0', 'total += 4500 * 2', 'total += 5000 * 1', 'total -= 0', 'print(total)'], out: ['14000'], steps: [
-          { act: '아메리카노 더하기', mark: [0, 1], trace: ['0 + 9000', '+=', 'total: 9000'] },
-          { act: '카페라테 더하기', mark: [2], trace: ['9000 + 5000', '+=', 'total: 14000'] },
-          { act: '환불 빼고 출력', mark: [3, 4], trace: ['14000 - 0', '-=', 'total: 14000'], shown: 1 },
+          { act: '아메리카노 더하기', from: 'total ⟦+= 4500 * 2⟧', to: 'total: ⟦9000⟧', note: '0 + 9000', mark: [0, 1] },
+          { act: '카페라테 더하기', from: 'total ⟦+= 5000 * 1⟧', to: 'total: ⟦14000⟧', note: '9000 + 5000', mark: [2] },
+          { act: '환불 빼기', from: 'total ⟦-= 0⟧', to: 'total: ⟦14000⟧', mark: [3, 4], shown: 1 },
         ] },
         { label: '판단', lines: ['total = 14000', 'category = "식비"', 'shop_name = "누리 카페"', 'is_food = category == "식비"', 'is_high_amount = total >= 15000', 'matches_rule = is_food and is_high_amount', 'print(matches_rule)', 'print("카페" in shop_name)'], out: ['False', 'True'], steps: [
-          { act: '두 질문', mark: [3, 4], trace: ['식비 · 14000', '== · >=', 'True · False'] },
-          { act: 'and로 묶기', mark: [5, 6], trace: ['True · False', 'and', 'False'], shown: 1 },
-          { act: '포함 검사', mark: [7], trace: ['누리 카페', '"카페" in', 'True'], shown: 2 },
+          { act: '식비 질문', from: '⟦"식비" == "식비"⟧ and 14000 >= 15000', to: '⟦True⟧ and 14000 >= 15000', mark: [3] },
+          { act: '금액 질문', from: 'True and ⟦14000 >= 15000⟧', to: 'True and ⟦False⟧', mark: [4] },
+          { act: 'and로 묶기', from: '⟦True and False⟧', to: 'matches_rule: ⟦False⟧', mark: [5, 6], shown: 1 },
+          { act: '포함 검사', from: '⟦"카페" in "누리 카페"⟧', to: '⟦True⟧', note: '가게 이름에 카페가 있음', mark: [7], shown: 2 },
         ] },
         { label: '나누기', lines: ['total = 14000', 'people = 3', 'per_person = total // people', 'left = total % people', 'print(per_person, left)'], out: ['4666 2'], steps: [
-          { act: '몫 구하기', mark: [2], trace: ['14000 // 3', '몫', '4666'] },
-          { act: '나머지 구하기', mark: [3], trace: ['14000 % 3', '나머지', '2'] },
-          { act: '출력', mark: [4], shown: 1 },
+          { act: '몫 구하기', from: 'per_person = ⟦14000 // 3⟧', to: 'per_person: ⟦4666⟧', mark: [2] },
+          { act: '나머지 구하기', from: 'left = ⟦14000 % 3⟧', to: 'left: ⟦2⟧', mark: [3, 4], shown: 1 },
         ] },
       ],
     },
@@ -466,14 +460,14 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       takeaway: '두 질문을 따로 보면 어떤 값이 전체 결과를 바꿨는지 알 수 있습니다.',
       examples: ([[14000, '식비'], [14000, '교통비'], [18500, '식비'], [18500, '교통비']] as const).map(([total, category]) => {
         const food = category === '식비', high = total >= 15000
-        const py = (value: boolean) => value ? 'True' : 'False'
         return {
           label: `${total === 14000 ? '14,000' : '18,500'}·${category}`,
           lines: [`category = "${category}"`, `total = ${total}`, 'is_food = category == "식비"', 'is_high_amount = total >= 15000', 'print(is_food, is_high_amount)', 'print(is_food and is_high_amount)'],
           out: [`${py(food)} ${py(high)}`, py(food && high)],
           steps: [
-            { act: '두 질문', mark: [2, 3], trace: [`${category} · ${total}`, '== · >=', `${py(food)} · ${py(high)}`], shown: 1 },
-            { act: 'and로 묶기', mark: [5], trace: [`${py(food)} · ${py(high)}`, 'and', py(food && high)], shown: 2 },
+            { act: '식비 질문', from: `⟦"${category}" == "식비"⟧ and ${total} >= 15000`, to: `⟦${py(food)}⟧ and ${total} >= 15000`, mark: [2] },
+            { act: '금액 질문', from: `${py(food)} and ⟦${total} >= 15000⟧`, to: `${py(food)} and ⟦${py(high)}⟧`, mark: [3, 4], shown: 1 },
+            { act: 'and로 묶기', from: `⟦${py(food)} and ${py(high)}⟧`, to: `⟦${py(food && high)}⟧`, note: food && high ? '둘 다 True' : '하나라도 False면 False', mark: [5], shown: 2 },
           ],
         }
       }),
@@ -488,9 +482,8 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
         out: people ? ['인원이 양수인가: True', '한 사람당 4666원, 추가 부담할 돈 2원'] : ['인원이 양수인가: False'],
         error: people ? undefined : 'ZeroDivisionError: integer division or modulo by zero',
         steps: [
-          { act: '인원 질문', mark: [2], trace: [`인원 ${people}명`, '0보다 큰가?', people ? 'True' : 'False'] },
-          { act: '판단 출력', mark: [3], shown: 1 },
-          { act: '나누기', mark: people ? [4, 5, 6] : [4], trace: people ? ['14000 // 3', '몫 · 나머지', '4666 · 2'] : ['14000 // 0', '0으로 나누기', '중단'], shown: people ? 2 : 1 },
+          { act: '인원 질문', from: `can_split = ⟦${people} > 0⟧`, to: `can_split: ⟦${py(people > 0)}⟧`, note: '판단 결과는 출력됩니다', mark: [2, 3], shown: 1 },
+          { act: '나누기', from: `per_person = ⟦14000 // ${people}⟧`, to: people ? 'per_person: ⟦4666⟧' : '⟦!ZeroDivisionError⟧', note: people ? '한 사람당 4666원, 나머지 2원' : 'can_split이 False여도 이 줄은 실행됩니다', mark: people ? [4, 5, 6] : [4], shown: people ? 2 : 1 },
         ],
       })),
     },
@@ -505,11 +498,8 @@ export const operatorScenes: readonly (readonly OperatorScene[])[] = [
       paragraphs: ['`input()`에서 받은 `"2"`는 정수로 바꿀 수 있습니다. `"두잔"`을 넣으면 정수로 바꾸는 줄에서 `ValueError`가 납니다.', '실습에서는 `people = 3`과 수량 2로 복원한 뒤 저장합니다. 다음 강의에서는 `if`로 “인원이 양수일 때만 나누고, 아니면 안내하기”처럼 판단 결과에 따라 실행할 줄을 고릅니다.'],
       takeaway: '입력값을 바꾸고, 어느 줄이 실행됐는지 설명할 수 있습니다.',
       examples: [
-        { label: '2 입력', lines: ['americano_qty_text = "2"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], out: ['2'], steps: [
-          { act: 'int()로 바꾸기', mark: [1], trace: ['"2"', 'int() 변환', '2'] },
-          { act: '출력', mark: [2], shown: 1 },
-        ] },
-        run('두잔 입력', ['americano_qty_text = "두잔"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], ['"두잔"', 'int() 변환', '중단'], { error: "ValueError: invalid literal for int() with base 10: '두잔'" }),
+        once('2 입력', ['americano_qty_text = "2"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], 'americano_qty = ⟦int("2")⟧', 'americano_qty: ⟦2⟧', '숫자 글자는 정수로 바뀜', { out: ['2'] }),
+        once('두잔 입력', ['americano_qty_text = "두잔"  # input()에서 받은 값', 'americano_qty = int(americano_qty_text)', 'print(americano_qty)'], 'americano_qty = ⟦int("두잔")⟧', '⟦!ValueError⟧', '정수로 바꿀 수 없는 글자 · 이 줄에서 멈춤', { error: "ValueError: invalid literal for int() with base 10: '두잔'" }),
       ],
     },
   ],
@@ -519,7 +509,6 @@ function emailExamples(withLength: boolean): Example[] {
   const inputs = withLength
     ? [{ label: '짧은 값', value: 'a@b' }, { label: '@가 두 개', value: 'x@@abc' }]
     : [{ label: '기본', value: '  Nuri@Example.COM ' }, { label: '@ 없음', value: 'nuri.example.com' }, { label: '중간 공백', value: 'nuri @example.com' }]
-  const py = (value: boolean) => value ? 'True' : 'False'
   return inputs.map(({ label, value }) => {
     const clean = value.trim().toLowerCase()
     const hasAt = clean.includes('@'), hasSpace = clean.includes(' '), long = clean.length >= 6
@@ -532,14 +521,15 @@ function emailExamples(withLength: boolean): Example[] {
       withLength ? 'passes_rule = has_at and not has_space and len(clean_email) >= 6' : 'passes_rule = has_at and not has_space',
       'print(f"{clean_email} → 연습 조건 통과: {passes_rule}")',
     ]
+    const combined = withLength ? `${py(hasAt)} and not ${py(hasSpace)} and ${py(long)}` : `${py(hasAt)} and not ${py(hasSpace)}`
     return {
       label, lines, out: [`${clean} → 연습 조건 통과: ${py(passes)}`],
       steps: [
-        { act: '다듬기', mark: [1], trace: [value.trim() === value ? value : `"${value}"`, 'strip · lower', clean] },
-        { act: '@ 찾기', mark: [2], trace: [clean, '"@" in', py(hasAt)] },
-        { act: '공백 찾기', mark: [3], trace: [clean, '" " in', py(hasSpace)] },
-        ...(withLength ? [{ act: '길이 세기', mark: [4], trace: [clean, 'len() >= 6', `${clean.length}글자 → ${py(long)}`] as const }] : []),
-        { act: '조건 묶기', mark: [4, 5], trace: [withLength ? `${py(hasAt)} · not ${py(hasSpace)} · ${py(long)}` : `${py(hasAt)} · not ${py(hasSpace)}`, 'and', py(passes)], shown: 1 },
+        { act: '다듬기', from: `⟦"${value}".strip().lower()⟧`, to: `clean_email: ⟦"${clean}"⟧`, note: value === clean ? '바뀔 것이 없음' : '앞뒤 공백 지우고 소문자로', mark: [1] },
+        { act: '@ 찾기', from: `has_at = ⟦"@" in "${clean}"⟧`, to: `has_at: ⟦${py(hasAt)}⟧`, mark: [2] },
+        { act: '공백 찾기', from: `has_space = ⟦" " in "${clean}"⟧`, to: `has_space: ⟦${py(hasSpace)}⟧`, mark: [3] },
+        ...(withLength ? [{ act: '길이 세기', from: `⟦len("${clean}") >= 6⟧`, to: `⟦${py(long)}⟧`, note: `${clean.length}글자`, mark: [4] }] : []),
+        { act: '조건 묶기', from: `⟦${combined}⟧`, to: `passes_rule: ⟦${py(passes)}⟧`, note: passes ? '모든 조건 통과' : '하나라도 False면 탈락', mark: [4, 5], shown: 1 },
       ],
     }
   })
