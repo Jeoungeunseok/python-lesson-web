@@ -248,7 +248,7 @@ const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 1
 /* The six-part map position of each chapter (② 숫자 판 for 12-1 after the first, ③ 표 for 12-2-1). */
 const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4, 5, 5]
 
-const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage', undefined, undefined]
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage', 'matplotlib', 'seaborn']
 
 const locIlocStep = 5
 const dataframeIntros = [
@@ -287,7 +287,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
     </section>
     : <SixParts current={sixPosition[index]} line={previewLines[index]} />
   /* Practice notebooks are offered once, on the chapter's first scene. 12-1-1 also
-     offers the one-time install check. Part 12-3 has no notebooks yet. */
+     offers the one-time install check. */
   const notebook = chapterNotebooks[index]
   const help = (step: number) => {
     const stuckItems = forScene(stuck[index], step)
