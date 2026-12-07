@@ -3,7 +3,7 @@ import type { ChapterScene } from './IntroLesson'
 import { Cell, FitScene, Flow, Note } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { PlotFigure, type Axes } from './charts12'
-import { ConceptDemo, RunCell, type Concept } from './matplotlib12'
+import { ConceptDemo, RunCell, foldSteps, type Concept } from './matplotlib12'
 
 /* Lecture 12 · 12-3-2 Seaborn. Built out of the Notion original's optional Seaborn practice
    (mean vs sum, estimator) plus countplot, hue and lineplot (owner's request, 2026-12-01).
@@ -106,7 +106,7 @@ const snsSteps = [
 
 function CountWays() {
   const [pick, setPick] = useState(0)
-  return <div className="flow-stack mpl-scene">
+  return <div className="flow-stack mpl-scene mpl-stack">
     <Choice label="그리는 방법" value={pick} onChange={setPick} center options={[{ value: 0, label: 'plt로 세고 그리기' }, { value: 1, label: <code>sns.countplot</code> }]} />
     <CountCase key={pick} sns={pick === 1} />
   </div>
@@ -143,7 +143,7 @@ const meanSumSteps = [
 function MeanVsSum() {
   const { beat, controls } = useExampleSteps(meanSumSteps.map(step => step.action))
   /* Ten lines plus a chart do not fit one screen, so steps already run fold into one comment line each. */
-  const folded = beat ? [...meanSumSteps.slice(0, beat - 1).map((step, i) => `# ${'①②'[i]} ${step.action} (${step.lines.length}줄 실행함)`), ...meanSumSteps[beat - 1].lines] : []
+  const folded = foldSteps(meanSumSteps, beat)
   return <div className="flow-stack mpl-scene">
     {controls}
     <div className="flow-col wide mpl-wide">
@@ -166,7 +166,7 @@ const questions = [
 function Estimator() {
   const [pick, setPick] = useState(-1)
   const item = questions[pick]
-  return <div className="flow-stack mpl-scene">
+  return <div className="flow-stack mpl-scene mpl-stack">
     <Choice label="질문 고르기" value={pick} onChange={setPick} center options={questions.map(({ q }, value) => ({ value, label: q }))} />
     <Flow wrap label="질문에 맞는 막대그래프">
       <div className="flow-col wide">
@@ -190,14 +190,17 @@ const hueSteps = [
 
 function Hue() {
   const { beat, controls } = useExampleSteps(hueSteps.map(step => step.action))
-  /* The cell keeps one barplot line: the hue version replaces the one without it. */
-  const lines = [...(beat >= 1 ? hueSteps[0].lines : []), ...(beat === 2 ? hueSteps[1].lines : []), ...(beat >= 3 ? hueSteps[2].lines : []), ...(beat >= 4 ? hueSteps[3].lines : [])]
+  /* print(long) runs in its own cell [5]; the drawing cell [6] keeps one barplot line, the hue
+     version replacing the one without it. */
+  const lines = [...(beat === 2 ? hueSteps[1].lines : []), ...(beat >= 3 ? hueSteps[2].lines : []), ...(beat >= 4 ? hueSteps[3].lines : [])]
   const axes: Axes | null = beat >= 3 ? { ...groupAxes(true), title: beat >= 4 ? '2020년 연령대별 결혼 건수' : undefined } : beat === 2 ? groupAxes(false) : null
-  return <div className="flow-stack mpl-scene">
+  return <div className="flow-stack mpl-scene mpl-stack">
     {controls}
     <Flow wrap label="hue로 색을 나눈 막대">
       <div className="flow-col wide">
-        <Cell n={5} lines={lines.length ? lines : ['# 위 버튼을 눌러 한 줄씩 실행하세요']} out={beat >= 1 ? longTable : undefined} mark={lines.length ? [lines.length - 1] : []} on={beat > 0} />
+        {beat <= 1
+          ? <Cell n={beat ? 5 : undefined} lines={beat ? hueSteps[0].lines : ['# 위 버튼을 눌러 한 줄씩 실행하세요']} out={beat ? longTable : undefined} mark={beat ? [0] : []} on={beat > 0} />
+          : <Cell n={6} lines={lines} mark={[lines.length - 1]} on />}
         <Note tone={beat === 2 ? 'warn' : beat >= 3 ? 'good' : 'info'}>{beat === 2 ? '청소년 막대 898.5 = 남편 282와 아내 1,515의 평균입니다.' : beat >= 3 ? '구분마다 색이 나뉘고 범례가 붙었습니다. 제목은 그대로 plt.title' : '연령대마다 남편·아내 두 행 — 긴 표입니다.'}</Note>
       </div>
       <PlotFigure key={beat >= 3 ? 'hue' : beat} figure={{ size: [5.2, 3.6], axes: [axes] }} empty={!axes} draw="on" className={beat === 4 ? 'mpl-shown' : undefined} />

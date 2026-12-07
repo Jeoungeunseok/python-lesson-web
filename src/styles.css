@@ -2566,8 +2566,10 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @media (prefers-reduced-motion: reduce) { :is(.fold-box, .fold-chip, .fold-note, .fold-card .fold-line:last-child) { animation: none; } }
 
 /* Lecture 12 · 12-3-1 Matplotlib — SVG figures drawn like pyplot output (src/charts12.tsx) */
-.plot-figure { display: grid; justify-items: center; gap: 4px; margin: 0; min-width: 0; }
-.plot-figure svg { display: block; width: min(100%, var(--plot-w, 420px)); height: auto; border: 1px solid #c8d3e3; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(21, 36, 65, .08); }
+.plot-figure { display: grid; justify-items: center; gap: 4px; width: var(--plot-w, 420px); max-width: 100%; margin: 0; min-width: 0; }
+/* The figure, not the SVG, carries the size: an SVG whose width is a percentage falls back to
+   300px when its column sizes to its content, which left charts tiny next to short code cells. */
+.plot-figure svg { display: block; width: 100%; height: auto; border: 1px solid #c8d3e3; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(21, 36, 65, .08); }
 .plot-figure figcaption { color: #33465f; font-size: .86rem; font-weight: 700; text-align: center; word-break: keep-all; }
 .plot-figure text { fill: #000; font-family: "DejaVu Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
 .plot-grid line { stroke: #b0b0b0; stroke-width: .8; }
@@ -2590,6 +2592,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .mpl-file-card { display: grid; justify-items: center; gap: 6px; padding: 8px 10px 10px; border: 1.5px solid #c8d3e3; border-radius: 10px; background: #f7f9fd; opacity: .35; transition: opacity .4s; }
 .mpl-file-card[data-on="true"] { opacity: 1; border-color: #3b9c88; }
 .mpl-file-card[data-blank][data-on="true"] { border-color: #d4553f; }
+.mpl-file-card .plot-figure { width: auto; }
 .mpl-file-card .plot-figure svg { width: 140px; }
 .mpl-file-name { color: #152441; font: 700 .82rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .mpl-blank { display: grid; place-items: center; width: 140px; aspect-ratio: 4 / 3; border: 1px dashed #d4553f; border-radius: 6px; background: #fff; color: #b4521d; font-weight: 800; }
@@ -2639,3 +2642,14 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .sns-arrow[data-on="true"] { opacity: 1; color: #263c63; }
 .sns-arrow b { color: #b4521d; font-size: 1.25em; }
 .sns-row > .plot-figure { flex: 0 1 var(--plot-w); width: min(100%, var(--plot-w)); }
+/* Code beside a chart: the chart may shrink to 280px so both stay on one row, and grows back to
+   its figsize when there is room. */
+.mpl-scene .flow > .plot-figure { flex: 1 1 280px; width: auto; max-width: var(--plot-w); }
+.mpl-scene .flow > .flow-col.wide { flex: 0 1 auto; }
+/* Full screen is taller than the normal stage: scenes with short code (mpl-stack) put the chart
+   above the code so it can use the height instead of sharing a row with the code cell. */
+@media (min-width: 961px) {
+  .workspace[data-presenting] .mpl-stack .flow-wrap { flex-direction: column; flex-wrap: nowrap; align-items: center; }
+  .workspace[data-presenting] .mpl-stack .flow-wrap > .plot-figure { order: -1; flex: none; width: var(--plot-w); max-width: 100%; }
+  .workspace[data-presenting] .mpl-stack .flow-wrap > .flow-col.wide { flex: none; max-width: none; }
+}

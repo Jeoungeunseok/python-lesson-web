@@ -15,7 +15,7 @@ const ages = ['청소년', '청년', '중장년']
 const change2021 = [-42.68, -10.84, -3.94], change2022 = [21.55, -1.57, 4.65]
 
 /** Toggle buttons where several can be on. A measuring copy turns all on, the largest state. */
-function useToggles(count: number) {
+export function useToggles(count: number) {
   const ghost = useContext(ProbeContext)?.ghost != null
   const [on, setOn] = useState<readonly boolean[]>(() => Array(count).fill(false))
   const state = ghost ? on.map(() => true) : on
@@ -23,16 +23,22 @@ function useToggles(count: number) {
 }
 
 /** A cell that shows only the lines already run. Before the first press it says what to do. */
-function RunCell({ n, lines, run, out }: { n: number; lines: readonly string[]; run: number; out?: readonly string[] }) {
+export function RunCell({ n, lines, run, out }: { n: number; lines: readonly string[]; run: number; out?: readonly string[] }) {
   const shown = lines.slice(0, run)
   return <Cell n={run ? n : undefined} lines={shown.length ? shown : ['# 위 버튼을 눌러 한 줄씩 실행하세요']} mark={shown.length ? [shown.length - 1] : []} out={out} on={run > 0} />
 }
 
+/** Long cells: steps already run fold into one comment line each, the current step shows its code. */
+export function foldSteps(steps: readonly { action: string; lines: readonly string[] }[], beat: number): string[] {
+  if (!beat) return []
+  return [...steps.slice(0, beat - 1).map((step, i) => `# ${'①②③④⑤⑥⑦⑧⑨'[i]} ${step.action} (${step.lines.length}줄 실행함)`), ...steps[beat - 1].lines]
+}
+
 /* ---------- concept demos ---------- */
 
-type Concept = { title: string; definition: string; guide: string; takeaway: string; captions: readonly string[]; picture: (beat: number) => ReactNode }
+export type Concept = { title: string; definition: string; guide: string; takeaway: string; captions: readonly string[]; picture: (beat: number) => ReactNode }
 
-function ConceptDemo({ concept }: { concept: Concept }) {
+export function ConceptDemo({ concept }: { concept: Concept }) {
   const [beat, stage] = useBeat(concept.captions.length, 1700, 'once')
   return <section className="numpy-concept-scene mpl-concept" aria-label={concept.title + ' 개념 시연'}>
     <h2>{concept.title}</h2>
@@ -152,7 +158,7 @@ function CanvasCase({ item }: { item: typeof canvasCases[number] }) {
 
 function Canvas() {
   const [pick, setPick] = useState(0)
-  return <div className="flow-stack mpl-scene">
+  return <div className="flow-stack mpl-scene mpl-stack">
     <Choice label="그리는 방법" value={pick} onChange={setPick} center options={canvasCases.map((item, value) => ({ value, label: <code>{item.label}</code> }))} />
     <CanvasCase key={pick} item={canvasCases[pick]} />
   </div>
@@ -303,7 +309,7 @@ function SavedFile({ on, blank }: { on: boolean; blank?: boolean }) {
 
 function Decorate() {
   const { beat, controls } = useExampleSteps(decorateSteps.map(step => step.action))
-  const lines = decorateSteps.slice(0, beat).flatMap(step => step.lines)
+  const lines = foldSteps(decorateSteps, beat)
   const axes: Axes = { lines: markedLines.slice(0, Math.min(beat, 3)), legend: beat >= 4, title: beat >= 5 ? '첫 번째 그래프' : undefined, xlabel: beat >= 5 ? 'x 값' : undefined, ylabel: beat >= 5 ? 'y 값' : undefined }
   return <>
     {controls}
@@ -391,7 +397,7 @@ function TwoYears() {
 
 function Bars() {
   const [pick, setPick] = useState(0)
-  return <div className="flow-stack mpl-scene">
+  return <div className="flow-stack mpl-scene mpl-stack">
     <Choice label="막대그래프" value={pick} onChange={setPick} center options={[{ value: 0, label: '막대로 그리기' }, { value: 1, label: '선으로 그리면?' }, { value: 2, label: '두 해 나란히' }]} />
     {pick === 0 ? <BarDraw /> : pick === 1 ? <BarAsLine /> : <TwoYears />}
   </div>
