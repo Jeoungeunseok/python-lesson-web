@@ -8,6 +8,7 @@ import { ArrayMathScene, ArrayScene, LibraryScene, NumpyMoviesScene, SelectScene
 import { numpySceneIntros } from './numpyConcept12'
 import { CsvScene, DataFrameConcept, DataFrameScene, MarriageScene, SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
+import { MatplotlibScene, matplotlibIntros } from './matplotlib12'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
    Chapter docs: docs/chapters/chapter-12.md. Definitions come first and comparisons after (CLAUDE.md). */
@@ -97,8 +98,17 @@ const marriage = [
   { label: '한 표로 합치고 저장', title: '한 표로 합쳐 읽고 저장해요', aim: 'concat으로 합치고 결과 해석하기', paragraphs: ['`pd.concat([...], axis=1)`은 같은 행 이름표끼리 맞춰 Series를 열로 나란히 붙입니다. 각 Series의 `name`이 열 이름이 됩니다.', '결과에서 비율과 건수를 함께 읽습니다. CSV에 저장한 뒤 다시 읽으면 3행 5열입니다.'], takeaway: '같은 결과라도 비율과 건수는 따로 읽습니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv, marriage]
+const matplotlib = [
+  { label: '도화지와 붓', title: '숫자를 그래프로 그려요', aim: 'Matplotlib의 뜻과 plot(y)·plot(x, y) 알기', paragraphs: ['**Matplotlib**은 자료를 도표와 그래프로 그려 주는 데이터 시각화 라이브러리입니다. `import matplotlib.pyplot as plt`로 가져옵니다.', '`plt`는 도화지와 붓입니다. `plt.plot(y)`에 값만 주면 가로축은 0, 1, 2…가 자동으로 붙고, `plt.plot(x, y)`는 x와 y를 짝지어 그립니다. 그림은 `plt.show()`에서 화면에 나타납니다.', '`plt.figure(figsize=(가로, 세로))`로 도화지 크기(인치)를 정할 때는 그리기 **전에** 펼칩니다.'], takeaway: 'x와 y는 개수가 같아야 짝을 지을 수 있습니다.' },
+  { label: '선 꾸미기', title: '선 모양·점·색을 바꿔요', aim: 'plot의 꾸미기 옵션 쓰기', paragraphs: ['`plt.plot(x, y, ls=":", c="red")`처럼 `이름=값`을 쉼표로 이어 붙이면 선이 바뀝니다. 자주 쓰는 옵션은 `ls`(선 모양)·`marker`(점)·`lw`(굵기)·`c`(색)처럼 짧은 이름이 있습니다.', '점 크기(`ms`)·점 테두리(`mew`·`mec`)·점 안쪽(`mfc`)은 `marker`로 점을 찍어야 보입니다.'], takeaway: '옵션 이름을 외우기보다 표에서 찾아 쓰면 됩니다.' },
+  { label: '나란히·축 범위', title: '그래프를 나란히 놓고 범위를 정해요', aim: 'subplot과 ylim·xlim·grid 쓰기', paragraphs: ['`plt.subplot(행 수, 열 수, 순서)`는 도화지를 칸으로 나누고 다음에 그릴 칸을 고릅니다. `(1, 2, 1)`은 1행 2열 중 첫째 칸입니다.', '`plt.ylim(아래, 위)`·`plt.xlim(왼쪽, 오른쪽)`은 축이 보여 줄 범위, `plt.grid()`는 눈금선입니다. 범위를 넓히면 선이 가운데로 모여 보입니다.'], takeaway: '칸을 고른 뒤의 plt. 명령은 그 칸에 그려집니다.' },
+  { label: '범례·제목·저장', title: '이름을 붙이고 파일로 저장해요', aim: '범례·제목·축 이름 붙이고 저장하기', paragraphs: ['선마다 `label`을 붙이고 `plt.legend()`를 부르면 범례가 나옵니다. `plt.title`·`plt.xlabel`·`plt.ylabel`로 무엇을, 어떤 단위로 그렸는지 적습니다.', '`plt.savefig(파일 이름, dpi=화질)`은 **`plt.show()`보다 먼저** 씁니다. show를 하면 도화지를 내려놓아서, 그 뒤에 저장하면 빈 그림이 저장될 수 있습니다.'], takeaway: '꾸미기 → 저장 → 보여 주기 순서' },
+  { label: '막대그래프', title: '항목끼리 비교는 막대로 그려요', aim: '막대그래프로 증감률 비교하기', paragraphs: ['**선 그래프**는 시간처럼 순서가 있는 변화를, **막대그래프**는 연령대처럼 항목끼리 크기 비교를 보여 줍니다. `plt.bar(가로축 항목, 막대 높이)`입니다.', '12-2-4의 2020→2021 결혼 증감률입니다. 막대가 아래로 내려가면 줄었다는 뜻입니다. 두 해를 나란히 비교할 때는 세로축 범위를 같게 맞춥니다.'], takeaway: '연령대를 선으로 이으면 없는 흐름이 보입니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv, marriage, matplotlib]
 const numpyIntros = chapterScenes.map((scenes, chapter) => numpySceneIntros(chapter, scenes))
+const mplIntros = matplotlibIntros(matplotlib)
 
 /* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
@@ -155,6 +165,12 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: '합계 열을 만들 때 TypeError가 나요', at: [3], steps: ['`연령대`를 이미 붙였다면 숫자 열 두 개만 고릅니다.', '``data2020["합계"] = data2020[["남편", "아내"]].sum(axis=1)``'] },
     { q: 'groupby에서 경고(FutureWarning: observed)가 나와요', at: [4], steps: ['`pd.cut`으로 만든 연령대는 범주형이라 묶을 때 `observed`를 정하라는 안내입니다.', '``groupby("연령대", observed=True)``처럼 씁니다.'] },
   ],
+  [
+    { q: '그래프 아래에 None이 찍혀요', at: [0], steps: ['`print(plt.show())`처럼 감쌌는지 봅니다. `plt.show()`는 그림을 보여 줄 뿐 값을 돌려주지 않아서 `None`이 찍힙니다.', '`plt.show()`만 씁니다.'] },
+    { q: 'ValueError: x and y must have same first dimension', at: [0], steps: ['x와 y의 개수가 다릅니다. ``print(len(x), len(y))``로 확인합니다.', '짝이 맞도록 값을 더하거나 빼서 개수를 같게 합니다.'] },
+    { q: '한글이 네모(□)로 깨져요', at: [3, 4], steps: ['Matplotlib 기본 글꼴에는 한글이 없습니다. 준비 셀의 ``plt.rcParams["font.family"] = ...`` 줄을 먼저 실행했는지 봅니다.', 'Windows는 맑은 고딕(`Malgun Gothic`), Mac은 `AppleGothic`입니다. 교본의 `gulim`(굴림)은 Windows에만 있습니다.'] },
+    { q: '저장한 그림 파일이 비어 있어요', at: [3], steps: ['`plt.savefig`를 `plt.show()` 뒤에 썼는지 봅니다.', '`savefig`를 `show` 앞으로 옮기고 다시 실행합니다.'] },
+  ]
 ]
 
 const deeper: readonly (readonly HelpItem[])[] = [
@@ -195,6 +211,10 @@ const deeper: readonly (readonly HelpItem[])[] = [
     { q: '101세가 NaN인 이유는 무엇인가요?', at: [3], steps: ['`pd.cut`은 마지막 경계까지 값을 넣습니다. 이 예제의 마지막 경계는 100입니다.', '어느 구간에도 들어가지 않은 101세는 NaN이 됩니다.'] },
     { q: '2020→2022 증감률을 바로 구하려면?', at: [5], steps: ['``((s2022 - s2020) / s2020 * 100).round(2)``', '청소년 −30.33%, 청년 −12.25%, 중장년 0.53%입니다. 두 해 증감률을 더한 값과 다릅니다.'] },
   ],
+  [
+    { q: '두 숫자의 관계는 어떻게 그리나요? (scatter)', at: [4], steps: ['``plt.scatter(height, weight)``는 한 사람의 키와 몸무게를 가로·세로 위치로 찍습니다(12-1-3의 10명).', '점이 오른쪽 위로 모여 보여도 그것만으로 원인과 결과를 단정하지 않습니다.'] },
+    { q: '항목 이름이 길면? (barh와 막대 위 숫자)', at: [4], steps: ['``plt.barh(foods, kcal)``는 가로 막대입니다. 이름이 길거나 많을 때 읽기 편합니다.', '``plt.text(kcal[i], i, f" {kcal[i]}", va="center")``를 for로 돌리면 막대 끝에 값을 적습니다.'] },
+  ]
 ]
 
 const goals = [
@@ -205,11 +225,11 @@ const goals = [
 ]
 
 /* The preview line each chapter looks at closely (Notion 🔗). */
-const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]', 'df.to_csv(…) · pd.read_csv(…)', 'saved.groupby("rating")["audience"].sum()']
+const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]', 'df.to_csv(…) · pd.read_csv(…)', 'saved.groupby("rating")["audience"].sum()', 'plt.figure(…) · plt.bar(…) · plt.title(…)']
 /* The six-part map position of each chapter (② 숫자 판 for 12-1 after the first, ③ 표 for 12-2-1). */
-const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4]
+const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4, 5]
 
-const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage']
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage', undefined]
 
 const locIlocStep = 5
 const dataframeIntros = [
@@ -266,7 +286,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
     initialStep={locIloc ? locIlocStep : 0}
-    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : numpyIntros[index]}
+    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : chapter.id === 'matplotlib' ? mplIntros : numpyIntros[index]}
     startInPractice={locIloc === 'practice'}
     manualScene={(_, intro) => Boolean(ManualScene) || !intro}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
@@ -275,6 +295,8 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
       if (ManualScene) return <div className="pandas-scene" key={key}>
         <ManualScene step={step} />
       </div>
+      /* Charts and their code must be seen together, so 12-3 fits the whole scene instead of the width. */
+      if (chapter.id === 'matplotlib') return <FitScene key={key} min={0.7} probe><MatplotlibScene step={step} /></FitScene>
       return <FitScene key={key} min={0.82} probe fitWidth>{(() => {
         if (index === 0) return <LibraryScene step={step} />
         if (index === 1) return <ArrayScene step={step} />

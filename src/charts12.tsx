@@ -1,0 +1,170 @@
+import { Fragment, useId, type CSSProperties } from 'react'
+
+/* Lecture 12 · part 12-3. A small SVG stand-in for a Matplotlib figure, drawn from the same values
+   the notebook uses. Sizes follow Matplotlib at 100 dpi (figsize in inches × 100 px), the axes box
+   sits where pyplot puts it, line styles and markers follow the pyplot names, and ranges are
+   auto-scaled with Matplotlib's 5% margin. It is a picture of the result, not a plotting engine. */
+
+export type LineStyle = '-' | '--' | ':' | '-.'
+export type Marker = '' | 'o' | 's' | 'd' | '.'
+export type PlotLine = {
+  x?: readonly number[]; y: readonly number[]
+  ls?: LineStyle; marker?: Marker; lw?: number; c?: string
+  ms?: number; mew?: number; mfc?: string; mec?: string; label?: string
+}
+export type PlotBars = { labels: readonly string[]; values: readonly number[]; color?: string; horizontal?: boolean }
+export type Axes = {
+  lines?: readonly PlotLine[]; bars?: PlotBars
+  xlim?: readonly [number, number]; ylim?: readonly [number, number]
+  /** Category names on the x axis for lines drawn over labels (plt.plot(ages, values)). */
+  xcats?: readonly string[]
+  grid?: boolean | 'y'; title?: string; xlabel?: string; ylabel?: string; legend?: boolean
+  /** Highlight this axes box (the slot subplot just picked). */
+  mark?: boolean
+}
+export type Figure = {
+  /** figsize in inches; Matplotlib's default is (6.4, 4.8). */
+  size?: readonly [number, number]
+  face?: string
+  /** subplot(rows, cols, …) grid; axes fill it in order. Missing axes leave the slot empty. */
+  grid?: readonly [number, number]
+  axes: readonly (Axes | null)[]
+}
+
+const cycle = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728']
+const named: Record<string, string> = {
+  red: '#ff0000', green: '#008000', blue: '#0000ff', black: '#000000', white: '#ffffff', plum: '#dda0dd',
+  violet: '#ee82ee', lightgreen: '#90ee90', orange: '#ffa500', gray: '#808080',
+}
+const paint = (value: string | undefined, fallback: string) => value ? named[value] ?? value : fallback
+const PT = 100 / 72   // one point in pixels at 100 dpi
+
+/** Matplotlib-like tick positions: a 1-2-2.5-5 step giving at most about 7 ticks inside [low, high]. */
+export function ticks(low: number, high: number, most = 7) {
+  const span = high - low || 1
+  const raw = span / most
+  const power = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map(f => f * power).find(s => span / s <= most) ?? 10 * power
+  const out: number[] = []
+  for (let v = Math.ceil(low / step - 1e-9) * step; v <= high + 1e-9; v += step) out.push(Math.round(v * 1e6) / 1e6)
+  return out
+}
+
+function autoRange(values: readonly number[], sticky?: number): [number, number] {
+  let low = Math.min(...values), high = Math.max(...values)
+  if (sticky !== undefined) { low = Math.min(low, sticky); high = Math.max(high, sticky) }
+  const pad = (high - low || 1) * 0.05
+  return [sticky !== undefined && low === sticky ? low : low - pad, sticky !== undefined && high === sticky ? high : high + pad]
+}
+
+const dash = (ls: LineStyle | undefined, lw: number) => ls === '--' ? `${3.7 * lw} ${1.6 * lw}` : ls === ':' ? `${lw} ${1.65 * lw}` : ls === '-.' ? `${6.4 * lw} ${1.6 * lw} ${lw} ${1.6 * lw}` : undefined
+const label = (value: number) => Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100)
+
+function MarkerShape({ kind, x, y, size, face, edge, width }: { kind: Marker; x: number; y: number; size: number; face: string; edge: string; width: number }) {
+  if (!kind) return null
+  const r = (kind === '.' ? size * 0.5 : size) / 2
+  if (kind === 's') return <rect x={x - r} y={y - r} width={r * 2} height={r * 2} fill={face} stroke={edge} strokeWidth={width} />
+  if (kind === 'd') return <path d={`M${x} ${y - r}L${x + r * 0.6} ${y}L${x} ${y + r}L${x - r * 0.6} ${y}Z`} fill={face} stroke={edge} strokeWidth={width} />
+  return <circle cx={x} cy={y} r={r} fill={face} stroke={edge} strokeWidth={width} />
+}
+
+const font = 17   // tick labels; the figure is shown at 72 px per inch, so about 12 px on screen
+
+function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number; w: number; h: number }; draw: string }) {
+  const clip = useId()
+  const lines = axes.lines ?? []
+  const bars = axes.bars
+  const xs = lines.flatMap(line => line.x ?? line.y.map((_, i) => i))
+  const ys = lines.flatMap(line => line.y)
+  const categorical = Boolean(bars) || Boolean(axes.xcats)
+  const names = bars?.labels ?? axes.xcats ?? []
+  const xRange: [number, number] = axes.xlim ? [...axes.xlim] : bars ? [-0.6, bars.labels.length - 0.4] : xs.length ? autoRange(xs) : [0, 1]
+  const yRange: [number, number] = axes.ylim ? [...axes.ylim] : bars ? autoRange(bars.values, 0) : ys.length ? autoRange(ys) : [0, 1]
+  const px = (v: number) => box.x + (v - xRange[0]) / (xRange[1] - xRange[0]) * box.w
+  const py = (v: number) => box.y + box.h - (v - yRange[0]) / (yRange[1] - yRange[0]) * box.h
+  const xTicks = categorical ? names.map((_, i) => i) : ticks(xRange[0], xRange[1], Math.max(3, Math.round(box.w / (font * 4.2))))
+  const yTicks = ticks(yRange[0], yRange[1], Math.max(3, Math.round(box.h / (font * 2.6))))
+  return <g className="plot-axes" data-mark={axes.mark || undefined}>
+    <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#fff" />
+    <clipPath id={clip}><rect x={box.x} y={box.y} width={box.w} height={box.h} /></clipPath>
+    {axes.grid && <g className="plot-grid">
+      {axes.grid === true && xTicks.map(t => <line key={'gx' + t} x1={px(t)} x2={px(t)} y1={box.y} y2={box.y + box.h} />)}
+      {yTicks.map(t => <line key={'gy' + t} x1={box.x} x2={box.x + box.w} y1={py(t)} y2={py(t)} data-soft={axes.grid === 'y' || undefined} />)}
+    </g>}
+    {bars && <g clipPath={`url(#${clip})`}>{bars.values.map((value, i) => {
+      const left = px(i - 0.4), right = px(i + 0.4), zero = py(0), top = py(value)
+      return <rect key={bars.labels[i]} className="plot-bar" x={left} width={right - left} y={Math.min(zero, top)} height={Math.abs(zero - top)}
+        fill={paint(bars.color, cycle[0])} style={{ transformOrigin: `${(left + right) / 2}px ${zero}px`, animationDelay: `${i * 90}ms` }} data-draw={draw} />
+    })}</g>}
+    <g clipPath={`url(#${clip})`}>{lines.map((line, index) => {
+      const lw = (line.lw ?? 1.5) * PT
+      const color = paint(line.c, cycle[index % cycle.length])
+      const xValues = line.x ?? line.y.map((_, i) => i)
+      const points = line.y.map((y, i) => [px(xValues[i]), py(y)] as const)
+      const ms = (line.ms ?? 6) * PT
+      return <g key={index} className="plot-line" data-draw={draw} style={{ animationDelay: `${index * 160}ms` }}>
+        {<polyline points={points.map(p => p.join(',')).join(' ')} fill="none" stroke={color} strokeWidth={lw}
+          strokeDasharray={dash(line.ls, lw)} strokeLinecap={line.ls === ':' ? 'round' : 'butt'} strokeLinejoin="round" />}
+        {line.marker && points.map(([x, y], i) => <MarkerShape key={i} kind={line.marker!} x={x} y={y} size={ms}
+          face={paint(line.mfc, color)} edge={paint(line.mec, color)} width={(line.mew ?? 1) * PT} />)}
+      </g>
+    })}</g>
+    <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="none" stroke="#000" strokeWidth={1} className="plot-frame" />
+    <g className="plot-ticks" fontSize={font}>
+      {xTicks.map(t => px(t) >= box.x - 0.5 && px(t) <= box.x + box.w + 0.5 && <g key={'x' + t}>
+        <line x1={px(t)} x2={px(t)} y1={box.y + box.h} y2={box.y + box.h + 4} stroke="#000" />
+        <text x={px(t)} y={box.y + box.h + 6 + font} textAnchor="middle">{categorical ? names[t] : label(t)}</text>
+      </g>)}
+      {yTicks.map(t => <g key={'y' + t}>
+        <line x1={box.x - 4} x2={box.x} y1={py(t)} y2={py(t)} stroke="#000" />
+        <text x={box.x - 7} y={py(t) + font * 0.35} textAnchor="end">{label(t)}</text>
+      </g>)}
+    </g>
+    {axes.title && <text className="plot-title" x={box.x + box.w / 2} y={box.y - 10} textAnchor="middle" fontSize={font * 1.18}>{axes.title}</text>}
+    {axes.xlabel && <text className="plot-label" x={box.x + box.w / 2} y={box.y + box.h + 10 + font * 2.25} textAnchor="middle" fontSize={font * 1.06}>{axes.xlabel}</text>}
+    {axes.ylabel && <text className="plot-label" x={box.x - 12 - yTicks.reduce((m, t) => Math.max(m, label(t).length), 1) * font * 0.62} y={box.y + box.h / 2} textAnchor="middle" fontSize={font * 1.06}
+      transform={`rotate(-90 ${box.x - 12 - yTicks.reduce((m, t) => Math.max(m, label(t).length), 1) * font * 0.62} ${box.y + box.h / 2})`}>{axes.ylabel}</text>}
+    {axes.legend && lines.some(line => line.label) && <g className="plot-legend">
+      <rect x={box.x + 8} y={box.y + 8} width={font * 4.6} height={lines.length * font * 1.35 + 10} rx={3} fill="#fff" fillOpacity={0.85} stroke="#ccc" />
+      {lines.map((line, index) => line.label && <g key={line.label} transform={`translate(${box.x + 16} ${box.y + 13 + font * 0.68 + index * font * 1.35})`}>
+        <line x1={0} x2={24} y1={0} y2={0} stroke={paint(line.c, cycle[index % cycle.length])} strokeWidth={(line.lw ?? 1.5) * PT} strokeDasharray={dash(line.ls, (line.lw ?? 1.5) * PT)} />
+        {line.marker && <MarkerShape kind={line.marker} x={12} y={0} size={Math.min((line.ms ?? 6) * PT, 10)} face={paint(line.mfc, paint(line.c, cycle[index % cycle.length]))} edge={paint(line.mec, paint(line.c, cycle[index % cycle.length]))} width={1} />}
+        <text x={30} y={font * 0.35} fontSize={font}>{line.label}</text>
+      </g>)}
+    </g>}
+  </g>
+}
+
+/** One pyplot figure: the canvas (figsize, facecolor) and its axes in a subplot grid. */
+export function PlotFigure({ figure, caption, draw = 'on', empty = false, className = '' }: {
+  figure: Figure; caption?: string
+  /** 'on' draws lines and bars with a short reveal; 'still' shows them at once; 'off' hides them. */
+  draw?: 'on' | 'still' | 'off'
+  /** A blank canvas: the figure exists but nothing is on it yet (or it was already closed). */
+  empty?: boolean
+  className?: string
+}) {
+  const [w, h] = (figure.size ?? [6.4, 4.8]).map(v => v * 100)
+  const [rows, cols] = figure.grid ?? [1, 1]
+  /* pyplot's default subplot parameters: left .125, right .9, bottom .11, top .88, wspace/hspace .2 */
+  const left = 0.125 * w, right = 0.9 * w, bottom = 0.89 * h, top = 0.12 * h
+  const cellW = (right - left) / (cols + 0.2 * (cols - 1)), cellH = (bottom - top) / (rows + 0.2 * (rows - 1))
+  const boxes = Array.from({ length: rows * cols }, (_, i) => ({
+    x: left + (i % cols) * cellW * 1.2, y: top + Math.floor(i / cols) * cellH * 1.2, w: cellW, h: cellH,
+  }))
+  /* Room for tick labels and axis names outside the axes, so small figures still show them. */
+  const pad = { l: 74, r: 16, t: 34, b: 62 }
+  const view = `${-pad.l} ${-pad.t} ${w + pad.l + pad.r} ${h + pad.t + pad.b}`
+  return <figure className={'plot-figure ' + className} data-empty={empty || undefined} style={{ '--plot-w': `${(w + pad.l + pad.r) * 0.72}px` } as CSSProperties}>
+    <svg viewBox={view} role="img" aria-label={caption ?? 'Matplotlib 그래프'} style={{ aspectRatio: `${w + pad.l + pad.r} / ${h + pad.t + pad.b}` }}>
+      <rect className="plot-canvas" x={-pad.l} y={-pad.t} width={w + pad.l + pad.r} height={h + pad.t + pad.b} fill={paint(figure.face, '#ffffff')} />
+      {!empty && boxes.map((box, i) => {
+        const axes = figure.axes[i]
+        return <Fragment key={i}>{axes
+          ? <AxesBox axes={axes} box={box} draw={draw} />
+          : figure.grid && <rect className="plot-slot" x={box.x} y={box.y} width={box.w} height={box.h} />}</Fragment>
+      })}
+    </svg>
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+}
