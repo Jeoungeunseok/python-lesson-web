@@ -186,12 +186,12 @@
 |---|---|---|---|
 | (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` |
 | 12-1-1 | 12-1-1_라이브러리_가져오기.ipynb | `library` | `1_K5oZDVW0rx2MmUni5R8WG5BiBBw36zY` |
-| 12-1-2 | 12-1-2_배열_만들고_확인하기.ipynb | `array` | `1HWPjhnbswt4N3yF8nGJNik3aCm_ucX1Z` |
+| 12-1-2 | 12-1-2_배열_만들고_확인하기.ipynb | `array` | `12qbltoAIlXqkY2Lh6OL_WQaJFHwjPL46` |
 | 12-1-3 | 12-1-3_배열_연산과_숫자_파일.ipynb | `arrayMath` | `1OWhuGPnnY4apCDAYAzxBRsdEmnAcxtGA` |
-| 12-1-4 | 12-1-4_자리와_조건으로_고르기.ipynb | `arraySelect` | `1aG_wfkqccT67k4h084IRh6VdHvT1fXts` |
+| 12-1-4 | 12-1-4_자리와_조건으로_고르기.ipynb | `arraySelect` | `1yg_2eA-HshRWpiCkYk1n3sRlp9ixnK-m` |
 | 12-1-5 | 12-1-5_NumPy_실습_영화_관객_수.ipynb | `numpyMovies` | `1W5J3CyUB9ACmXwkuDI5nH7MxNipNnq1q` |
 | 12-2-1 | 12-2-1_pandas_Series.ipynb | `series` | `16pDLNHInMcVmQxY2QMTt3lL421udb_zu` |
-| 12-2-2 | 12-2-2_pandas_DataFrame.ipynb | `dataframe` | `1ixdO-HVulCG5xNP6HR-6oQ0kfkkzzsoX` |
+| 12-2-2 | 12-2-2_pandas_DataFrame.ipynb | `dataframe` | `1F41koKDtDk9ZelI8_yaCwe2Zw5PqON-6` |
 | 12-2-3 | 12-2-3_pandas_CSV_읽고_계산하기.ipynb | `csv` | `1I_9VNSCQAUK2QNXFoUY1k4scsFkrxptg` |
 | 12-2-4 | 12-2-4_pandas_실습_결혼_건수_증감률.ipynb | `marriage` | `1oMkm_bBeOvj03PjdV_cE7e3R6fCT59j1` |
 | 12-3-1 | 12-3-1_Matplotlib_그래프.ipynb | `matplotlib` | `1WKAC6nUnE10ziaosYgByBrW0XZJgzqqi` |
@@ -201,6 +201,12 @@
 
 - 12-3 노트북(2026-12-07): 강사용은 같은 폴더 `강사용/`의 `12-3-1_Matplotlib_그래프.ipynb`(`1lSqIAPr4QqI0Xp9Kqz_3Vx6pQwcfdCD0`), `12-3-2_Seaborn_그래프.ipynb`(`1GpEW9lo-qCeXURRejPe975RfjEFphusU`). 절마다 '웹 시연'에 웹에서 누를 버튼 이름과 순서를 적었다. 12-3-1은 ①~⑨(도화지와 붓 · 선 꾸미기 · 목표 그림 · 나란히 · 축 범위와 격자 · 범례·제목·저장 · 막대그래프 · 직접 바꾸기 = Notion 실습 10 · (선택) 점그래프), 12-3-2는 ①~⑥(plt로 세기 vs countplot · 평균을 그린다 · estimator와 질문 · hue · lineplot · 직접 바꾸기). 12-3-2 준비 셀은 `kobis_monthly_202501_202608.csv`에서 2026-08 100행을 네 열(`title`·`genre`·`rating`·`audience`)로 읽어 `movies`를, `2020.csv`에서 `data2020`과 연령대 긴 표 `long`(6행)을 만든다. 두 폴더의 README를 새 버전으로 바꾸고 예전 README는 휴지통으로 옮겼다. 실습용 두 파일은 '링크가 있는 모든 사용자 보기'(폴더에서 상속)이고, 올린 파일을 내려받아 원본과 같은지 확인했다.
 - 12-3 확인 값(강사용 실행, pandas 2.2.3 · seaborn 0.13.2): 12-3-1 그래프 12장, 저장 파일 두 개 / 12-3-2 `movies: (100, 4) / data2020: (61, 2) / long: (6, 3)`, 26·33·37·3, `summary` 다섯 행(`15세관람가 716`), 전체관람가 평균 49258, hue 없이 청소년 898.5, `(61, 2)`, `29 35443`, 직접 바꾸기 ⓐ 드라마 29편 ⓑ 액션 16,409,718명 ⓒ 남편 31세 16,964 · 아내 29세 20,090. 직접 바꾸기 ⓐⓑⓒ는 원본에 없는 추가 과제다.
+
+- 드라이브 점검(2026-12-07): 실습용·강사용 12쌍을 모두 내려받아 `build.py` 결과와 비교했다.
+  - `강사용/` 폴더의 상속 공유를 껐다. 강사용 노트북과 README는 소유자만 볼 수 있다. 실습 폴더 링크를 받아도 강사용은 열리지 않는다. 실습용 파일과 `data/`는 그대로 '링크가 있는 모든 사용자 보기'이다.
+  - 12-2-2 실습용에 Colab에서 저장한 코드(⑦에 `df`를 다시 만드는 셀)와 실행 결과 4칸이 남아 있어 깨끗한 판으로 다시 올렸다(새 id, 예전 파일은 휴지통).
+  - 마크다운 한 줄에 `1~6 … 7~12`처럼 `~`가 두 번 나오면 Colab이 그 사이를 취소선으로 그린다. `1 ~ 6`처럼 띄어 써서 12-1-2·12-1-4·12-2-4를 고쳤다(12-2-4 실습용은 Colab에서 이미 같은 수정이 저장돼 있어 그대로 둠). 12-1-2·12-1-4 실습용은 새 id, 강사용 12-1-2(`1ZeybBedG8nXj_S1rXkgqerN499M9E9VN`)·12-1-4(`1BpGUQlEDaKihMWsps6T5aD9Nx60WBu_X`)·12-2-4(`1lDv5PxD2aur-An76zadlwodUykjd3iUM`)도 새로 올렸다.
+  - 새 노트북을 만들 때는 마크다운의 범위 표기 `~`를 한 줄에 두 번 이상 쓰지 않거나 띄어 쓴다.
 
 ### 12-2 강사용 시연 자료
 
