@@ -222,6 +222,7 @@
 
 - 강의별 장면 파일은 챕터 문서에 적는다. 공통 UI와 CSS를 재사용하고, 파일을 바꿔도 기존 해시 주소를 유지한다.
 - Node.js 24 기준으로 `npm install` 후 `npm run dev`를 사용한다. 제출 전에 `npm run check`, `npm run build`, `git diff --check`를 실행한다.
+- `package.json`의 `engines.node`는 배포에서 Node.js `24.x`를 사용하도록 지정한다. 첫 화면에는 공통 목차와 0-1을 포함한다. 0-2 이후 강의 화면은 `src/App.tsx`의 동적 import로 해당 주소를 열 때 불러온다.
 - GitHub [Jeoungeunseok/python-lesson-web](https://github.com/Jeoungeunseok/python-lesson-web)의 `main`이 [Vercel 운영 사이트](https://python-lesson-web.vercel.app/)의 배포 원본이다. Vercel은 Vite 빌드 `npm run build`의 `dist`를 배포한다.
 - 커밋은 기능 단위로 나누고, 제목과 본문은 영어로 쓴다(강의 소유자 요청). [Gitmoji](https://gitmoji.dev/) 이모지를 제목 앞에 실제 문자로 넣는다. 기능은 ✨, 수정은 🐛, UI는 💄, 문서는 📝를 쓴다. 커밋 메시지에 AI 공동 작성자(`Co-Authored-By`)나 세션 표시 줄을 넣지 않는다.
 - 푸시는 강의 소유자가 한다. 원격에 반영한 뒤 운영 페이지를 열어 링크와 변경 사항을 직접 확인한다. 로컬에서 확인한 것과 운영에서 확인한 것을 구분해 보고한다.

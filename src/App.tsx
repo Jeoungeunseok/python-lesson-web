@@ -1,12 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
-import { Lecture } from './Lecture'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { IntroLesson, PresentationContext } from './IntroLesson'
-import { Lecture01 } from './Lecture01'
-import { Lecture02 } from './Lecture02'
-import { Lecture03 } from './Lecture03'
-import { Lecture12 } from './Lecture12'
 import { chapters, getRoute, lectureGroups, lectureParts, routeHash, type Route, type SetupPath } from './course'
 import { Icon, type IconName } from './icons'
+
+const Lecture = lazy(() => import('./Lecture').then(({ Lecture }) => ({ default: Lecture })))
+const Lecture01 = lazy(() => import('./Lecture01').then(({ Lecture01 }) => ({ default: Lecture01 })))
+const Lecture02 = lazy(() => import('./Lecture02').then(({ Lecture02 }) => ({ default: Lecture02 })))
+const Lecture03 = lazy(() => import('./Lecture03').then(({ Lecture03 }) => ({ default: Lecture03 })))
+const Lecture12 = lazy(() => import('./Lecture12').then(({ Lecture12 }) => ({ default: Lecture12 })))
+
+class LectureLoadBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+
+    return <main className="main-content" id="main">
+      <section className="panel">
+        <h1 tabIndex={-1}>강의를 열 수 없습니다</h1>
+        <button className="quiet" type="button" onClick={() => location.reload()}>다시 불러오기</button>
+      </section>
+    </main>
+  }
+}
 
 const chapterIcons: IconName[] = ['terminal', 'tag', 'calculator', 'fork', 'list', 'loop', 'book', 'terminal', 'file', 'book', 'fork', 'grid']
 /* The outline shows a chapter's name without its subtitle ("변수 — 데이터에 이름표 붙이기" → "변수");
@@ -153,17 +173,21 @@ export function App() {
           </nav>
         </aside>
         <PresentationContext.Provider value={{ presenting, togglePresentation }}>
-          {route.lecture === 12
-            ? <Lecture12 key={route.index + '-' + (route.locIloc ?? '')} index={route.index} locIloc={route.locIloc} go={index => navigate({ lecture: 12, index })} />
-            : route.lecture === 3
-            ? <Lecture03 key={route.index} index={route.index} go={index => navigate({ lecture: 3, index })} />
-            : route.lecture === 2
-            ? <Lecture02 key={route.index} index={route.index} go={index => navigate({ lecture: 2, index })} />
-            : route.lecture === 1
-            ? <Lecture01 key={route.index} index={route.index} path={lessonPath} choosePath={choosePath} go={index => navigate(firstRoute(index))} />
-            : route.index === 0
-            ? <IntroLesson nextChapter={() => lecture(1)} />
-            : <Lecture key={route.index} index={route.index} go={lecture} />}
+          <LectureLoadBoundary key={`${route.lecture}:${route.index}`}>
+            <Suspense fallback={<main className="main-content" id="main"><p className="panel" role="status">강의를 불러오는 중입니다.</p></main>}>
+              {route.lecture === 12
+                ? <Lecture12 key={route.index + '-' + (route.locIloc ?? '')} index={route.index} locIloc={route.locIloc} go={index => navigate({ lecture: 12, index })} />
+                : route.lecture === 3
+                ? <Lecture03 key={route.index} index={route.index} go={index => navigate({ lecture: 3, index })} />
+                : route.lecture === 2
+                ? <Lecture02 key={route.index} index={route.index} go={index => navigate({ lecture: 2, index })} />
+                : route.lecture === 1
+                ? <Lecture01 key={route.index} index={route.index} path={lessonPath} choosePath={choosePath} go={index => navigate(firstRoute(index))} />
+                : route.index === 0
+                ? <IntroLesson nextChapter={() => lecture(1)} />
+                : <Lecture key={route.index} index={route.index} go={lecture} />}
+            </Suspense>
+          </LectureLoadBoundary>
         </PresentationContext.Provider>
       </div>
     </>
