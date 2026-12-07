@@ -92,6 +92,7 @@ export const twelfthLecture = [
   { id: 'csv', no: '12-2-3', part: 1, title: 'CSV — 읽고 계산해서 다시 저장하기' },
   { id: 'marriage', no: '12-2-4', part: 1, title: 'pandas 실습 — 결혼 건수 증감률' },
   { id: 'matplotlib', no: '12-3-1', part: 2, title: 'Matplotlib — 숫자를 그래프로' },
+  { id: 'seaborn', no: '12-3-2', part: 2, title: 'Seaborn — 표를 주면 세고 평균 내 그리는 도구' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }

@@ -2618,3 +2618,24 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .mpl-wide { align-self: stretch; width: 100%; }
 .mpl-concept .numpy-concept-diagram > .plot-figure, .mpl-five-stage > .plot-figure { width: min(100%, var(--plot-w)); }
 .mpl-concept { width: 100%; }
+.plot-highlight circle { fill: none; stroke: #d4553f; stroke-width: 3; }
+.plot-highlight text { fill: #b4521d !important; font-weight: 700; }
+/* 12-3-2 Seaborn */
+.sns-rows { border-collapse: collapse; background: #fff; border: 1px solid #d3dceb; border-radius: 8px; font-size: .86rem; color: #263c63; }
+.sns-rows th, .sns-rows td { padding: 4px 9px; border-bottom: 1px solid #edf1f7; text-align: left; white-space: nowrap; transition: background .3s, color .3s; }
+.sns-rows th { color: #536987; font-weight: 700; background: #f5f7fb; }
+.sns-rows td:last-child, .sns-rows th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.sns-rows td:first-child { max-width: 13em; overflow: hidden; text-overflow: ellipsis; }
+.sns-rows [data-on="true"] { background: #eef1ff; color: #2c3fa8; font-weight: 700; }
+.sns-rows tr:last-child td { color: #7a8aa3; font-size: .8rem; border-bottom: 0; }
+.sns-counts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; animation: mpl-pop .5s ease-out both; }
+.sns-counts li { display: flex; justify-content: space-between; gap: 14px; min-width: 12em; padding: 6px 12px; border: 1.5px solid #9ccdbf; border-radius: 8px; background: #ecf7f3; color: #0b5e55; }
+.sns-counts li span { font-weight: 800; font-variant-numeric: tabular-nums; }
+.sns-stack { display: grid; grid-template-columns: repeat(13, 14px); gap: 4px; justify-items: center; }
+.sns-stack span { width: 14px; height: 14px; border-radius: 3px; background: #cfd8e6; transition: background .4s; }
+.sns-stack span[data-on="true"] { background: #1f77b4; }
+.sns-stack small { grid-column: 1 / -1; margin-top: 4px; color: #536987; font-size: .82rem; }
+.sns-arrow { color: #7a8aa3; font-size: 1.05rem; opacity: .35; transition: opacity .4s; white-space: nowrap; }
+.sns-arrow[data-on="true"] { opacity: 1; color: #263c63; }
+.sns-arrow b { color: #b4521d; font-size: 1.25em; }
+.sns-row > .plot-figure { flex: 0 1 var(--plot-w); width: min(100%, var(--plot-w)); }

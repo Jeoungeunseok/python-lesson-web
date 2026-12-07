@@ -9,6 +9,7 @@ import { numpySceneIntros } from './numpyConcept12'
 import { CsvScene, DataFrameConcept, DataFrameScene, MarriageScene, SeriesScene } from './pandas12'
 import { NotebookLink, type NotebookKey } from './notebooks'
 import { MatplotlibScene, matplotlibIntros } from './matplotlib12'
+import { SeabornScene, seabornIntros } from './seaborn12'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
    Chapter docs: docs/chapters/chapter-12.md. Definitions come first and comparisons after (CLAUDE.md). */
@@ -106,9 +107,18 @@ const matplotlib = [
   { label: '막대그래프', title: '항목끼리 비교는 막대로 그려요', aim: '막대그래프로 증감률 비교하기', paragraphs: ['**선 그래프**는 시간처럼 순서가 있는 변화를, **막대그래프**는 연령대처럼 항목끼리 크기 비교를 보여 줍니다. `plt.bar(가로축 항목, 막대 높이)`입니다.', '12-2-4의 2020→2021 결혼 증감률입니다. 막대가 아래로 내려가면 줄었다는 뜻입니다. 두 해를 나란히 비교할 때는 세로축 범위를 같게 맞춥니다.'], takeaway: '연령대를 선으로 이으면 없는 흐름이 보입니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv, marriage, matplotlib]
+const seaborn = [
+  { label: 'Seaborn이란?', title: '표를 주면 세고 그려요', aim: 'Seaborn의 뜻과 countplot 알기', paragraphs: ['**Seaborn**은 Matplotlib 위에 만든 시각화 라이브러리입니다. DataFrame과 열 이름을 주면 세기·평균 같은 계산을 하고 그립니다. `import seaborn as sns`로 가져옵니다.', '12-3-3에서 쓸 2026-08 영화 100행(`movies`)을 준비 셀로 읽었습니다. plt로 그리려면 `value_counts`로 먼저 세야 하지만, `sns.countplot(data=movies, x="rating")`은 세는 일까지 맡습니다.', '`order`에 적은 등급만 순서대로 그립니다. 표기가 다른 `15세관람가` 1편은 목록에 없어서 빠집니다.'], takeaway: 'plt는 도화지와 붓, Seaborn은 스스로 세고 평균 내는 자동 붓' },
+  { label: '평균을 그린다', title: 'barplot은 평균을 그려요', aim: '원본 표와 집계 표의 막대 차이 알기', paragraphs: ['`sns.barplot(data=, x=, y=)`은 x의 같은 값이 **여러 행**이면 y의 **평균**을 막대 높이로 씁니다. 원본 `movies`는 등급마다 영화가 여러 편이라 한 편당 평균이 그려집니다(전체관람가 49,258명).', '`groupby`로 만든 집계 표 `summary`는 등급마다 한 행뿐이라 합계가 그대로 그려집니다(1,280,710명). 두 그래프는 세로축 단위가 열 배 이상 다릅니다. 세로축 위의 `1e7`은 “× 10,000,000”입니다.', '`errorbar=None`은 오차 막대를 그리지 않습니다.'], takeaway: '같은 분류가 여러 행이면 평균, 한 행이면 그 값' },
+  { label: 'estimator와 질문', title: '그래프마다 답하는 질문이 있어요', aim: 'estimator로 평균과 합계 고르기', paragraphs: ['`estimator`는 묶음에서 막대에 쓸 값을 정하는 인자입니다. 기본은 평균이고, `estimator="sum"`이면 원본 표에서도 합계를 그립니다.', '그래프를 그리기 전에 **어떤 질문에 답하는지** 먼저 말합니다. “한 편당 평균 몇 명?”은 평균, “모두 몇 명?”은 합계입니다.'], takeaway: '질문이 막대에 쓸 값을 정합니다.' },
+  { label: 'hue로 나누기', title: '색으로 나눠 비교해요', aim: 'hue로 범주별 색 나누기', paragraphs: ['`hue`는 범주에 따라 막대의 색을 나누는 인자입니다. 12-2-4의 2020년 결혼 건수를 연령대 · 구분(남편·아내) · 건수 세 열의 긴 표 `long`으로 준비했습니다.', 'hue가 없으면 연령대마다 두 행의 평균이 막대 하나로 그려집니다. `hue="구분"`을 주면 남편·아내가 색이 다른 막대로 나란히 서고 범례가 붙습니다. 제목·축 이름·저장은 그대로 `plt.`로 합니다.'], takeaway: 'hue에 준 열의 값마다 다른 색' },
+  { label: 'lineplot', title: '순서가 있는 값은 선으로 그려요', aim: 'lineplot으로 변화 보기', paragraphs: ['`sns.lineplot(data=, x=, y=)`은 순서가 있는 값의 변화를 선으로 그립니다. 준비 셀이 읽은 2020년 표(`data2020`)에서 나이마다 남편과 아내를 더해 `age_total`을 만듭니다.', '15세부터 75세까지 61행입니다. `idxmax()`로 가장 많은 행을 찾으면 **29세, 35,443건**입니다. 나이는 순서가 있으니 선, 연령대처럼 항목을 비교할 때는 막대입니다.'], takeaway: '순서가 있는 변화는 선, 항목끼리 비교는 막대' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv, marriage, matplotlib, seaborn]
 const numpyIntros = chapterScenes.map((scenes, chapter) => numpySceneIntros(chapter, scenes))
 const mplIntros = matplotlibIntros(matplotlib)
+const snsIntros = seabornIntros(seaborn)
 
 /* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
@@ -170,6 +180,11 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: 'ValueError: x and y must have same first dimension', at: [0], steps: ['x와 y의 개수가 다릅니다. ``print(len(x), len(y))``로 확인합니다.', '짝이 맞도록 값을 더하거나 빼서 개수를 같게 합니다.'] },
     { q: '한글이 네모(□)로 깨져요', at: [3, 4], steps: ['Matplotlib 기본 글꼴에는 한글이 없습니다. 준비 셀의 ``plt.rcParams["font.family"] = ...`` 줄을 먼저 실행했는지 봅니다.', 'Windows는 맑은 고딕(`Malgun Gothic`), Mac은 `AppleGothic`입니다. 교본의 `gulim`(굴림)은 Windows에만 있습니다.'] },
     { q: '저장한 그림 파일이 비어 있어요', at: [3], steps: ['`plt.savefig`를 `plt.show()` 뒤에 썼는지 봅니다.', '`savefig`를 `show` 앞으로 옮기고 다시 실행합니다.'] },
+  ],
+  [
+    { q: 'ModuleNotFoundError: No module named \'seaborn\'', at: [0], steps: ['Seaborn이 설치되지 않은 환경입니다. 12-0 설치 확인 노트북의 `%pip install` 셀을 실행합니다.', '설치 뒤 Restart하고 import 셀부터 다시 실행합니다. Colab에는 이미 설치되어 있습니다.'] },
+    { q: '막대 위에 검은 세로줄이 그려져요', at: [1, 2, 3], steps: ['Seaborn이 평균의 오차 범위(errorbar)를 그린 것입니다.', '이 비교에서는 ``errorbar=None``을 줘서 막대만 그립니다.'] },
+    { q: '막대 값이 표의 합계와 달라요', at: [1, 2], steps: ['원본 표처럼 같은 분류가 여러 행이면 barplot은 평균을 그립니다.', '합계가 필요하면 ``estimator="sum"``을 주거나 `groupby`로 집계 표를 만들어 그립니다.'] },
   ]
 ]
 
@@ -214,6 +229,10 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [
     { q: '두 숫자의 관계는 어떻게 그리나요? (scatter)', at: [4], steps: ['``plt.scatter(height, weight)``는 한 사람의 키와 몸무게를 가로·세로 위치로 찍습니다(12-1-3의 10명).', '점이 오른쪽 위로 모여 보여도 그것만으로 원인과 결과를 단정하지 않습니다.'] },
     { q: '항목 이름이 길면? (barh와 막대 위 숫자)', at: [4], steps: ['``plt.barh(foods, kcal)``는 가로 막대입니다. 이름이 길거나 많을 때 읽기 편합니다.', '``plt.text(kcal[i], i, f" {kcal[i]}", va="center")``를 for로 돌리면 막대 끝에 값을 적습니다.'] },
+  ],
+  [
+    { q: '오차 막대(errorbar)는 무엇을 뜻하나요?', at: [1], steps: ['평균이 얼마나 흔들릴 수 있는지를 세로줄로 보여 줍니다. 기본은 95% 신뢰구간입니다.', '청소년관람불가처럼 편수가 적으면 줄이 길어집니다. 평균을 해석할 때 행 수를 함께 봅니다.'] },
+    { q: 'Seaborn 그래프의 테마를 바꾸려면?', at: [0], steps: ['``sns.set_theme()``을 한 번 실행하면 회색 배경과 격자가 있는 Seaborn 기본 테마로 바뀝니다.', '이후의 plt 그래프에도 적용됩니다. 되돌리려면 커널을 다시 시작합니다.'] },
   ]
 ]
 
@@ -225,11 +244,11 @@ const goals = [
 ]
 
 /* The preview line each chapter looks at closely (Notion 🔗). */
-const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]', 'df.to_csv(…) · pd.read_csv(…)', 'saved.groupby("rating")["audience"].sum()', 'plt.figure(…) · plt.bar(…) · plt.title(…)']
+const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]', 'df.to_csv(…) · pd.read_csv(…)', 'saved.groupby("rating")["audience"].sum()', 'plt.figure(…) · plt.bar(…) · plt.title(…)', 'plt.bar(…)']
 /* The six-part map position of each chapter (② 숫자 판 for 12-1 after the first, ③ 표 for 12-2-1). */
-const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4, 5]
+const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4, 5, 5]
 
-const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage', undefined]
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage', undefined, undefined]
 
 const locIlocStep = 5
 const dataframeIntros = [
@@ -286,7 +305,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
     initialStep={locIloc ? locIlocStep : 0}
-    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : chapter.id === 'matplotlib' ? mplIntros : numpyIntros[index]}
+    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : chapter.id === 'matplotlib' ? mplIntros : chapter.id === 'seaborn' ? snsIntros : numpyIntros[index]}
     startInPractice={locIloc === 'practice'}
     manualScene={(_, intro) => Boolean(ManualScene) || !intro}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
@@ -297,6 +316,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
       </div>
       /* Charts and their code must be seen together, so 12-3 fits the whole scene instead of the width. */
       if (chapter.id === 'matplotlib') return <FitScene key={key} min={0.7} probe><MatplotlibScene step={step} /></FitScene>
+      if (chapter.id === 'seaborn') return <FitScene key={key} min={0.7} probe><SeabornScene step={step} /></FitScene>
       return <FitScene key={key} min={0.82} probe fitWidth>{(() => {
         if (index === 0) return <LibraryScene step={step} />
         if (index === 1) return <ArrayScene step={step} />

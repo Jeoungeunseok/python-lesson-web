@@ -12,12 +12,20 @@ export type PlotLine = {
   ls?: LineStyle; marker?: Marker; lw?: number; c?: string
   ms?: number; mew?: number; mfc?: string; mec?: string; label?: string
 }
-export type PlotBars = { labels: readonly string[]; values: readonly number[]; color?: string; horizontal?: boolean }
+export type PlotBars = {
+  labels: readonly string[]; values: readonly number[]; color?: string; horizontal?: boolean
+  /** Bars side by side in each category, one colour per group (seaborn's hue, dodged). */
+  groups?: readonly { name: string; values: readonly number[]; color?: string }[]
+}
 export type Axes = {
   lines?: readonly PlotLine[]; bars?: PlotBars
   xlim?: readonly [number, number]; ylim?: readonly [number, number]
   /** Category names on the x axis for lines drawn over labels (plt.plot(ages, values)). */
   xcats?: readonly string[]
+  /** Title over the legend entries (seaborn puts the hue column name there). */
+  legendTitle?: string
+  /** A teaching mark on one point (not part of the real output). */
+  highlight?: { x: number; y: number; text: string }
   grid?: boolean | 'y'; title?: string; xlabel?: string; ylabel?: string; legend?: boolean
   /** Highlight this axes box (the slot subplot just picked). */
   mark?: boolean
@@ -59,6 +67,7 @@ function autoRange(values: readonly number[], sticky?: number): [number, number]
 
 const dash = (ls: LineStyle | undefined, lw: number) => ls === '--' ? `${3.7 * lw} ${1.6 * lw}` : ls === ':' ? `${lw} ${1.65 * lw}` : ls === '-.' ? `${6.4 * lw} ${1.6 * lw} ${lw} ${1.6 * lw}` : undefined
 const label = (value: number) => Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100)
+const decimals = (value: number) => { const text = String(Math.round(value * 1000) / 1000); return text.includes('.') ? text.split('.')[1].length : 0 }
 
 function MarkerShape({ kind, x, y, size, face, edge, width }: { kind: Marker; x: number; y: number; size: number; face: string; edge: string; width: number }) {
   if (!kind) return null
@@ -79,11 +88,29 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
   const categorical = Boolean(bars) || Boolean(axes.xcats)
   const names = bars?.labels ?? axes.xcats ?? []
   const xRange: [number, number] = axes.xlim ? [...axes.xlim] : bars ? [-0.6, bars.labels.length - 0.4] : xs.length ? autoRange(xs) : [0, 1]
-  const yRange: [number, number] = axes.ylim ? [...axes.ylim] : bars ? autoRange(bars.values, 0) : ys.length ? autoRange(ys) : [0, 1]
+  const barValues = bars ? (bars.groups ? bars.groups.flatMap(group => group.values) : bars.values) : []
+  const yRange: [number, number] = axes.ylim ? [...axes.ylim] : bars ? autoRange(barValues, 0) : ys.length ? autoRange(ys) : [0, 1]
   const px = (v: number) => box.x + (v - xRange[0]) / (xRange[1] - xRange[0]) * box.w
   const py = (v: number) => box.y + box.h - (v - yRange[0]) / (yRange[1] - yRange[0]) * box.h
   const xTicks = categorical ? names.map((_, i) => i) : ticks(xRange[0], xRange[1], Math.max(3, Math.round(box.w / (font * 4.2))))
   const yTicks = ticks(yRange[0], yRange[1], Math.max(3, Math.round(box.h / (font * 2.6))))
+  /* Matplotlib writes 1e7 above the axis when tick values reach a million, and the ticks as 0.2, 0.4 … */
+  const biggest = Math.max(...yTicks.map(Math.abs))
+  const power = biggest >= 1e6 ? Math.floor(Math.log10(biggest)) : 0
+  const yLabel = (t: number) => power ? (t / 10 ** power).toFixed(Math.max(0, ...yTicks.map(v => decimals(v / 10 ** power)))) : label(t)
+  const slot = categorical ? box.w / (xRange[1] - xRange[0]) : Infinity
+  /* Long category names (관람등급) would shrink to an unreadable size in one line, so they break
+     before 관람 (or in the middle) into two lines. Real Matplotlib would let them overlap instead. */
+  const longest = Math.max(...names.map(name => name.length), 1)
+  const wrap = categorical && slot * 0.95 / longest < font * 0.8
+  const nameLines = names.map(name => {
+    if (!wrap || name.length < 4) return [name]
+    const at = name.indexOf('관람') > 0 ? name.indexOf('관람') : Math.ceil(name.length / 2)
+    return [name.slice(0, at), name.slice(at)]
+  })
+  const catFont = categorical ? Math.min(font, slot * 0.95 / Math.max(...nameLines.flat().map(part => part.length), 1)) : font
+  const xLabelDrop = wrap ? catFont * 1.1 : 0
+  const yLabelX = box.x - 7 - yTicks.reduce((m, t) => Math.max(m, yLabel(t).length), 1) * font * 0.6 - font * 0.95
   return <g className="plot-axes" data-mark={axes.mark || undefined}>
     <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#fff" />
     <clipPath id={clip}><rect x={box.x} y={box.y} width={box.w} height={box.h} /></clipPath>
@@ -91,11 +118,12 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
       {axes.grid === true && xTicks.map(t => <line key={'gx' + t} x1={px(t)} x2={px(t)} y1={box.y} y2={box.y + box.h} />)}
       {yTicks.map(t => <line key={'gy' + t} x1={box.x} x2={box.x + box.w} y1={py(t)} y2={py(t)} data-soft={axes.grid === 'y' || undefined} />)}
     </g>}
-    {bars && <g clipPath={`url(#${clip})`}>{bars.values.map((value, i) => {
-      const left = px(i - 0.4), right = px(i + 0.4), zero = py(0), top = py(value)
-      return <rect key={bars.labels[i]} className="plot-bar" x={left} width={right - left} y={Math.min(zero, top)} height={Math.abs(zero - top)}
-        fill={paint(bars.color, cycle[0])} style={{ transformOrigin: `${(left + right) / 2}px ${zero}px`, animationDelay: `${i * 90}ms` }} data-draw={draw} />
-    })}</g>}
+    {bars && <g clipPath={`url(#${clip})`}>{(bars.groups ?? [{ name: '', values: bars.values, color: bars.color }]).flatMap((group, g, all) => group.values.map((value, i) => {
+      const width = 0.8 / all.length
+      const left = px(i - 0.4 + g * width), right = px(i - 0.4 + (g + 1) * width), zero = py(0), top = py(value)
+      return <rect key={group.name + bars.labels[i]} className="plot-bar" x={left} width={right - left} y={Math.min(zero, top)} height={Math.abs(zero - top)}
+        fill={paint(group.color, cycle[all.length > 1 ? g : 0])} style={{ transformOrigin: `${(left + right) / 2}px ${zero}px`, animationDelay: `${(i * all.length + g) * 90}ms` }} data-draw={draw} />
+    }))}</g>}
     <g clipPath={`url(#${clip})`}>{lines.map((line, index) => {
       const lw = (line.lw ?? 1.5) * PT
       const color = paint(line.c, cycle[index % cycle.length])
@@ -113,17 +141,32 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
     <g className="plot-ticks" fontSize={font}>
       {xTicks.map(t => px(t) >= box.x - 0.5 && px(t) <= box.x + box.w + 0.5 && <g key={'x' + t}>
         <line x1={px(t)} x2={px(t)} y1={box.y + box.h} y2={box.y + box.h + 4} stroke="#000" />
-        <text x={px(t)} y={box.y + box.h + 6 + font} textAnchor="middle">{categorical ? names[t] : label(t)}</text>
+        <text x={px(t)} y={box.y + box.h + 6 + font} textAnchor="middle" fontSize={categorical ? catFont : undefined}>{categorical
+          ? nameLines[t].map((part, i) => <tspan key={i} x={px(t)} dy={i ? catFont * 1.1 : 0}>{part}</tspan>)
+          : label(t)}</text>
       </g>)}
       {yTicks.map(t => <g key={'y' + t}>
         <line x1={box.x - 4} x2={box.x} y1={py(t)} y2={py(t)} stroke="#000" />
-        <text x={box.x - 7} y={py(t) + font * 0.35} textAnchor="end">{label(t)}</text>
+        <text x={box.x - 7} y={py(t) + font * 0.35} textAnchor="end">{yLabel(t)}</text>
       </g>)}
     </g>
+    {power > 0 && <text className="plot-offset" x={box.x} y={box.y - 5} fontSize={font} textAnchor="start">1e{power}</text>}
+    {axes.highlight && <g className="plot-highlight">
+      <circle cx={px(axes.highlight.x)} cy={py(axes.highlight.y)} r={9} />
+      <text x={px(axes.highlight.x) + 13} y={py(axes.highlight.y) + 5} fontSize={font}>{axes.highlight.text}</text>
+    </g>}
     {axes.title && <text className="plot-title" x={box.x + box.w / 2} y={box.y - 10} textAnchor="middle" fontSize={font * 1.18}>{axes.title}</text>}
-    {axes.xlabel && <text className="plot-label" x={box.x + box.w / 2} y={box.y + box.h + 10 + font * 2.25} textAnchor="middle" fontSize={font * 1.06}>{axes.xlabel}</text>}
-    {axes.ylabel && <text className="plot-label" x={box.x - 12 - yTicks.reduce((m, t) => Math.max(m, label(t).length), 1) * font * 0.62} y={box.y + box.h / 2} textAnchor="middle" fontSize={font * 1.06}
-      transform={`rotate(-90 ${box.x - 12 - yTicks.reduce((m, t) => Math.max(m, label(t).length), 1) * font * 0.62} ${box.y + box.h / 2})`}>{axes.ylabel}</text>}
+    {axes.xlabel && <text className="plot-label" x={box.x + box.w / 2} y={box.y + box.h + 10 + font * 2.25 + xLabelDrop} textAnchor="middle" fontSize={font * 1.06}>{axes.xlabel}</text>}
+    {axes.ylabel && <text className="plot-label" x={yLabelX} y={box.y + box.h / 2} textAnchor="middle" fontSize={font * 1.06}
+      transform={`rotate(-90 ${yLabelX} ${box.y + box.h / 2})`}>{axes.ylabel}</text>}
+    {axes.legend && bars?.groups && <g className="plot-legend">
+      <rect x={box.x + box.w - font * 5.6} y={box.y + 8} width={font * 5.2} height={(bars.groups.length + (axes.legendTitle ? 1 : 0)) * font * 1.35 + 10} rx={3} fill="#fff" fillOpacity={0.85} stroke="#ccc" />
+      {axes.legendTitle && <text x={box.x + box.w - font * 3} y={box.y + 13 + font * 0.8} fontSize={font} textAnchor="middle">{axes.legendTitle}</text>}
+      {bars.groups.map((group, g) => <g key={group.name} transform={`translate(${box.x + box.w - font * 5} ${box.y + 13 + font * 0.68 + (g + (axes.legendTitle ? 1 : 0)) * font * 1.35})`}>
+        <rect x={0} y={-font * 0.4} width={font * 1.2} height={font * 0.8} fill={paint(group.color, cycle[g])} />
+        <text x={font * 1.6} y={font * 0.35} fontSize={font}>{group.name}</text>
+      </g>)}
+    </g>}
     {axes.legend && lines.some(line => line.label) && <g className="plot-legend">
       <rect x={box.x + 8} y={box.y + 8} width={font * 4.6} height={lines.length * font * 1.35 + 10} rx={3} fill="#fff" fillOpacity={0.85} stroke="#ccc" />
       {lines.map((line, index) => line.label && <g key={line.label} transform={`translate(${box.x + 16} ${box.y + 13 + font * 0.68 + index * font * 1.35})`}>
@@ -153,7 +196,7 @@ export function PlotFigure({ figure, caption, draw = 'on', empty = false, classN
     x: left + (i % cols) * cellW * 1.2, y: top + Math.floor(i / cols) * cellH * 1.2, w: cellW, h: cellH,
   }))
   /* Room for tick labels and axis names outside the axes, so small figures still show them. */
-  const pad = { l: 74, r: 16, t: 34, b: 62 }
+  const pad = { l: 90, r: 16, t: 34, b: 74 }
   const view = `${-pad.l} ${-pad.t} ${w + pad.l + pad.r} ${h + pad.t + pad.b}`
   return <figure className={'plot-figure ' + className} data-empty={empty || undefined} style={{ '--plot-w': `${(w + pad.l + pad.r) * 0.72}px` } as CSSProperties}>
     <svg viewBox={view} role="img" aria-label={caption ?? 'Matplotlib 그래프'} style={{ aspectRatio: `${w + pad.l + pad.r} / ${h + pad.t + pad.b}` }}>
