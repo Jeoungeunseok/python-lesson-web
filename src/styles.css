@@ -656,6 +656,13 @@ body:has(.workspace[data-presenting]) { overflow: hidden; }
 .workspace[data-presenting] .intro-lesson { display: flex; flex-direction: column; min-height: 0; }
 :where(.workspace[data-presenting]) .intro-lesson .intro-stage { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: auto; }
 .workspace[data-presenting] .lesson-stage-scene > .iso-wrap > .iso-svg { width: 100% !important; }
+/* The stage box takes the scene's place in the column; outside full screen it adds no box at all. */
+.lesson-stage-box { display: contents; }
+@media (min-width: 961px) and (min-height: 600px) {
+  .workspace[data-presenting] .lesson-stage-box { display: grid; flex: 1 1 0; min-height: 0; justify-items: center; align-items: start; }
+  .workspace[data-presenting] .lesson-stage-box > .lesson-stage-scene { width: 100%; height: 100%; min-height: 0; }
+  .workspace[data-presenting] .lesson-stage-box > .lesson-stage-scene[data-zoomed] { flex: none; }
+}
 .workspace[data-presenting] > .intro-rail { align-content: start; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .workspace[data-presenting] .intro-guide { padding: clamp(14px, 1.5vw, 28px); min-height: 0; }
 .workspace[data-presenting] :is(.intro-toolbar h2, .intro-guide h2) { font-size: clamp(1.375rem, 1.875vw, 1.75rem); }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Icon } from './icons'
 import { Rich, RichLines } from './rich'
 import { IsoScene, Legend, MetricRow, type BlockSpec, type NodeState, type SceneSpec } from './iso'
@@ -218,6 +218,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   const [paused, setPaused] = useState(false)
   const presentation = useContext(PresentationContext)
   const stage = useRef<HTMLDivElement>(null)
+  const stageBox = useRef<HTMLDivElement>(null)
   const stageSection = useRef<HTMLElement>(null)
   const guide = useRef<HTMLElement>(null)
   const fullscreenButton = useRef<HTMLButtonElement>(null)
@@ -235,6 +236,81 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
     stageSection.current?.closest('.workspace')?.scrollTo(0, 0)
     fullscreenButton.current?.focus({ preventScroll: true })
   }, [presentation?.presenting])
+
+  /* Full screen gives the stage far more room than the page. Card scenes (FitScene) already zoom to
+     fill it; every other scene is magnified as a whole here: it is laid out in a smaller box and
+     zoomed back up to the stage, as large as it goes without anything overflowing. The layout box
+     never gets narrower than a regular desktop stage, so a scene keeps its desktop arrangement.
+     Classroom controls keep their size through --fit-scale, like inside FitScene. */
+  useLayoutEffect(() => {
+    const outer = stageBox.current, scene = stage.current
+    if (!outer || !scene) return
+    const clear = () => { for (const name of ['zoom', 'width', 'height', '--fit-scale']) scene.style.removeProperty(name); scene.removeAttribute('data-zoomed') }
+    if (!presentation?.presenting || innerWidth < 961 || innerHeight < 600) { clear(); return }
+    let zoom = 1
+    const apply = (value: number) => {
+      const box = outer.getBoundingClientRect()
+      scene.style.zoom = String(value)
+      scene.style.setProperty('--fit-scale', String(value))
+      scene.style.width = `${box.width / value}px`
+      scene.style.height = `${box.height / value}px`
+    }
+    /* Some tables already clip a few pixels at their own size; only overflow that zooming adds counts. */
+    const parts = () => scene.querySelectorAll<HTMLElement>('.mtable, pre, [class*="-scene"]')
+    let base = new WeakMap<HTMLElement, readonly [number, number]>()
+    const over = (part: HTMLElement) => [part.scrollWidth - part.clientWidth, getComputedStyle(part).overflowY === 'visible' ? 0 : part.scrollHeight - part.clientHeight] as const
+    const measureBase = () => {
+      apply(1)
+      base = new WeakMap()
+      for (const part of parts()) base.set(part, over(part))
+    }
+    const fits = (value: number) => {
+      apply(value)
+      if (scene.scrollHeight > scene.clientHeight + 1 || scene.scrollWidth > scene.clientWidth + 1) return false
+      for (const part of parts()) {
+        const [width, height] = over(part), [baseWidth, baseHeight] = base.get(part) ?? [0, 0]
+        if (height > Math.max(baseHeight, 0) + 3) return false
+        if ((part.matches('.mtable, pre') && width > Math.max(baseWidth, 0) + 1)) return false
+      }
+      return true
+    }
+    const fit = (upTo: number) => {
+      clear()
+      if (scene.querySelector('.fit-scene')) { zoom = 1; return }
+      const box = outer.getBoundingClientRect()
+      const ceiling = Math.min(upTo, 2, box.width / 760, box.height / 430)
+      if (ceiling <= 1.02) { zoom = 1; return }
+      measureBase()
+      let low = 1, high = ceiling
+      if (fits(high)) low = high
+      else for (let i = 0; i < 8; i++) {
+        const middle = (low + high) / 2
+        if (fits(middle)) low = middle
+        else high = middle
+      }
+      zoom = Math.floor(low * 100) / 100
+      if (zoom <= 1) { clear(); return }
+      apply(zoom)
+      scene.setAttribute('data-zoomed', '')
+    }
+    fit(2)
+    let size = outer.getBoundingClientRect()
+    const resize = new ResizeObserver(() => {
+      const next = outer.getBoundingClientRect()
+      if (Math.abs(next.width - size.width) < 1 && Math.abs(next.height - size.height) < 1) return
+      size = next
+      fit(2)
+    })
+    resize.observe(outer)
+    /* A click that adds a result may need more room: shrink then, never grow mid-demo. */
+    const change = new MutationObserver(() => {
+      if (scene.querySelector('.fit-scene')) { if (zoom !== 1) fit(2); return }
+      if (zoom > 1 && !fits(zoom)) fit(zoom)
+      else if (zoom > 1) apply(zoom)
+    })
+    change.observe(scene, { childList: true, subtree: true, characterData: true })
+    return () => { resize.disconnect(); change.disconnect(); clear() }
+  }, [presentation?.presenting, step, sequence, inPractice])
 
   /* Data dots run on each svg's own clock; pause them together with the CSS motion. */
   useEffect(() => {
@@ -321,8 +397,10 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
           </div>
         </div>
         {prompts?.[step] && <div className="intro-request"><p>{prompts[step]}</p></div>}
-        <div className={'lesson-stage-scene' + (paused ? ' intro-paused' : '')} key={sequence} ref={stage}>
-          {intro ? intro.content : renderScene(step)}
+        <div className="lesson-stage-box" ref={stageBox}>
+          <div className={'lesson-stage-scene' + (paused ? ' intro-paused' : '')} key={sequence} ref={stage}>
+            {intro ? intro.content : renderScene(step)}
+          </div>
         </div>
         {sceneDetails && <div className="chapter-details" key={`details-${sequence}`}>{sceneDetails}</div>}
         <div className="stage-footer">
