@@ -267,9 +267,10 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
     resize.observe(box)
     /* New text (a result, an error) can only make the picture smaller, never bigger. In probe mode
        the hidden copies already hold every state, so only their own changes (while they settle on
-       mount) can resize the scene; a button press or a beat in the live copy never does. */
+       mount, or when a scene reports more states and copies are added) can resize the scene; a
+       button press or a beat in the live copy never does. */
     const change = new MutationObserver(records => {
-      if (probe && !records.some(record => (record.target instanceof Element ? record.target : record.target.parentElement)?.closest('.fit-ghost'))) return
+      if (probe && !records.some(record => (record.target instanceof Element ? record.target : record.target.parentElement)?.closest('.fit-ghost, .fit-probes'))) return
       if (!fits(zoom)) fit(zoom)
     })
     change.observe(content, { childList: true, subtree: true, characterData: true })

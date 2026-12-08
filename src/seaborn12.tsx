@@ -46,7 +46,7 @@ const concepts: readonly Concept[] = [
     picture: beat => <div className="mpl-concept-row sns-row">
       {beat < 2 && <MovieRows mark={1} />}
       {beat >= 1 && <ol className="sns-counts">{order.map((rating, i) => <li key={rating}><b>{rating}</b><span>{counts[i]}편</span></li>)}</ol>}
-      {beat >= 2 && <PlotFigure figure={{ size: [5.2, 3.6], axes: [countAxes] }} draw="on" />}
+      {beat >= 2 && <PlotFigure figure={{ size: [4.8, 3.2], axes: [countAxes] }} draw="on" />}
     </div>,
   },
   {
@@ -85,7 +85,7 @@ const concepts: readonly Concept[] = [
 
 export function seabornIntros(scenes: readonly ChapterScene[]) {
   return concepts.map((concept, index) => ({
-    content: <FitScene key={index} min={0.7}><ConceptDemo concept={concept} /></FitScene>,
+    content: <FitScene key={index} min={0.7} probe><ConceptDemo concept={concept} /></FitScene>,
     guide: { title: scenes[index].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
   }))
 }

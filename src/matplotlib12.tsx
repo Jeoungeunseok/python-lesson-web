@@ -1,4 +1,4 @@
-import { useContext, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useState, type ReactNode } from 'react'
 import type { ChapterScene } from './IntroLesson'
 import { Cell, FitScene, Flow, Note, ProbeContext, useBeat } from './flow'
 import { Choice, useExampleSteps } from './parts'
@@ -38,8 +38,14 @@ export function foldSteps(steps: readonly { action: string; lines: readonly stri
 
 export type Concept = { title: string; definition: string; guide: string; takeaway: string; captions: readonly string[]; picture: (beat: number) => ReactNode }
 
+/** Inside FitScene's probe mode every beat gets its own hidden copy, so the zoom is set once for
+    the biggest beat and the title and definition keep their size while the picture plays. */
 export function ConceptDemo({ concept }: { concept: Concept }) {
-  const [beat, stage] = useBeat(concept.captions.length, 1700, 'once')
+  const count = concept.captions.length
+  const probe = useContext(ProbeContext)
+  const [played, stage] = useBeat(count, 1700, 'once')
+  const beat = probe?.ghost != null ? Math.min(probe.ghost, count - 1) : played
+  useEffect(() => { if (probe && probe.ghost == null) probe.report(count) }, [probe, count])
   return <section className="numpy-concept-scene mpl-concept" aria-label={concept.title + ' 개념 시연'}>
     <h2>{concept.title}</h2>
     <p>{concept.definition}</p>
@@ -124,7 +130,7 @@ const threeLines: readonly PlotLine[] = [
 
 export function matplotlibIntros(scenes: readonly ChapterScene[]) {
   return concepts.map((concept, index) => ({
-    content: <FitScene key={index} min={0.7}><ConceptDemo concept={concept} /></FitScene>,
+    content: <FitScene key={index} min={0.7} probe><ConceptDemo concept={concept} /></FitScene>,
     guide: { title: scenes[index].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
   }))
 }
