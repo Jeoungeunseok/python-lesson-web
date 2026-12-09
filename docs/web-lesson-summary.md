@@ -19,7 +19,7 @@
 | 04~11 | 목차와 0-4 학습 지도에 이름 표시 | 웹 장면 구현 대기. |
 | [12-1 · NumPy](chapters/chapter-12.md#12-1-numpy-1) | 5챕터, 31장면. `library`, `array`, `array-math`, `array-select`, `numpy-movies` | 모든 장면의 개념 시연과 조작 예시를 구현했다. 실습 노트북 연결을 완료했다. |
 | [12-2 · pandas](chapters/chapter-12.md#12-2-pandas-1) | 4챕터, 27장면. `series`, `dataframe`, `csv`, `marriage` | Series·DataFrame·CSV·결혼 건수 실습의 조작 예시와 노트북을 연결했다. DataFrame 7장면에는 예시 앞에 개념 시연이 있다. |
-| [12-3 · Matplotlib·Seaborn](chapters/chapter-12.md#12-3-matplotlib--seaborn-설계) | 12-3-1 Matplotlib 5장면 `matplotlib`, 12-3-2 Seaborn 5장면 `seaborn`(2026-12-07), 12-3-3 종합실습 KOBIS 8장면 `kobis`(2026-12-09) | 예시는 한 줄씩 실행하며 SVG 그래프가 바뀐다. Seaborn은 countplot·평균과 합계·estimator·hue·lineplot. 12-3-3은 2,000행을 읽기→기준월→세기→묶기→선 vs 막대·상위 5편→저장 확인→AI 확인 요청→여섯 칸 다시 보기. 12-3 세 챕터 모두 실습 노트북을 첫 장면에 연결했다(강의 12 노트북 열세 개 완료). |
+| [12-3 · Matplotlib·Seaborn](chapters/chapter-12.md#12-3-matplotlib--seaborn-설계) | 12-3-1 Matplotlib 5장면 `matplotlib`, 12-3-2 Seaborn 5장면 `seaborn`(2026-12-07), 12-3-3 종합실습 KOBIS 9장면 `kobis`(2026-12-09) | 예시는 한 줄씩 실행하며 SVG 그래프가 바뀐다. Seaborn은 countplot·평균과 합계·estimator·hue·lineplot. 12-3-3은 첫 장면에서 단계별 질문과 결과를 먼저 보여 준 뒤 2,000행을 읽기→기준월→세기→묶기→선 vs 막대·상위 5편→저장 확인→AI 확인 요청→여섯 칸 다시 보기. 12-3 세 챕터 모두 실습 노트북을 첫 장면에 연결했다(강의 12 노트북 열세 개 완료). |
 
 - **강의 00**은 첫 화면에 강의 전체 목표를 펼친다. 0-1에서 AI에 코드 작성·수정·테스트·검증을 맡기고 도구와 권한이 있으면 배포까지 할 수 있다는 점을 보여 준다. OpenAI 사례와 Faros·Stack Overflow·Anthropic 결과를 무대에서 살펴본 뒤, 사람이 기대 결과와 검증 기준을 정하는 과정으로 이어진다.
 - **강의 00의 나머지 챕터**는 0-2 감정 분류의 입력·출력 흐름과 WASD·마우스 조준 비유, 0-3 지출 규칙과 0원·미입력의 차이, 0-4 학습 지도로 구성한다. 지출이 규칙 블록에 도착하면 이름표와 아래 질문 카드도 함께 강조된다. 미입력 사례에서는 0원 처리, 누락 표시, 계산 보류의 결과를 비교하고 프롬프트의 조건을 바꿔 본다.

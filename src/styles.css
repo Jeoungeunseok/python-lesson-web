@@ -2708,7 +2708,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .kb-out .plot-figure { width: min(100%, var(--plot-w)); }
 .kb-wide-fig { max-width: min(100%, 780px); }
 .kb-six-code { display: grid; gap: 10px; width: min(100%, 860px); }
-.kb-top > .plot-figure { max-width: min(100%, 380px); }
+.kb-top > .plot-figure { max-width: min(100%, 360px); }
 /* Top five titles are long: the chart stays beside the code and takes the rest of the row. */
 .kb-scene .flow > .kb-out.kb-side { flex: 1 1 0; max-width: 620px; }
 .kb-side .kb-top5 { width: 100%; }
@@ -2716,3 +2716,22 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 /* The prompt experiment's cards hold sentences, not diagrams: let them wrap instead of keeping
    lecture 12's max-content card width. */
 @container scene (min-width: 601px) { .lecture-12 .prompt-lab .flow > .flow-card { min-width: 0; } }
+
+/* 12-3-3 first scene: the data, six steps, and the picked step's question → result (fixed width, so nothing shifts) */
+.kb-map { gap: 10px; }
+.kb-map-data { display: grid; justify-items: center; gap: 4px; color: #33465f; font-weight: 600; text-align: center; }
+.kb-map-data .kb-file { margin: 0; }
+.kb-map-data b { color: #2c3fa8; }
+.kb-scene .kb-map-panel { display: grid; flex: none; grid-template-columns: 220px 450px; align-items: center; gap: 14px; margin: 0 auto; }
+.kb-scene .kb-map-panel > .kb-map-ask { min-width: 0; align-self: center; height: auto; }
+.kb-map-ask { align-self: center; align-content: start; gap: 4px; animation: kb-map-in .35s ease both; }
+.kb-map-tag { display: block; color: #5b6b82; font-size: .78em; font-weight: 700; letter-spacing: .02em; }
+.kb-map-q { margin: 0 0 6px; color: #152441; font-size: 1.12em; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+.kb-map-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kb-map-tools code { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #eef1ff; color: #243a9b; font-weight: 700; }
+.kb-map-result { display: grid; justify-items: center; align-content: start; gap: 6px; width: 100%; animation: kb-map-in .35s .1s ease both; }
+.kb-map-result .plot-figure { width: 100%; }
+@keyframes kb-map-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .kb-map-ask, .kb-map-result { animation: none; } }
+.kb-map .kb-months ol { width: 100%; }
+.kb-map .kb-months li { min-width: 0; padding: 4px 2px; }

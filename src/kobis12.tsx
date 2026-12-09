@@ -149,6 +149,7 @@ function SaveDemo({ beat }: { beat: number }) {
 }
 
 const concepts: readonly (Concept | undefined)[] = [
+  undefined,
   { title: 'rename', definition: '`rename(columns=사전)`은 열 이름표만 바꾼 새 표를 돌려줍니다. 값은 그대로입니다.',
     guide: 'KOBIS 원본의 열 이름은 `VIEWNG_NMPR_CO`처럼 긴 영문 약어입니다. 원래 이름 → 새 이름 사전을 주면 서랍장의 이름표만 바꿔 붙입니다.',
     takeaway: '이름표만 바뀌고 값은 그대로입니다.',
@@ -414,6 +415,56 @@ function SaveReload() {
       {beat >= 3 && <pre className="nb-out">저장한 행 수: 4{beat >= 4 ? '\n관객 수 합계가 같은가: True' : ''}</pre>}
     </div>}
   </StepScene>
+}
+
+/* ---------- the map: what the practice does and what it ends with ---------- */
+
+const mapSteps: readonly { name: string; question: string; tools: readonly string[]; result: () => ReactNode }[] = [
+  { name: '읽고 확인', question: '자료는 몇 행 몇 열이고, 빈칸이 있는 열은 어디일까요?', tools: ['read_csv', 'rename', 'head', 'info'],
+    result: () => <div className="kb-stack">
+      <pre className="nb-out">(2000, 20)</pre>
+      <OutTable head={['#', 'Column', 'Non-Null Count']} rows={infoRows.slice(3).map(row => row.slice(0, 3))} more="… 빈칸이 있는 열 3개" />
+    </div> },
+  { name: '기준월 하나', question: '20개월 중 2026년 8월 100편만 고르면?', tools: ['loc', 'copy', 'reset_index'],
+    result: () => <div className="kb-stack"><MonthStrip pick rows="(100, 20) · 행 번호 0 ~ 99" /></div> },
+  { name: '등급별 편수', question: '관람등급마다 영화가 몇 편일까요?', tools: ['value_counts', 'plt.bar', 'ylim'],
+    result: () => <PlotFigure figure={{ size: [6, 3], axes: [ratingAxes([0, 40], '2026-08 관람등급별 영화 수')] }} draw="still" /> },
+  { name: '장르별 관객', question: '한국 영화는 어느 장르에 관객이 몰렸을까요?', tools: ['groupby', 'values', 'np.round'],
+    result: () => <OutTable head={['genre', 'audience', '비율(%)']} rows={genres.slice(0, 4).map((g, i) => [g, genreSum[i], genreRatio[i]])} more="… 9개 장르 더 · 한국 영화 49편" /> },
+  { name: '선과 막대', question: '장르와 상위 5편은 어떤 그래프로 그릴까요?', tools: ['plt.bar', 'plt.barh', 'iloc[::-1]', 'savefig'],
+    result: () => <PlotFigure figure={{ size: [7, 3], margins: { l: 0.36, r: 0.03, t: 0.12, b: 0.2 }, axes: [{
+      bars: { labels: top5.map(item => item[0] as string).reverse(), values: top5.map(item => (item[1] as number) / 10000).reverse(), color: '#3B9C88', horizontal: true },
+      title: '2026-08 관객 수 상위 5편', xlabel: '관객 수 (만 명)' }] }} draw="still" /> },
+  { name: '저장과 확인', question: '고른 결과가 파일에 제대로 저장됐을까요?', tools: ['to_csv', 'read_csv'],
+    result: () => <div className="kb-stack">
+      <FileCard name="ch12_kobis_selected.csv" note="한국 · 10만 명 이상 4편" />
+      <ul className="kb-checks" data-on><li><Icon name="check" size={14} />행 수 4 = 4</li><li><Icon name="check" size={14} />관객 합계가 같은가: True</li></ul>
+    </div> },
+]
+
+/* The first scene: the data, then six steps. Picking a step shows its question, tools and the result it ends with. */
+export function KobisMap() {
+  const [pick, setPick] = useState(0)
+  const step = mapSteps[pick]
+  return <div className="flow-stack kb-scene kb-map">
+    <div className="kb-map-data">
+      <FileCard name="kobis_monthly_202501_202608.csv" />
+      <span>KOBIS 월별 박스오피스 · 2025-01 ~ 2026-08 · 달마다 100편 · <b>2,000행 × 20열</b></span>
+    </div>
+    <Choice label="실습 단계 고르기" value={pick} onChange={setPick} center
+      options={mapSteps.map((item, index) => ({ value: index, label: <>{index + 1} {item.name}</> }))} />
+    <div className="flow kb-map-panel" key={pick}>
+      <div className="flow-card kb-map-ask">
+        <span className="kb-map-tag">질문</span>
+        <p className="kb-map-q">{step.question}</p>
+        <ul className="kb-map-tools" aria-label="쓰는 도구">{step.tools.map(tool => <li key={tool}><code>{tool}</code></li>)}</ul>
+      </div>
+      <div className="kb-map-result">
+        <span className="kb-map-tag">끝나면 보는 결과</span>
+        {step.result()}
+      </div>
+    </div>
+  </div>
 }
 
 /* ---------- six parts again ---------- */
