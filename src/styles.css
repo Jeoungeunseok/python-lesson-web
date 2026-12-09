@@ -2708,8 +2708,11 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .kb-out .plot-figure { width: min(100%, var(--plot-w)); }
 .kb-wide-fig { max-width: min(100%, 780px); }
 .kb-six-code { display: grid; gap: 10px; width: min(100%, 860px); }
-.kb-top > .plot-figure { max-width: min(100%, 440px); }
 .kb-top > .plot-figure { max-width: min(100%, 380px); }
+/* Top five titles are long: the chart stays beside the code and takes the rest of the row. */
+.kb-scene .flow > .kb-out.kb-side { flex: 1 1 0; max-width: 620px; }
+.kb-side .kb-top5 { width: 100%; }
+.kb-side .kb-top5 > .plot-figure { width: 100%; }
 /* The prompt experiment's cards hold sentences, not diagrams: let them wrap instead of keeping
    lecture 12's max-content card width. */
 @container scene (min-width: 601px) { .lecture-12 .prompt-lab .flow > .flow-card { min-width: 0; } }

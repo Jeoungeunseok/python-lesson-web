@@ -187,11 +187,13 @@ export function kobisIntros(scenes: readonly ChapterScene[]) {
 
 /* ---------- examples ---------- */
 
-function StepScene({ label, n, steps, beat, controls, children, note, tone, chartTop = false }: {
+function StepScene({ label, n, steps, beat, controls, children, note, tone, chartTop = false, side = false }: {
   label: string; n: number; steps: readonly { action: string; lines: readonly string[] }[]; beat: number; controls: ReactNode
   children?: ReactNode; note: ReactNode; tone?: 'good' | 'warn' | 'info'
   /** A chart with a long cell: the chart goes above the code instead of beside it. */
   chartTop?: boolean
+  /** Keep the chart beside the code (no wrapping) and let it take the rest of the row. */
+  side?: boolean
 }) {
   const lines = foldSteps(steps, beat)
   if (chartTop) return <div className="flow-stack mpl-scene kb-scene">
@@ -204,12 +206,12 @@ function StepScene({ label, n, steps, beat, controls, children, note, tone, char
   </div>
   return <div className="flow-stack mpl-scene kb-scene">
     {controls}
-    <Flow wrap label={label}>
+    <Flow wrap={!side} label={label}>
       <div className="flow-col wide">
         <RunCell n={n} lines={lines} run={lines.length} />
         <Note tone={tone ?? (beat === steps.length ? 'good' : 'info')}>{note}</Note>
       </div>
-      {children && <div className="kb-out">{children}</div>}
+      {children && <div className={'kb-out' + (side ? ' kb-side' : '')}>{children}</div>}
     </Flow>
   </div>
 }
@@ -361,7 +363,7 @@ function LineVsBar() {
 const topSteps = [
   { action: '상위 5편 고르기', lines: ['top5 = movies.sort_values("audience", ascending=False).head(5)'] },
   { action: '그대로 barh', lines: ['plt.figure(figsize=(7, 3))', 'plt.barh(top5["title"], top5["audience"] / 10000, color="#3B9C88")'] },
-  { action: '순서 뒤집기', lines: ['plt.figure(figsize=(7, 3))', 'plt.barh(top5["title"].iloc[::-1], top5["audience"].iloc[::-1] / 10000, color="#3B9C88")'] },
+  { action: '순서 뒤집기', lines: ['plt.figure(figsize=(7, 3))', 'plt.barh(top5["title"].iloc[::-1],', '         top5["audience"].iloc[::-1] / 10000, color="#3B9C88")'] },
   { action: '제목 · 저장 · 보이기', lines: ['plt.title(target_month + " 관객 수 상위 5편")', 'plt.xlabel("관객 수 (만 명)")', 'plt.tight_layout()', 'plt.savefig("ch12_kobis_top5.png", dpi=150)', 'plt.show()'] },
 ] as const
 const topNotes = [
@@ -380,9 +382,9 @@ function TopFive() {
     bars: { labels: flip ? [...names].reverse() : names, values: flip ? [...values].reverse() : values, color: '#3B9C88', horizontal: true },
     title: beat >= 4 ? '2026-08 관객 수 상위 5편' : undefined, xlabel: beat >= 4 ? '관객 수 (만 명)' : undefined,
   }
-  return <StepScene label="상위 5편 가로 막대" n={11} steps={topSteps} beat={beat} controls={controls} note={topNotes[beat]}>
+  return <StepScene label="상위 5편 가로 막대" n={11} steps={topSteps} beat={beat} controls={controls} note={topNotes[beat]} side>
     {beat === 1 && <OutTable head={['title', 'audience']} rows={top5.map(item => [item[0], item[1]])} index={[0, 1, 2, 3, 4]} />}
-    {beat >= 2 && <div className="kb-stack">
+    {beat >= 2 && <div className="kb-stack kb-top5">
       <PlotFigure key={flip ? 'flip' : 'raw'} figure={{ size: [7, 3], axes: [axes], margins: { l: 0.36, r: 0.03, t: 0.12, b: 0.2 } }} draw="on" className={beat === 4 ? 'mpl-shown' : 'mpl-hidden-canvas'} />
       {beat === 4 && <FileCard name="ch12_kobis_top5.png" note="savefig · show보다 먼저" />}
     </div>}
