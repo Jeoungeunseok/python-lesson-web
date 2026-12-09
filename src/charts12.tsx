@@ -13,7 +13,11 @@ export type PlotLine = {
   ms?: number; mew?: number; mfc?: string; mec?: string; label?: string
 }
 export type PlotBars = {
-  labels: readonly string[]; values: readonly number[]; color?: string; horizontal?: boolean
+  labels: readonly string[]; values: readonly number[]; color?: string
+  /** plt.barh: names on the y axis, the first one at the bottom. */
+  horizontal?: boolean
+  /** plt.text at the end of each bar with its value (a space, then the number). */
+  valueText?: boolean
   /** Bars side by side in each category, one colour per group (seaborn's hue, dodged). */
   groups?: readonly { name: string; values: readonly number[]; color?: string }[]
 }
@@ -85,19 +89,22 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
   const bars = axes.bars
   const xs = lines.flatMap(line => line.x ?? line.y.map((_, i) => i))
   const ys = lines.flatMap(line => line.y)
-  const categorical = Boolean(bars) || Boolean(axes.xcats)
+  const across = Boolean(bars?.horizontal)   // barh: categories on y, values on x
+  const categorical = (Boolean(bars) && !across) || Boolean(axes.xcats)
   const names = bars?.labels ?? axes.xcats ?? []
-  const xRange: [number, number] = axes.xlim ? [...axes.xlim] : bars ? [-0.6, bars.labels.length - 0.4] : xs.length ? autoRange(xs) : [0, 1]
   const barValues = bars ? (bars.groups ? bars.groups.flatMap(group => group.values) : bars.values) : []
-  const yRange: [number, number] = axes.ylim ? [...axes.ylim] : bars ? autoRange(barValues, 0) : ys.length ? autoRange(ys) : [0, 1]
+  const slots: [number, number] = [-0.6, names.length - 0.4]
+  const xRange: [number, number] = axes.xlim ? [...axes.xlim] : across ? autoRange(barValues, 0) : bars ? slots : xs.length ? autoRange(xs) : [0, 1]
+  const yRange: [number, number] = axes.ylim ? [...axes.ylim] : across ? slots : bars ? autoRange(barValues, 0) : ys.length ? autoRange(ys) : [0, 1]
   const px = (v: number) => box.x + (v - xRange[0]) / (xRange[1] - xRange[0]) * box.w
   const py = (v: number) => box.y + box.h - (v - yRange[0]) / (yRange[1] - yRange[0]) * box.h
   const xTicks = categorical ? names.map((_, i) => i) : ticks(xRange[0], xRange[1], Math.max(3, Math.round(box.w / (font * 4.2))))
-  const yTicks = ticks(yRange[0], yRange[1], Math.max(3, Math.round(box.h / (font * 2.6))))
+  const yTicks = across ? names.map((_, i) => i) : ticks(yRange[0], yRange[1], Math.max(3, Math.round(box.h / (font * 2.6))))
   /* Matplotlib writes 1e7 above the axis when tick values reach a million, and the ticks as 0.2, 0.4 … */
-  const biggest = Math.max(...yTicks.map(Math.abs))
+  const biggest = across ? 0 : Math.max(...yTicks.map(Math.abs))
   const power = biggest >= 1e6 ? Math.floor(Math.log10(biggest)) : 0
-  const yLabel = (t: number) => power ? (t / 10 ** power).toFixed(Math.max(0, ...yTicks.map(v => decimals(v / 10 ** power)))) : label(t)
+  const yLabel = (t: number) => across ? names[t] : power ? (t / 10 ** power).toFixed(Math.max(0, ...yTicks.map(v => decimals(v / 10 ** power)))) : label(t)
+  const textWidth = (text: string) => [...text].reduce((w, ch) => w + (/[가-힣]/.test(ch) ? 1 : 0.6), 0) * font
   const slot = categorical ? box.w / (xRange[1] - xRange[0]) : Infinity
   /* Long category names (관람등급) would shrink to an unreadable size in one line, so they break
      before 관람 (or in the middle) into two lines. Real Matplotlib would let them overlap instead. */
@@ -110,7 +117,7 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
   })
   const catFont = categorical ? Math.min(font, slot * 0.95 / Math.max(...nameLines.flat().map(part => part.length), 1)) : font
   const xLabelDrop = wrap ? catFont * 1.1 : 0
-  const yLabelX = box.x - 7 - yTicks.reduce((m, t) => Math.max(m, yLabel(t).length), 1) * font * 0.6 - font * 0.95
+  const yLabelX = box.x - 7 - Math.max(font * 0.6, ...yTicks.map(t => textWidth(yLabel(t)))) - font * 0.95
   return <g className="plot-axes" data-mark={axes.mark || undefined}>
     <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#fff" />
     <clipPath id={clip}><rect x={box.x} y={box.y} width={box.w} height={box.h} /></clipPath>
@@ -118,7 +125,12 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
       {axes.grid === true && xTicks.map(t => <line key={'gx' + t} x1={px(t)} x2={px(t)} y1={box.y} y2={box.y + box.h} />)}
       {yTicks.map(t => <line key={'gy' + t} x1={box.x} x2={box.x + box.w} y1={py(t)} y2={py(t)} data-soft={axes.grid === 'y' || undefined} />)}
     </g>}
-    {bars && <g clipPath={`url(#${clip})`}>{(bars.groups ?? [{ name: '', values: bars.values, color: bars.color }]).flatMap((group, g, all) => group.values.map((value, i) => {
+    {bars && across && <g clipPath={`url(#${clip})`}>{bars.values.map((value, i) => {
+      const zero = px(0), end = px(value), top = py(i + 0.4), bottom = py(i - 0.4)
+      return <rect key={bars.labels[i]} className="plot-bar" data-dir="across" x={Math.min(zero, end)} width={Math.abs(end - zero)} y={top} height={bottom - top}
+        fill={paint(bars.color, cycle[0])} style={{ transformOrigin: `${zero}px ${(top + bottom) / 2}px`, animationDelay: `${i * 90}ms` }} data-draw={draw} />
+    })}</g>}
+    {bars && !across && <g clipPath={`url(#${clip})`}>{(bars.groups ?? [{ name: '', values: bars.values, color: bars.color }]).flatMap((group, g, all) => group.values.map((value, i) => {
       const width = 0.8 / all.length
       const left = px(i - 0.4 + g * width), right = px(i - 0.4 + (g + 1) * width), zero = py(0), top = py(value)
       return <rect key={group.name + bars.labels[i]} className="plot-bar" x={left} width={right - left} y={Math.min(zero, top)} height={Math.abs(zero - top)}
@@ -150,6 +162,9 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
         <text x={box.x - 7} y={py(t) + font * 0.35} textAnchor="end">{yLabel(t)}</text>
       </g>)}
     </g>
+    {bars?.valueText && <g className="plot-bar-text" fontSize={font} data-draw={draw}>{bars.values.map((value, i) => across
+      ? <text key={i} x={px(value)} y={py(i)} dx={font * 0.3} dominantBaseline="central" style={{ animationDelay: `${i * 90 + 300}ms` }}>{label(value)}</text>
+      : <text key={i} x={px(i)} y={py(value)} dy={-font * 0.3} textAnchor="middle" style={{ animationDelay: `${i * 90 + 300}ms` }}>{label(value)}</text>)}</g>}
     {power > 0 && <text className="plot-offset" x={box.x} y={box.y - 5} fontSize={font} textAnchor="start">1e{power}</text>}
     {axes.highlight && <g className="plot-highlight">
       <circle cx={px(axes.highlight.x)} cy={py(axes.highlight.y)} r={9} />

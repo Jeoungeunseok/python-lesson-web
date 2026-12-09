@@ -401,11 +401,49 @@ function TwoYears() {
   </>
 }
 
+/* The Notion original's optional '더 알아보기' after 12-10: plt.barh and plt.text, with 12-6's foods. */
+const foods = ['치킨', '닭갈비', '삼겹살', '공기밥', '닭가슴살', '아보카도', '우유']
+const kcal = [840, 585, 661, 310, 120, 322, 122]
+const barhSteps = [
+  { action: '자료 준비', lines: ['foods = ["치킨", "닭갈비", "삼겹살", "공기밥",', '         "닭가슴살", "아보카도", "우유"]', 'kcal = [840, 585, 661, 310, 120, 322, 122]'] },
+  { action: '가로 막대 그리기', lines: ['plt.figure(figsize=(5, 3))', 'plt.barh(foods, kcal, color="#3B9C88")'] },
+  { action: '막대 끝에 숫자', lines: ['for i in range(len(kcal)):', '    plt.text(kcal[i], i, f" {kcal[i]}", va="center")'] },
+  { action: '제목·축 이름·범위', lines: ['plt.title("음식 칼로리")', 'plt.xlabel("칼로리 (kcal)")', 'plt.xlim(0, 1000)'] },
+  { action: '화면에 보이기', lines: ['plt.show()'] },
+] as const
+const barhNotes = [
+  '항목 이름이 길거나 많으면 가로 막대가 읽기 편합니다. 12-6의 음식 칼로리로 그립니다.',
+  '음식 이름 7개와 칼로리 7개를 같은 순서로 담았습니다.',
+  'barh는 첫 항목(치킨)을 맨 아래에 그립니다. 이름은 왼쪽에 한 줄로 읽힙니다.',
+  'i번째 막대의 끝(x = kcal[i], y = i)에 숫자를 적습니다. va="center"는 막대 가운데 높이에 맞춥니다.',
+  'xlim(0, 1000)으로 오른쪽에 숫자가 들어갈 자리를 둡니다.',
+  '치킨 840 kcal가 가장 높고 닭가슴살 120 kcal가 가장 낮습니다.',
+]
+
+function BarAcross() {
+  const { beat, controls } = useExampleSteps(barhSteps.map(step => step.action))
+  const lines = foldSteps(barhSteps, beat)
+  const axes: Axes = {
+    ...(beat >= 2 ? { bars: { labels: foods, values: kcal, color: '#3B9C88', horizontal: true, valueText: beat >= 3 } } : {}),
+    title: beat >= 4 ? '음식 칼로리' : undefined, xlabel: beat >= 4 ? '칼로리 (kcal)' : undefined, xlim: beat >= 4 ? [0, 1000] : undefined,
+  }
+  return <>
+    {controls}
+    <Flow wrap label="가로 막대 그리기">
+      <div className="flow-col wide">
+        <RunCell n={9} lines={lines.length ? lines : ['# 위 버튼을 눌러 한 단계씩 실행하세요']} run={lines.length} />
+        <Note tone={beat === barhSteps.length ? 'good' : 'info'}>{barhNotes[beat]}</Note>
+      </div>
+      <PlotFigure key={beat >= 2 ? 'barh' : 'none'} figure={{ size: [5, 3], axes: [axes] }} empty={beat < 2} draw="on" className={beat === barhSteps.length ? 'mpl-shown' : 'mpl-hidden-canvas'} />
+    </Flow>
+  </>
+}
+
 function Bars() {
   const [pick, setPick] = useState(0)
   return <div className="flow-stack mpl-scene mpl-stack">
-    <Choice label="막대그래프" value={pick} onChange={setPick} center options={[{ value: 0, label: '막대로 그리기' }, { value: 1, label: '선으로 그리면?' }, { value: 2, label: '두 해 나란히' }]} />
-    {pick === 0 ? <BarDraw /> : pick === 1 ? <BarAsLine /> : <TwoYears />}
+    <Choice label="막대그래프" value={pick} onChange={setPick} center options={[{ value: 0, label: '막대로 그리기' }, { value: 1, label: '선으로 그리면?' }, { value: 2, label: '두 해 나란히' }, { value: 3, label: '가로 막대(선택)' }]} />
+    {pick === 0 ? <BarDraw /> : pick === 1 ? <BarAsLine /> : pick === 2 ? <TwoYears /> : <BarAcross />}
   </div>
 }
 

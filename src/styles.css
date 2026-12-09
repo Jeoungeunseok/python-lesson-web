@@ -2581,6 +2581,12 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @keyframes plot-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .plot-bar[data-draw="on"] { animation: plot-grow .6s cubic-bezier(.3, .7, .2, 1) both; }
 @keyframes plot-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.plot-bar[data-dir="across"][data-draw="on"] { animation-name: plot-grow-across; }
+@keyframes plot-grow-across { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.plot-bar-text text { fill: #000; }
+.plot-bar-text[data-draw="on"] text { animation: plot-fade .4s ease-out both; }
+@keyframes plot-fade { from { opacity: 0; } to { opacity: 1; } }
+.plot-bar-text[data-draw="off"] { visibility: hidden; }
 .plot-line[data-draw="off"], .plot-bar[data-draw="off"] { visibility: hidden; }
 .plot-figure[data-empty] svg { background: #fff; }
 .mpl-hidden-canvas svg { opacity: .55; border-style: dashed; }
@@ -2616,7 +2622,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .mpl-file-icon { display: grid; place-items: center; width: 54px; height: 66px; border: 2px solid #3b9c88; border-radius: 6px 14px 6px 6px; background: #ecf7f3; color: #0b5e55; font-weight: 800; }
 .mpl-file code { font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) {
-  .plot-line, .plot-bar, .mpl-new { animation: none !important; }
+  .plot-line, .plot-bar, .plot-bar-text text, .mpl-new { animation: none !important; }
 }
 .mpl-wide { align-self: stretch; width: 100%; }
 .mpl-concept .numpy-concept-diagram > .plot-figure, .mpl-five-stage > .plot-figure { width: min(100%, var(--plot-w)); }

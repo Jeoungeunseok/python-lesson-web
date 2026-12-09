@@ -31,7 +31,7 @@ export const notebooks = {
   dataframe: { file: '12-2-2_pandas_DataFrame.ipynb', id: '1F41koKDtDk9ZelI8_yaCwe2Zw5PqON-6' },
   csv: { file: '12-2-3_pandas_CSV_읽고_계산하기.ipynb', id: '1I_9VNSCQAUK2QNXFoUY1k4scsFkrxptg' },
   marriage: { file: '12-2-4_pandas_실습_결혼_건수_증감률.ipynb', id: '1oMkm_bBeOvj03PjdV_cE7e3R6fCT59j1' },
-  matplotlib: { file: '12-3-1_Matplotlib_그래프.ipynb', id: '1WKAC6nUnE10ziaosYgByBrW0XZJgzqqi' },
+  matplotlib: { file: '12-3-1_Matplotlib_그래프.ipynb', id: '1GkIKdj2v9iZoq84CaYtPSbDBg5oukQaa' },
   seaborn: { file: '12-3-2_Seaborn_그래프.ipynb', id: '1ucn5PJBHBKdtHkjKUpNY9XPPX8Z3UcrC' },
 } as const
 
