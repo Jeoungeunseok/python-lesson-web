@@ -220,8 +220,9 @@ export function PlotFigure({ figure, caption, draw = 'on', empty = false, classN
   const boxes = Array.from({ length: rows * cols }, (_, i) => ({
     x: left + (i % cols) * cellW * 1.2, y: top + Math.floor(i / cols) * cellH * 1.2, w: cellW, h: cellH,
   }))
-  /* Room for tick labels and axis names outside the axes, so small figures still show them. */
-  const pad = { l: 90, r: 16, t: 34, b: 74 }
+  /* Room for tick labels and axis names outside the axes, so small figures still show them.
+     Figures with tight_layout margins already keep that room inside the canvas. */
+  const pad = figure.margins ? { l: 6, r: 6, t: 6, b: 6 } : { l: 90, r: 16, t: 34, b: 74 }
   const view = `${-pad.l} ${-pad.t} ${w + pad.l + pad.r} ${h + pad.t + pad.b}`
   return <figure className={'plot-figure ' + className} data-empty={empty || undefined} style={{ '--plot-w': `${(w + pad.l + pad.r) * 0.72}px` } as CSSProperties}>
     <svg viewBox={view} role="img" aria-label={caption ?? 'Matplotlib 그래프'} style={{ aspectRatio: `${w + pad.l + pad.r} / ${h + pad.t + pad.b}` }}>

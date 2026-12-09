@@ -125,14 +125,14 @@ function GroupDemo({ beat }: { beat: number }) {
 const lineAxes = (labels: readonly string[], values: readonly number[], title: string): Axes =>
   ({ lines: [{ x: labels.map((_, i) => i), y: values, marker: 'o' }], xcats: labels, title, xrot: 45 })
 const genreBars = (title: string): Axes => ({ bars: { labels: genres, values: genreMan }, title, xrot: 45 })
-const tight = { l: 0.07, r: 0.02, t: 0.1, b: 0.3 }
+const tight = { l: 0.06, r: 0.01, t: 0.08, b: 0.24 }
 const abc = genres.map((g, i) => [g, genreMan[i]] as const).sort((a, b) => a[0].localeCompare(b[0], 'ko'))
 
 function OrderDemo({ beat }: { beat: number }) {
   const axes = beat === 0 ? lineAxes(genres, genreMan, '큰 순으로 놓으면')
     : beat === 1 ? lineAxes(abc.map(item => item[0]), abc.map(item => item[1]), '가나다순으로 놓으면')
       : genreBars('막대 · 순서와 상관없이 비교')
-  return <PlotFigure key={beat} figure={{ size: [7.5, 3.4], axes: [axes], margins: { l: 0.09, r: 0.03, t: 0.11, b: 0.33 } }} draw="on" className={beat === 2 ? '' : 'mpl-wrong'} />
+  return <PlotFigure key={beat} figure={{ size: [7.5, 3.4], axes: [axes], margins: { l: 0.09, r: 0.03, t: 0.11, b: 0.26 } }} draw="on" className={beat === 2 ? '' : 'mpl-wrong'} />
 }
 
 function SaveDemo({ beat }: { beat: number }) {
