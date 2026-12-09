@@ -1,4 +1,4 @@
-import { Component, Fragment, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { IntroLesson, PresentationContext } from './IntroLesson'
 import { chapters, getRoute, lectureGroups, lectureParts, routeHash, type Route, type SetupPath } from './course'
 import { Icon, type IconName } from './icons'
@@ -47,6 +47,9 @@ export function App() {
   const [outlineCollapsed, setOutlineCollapsed] = useState(false)
   const [presenting, setPresenting] = useState(false)
   const workspace = useRef<HTMLDivElement>(null)
+  const rail = useRef<HTMLElement>(null)
+  /* Set by the fold button; the effect below brings lecture 07 and the rows after it into view. */
+  const foldMoved = useRef(false)
 
   useEffect(() => {
     function handleHash() {
@@ -111,9 +114,22 @@ export function App() {
   }
 
   /* Folded list: lectures 00~07, plus the lecture being read. The rest (08~12) open with the button
-     placed after 07 (2026-12-02 lecture owner request; moved from the end of the list on 2026-12-09). */
+     at the end of the list (2026-12-02 lecture owner request). In lecture 12 the outline is scrolled
+     down to its long chapter list, so the rows that open or fold are out of sight: after the button
+     is pressed, the outline scrolls to lecture 07 so the change shows (2026-12-09). */
   const hidden = showChapters ? [] : Array.from({ length: chapters.length + 1 }, (_, number) => number).filter(number => number >= 8 && number !== route.lecture)
   const hiddenNumbers = new Set(hidden)
+
+  useEffect(() => {
+    if (!foldMoved.current) return
+    foldMoved.current = false
+    const box = rail.current
+    const row = box?.querySelector<HTMLElement>('[data-lecture="7"]')
+    if (!box || !row) return
+    const behavior: ScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    if (box.scrollHeight > box.clientHeight) box.scrollTo({ top: box.scrollTop + row.getBoundingClientRect().top - box.getBoundingClientRect().top - 8, behavior })
+    else row.scrollIntoView({ block: 'start', behavior })
+  }, [showChapters])
 
   function chapterRoute(number: Route['lecture'], index: number): Route {
     return number === 1 ? firstRoute(index) : { lecture: number, index }
@@ -127,7 +143,7 @@ export function App() {
     </a></li>)
     /* Lectures with parts show each part's name above its chapters. */
     const parted = group.chapters.some(item => item.part !== undefined)
-    return <div className="lecture-group" key={group.name}>
+    return <div className="lecture-group" key={group.name} data-lecture={number}>
       <a className={'chapter' + (current ? ' current' : '')} href={routeHash({ lecture: number, index: 0 })}>
         <Icon name={number === 0 ? 'chat' : chapterIcons[number - 1]} /><small>{String(number).padStart(2, '0')}</small><span>{group.name}</span>
       </a>
@@ -155,26 +171,21 @@ export function App() {
       </header>
       <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : route.lecture === 2 ? ' lecture-02' : '') + (route.lecture === 12 ? ' lecture-12' : '') + (route.lecture === 3 ? ' lecture-03' : '')}
         ref={workspace} data-outline-collapsed={outlineCollapsed || undefined} data-presenting={presenting || undefined}>
-        <aside className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
+        <aside ref={rail} className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
             <h2>강의 목차</h2>
             {Array.from({ length: chapters.length + 1 }, (_, number) => {
-              /* The fold button sits where the folded lectures go (after 07), so opening or folding them
-                 changes the rows right below it. At the end of the list it was out of sight under a long
-                 lecture 12 chapter list, and folding seemed to do nothing. */
-              const toggle = number === 8 && (showChapters || hidden.length > 0) && <button key="fold" className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => setShowChapters(value => !value)}>
-                {showChapters ? '추가 강의 접기' : `강의 ${pad(hidden[0])}~${pad(hidden[hidden.length - 1])} · ${hidden.length}개 더 보기`}
-              </button>
-              if (hiddenNumbers.has(number)) return toggle || null
+              if (hiddenNumbers.has(number)) return null
               const group = lectureGroups.find(item => item.number === number)
-              const row = group ? renderGroup(group) : (() => {
-                const item = unopened.find(entry => entry.number === number)!
-                return <ol className="chapters" key={number}><li>
-                  <span className="chapter"><Icon name={chapterIcons[number - 1]} /><small>{pad(number)}</small><span>{item.title}</span></span>
-                </li></ol>
-              })()
-              return toggle ? <Fragment key={number}>{toggle}{row}</Fragment> : row
+              if (group) return renderGroup(group)
+              const item = unopened.find(entry => entry.number === number)!
+              return <ol className="chapters" key={number} data-lecture={number}><li>
+                <span className="chapter"><Icon name={chapterIcons[number - 1]} /><small>{pad(number)}</small><span>{item.title}</span></span>
+              </li></ol>
             })}
+            {(showChapters || hidden.length > 0) && <button className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => { foldMoved.current = true; setShowChapters(value => !value) }}>
+              {showChapters ? '추가 강의 접기' : `강의 ${pad(hidden[0])}~${pad(hidden[hidden.length - 1])} · ${hidden.length}개 더 보기`}
+            </button>}
           </nav>
         </aside>
         <PresentationContext.Provider value={{ presenting, togglePresentation }}>
