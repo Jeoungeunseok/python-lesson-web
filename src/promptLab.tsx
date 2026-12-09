@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { Arrow, Card, Flow } from './flow'
+import { useContext, useEffect, useState, type ReactNode } from 'react'
+import { Arrow, Card, Flow, ProbeContext } from './flow'
 import { Icon } from './icons'
 import { MetricRow } from './iso'
 import { CopyButton } from './rich'
@@ -19,7 +19,12 @@ export function PromptLab({ request, rules, attachment, answer, assumptionTitle 
   assumptionTitle?: string
   label: string
 }) {
-  const [on, setOn] = useState<ReadonlySet<string>>(new Set())
+  const [picked0, setOn] = useState<ReadonlySet<string>>(new Set())
+  /* Inside FitScene's probe mode two hidden copies hold the emptiest and the fullest prompt, so the
+     zoom is set once and does not jump as rules are switched on. */
+  const probe = useContext(ProbeContext)
+  useEffect(() => { if (probe && probe.ghost == null) probe.report(2) }, [probe])
+  const on: ReadonlySet<string> = probe?.ghost != null ? new Set(probe.ghost ? rules.map(rule => rule.id) : []) : picked0
   const toggle = (id: string) => setOn(current => {
     const next = new Set(current)
     if (next.has(id)) next.delete(id)

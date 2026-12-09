@@ -33,6 +33,8 @@ export type Axes = {
   grid?: boolean | 'y'; title?: string; xlabel?: string; ylabel?: string; legend?: boolean
   /** Highlight this axes box (the slot subplot just picked). */
   mark?: boolean
+  /** plt.xticks(rotation=45): category names turn, centred under their tick like pyplot. */
+  xrot?: number
 }
 export type Figure = {
   /** figsize in inches; Matplotlib's default is (6.4, 4.8). */
@@ -41,6 +43,8 @@ export type Figure = {
   /** subplot(rows, cols, …) grid; axes fill it in order. Missing axes leave the slot empty. */
   grid?: readonly [number, number]
   axes: readonly (Axes | null)[]
+  /** Subplot margins as fractions of the figure, for plt.tight_layout() (pyplot: .125, .1, .12, .11). */
+  margins?: { l: number; r: number; t: number; b: number }
 }
 
 const cycle = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728']
@@ -109,14 +113,16 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
   /* Long category names (관람등급) would shrink to an unreadable size in one line, so they break
      before 관람 (or in the middle) into two lines. Real Matplotlib would let them overlap instead. */
   const longest = Math.max(...names.map(name => name.length), 1)
-  const wrap = categorical && slot * 0.95 / longest < font * 0.8
+  const wrap = categorical && !axes.xrot && slot * 0.95 / longest < font * 0.8
   const nameLines = names.map(name => {
     if (!wrap || name.length < 4) return [name]
     const at = name.indexOf('관람') > 0 ? name.indexOf('관람') : Math.ceil(name.length / 2)
     return [name.slice(0, at), name.slice(at)]
   })
-  const catFont = categorical ? Math.min(font, slot * 0.95 / Math.max(...nameLines.flat().map(part => part.length), 1)) : font
-  const xLabelDrop = wrap ? catFont * 1.1 : 0
+  const catFont = categorical && !axes.xrot ? Math.min(font, slot * 0.95 / Math.max(...nameLines.flat().map(part => part.length), 1)) : font
+  const turn = (axes.xrot ?? 0) * Math.PI / 180
+  const turned = (name: string) => [...name].reduce((w, ch) => w + (/[가-힣]/.test(ch) ? 1 : 0.6), 0) * font * Math.sin(turn) + font * Math.cos(turn)
+  const xLabelDrop = wrap ? catFont * 1.1 : axes.xrot ? Math.max(0, ...names.map(turned)) - font : 0
   const yLabelX = box.x - 7 - Math.max(font * 0.6, ...yTicks.map(t => textWidth(yLabel(t)))) - font * 0.95
   return <g className="plot-axes" data-mark={axes.mark || undefined}>
     <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#fff" />
@@ -153,9 +159,12 @@ function AxesBox({ axes, box, draw }: { axes: Axes; box: { x: number; y: number;
     <g className="plot-ticks" fontSize={font}>
       {xTicks.map(t => px(t) >= box.x - 0.5 && px(t) <= box.x + box.w + 0.5 && <g key={'x' + t}>
         <line x1={px(t)} x2={px(t)} y1={box.y + box.h} y2={box.y + box.h + 4} stroke="#000" />
-        <text x={px(t)} y={box.y + box.h + 6 + font} textAnchor="middle" fontSize={categorical ? catFont : undefined}>{categorical
+        {axes.xrot && categorical ? (() => {
+          const cy = box.y + box.h + 7 + turned(names[t]) / 2
+          return <text x={px(t)} y={cy} textAnchor="middle" dominantBaseline="central" transform={`rotate(${-axes.xrot} ${px(t)} ${cy})`}>{names[t]}</text>
+        })() : <text x={px(t)} y={box.y + box.h + 6 + font} textAnchor="middle" fontSize={categorical ? catFont : undefined}>{categorical
           ? nameLines[t].map((part, i) => <tspan key={i} x={px(t)} dy={i ? catFont * 1.1 : 0}>{part}</tspan>)
-          : label(t)}</text>
+          : label(t)}</text>}
       </g>)}
       {yTicks.map(t => <g key={'y' + t}>
         <line x1={box.x - 4} x2={box.x} y1={py(t)} y2={py(t)} stroke="#000" />
@@ -205,7 +214,8 @@ export function PlotFigure({ figure, caption, draw = 'on', empty = false, classN
   const [w, h] = (figure.size ?? [6.4, 4.8]).map(v => v * 100)
   const [rows, cols] = figure.grid ?? [1, 1]
   /* pyplot's default subplot parameters: left .125, right .9, bottom .11, top .88, wspace/hspace .2 */
-  const left = 0.125 * w, right = 0.9 * w, bottom = 0.89 * h, top = 0.12 * h
+  const m = figure.margins ?? { l: 0.125, r: 0.1, t: 0.12, b: 0.11 }
+  const left = m.l * w, right = (1 - m.r) * w, bottom = (1 - m.b) * h, top = m.t * h
   const cellW = (right - left) / (cols + 0.2 * (cols - 1)), cellH = (bottom - top) / (rows + 0.2 * (rows - 1))
   const boxes = Array.from({ length: rows * cols }, (_, i) => ({
     x: left + (i % cols) * cellW * 1.2, y: top + Math.floor(i / cols) * cellH * 1.2, w: cellW, h: cellH,

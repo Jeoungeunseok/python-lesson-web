@@ -33,6 +33,7 @@ export const notebooks = {
   marriage: { file: '12-2-4_pandas_실습_결혼_건수_증감률.ipynb', id: '1oMkm_bBeOvj03PjdV_cE7e3R6fCT59j1' },
   matplotlib: { file: '12-3-1_Matplotlib_그래프.ipynb', id: '1GkIKdj2v9iZoq84CaYtPSbDBg5oukQaa' },
   seaborn: { file: '12-3-2_Seaborn_그래프.ipynb', id: '1ucn5PJBHBKdtHkjKUpNY9XPPX8Z3UcrC' },
+  kobis: { file: '12-3-3_종합실습_KOBIS_영화_자료_시각화.ipynb', id: '1ioheLR1ODpUWo3_O0IpqrnR-0JSbR9Ae' },
 } as const
 
 export type NotebookKey = keyof typeof notebooks

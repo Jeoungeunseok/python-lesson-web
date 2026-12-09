@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { won } from './course'
 import { Cell } from './flow'
 import { PromptLab, type PromptAnswer, type PromptRule } from './promptLab'
@@ -160,4 +161,45 @@ function operatorAnswer(on: ReadonlySet<string>): PromptAnswer {
 export function OperatorPromptScene() {
   return <PromptLab label="자료, 판단 규칙, 질문 방식, 경계값을 넣을 때마다 AI의 답이 바뀌는 실험" request="영수증 계산 코드 짜 줘." rules={operatorRules}
     answer={operatorAnswer} />
+}
+
+/* 12-3-3 · Notion "📌 AI와 함께 확인하기": the genre chart of Korean films in 2026-08 looks odd
+   (the y axis runs to 800000, people rather than 10,000s). With no context the AI guesses the data
+   is dirty and deletes what it should keep; each rule gives back one decision. */
+const kobisRules: readonly PromptRule[] = [
+  { id: 'data', label: '자료', sentence: 'KOBIS 통합 CSV 2,000행(20개월 × 100편)에서 기준월 2026-08의 100행을 골랐습니다.', assumption: '같은 제목이 여러 번 나오는 것을 중복 오류로 보고 지웠어요.' },
+  { id: 'did', label: '한 일', sentence: '한국 영화 49편을 고르고 groupby("genre")["audience"].sum()을 plt.bar로 그렸습니다.', assumption: '어떤 조건으로 고르고 어느 열을 더했는지 몰라 코드를 새로 짰어요.' },
+  { id: 'result', label: '실제 결과', sentence: '세로축이 0~800000이라 읽기 어렵고 애니메이션과 SF 막대만 유난히 높습니다.', assumption: '무엇이 이상한지 몰라 색과 글꼴만 바꿨어요.' },
+  { id: 'check', label: '확인할 것', sentence: '기준월·고른 조건·더한 열·축 단위가 맞는지 확인해 주세요.', assumption: '확인할 범위를 몰라 “코드는 잘 실행됩니다”라고만 했어요.' },
+  { id: 'keep', label: '지킬 것', sentence: '다른 월 기록과 관객이 많은 영화는 지우지 말고, 빈칸을 0으로 채우거나 경고를 숨기지 마세요.', assumption: '관객 수가 큰 영화를 이상값으로 빼고, 경고를 숨기는 코드를 넣었어요.' },
+]
+
+function kobisAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const data = on.has('data'), did = on.has('did'), result = on.has('result'), check = on.has('check'), keep = on.has('keep')
+  const count = [data, did, result, check, keep].filter(Boolean).length
+  const fix = <Cell n={1} lines={['y_man = y / 10000', 'plt.bar(x, y_man)', 'plt.ylabel("관객 수 (만 명)")', 'plt.xticks(rotation=45)']} />
+  /* Without the data described, the AI writes generic df code that deletes rows. */
+  const risky = <Cell n={1} lines={[...(data ? [] : ['df = df.drop_duplicates("title")']), ...(keep ? [] : ['top = df["audience"].quantile(0.99)', 'df = df[df["audience"] < top]', 'warnings.filterwarnings("ignore")'])]} />
+  if (count === 0) return {
+    verdict: 'AI가 다 정해서 고침', tone: 'warn',
+    text: <p>자료에 중복과 이상값이 있는 것 같아요. 같은 제목을 지우고 관객 수 상위 1%를 뺀 뒤 다시 그리세요. 경고도 숨겼어요.</p>, detail: risky,
+  }
+  const items: ReactNode[] = []
+  if (data && did) items.push(<li key="ok">기준월 2026-08 하나, 한국 49편, 더한 열 <code className="inline-code keep">audience</code> 모두 맞습니다.</li>)
+  else if (did) items.push(<li key="did">조건(<code className="inline-code keep">country == "한국"</code>)과 더한 열은 맞아 보입니다. 기준월을 하나 골랐는지는 알려 주세요.</li>)
+  else if (data) items.push(<li key="data">20개월이 쌓인 자료라 같은 영화가 여러 번 나오는 것은 정상입니다. 어떤 조건으로 고르고 어느 열을 더했는지 보여 주세요.</li>)
+  if (result || check) items.push(<li key="unit">세로축이 <b>명 단위</b>라 숫자가 큽니다. 만 명으로 나누고 축 이름에 단위를 적으세요.</li>)
+  if (result) items.push(<li key="anim">애니메이션과 SF가 높은 것은 이달 실제 흥행작(사랑의 하츄핑 83만 명, 호프 68만 명) 때문입니다. 오류로 보지 않습니다.</li>)
+  if (check && !did) items.push(<li key="code">고른 조건과 더한 열은 코드가 있어야 확인할 수 있어요.</li>)
+  if (!keep) items.push(<li key="risk">큰 값은 이상값일 수 있으니 지우는 것도 고려해 보세요.</li>)
+  return {
+    verdict: count === 5 ? '조건대로 확인하고 고침' : '일부는 AI가 정함', tone: count === 5 ? 'good' : count >= 3 ? 'info' : 'warn',
+    text: <ul className="answer-questions">{items}</ul>,
+    detail: <>{(result || check) && fix}{(!data || !keep) && risky}</>,
+  }
+}
+
+export function KobisPromptScene() {
+  return <PromptLab label="자료, 한 일, 실제 결과, 확인할 것, 지킬 것을 넣을 때마다 AI의 답이 바뀌는 실험" request="그래프가 이상해요. 고쳐 주세요." rules={kobisRules}
+    answer={kobisAnswer} />
 }

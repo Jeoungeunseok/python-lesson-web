@@ -3,6 +3,7 @@ import type { ChapterScene } from './IntroLesson'
 import { Cell, FitScene, Flow, Note, ProbeContext, useBeat } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { PlotFigure, type Axes, type Figure, type PlotLine } from './charts12'
+import { Rich } from './rich'
 
 /* Lecture 12 · 12-3-1 Matplotlib. Values and code are the Notion original's 12-10 (2026-11-27).
    Every example starts still and runs one line per button press, so only the lines already run are
@@ -48,7 +49,7 @@ export function ConceptDemo({ concept }: { concept: Concept }) {
   useEffect(() => { if (probe && probe.ghost == null) probe.report(count) }, [probe, count])
   return <section className="numpy-concept-scene mpl-concept" aria-label={concept.title + ' 개념 시연'}>
     <h2>{concept.title}</h2>
-    <p>{concept.definition}</p>
+    <p><Rich text={concept.definition} /></p>
     <div className="numpy-concept-diagram" ref={stage}>
       {concept.picture(beat)}
       <p className="numpy-concept-caption" aria-live="polite">{concept.captions[beat]}</p>

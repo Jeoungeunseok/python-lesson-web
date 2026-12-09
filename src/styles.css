@@ -2659,3 +2659,57 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .workspace[data-presenting] .mpl-stack .flow-wrap > .plot-figure { order: -1; flex: none; width: var(--plot-w); max-width: 100%; }
   .workspace[data-presenting] .mpl-stack .flow-wrap > .flow-col.wide { flex: none; max-width: none; }
 }
+/* 12-3-3 KOBIS 종합실습 */
+.kb-scene .kb-out { display: grid; justify-items: center; align-content: start; min-width: 0; }
+.kb-stack { display: grid; justify-items: center; gap: 8px; }
+.kb-table tr[data-mark] td, .kb-table tr[data-mark] th { background: #fff1e0; color: #9a4a12; }
+.kb-table tr[data-dim] { opacity: .4; }
+.kb-table .kb-more td { color: #7d8fab; text-align: left; font-size: .78rem; }
+.kb-rename { display: grid; gap: 6px; justify-items: center; }
+.kb-col { display: flex; align-items: center; gap: 10px; }
+.kb-name { padding: 4px 10px; border: 1.5px solid #c7d2e5; border-radius: 6px; background: #fff; color: #33465f; font: 750 .95rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; transition: opacity .4s, border-color .4s, background .4s; }
+.kb-name[data-dim="true"] { opacity: .45; }
+.kb-new { opacity: 0; border-color: #4c5fd5; background: #eef1ff; color: #2c3fa8; }
+.kb-new[data-on="true"] { opacity: 1; }
+.kb-arrow { color: #7a8aa3; font-weight: 800; opacity: .25; transition: opacity .4s; }
+.kb-arrow[data-on="true"] { opacity: 1; }
+.kb-values { margin: 6px 0 0; padding: 6px 12px; border-radius: 8px; background: #ecf7f3; color: #0b5e55; font-weight: 700; opacity: 0; transition: opacity .4s; }
+.kb-values[data-on="true"] { opacity: 1; }
+.kb-small .kb-name { font-size: .82rem; padding: 2px 8px; }
+.kb-months { display: grid; justify-items: center; gap: 8px; }
+.kb-months ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.kb-months li { display: grid; justify-items: center; padding: 4px 5px; border: 1.5px solid #d3dceb; border-radius: 6px; background: #fff; transition: opacity .4s, border-color .4s, background .4s; }
+.kb-months li b { font-size: .78rem; color: #263c63; }
+.kb-months li small { font-size: .62rem; color: #7d8fab; white-space: nowrap; }
+.kb-months li[data-on="true"] { border-color: #4c5fd5; background: #eef1ff; }
+.kb-months li[data-dim="true"] { opacity: .35; }
+.kb-rownos { margin: 0; padding: 5px 12px; border-radius: 8px; background: #eef1ff; color: #2c3fa8; font: 750 .9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.kb-sum { margin: 0; color: #33465f; font-weight: 700; opacity: 0; transition: opacity .4s; }
+.kb-sum[data-on="true"] { opacity: 1; }
+.kb-sum b { color: #b4521d; }
+.kb-sieve { margin: 0; color: #33465f; font-weight: 700; }
+.kb-sieve b { color: #2c3fa8; font-size: 1.15em; }
+.kb-cols { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kb-cols li { padding: 4px 10px; border: 1.5px solid #d3dceb; border-radius: 6px; background: #fff; font: 750 .85rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #33465f; transition: opacity .4s, border-color .4s; }
+.kb-cols li[data-on="true"] { border-color: #2f9b7c; background: #ecf7f3; color: #0b5e55; }
+.kb-cols li[data-dim="true"] { opacity: .35; }
+.kb-ratio { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; min-width: 16em; }
+.kb-ratio li { display: grid; grid-template-columns: 6.5em auto 1fr; align-items: center; gap: 8px; font-size: .85rem; color: #33465f; }
+.kb-ratio .kb-ratio-bar { height: 12px; border-radius: 3px; background: #1f77b4; animation: plot-fade .5s ease-out both; }
+.kb-ratio li.kb-more { display: block; color: #7d8fab; font-size: .78rem; }
+.kb-file { padding: 6px 12px; border: 1.5px solid #d3dceb; border-radius: 8px; background: #fff; transition: opacity .4s; }
+.kb-file[data-on="false"] { opacity: .3; }
+.kb-checks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; opacity: .25; transition: opacity .4s; }
+.kb-checks[data-on="true"] { opacity: 1; }
+.kb-checks li { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: #ecf7f3; color: #0b5e55; font-weight: 700; }
+.kb-months li { padding: 3px 7px; font: 750 .78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #263c63; white-space: nowrap; }
+.kb-strip-note { margin: 0; color: #7d8fab; font-size: .78rem; }
+.kb-scene .flow > .kb-out { flex: 1 1 300px; max-width: 560px; }
+.kb-out .plot-figure { width: min(100%, var(--plot-w)); }
+.kb-wide-fig { max-width: min(100%, 780px); }
+.kb-six-code { display: grid; gap: 10px; width: min(100%, 860px); }
+.kb-top > .plot-figure { max-width: min(100%, 440px); }
+.kb-top > .plot-figure { max-width: min(100%, 380px); }
+/* The prompt experiment's cards hold sentences, not diagrams: let them wrap instead of keeping
+   lecture 12's max-content card width. */
+@container scene (min-width: 601px) { .lecture-12 .prompt-lab .flow > .flow-card { min-width: 0; } }

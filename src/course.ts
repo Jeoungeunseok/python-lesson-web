@@ -93,6 +93,7 @@ export const twelfthLecture = [
   { id: 'marriage', no: '12-2-4', part: 1, title: 'pandas 실습 — 결혼 건수 증감률' },
   { id: 'matplotlib', no: '12-3-1', part: 2, title: 'Matplotlib — 숫자를 그래프로' },
   { id: 'seaborn', no: '12-3-2', part: 2, title: 'Seaborn — 표를 주면 세고 평균 내 그리는 도구' },
+  { id: 'kobis', no: '12-3-3', part: 2, title: '종합실습 — KOBIS 영화 자료 시각화' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }

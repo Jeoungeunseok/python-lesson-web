@@ -10,6 +10,8 @@ import { CsvScene, DataFrameConcept, DataFrameScene, MarriageScene, SeriesScene 
 import { NotebookLink, type NotebookKey } from './notebooks'
 import { MatplotlibScene, matplotlibIntros } from './matplotlib12'
 import { SeabornScene, seabornIntros } from './seaborn12'
+import { KobisScene, SixAgain, kobisIntros } from './kobis12'
+import { KobisPromptScene } from './askAi'
 
 /* Lecture 12 · 파이썬 라이브러리, split into parts (12-1 NumPy, 12-2 pandas, 12-3 Matplotlib+Seaborn).
    Chapter docs: docs/chapters/chapter-12.md. Definitions come first and comparisons after (CLAUDE.md). */
@@ -115,10 +117,22 @@ const seaborn = [
   { label: 'lineplot', title: '순서가 있는 값은 선으로 그려요', aim: 'lineplot으로 변화 보기', paragraphs: ['`sns.lineplot(data=, x=, y=)`은 순서가 있는 값의 변화를 선으로 그립니다. 준비 셀이 읽은 2020년 표(`data2020`)에서 나이마다 남편과 아내를 더해 `age_total`을 만듭니다.', '15세부터 75세까지 61행입니다. `idxmax()`로 가장 많은 행을 찾으면 **29세, 35,443건**입니다. 나이는 순서가 있으니 선, 연령대처럼 항목을 비교할 때는 막대입니다.'], takeaway: '순서가 있는 변화는 선, 항목끼리 비교는 막대' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv, marriage, matplotlib, seaborn]
+const kobis = [
+  { label: '읽고 확인', title: '읽은 표부터 확인해요', aim: 'rename·head·info로 2,000행 확인하기', paragraphs: ['`rename(columns=사전)`은 열 이름표만 바꾼 새 표를 돌려줍니다. KOBIS 원본의 `VIEWNG_NMPR_CO` 같은 영문 약어를 `audience`(관객 수)처럼 짧은 이름으로 바꿉니다.', '`head(n)`은 앞의 n행, `info()`는 열 이름·값이 있는 개수·자료형을 보여 줍니다. 2,000보다 적은 열에는 빈칸이 있습니다. 빈칸을 고치는 일은 Chapter 13에서 합니다.'], takeaway: '읽은 뒤 바로 계산하지 않고 모양·열·빈칸부터 확인합니다.' },
+  { label: '기준월 하나', title: '20개월 중 한 달을 골라요', aim: '기준월 하나를 고르고 행 번호 다시 매기기', paragraphs: ['이 파일에는 2025-01부터 2026-08까지 20개월이 달마다 100행씩 쌓여 있습니다. 한 행은 “한 기준월의 영화 기록”이라 같은 영화가 여러 달에 나오는 것은 중복 오류가 아닙니다.', '그대로 세면 같은 영화가 여러 번 세어지므로 2026-08 하나를 고릅니다. 고른 표는 행 번호가 1900~1999라서 `reset_index(drop=True)`로 0부터 다시 매깁니다.'], takeaway: '한 달을 고른 뒤 셉니다.' },
+  { label: '등급별 편수', title: '등급마다 몇 편인지 세요', aim: 'value_counts로 세고 막대그래프 그리기', paragraphs: ['`value_counts()`는 값마다 몇 번 나오는지 세어 많은 순으로 돌려줍니다. 나이 순 리스트로 다시 고르면 읽기 편합니다.', '합계가 100이 아니라 99입니다. 표기가 다른 `15세관람가` 1편이 리스트에 없어서 빠졌습니다. 같은 등급인지 출처의 정의를 확인하기 전에는 합치지 않습니다.', '막대그래프의 세로축은 0부터 시작해야 막대 길이로 공정하게 비교됩니다. **세로축 중간부터?** 탭에서 비교합니다.'], takeaway: '센 결과의 합계를 전체 행 수와 맞춰 봅니다.' },
+  { label: '장르별 관객', title: '한국 영화의 장르별 관객을 더해요', aim: '조건으로 고르고 groupby로 더한 뒤 NumPy로 비율 계산하기', paragraphs: ['국적이 한국인 영화 49편만 고른 뒤 `groupby("genre")["audience"].sum()`으로 장르별 관객 수를 더합니다. 더할 열을 먼저 고르면 제목 같은 글자 열은 더하지 않습니다.', '`values`로 꺼낸 값은 NumPy 배열입니다. 모양과 자료형을 먼저 확인하고, 만 명 단위와 비율(%)을 한 번에 계산합니다.', '`country`는 영화의 국적이고 관객의 국적이 아닙니다. 합계는 이 목록의 합계이고 시장 전체 관객 수가 아닙니다.'], takeaway: '애니메이션 39.9%, SF 31.9% · 두 장르가 70% 이상입니다.' },
+  { label: '선과 막대', title: '장르는 막대로, 긴 제목은 가로 막대로 그려요', aim: '선과 막대 비교, 상위 5편 가로 막대', paragraphs: ['장르에는 순서가 없습니다. 선으로 이으면 장르 사이에 없는 흐름이 있는 것처럼 보입니다. 항목끼리 비교는 막대, 월·연도처럼 순서가 있는 변화는 선입니다.', '영화 제목처럼 이름이 긴 항목은 `plt.barh`(가로 막대)가 읽기 편합니다. barh는 첫 항목을 맨 아래에 그리므로 `iloc[::-1]`로 순서를 뒤집어 1위를 맨 위에 둡니다. **상위 5편 가로 막대** 탭에서 봅니다.'], takeaway: '그래프 모양만으로 원인과 결과를 확정하지 않습니다.' },
+  { label: '저장과 확인', title: '고른 결과를 저장하고 다시 읽어요', aim: '두 조건으로 고르고 저장한 뒤 다시 읽어 확인하기', paragraphs: ['한국 국적이면서 관객 10만 명 이상인 영화를 두 조건으로 고릅니다. 조건마다 괄호로 묶고 `&`로 잇습니다.', '`to_csv`로 저장한 파일을 `read_csv`로 다시 읽어 행 수와 관객 수 합계가 같은지 확인합니다. 저장이 끝났다는 것과 제대로 저장됐다는 것은 다릅니다.'], takeaway: '저장 → 다시 읽기 → 숫자로 비교' },
+  { label: 'AI에게 확인 요청', title: 'AI에게 무엇을 함께 보내야 원본을 지킬까요?', aim: '자료·한 일·결과·확인할 것·지킬 것을 담아 요청하기', paragraphs: ['“그래프가 이상해요, 고쳐 주세요”만 보내면 AI는 자료를 모릅니다. 같은 영화의 다른 월 기록을 중복으로, 큰 관객 수를 이상값으로 보고 지우라고 할 수 있습니다.', '가운데에서 규칙을 하나씩 켜 보세요. 답은 수업마다 같도록 미리 준비한 예시입니다. AI가 만든 코드는 직접 실행해 확인합니다.'], takeaway: '자료·한 일·실제 결과·확인할 것·지킬 것을 함께 보냅니다.' },
+  { label: '여섯 칸 다시 보기', title: '같은 여섯 칸을 영화 2,000행에 썼어요', aim: '미리 보기와 종합실습의 여섯 칸 비교하기', paragraphs: ['12-1-1의 영화 4편 미리 보기와 이번 2,000행 실습을 나란히 놓았습니다. 칸을 고르면 두 코드에서 같은 일을 하는 줄이 함께 표시됩니다.', '읽기 → 먼저 확인 → 고르기 → 계산·묶기 → 그래프 → 저장 → 다시 읽어 확인. 자료가 늘어도 쓰는 칸은 같고, 바뀐 것은 자료와 질문뿐입니다.', 'Chapter 13에서는 개발자 연봉 설문 33,466명으로 가설 세우기부터 결론과 한계까지 진행합니다. `15세관람가`나 평균을 끌어올린 흥행작처럼 **코드는 도는데 자료가 이상한 경우**를 판단하는 것이 출발점입니다.'], takeaway: '라이브러리로 결과가 나왔다는 것과 결과가 올바르다는 것은 다릅니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [library, array, arrayMath, select, numpyMovies, series, dataframe, csv, marriage, matplotlib, seaborn, kobis]
 const numpyIntros = chapterScenes.map((scenes, chapter) => numpySceneIntros(chapter, scenes))
 const mplIntros = matplotlibIntros(matplotlib)
 const snsIntros = seabornIntros(seaborn)
+const kbIntros = kobisIntros(kobis)
 
 /* Notion "🔧 이번 챕터에서 막히면" and "더 알아보기"/(선택) steps, split by chapter. */
 const stuck: readonly (readonly HelpItem[])[] = [
@@ -185,6 +199,15 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: 'ModuleNotFoundError: No module named \'seaborn\'', at: [0], steps: ['Seaborn이 설치되지 않은 환경입니다. 12-0 설치 확인 노트북의 `%pip install` 셀을 실행합니다.', '설치 뒤 Restart하고 import 셀부터 다시 실행합니다. Colab에는 이미 설치되어 있습니다.'] },
     { q: '막대 위에 검은 세로줄이 그려져요', at: [1, 2, 3], steps: ['Seaborn이 평균의 오차 범위(errorbar)를 그린 것입니다.', '이 비교에서는 ``errorbar=None``을 줘서 막대만 그립니다.'] },
     { q: '막대 값이 표의 합계와 달라요', at: [1, 2], steps: ['원본 표처럼 같은 분류가 여러 행이면 barplot은 평균을 그립니다.', '합계가 필요하면 ``estimator="sum"``을 주거나 `groupby`로 집계 표를 만들어 그립니다.'] },
+  ],
+  [
+    { q: 'UnicodeDecodeError가 나요', at: [0], steps: ['파일의 글자 저장 방식과 `encoding`이 다릅니다. KOBIS 통합 CSV는 `encoding="utf-8-sig"`로 읽습니다.', '통계청 결혼 건수 CSV(12-2-4)는 `euc-kr`이었습니다. 파일마다 확인합니다.'] },
+    { q: "KeyError: 'audience'", at: [0, 1, 2, 3, 4, 5], steps: ['열 이름을 바꾸기 전의 표(`raw_movies`)를 썼거나, 사전 셀을 실행하지 않았습니다.', '``print(all_movies.columns)``로 열 이름이 짧은 이름으로 바뀌었는지 확인합니다.'] },
+    { q: '합계가 100이 아니라 99예요', at: [2], steps: ['정상입니다. 표기가 다른 `15세관람가` 1편이 `order` 리스트에 없어서 빠졌습니다.', '같은 등급인지 출처의 정의를 확인하기 전에는 합치지 않습니다. Chapter 13에서 이런 판단을 연습합니다.'] },
+    { q: 'groupby 결과에 제목 글자가 이어 붙어 있어요', at: [3], steps: ['``groupby("genre").sum()``은 모든 열을 더해서 글자 열은 이어 붙입니다.', '더할 열을 먼저 고릅니다: ``groupby("genre")["audience"].sum()``'] },
+    { q: '가로 막대의 긴 제목이 잘려요', at: [4], steps: ['제목이 왼쪽 여백보다 깁니다. ``plt.tight_layout()``을 ``savefig``·``show``보다 먼저 실행하면 여백을 늘려 줍니다.'] },
+    { q: '저장한 그림이 비어 있어요', at: [4], steps: ['``plt.savefig``를 ``plt.show``보다 먼저 썼는지 확인합니다(12-3-1).'] },
+    { q: '참·거짓이 모호하다는 ValueError', at: [5], steps: ['조건 두 개를 `and`로 이었거나 괄호가 없습니다.', '``(movies["country"] == "한국") & (movies["audience"] >= 100000)``처럼 조건마다 괄호로 묶고 `&`로 잇습니다.'] },
   ]
 ]
 
@@ -233,6 +256,12 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [
     { q: '오차 막대(errorbar)는 무엇을 뜻하나요?', at: [1], steps: ['평균이 얼마나 흔들릴 수 있는지를 세로줄로 보여 줍니다. 기본은 95% 신뢰구간입니다.', '청소년관람불가처럼 편수가 적으면 줄이 길어집니다. 평균을 해석할 때 행 수를 함께 봅니다.'] },
     { q: 'Seaborn 그래프의 테마를 바꾸려면?', at: [0], steps: ['``sns.set_theme()``을 한 번 실행하면 회색 배경과 격자가 있는 Seaborn 기본 테마로 바뀝니다.', '이후의 plt 그래프에도 적용됩니다. 되돌리려면 커널을 다시 시작합니다.'] },
+  ],
+  [
+    { q: '해석할 때 주의할 점', at: [0, 1], steps: ['한 행은 한 기준월의 영화 기록입니다. 같은 영화의 다른 월 기록을 중복 오류로 지우지 않습니다.', '제공 목록이 그달의 모든 상영작은 아닙니다. 합계는 시장 전체 관객 수가 아닙니다.', '`country`는 영화의 국적입니다. 관객이 아주 많은 값도 실제 흥행작일 수 있습니다. 그래프 모양만으로 원인과 결과를 확정하지 않습니다.'] },
+    { q: '미국 영화와 한국 영화의 평균 관객 수는?', at: [3], steps: ['2026-08 미국 국적 영화는 20편, 평균 약 827,994명입니다. 한국 영화 49편의 평균은 약 43,807명입니다.', '미국 평균은 오디세이(약 901만)와 스파이더맨(약 692만) 두 편이 크게 끌어올린 값입니다. 평균은 큰 값 몇 개에 끌려가므로 분포를 함께 보는 방법은 Chapter 13에서 다룹니다.'] },
+    { q: '(선택) 문제가 있는 행을 찾아보려면?', at: [5], steps: ['원본은 두고 복사본에만 문제를 넣습니다: ``practice = movies.copy()``, ``practice.loc[0, "audience"] = np.nan``, ``practice.loc[1, "screens"] = -10``', '``problem = practice["audience"].isna() | (practice["screens"] < 0)``로 두 행을 찾습니다. `np.nan`은 빈칸 값, `isna()`는 빈칸이면 True입니다.', '찾기만 합니다. 고치는 방법은 Chapter 13에서 배웁니다.'] },
+    { q: 'AI 과정에서 다시 만날 라이브러리 (설명만)', at: [7], steps: ['scikit-learn은 표 자료의 전처리와 머신러닝 모델 학습·예측·평가를 맡습니다. PyTorch·TensorFlow(Keras)는 신경망을 만들고 학습합니다.', 'Transformers는 사전학습 모델로 문장·이미지 작업을 하고, Datasets는 AI용 데이터셋을, OpenCV·Pillow는 이미지를 다룹니다.', '어느 것이든 자료를 준비해 넘기고 결과를 확인하는 일에는 이번 강의의 배열·표·파일이 그대로 쓰입니다. 결과가 나왔다는 것과 결과가 올바르다는 것은 다릅니다.'] },
   ]
 ]
 
@@ -244,11 +273,11 @@ const goals = [
 ]
 
 /* The preview line each chapter looks at closely (Notion 🔗). */
-const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]', 'df.to_csv(…) · pd.read_csv(…)', 'saved.groupby("rating")["audience"].sum()', 'plt.figure(…) · plt.bar(…) · plt.title(…)', 'plt.bar(…)']
+const previewLines = [undefined, 'np.array([9010125, …])', 'print(audience / 10000)', 'df["audience"] >= 1000000', undefined, undefined, 'df.loc[df["audience"] >= 1000000]', 'df.to_csv(…) · pd.read_csv(…)', 'saved.groupby("rating")["audience"].sum()', 'plt.figure(…) · plt.bar(…) · plt.title(…)', 'plt.bar(…)', undefined]
 /* The six-part map position of each chapter (② 숫자 판 for 12-1 after the first, ③ 표 for 12-2-1). */
-const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4, 5, 5]
+const sixPosition = [0, 1, 1, 1, 1, 2, 2, 3, 4, 5, 5, 6]
 
-const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage', 'matplotlib', 'seaborn']
+const chapterNotebooks: readonly (NotebookKey | undefined)[] = ['library', 'array', 'arrayMath', 'arraySelect', 'numpyMovies', 'series', 'dataframe', 'csv', 'marriage', 'matplotlib', 'seaborn', 'kobis']
 
 const locIlocStep = 5
 const dataframeIntros = [
@@ -297,7 +326,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
     if (!install && !practice && !stuckItems.length && !deeperItems.length) return null
     return <>
       {install && <NotebookLink notebook="install12" note="처음 한 번 실행해 라이브러리 설치와 버전을 확인합니다. Colab은 건너뛰어도 됩니다." />}
-      {practice && <NotebookLink notebook={practice} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 12-1-2~12-1-4 노트북을 다시 봅니다.' : index === 8 ? '통계청 자료로 혼자서 합니다. 막히면 12-2-1~12-2-3 노트북을 다시 봅니다.' : undefined} />}
+      {practice && <NotebookLink notebook={practice} note={index === 4 ? '이번에는 혼자서 합니다. 막히면 12-1-2~12-1-4 노트북을 다시 봅니다.' : index === 8 ? '통계청 자료로 혼자서 합니다. 막히면 12-2-1~12-2-3 노트북을 다시 봅니다.' : index === 11 ? '세 라이브러리를 함께 씁니다. 막히면 12-1-5·12-2-4·12-3-1 노트북을 다시 봅니다.' : undefined} />}
       {stuckItems.length > 0 && <HelpList title="막혔을 때" items={stuckItems} />}
       {deeperItems.length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeperItems} />}
     </>
@@ -305,7 +334,7 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
   return <ChapterFrame lecture={12} lectureName="파이썬 라이브러리" part={part.no + ' ' + part.name} number={chapter.no} title={chapter.title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
     initialStep={locIloc ? locIlocStep : 0}
-    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : chapter.id === 'matplotlib' ? mplIntros : chapter.id === 'seaborn' ? snsIntros : numpyIntros[index]}
+    sceneIntros={chapter.id === 'dataframe' ? dataframeIntros : chapter.id === 'matplotlib' ? mplIntros : chapter.id === 'seaborn' ? snsIntros : chapter.id === 'kobis' ? kbIntros : numpyIntros[index]}
     startInPractice={locIloc === 'practice'}
     manualScene={(_, intro) => Boolean(ManualScene) || !intro}
     nextChapter={index < twelfthLecture.length - 1 ? () => go(index + 1) : undefined}
@@ -317,6 +346,9 @@ export function Lecture12({ index, locIloc, go }: { index: number; locIloc?: Rou
       /* Charts and their code must be seen together, so 12-3 fits the whole scene instead of the width. */
       if (chapter.id === 'matplotlib') return <FitScene key={key} min={0.7} probe><MatplotlibScene step={step} /></FitScene>
       if (chapter.id === 'seaborn') return <FitScene key={key} min={0.7} probe><SeabornScene step={step} /></FitScene>
+      if (chapter.id === 'kobis') return step === 6 ? <FitScene key={key} min={0.68} probe><KobisPromptScene /></FitScene>
+        : step === 7 ? <FitScene key={key} min={0.7} probe><SixAgain /></FitScene>
+          : <FitScene key={key} min={0.7} probe><KobisScene step={step} /></FitScene>
       return <FitScene key={key} min={0.82} probe fitWidth>{(() => {
         if (index === 0) return <LibraryScene step={step} />
         if (index === 1) return <ArrayScene step={step} />
