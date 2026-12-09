@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, Fragment, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { IntroLesson, PresentationContext } from './IntroLesson'
 import { chapters, getRoute, lectureGroups, lectureParts, routeHash, type Route, type SetupPath } from './course'
 import { Icon, type IconName } from './icons'
@@ -111,7 +111,7 @@ export function App() {
   }
 
   /* Folded list: lectures 00~07, plus the lecture being read. The rest (08~12) open with the button
-     at the end of the list (2026-12-02 lecture owner request). */
+     placed after 07 (2026-12-02 lecture owner request; moved from the end of the list on 2026-12-09). */
   const hidden = showChapters ? [] : Array.from({ length: chapters.length + 1 }, (_, number) => number).filter(number => number >= 8 && number !== route.lecture)
   const hiddenNumbers = new Set(hidden)
 
@@ -159,17 +159,22 @@ export function App() {
           <nav className="panel outline">
             <h2>강의 목차</h2>
             {Array.from({ length: chapters.length + 1 }, (_, number) => {
-              if (hiddenNumbers.has(number)) return null
+              /* The fold button sits where the folded lectures go (after 07), so opening or folding them
+                 changes the rows right below it. At the end of the list it was out of sight under a long
+                 lecture 12 chapter list, and folding seemed to do nothing. */
+              const toggle = number === 8 && (showChapters || hidden.length > 0) && <button key="fold" className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => setShowChapters(value => !value)}>
+                {showChapters ? '추가 강의 접기' : `강의 ${pad(hidden[0])}~${pad(hidden[hidden.length - 1])} · ${hidden.length}개 더 보기`}
+              </button>
+              if (hiddenNumbers.has(number)) return toggle || null
               const group = lectureGroups.find(item => item.number === number)
-              if (group) return renderGroup(group)
-              const item = unopened.find(entry => entry.number === number)!
-              return <ol className="chapters" key={number}><li>
-                <span className="chapter"><Icon name={chapterIcons[number - 1]} /><small>{pad(number)}</small><span>{item.title}</span></span>
-              </li></ol>
+              const row = group ? renderGroup(group) : (() => {
+                const item = unopened.find(entry => entry.number === number)!
+                return <ol className="chapters" key={number}><li>
+                  <span className="chapter"><Icon name={chapterIcons[number - 1]} /><small>{pad(number)}</small><span>{item.title}</span></span>
+                </li></ol>
+              })()
+              return toggle ? <Fragment key={number}>{toggle}{row}</Fragment> : row
             })}
-            {(showChapters || hidden.length > 0) && <button className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => setShowChapters(value => !value)}>
-              {showChapters ? '추가 강의 접기' : `강의 ${pad(hidden[0])}~${pad(hidden[hidden.length - 1])} · ${hidden.length}개 더 보기`}
-            </button>}
           </nav>
         </aside>
         <PresentationContext.Provider value={{ presenting, togglePresentation }}>

@@ -50,7 +50,7 @@ p { color: var(--muted); line-height: 1.65; }
 .lesson-list a:hover, a.chapter:hover { color: #3549b8; background: #f2f5ff; }
 .problem-number { flex: 0 0 19px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
 .chapters li { border-top: 1px solid #e8edf7; }
-.expand { width: 100%; margin-top: 10px; }
+.expand { width: 100%; margin: 8px 0; }
 .progress-readout { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: space-between; color: var(--muted); padding: 12px 4px 0; font-size: .79rem; }
 .main-content { min-width: 0; }
 .page-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 5px 0 16px; }
