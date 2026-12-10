@@ -1,0 +1,232 @@
+import { useState } from 'react'
+import type { ChapterScene } from './IntroLesson'
+import { FitScene, Note } from './flow'
+import { Choice, useExampleSteps } from './parts'
+import { ConceptDemo, type Concept } from './matplotlib12'
+import { CodeLine, Stat, Swap, fmt, jobKo } from './data13'
+import { HBars } from './start13'
+
+/* Lecture 13 · chapter 13-2: look at the data before computing. head/tail and what each column
+   means, info for the blanks, describe for odd numbers, value_counts, and countries written two ways. */
+
+/* ---------- column meanings ---------- */
+
+const columns = [
+  { name: '나이', means: '나이 구간', unit: '구간 7개', example: '25-34 years old' },
+  { name: '학력', means: '최종 학력', unit: '8종', example: 'Bachelor’s degree (B.A., …)' },
+  { name: '직무', means: '하는 일', unit: '32종 · 대응표', example: 'Developer, back-end' },
+  { name: '연차', means: '개발 일을 한 해 수', unit: '년', example: '8.0' },
+  { name: '코딩기간', means: '코딩을 한 해 수', unit: '년', example: '14.0' },
+  { name: '국적', means: '사는 나라', unit: '177개', example: 'Ukraine' },
+  { name: '통화', means: '연봉을 적은 돈의 단위', unit: '142종', example: 'EUR European Euro' },
+  { name: '원래금액', means: '그 통화로 적은 연봉', unit: '통화 단위', example: '52800.0' },
+  { name: '연봉', means: '달러로 바꾼 1년 급여', unit: '달러', example: '61256.0' },
+  { name: 'AI사용', means: 'AI 도구 사용 빈도', unit: '5종', example: 'Yes, I use AI tools daily' },
+] as const
+
+const headRows = [
+  [1, '25-34 years old', 'Developer, mobile', 8, 'Ukraine', 61256],
+  [2, '25-34 years old', 'Developer, back-end', 2, 'Netherlands', 104413],
+  [3, '35-44 years old', 'Developer, front-end', 10, 'Ukraine', 53061],
+] as const
+const tailRows = [
+  [49189, '35-44 years old', 'Architect, software or s…', 17, 'Italy', 'NaN'],
+  [49190, '25-34 years old', 'NaN', 'NaN', 'NaN', 'NaN'],
+  [49191, '18-24 years old', 'Student', 'NaN', 'NaN', 'NaN'],
+] as const
+const showCols = ['나이', '직무', '연차', '국적', '연봉']
+const jobSample = ['Developer, full-stack', 'Developer, back-end', 'Developer, front-end', 'AI/ML engineer', 'Student'] as const
+
+function HeadTail() {
+  const [end, setEnd] = useState<'head' | 'tail'>('head')
+  const [col, setCol] = useState(2)
+  const rows = end === 'head' ? headRows : tailRows
+  const picked = columns[col]
+  return <div className="flow-stack c13-scene">
+    <Choice label="앞 또는 뒤" value={end} onChange={setEnd} center options={[{ value: 'head', label: 'head(3)' }, { value: 'tail', label: 'tail(3)' }]} />
+    <div className="c13-row">
+      <table className="out-table c13-table">
+        <thead><tr><th>일련번호</th>{showCols.map(name => <th key={name} data-mark={name === picked.name || undefined}>{name}</th>)}</tr></thead>
+        <tbody>{rows.map(row => <tr key={row[0]}>{row.map((cell, c) => c === 0 ? <th key={c}>{cell}</th>
+          : <td key={c} data-mark={showCols[c - 1] === picked.name || undefined} data-nan={cell === 'NaN' || undefined}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    <Choice label="열 고르기" value={col} onChange={setCol} center options={columns.map((item, i) => ({ value: i, label: item.name }))} />
+    <Swap show={col}>
+      {columns.map((item, i) => <div className="c13-colinfo" key={i}>
+        <Stat label="뜻" value={item.means} />
+        <Stat label="단위·종류" value={item.unit} />
+        <Stat label="예" value={<code>{item.example}</code>} />
+        {item.name === '직무' && <ul className="c13-ko">{jobSample.map(name => <li key={name}><code>{name}</code><span>{jobKo[name]}</span></li>)}<li className="c13-more">… 32종 대응표</li></ul>}
+      </div>)}
+    </Swap>
+    <Note tone={end === 'tail' ? 'warn' : 'info'}>{end === 'tail' ? '뒤쪽 세 사람은 연봉이 NaN입니다. 49190번은 나이·학력·코딩기간만 적었습니다.' : '열이 10개라 화면에는 다섯 열만 골라 보였습니다. 열을 누르면 뜻과 단위가 나옵니다.'}</Note>
+  </div>
+}
+
+/* ---------- info: how many values each column has ---------- */
+
+const infoRows = [['나이', 49191], ['학력', 48149], ['직무', 43680], ['연차', 42893], ['코딩기간', 43042], ['국적', 35437], ['통화', 35437], ['원래금액', 24866], ['연봉', 23947], ['AI사용', 33720]] as const
+const total = 49191
+
+function FillBars({ sorted = false, show = true }: { sorted?: boolean; show?: boolean }) {
+  const rows = sorted ? [...infoRows].sort((a, b) => a[1] - b[1]) : infoRows
+  return <ul className="c13-fill">{rows.map(([name, count]) => <li key={name}>
+    <span className="c13-fill-name">{name}</span>
+    <span className="c13-fill-track"><span className="c13-fill-have" style={{ width: show ? `${(count / total) * 100}%` : '0%' }} /></span>
+    <span className="c13-fill-count">{show ? fmt(count) : ''}</span>
+  </li>)}</ul>
+}
+
+const infoSteps = ['행 수 보기', 'info() 실행', '빈칸 많은 순으로'] as const
+const infoCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'print(data.shape)', 'data.info()', 'data.isna().sum().sort_values(ascending=False)']
+const infoNotes = [
+  '열마다 값이 몇 개 들었는지 봅니다. 행은 49,191개입니다.',
+  '49,191행 × 10열 · 일련번호는 이제 행 이름표라 열 수에서 빠졌습니다.',
+  '나이만 49,191개가 꽉 찼습니다. 연봉은 23,947개 · 절반 넘게 비었습니다(13-3).',
+  '빈칸이 많은 열부터 봅니다. 연봉·원래금액·국적·통화가 함께 비어 있습니다.',
+]
+
+function InfoScene() {
+  const { beat, controls } = useExampleSteps(infoSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <div className="c13-row">
+      <Stat label="행" value={beat >= 1 ? '49,191' : '?'} />
+      <Stat label="열" value={beat >= 1 ? '10' : '?'} />
+    </div>
+    <FillBars show={beat >= 2} sorted={beat >= 3} />
+    <CodeLine code={infoCode[beat]} />
+    <Note tone={beat >= 2 ? 'warn' : 'info'}>{infoNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- describe: odd numbers ---------- */
+
+const descCols = ['연차', '코딩기간', '원래금액', '연봉'] as const
+const descRows: readonly (readonly [string, ...string[]])[] = [
+  ['count', '42893', '43042', '24866', '23947'],
+  ['mean', '13.4', '16.6', '2.2e+70', '101761.5'],
+  ['min', '1.0', '1.0', '0.0', '1.0'],
+  ['25%', '5.0', '8.0', '55000.0', '38171.0'],
+  ['50%', '10.0', '14.0', '105000.0', '75320.0'],
+  ['75%', '20.0', '24.0', '240000.0', '120596.0'],
+  ['max', '100.0', '100.0', '5.6e+74', '50000000.0'],
+]
+const odd = [
+  { label: '연봉 최솟값', cells: [[2, 4]], text: '연봉 1달러 · 1년 급여로 볼 수 없습니다.' },
+  { label: '연봉 최댓값', cells: [[6, 4]], text: '연봉 5천만 달러 · 정말일까요?' },
+  { label: '연차 최댓값', cells: [[6, 1], [6, 2]], text: '연차 100년, 코딩 100년 · 사람이 일할 수 있는 기간일까요?' },
+  { label: '원래금액', cells: [[1, 3], [6, 3]], text: '5.6 × 10^74 · 74자리 숫자를 적은 사람이 있습니다.' },
+  { label: '평균 vs 중앙값', cells: [[1, 4], [4, 4]], text: '평균 101,762가 중앙값 75,320보다 훨씬 큽니다. 큰 값이 평균을 끌어올렸을 수 있습니다(13-4).' },
+] as const
+
+function Describe() {
+  const [pick, setPick] = useState(0)
+  const marks = odd[pick].cells as readonly (readonly number[])[]
+  const on = (r: number, c: number) => marks.some(([mr, mc]) => mr === r && mc === c) || undefined
+  return <div className="flow-stack c13-scene">
+    <Choice label="이상한 숫자 찾기" value={pick} onChange={setPick} center options={odd.map((item, i) => ({ value: i, label: item.label }))} />
+    <div className="c13-scroll"><table className="out-table c13-table c13-describe">
+      <thead><tr><th />{descCols.map(name => <th key={name}>{name}</th>)}</tr></thead>
+      <tbody>{descRows.map((row, r) => <tr key={row[0]}><th>{row[0]}</th>{row.slice(1).map((cell, c) => <td key={c} data-mark={on(r, c + 1)}>{cell}</td>)}</tr>)}</tbody>
+    </table></div>
+    <CodeLine code="print(data.describe().round(1))" />
+    <Note tone="warn">{odd[pick].text}</Note>
+  </div>
+}
+
+/* ---------- value_counts ---------- */
+
+const ages = [['25-34', 16519, 0.336], ['35-44', 13241, 0.269], ['18-24', 9210, 0.187], ['45-54', 6275, 0.128], ['55-64', 2626, 0.053], ['65+', 942, 0.019], ['응답 안 함', 378, 0.008]] as const
+
+function ValueCounts() {
+  const [ratio, setRatio] = useState(false)
+  return <div className="flow-stack c13-scene">
+    <Choice label="개수 또는 비율" value={ratio ? 1 : 0} onChange={v => setRatio(v === 1)} center options={[{ value: 0, label: 'value_counts()' }, { value: 1, label: 'normalize=True' }]} />
+    <HBars rows={ages.map(([label, count, share]) => ({ label: label + '세', value: ratio ? Math.round(share * 1000) / 10 : count }))} unit={ratio ? '%' : '명'} />
+    <CodeLine code={ratio ? 'data["나이"].value_counts(normalize=True)' : 'data["나이"].value_counts()'} />
+    <Note tone="info">{ratio ? '비율로 바꾸면 25~34세가 33.6%로 가장 많습니다. 합하면 1(100%)입니다.' : '값마다 몇 명인지 많은 순으로 셉니다. 25~34세가 16,519명입니다.'}</Note>
+  </div>
+}
+
+/* ---------- countries ---------- */
+
+const topCountries = [['미국', 7233], ['독일', 3025], ['인도', 2547], ['영국', 2042], ['프랑스', 1409], ['캐나다', 1305]] as const
+const koreaNames = [['South Korea', 48, 'kr'], ['Republic of Korea', 38, 'kr'], ['North Korea', 6, 'nk'], ["Democratic People's Republic of Korea", 4, 'nk']] as const
+
+function KoreaTags({ merged }: { merged: boolean }) {
+  return <div className="c13-tags" data-merged={merged || undefined}>
+    {koreaNames.map(([name, count, kind]) => <span key={name} className="c13-name-tag" data-kind={kind}>
+      <code>{merged && name === 'Republic of Korea' ? <><s>{name}</s> → South Korea</> : name}</code><b>{count}</b>
+    </span>)}
+    {merged && <span className="c13-merge-total"><code>South Korea</code><b>86</b></span>}
+  </div>
+}
+
+const ctySteps = ['국적 세기', 'Korea가 들어간 이름 찾기', 'replace로 합치기', '한국 다시 세기'] as const
+const ctyCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["국적"].value_counts()', '[name for name in data["국적"].dropna().unique() if "Korea" in name]',
+  'data["국적"] = data["국적"].replace({"Republic of Korea": "South Korea"})', '(data["국적"] == "South Korea").sum()']
+const ctyNotes = [
+  '나라마다 응답자 수가 비슷할까요? 한국은 몇 명일까요?',
+  '177개 나라 · 미국 7,233명이 가장 많습니다. 13,754명은 국적이 비어 있습니다.',
+  '한국을 가리키는 이름이 두 가지입니다. 북한을 가리키는 이름도 두 가지가 섞여 있습니다.',
+  '같은 나라를 다르게 적은 값은 하나로 맞춥니다. 북한 표기는 다른 나라라 그대로 둡니다.',
+  '한국은 86명 · 미국의 약 1.2%입니다. 한국만 떼어 나누면 몇 명씩 남을지 기억해 두세요(13-5·13-6).',
+]
+
+function Countries() {
+  const { beat, controls } = useExampleSteps(ctySteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <Swap show={beat === 0 ? 0 : beat === 1 ? 1 : 2}>
+      {[
+        <div className="c13-row" key="0"><Stat label="국적" value="?" /><Stat label="한국" value="?" /></div>,
+        <div className="c13-col" key="1"><HBars rows={topCountries.map(([label, value]) => ({ label, value }))} unit="명" /><span className="c13-chapter">… 171개 나라 더 · 빈칸 13,754</span></div>,
+        <KoreaTags key="2" merged={beat >= 3} />,
+      ]}
+    </Swap>
+    <CodeLine code={ctyCode[beat]} />
+    <Note tone={beat === 2 ? 'warn' : beat === 4 ? 'good' : 'info'}>{ctyNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- concept demos ---------- */
+
+function MergeDemo({ beat }: { beat: number }) {
+  return <div className="c13-merge-demo" data-beat={beat}>
+    <span className="c13-name-tag" data-kind="kr"><code>South Korea</code><b>48</b></span>
+    <span className="c13-name-tag" data-kind="kr"><code>Republic of Korea</code><b>38</b></span>
+    <span className="c13-envelope"><code>South Korea</code><b>{beat >= 2 ? 86 : beat === 1 ? '?' : ''}</b></span>
+  </div>
+}
+
+const concepts: readonly (Concept | undefined)[] = [
+  undefined,
+  { title: 'info', definition: '`info()`는 열마다 값이 들어 있는 개수(non-null)와 자료형을 한 번에 보여 줍니다.',
+    guide: '행 수와 열마다 값의 개수를 비교하면 빈칸이 있는 열이 보입니다. 숫자로 계산할 열의 자료형도 함께 확인합니다.',
+    takeaway: '행 수보다 적은 열에는 빈칸이 있습니다.',
+    captions: ['열마다 칸이 49,191개', '값이 있는 만큼 채워집니다', '주황 = 빈칸 · 연봉은 절반 넘게 비었습니다'],
+    picture: beat => <div className="c13-fill-demo" data-beat={beat}><FillBars show={beat >= 1} /></div> },
+  undefined,
+  undefined,
+  { title: '같은 대상, 다른 이름', definition: '`replace({바꿀 값: 새 값})`은 열 안의 값을 사전대로 바꾼 새 Series를 돌려줍니다.',
+    guide: '설문에서 한국을 고르는 칸이 두 가지였습니다. 같은 나라를 다르게 적은 값은 세기 전에 하나로 맞춥니다. 같은 이름처럼 보여도 다른 대상(북한)은 합치지 않습니다.',
+    takeaway: '세기 전에 같은 대상이 여러 이름으로 적혀 있지 않은지 봅니다.',
+    captions: ['같은 나라, 두 이름', '한 봉투로 모읍니다', 'South Korea 86명'], picture: beat => <MergeDemo beat={beat} /> },
+]
+
+export function inspectIntros(scenes: readonly ChapterScene[]) {
+  return concepts.map((concept, index) => concept && {
+    content: <FitScene key={index} min={0.7} probe><ConceptDemo concept={concept} /></FitScene>,
+    guide: { title: scenes[index].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+  })
+}
+
+export function InspectScene({ step }: { step: number }) {
+  if (step === 0) return <HeadTail />
+  if (step === 1) return <InfoScene />
+  if (step === 2) return <Describe />
+  if (step === 3) return <ValueCounts />
+  return <Countries />
+}

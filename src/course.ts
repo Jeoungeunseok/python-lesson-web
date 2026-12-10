@@ -100,6 +100,7 @@ export const twelfthLecture = [
    Chapters are added here as they are built. */
 export const thirteenthLecture = [
   { id: 'real-data', title: '실데이터 분석 — 가설을 먼저 세우고 불러오기' },
+  { id: 'inspect', title: '데이터 확인 — 받으면 생김새부터' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }

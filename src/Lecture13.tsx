@@ -6,6 +6,7 @@ import { FitScene } from './flow'
 import { SixParts } from './data12'
 import { sixParts13 } from './data13'
 import { StartScene, startIntros } from './start13'
+import { InspectScene, inspectIntros } from './inspect13'
 
 /* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
    Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
@@ -49,8 +50,37 @@ const realData = [
     takeaway: '`set_index`·`drop`·`astype` — 결과를 **다시 담아야** 바뀝니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [realData]
-const intros = [startIntros(realData)]
+const inspect = [
+  { label: '앞뒤와 열의 뜻', title: '앞과 뒤, 열의 뜻부터 봐요', aim: 'head·tail과 열의 뜻 확인하기',
+    paragraphs: ['의사가 처방 전에 진찰부터 하듯, 계산 전에 데이터의 생김새를 봅니다. `head`는 앞의 몇 줄, `tail`은 뒤의 몇 줄을 보여 줍니다.',
+      '열마다 무슨 뜻이고 단위가 무엇인지 확인합니다. 연봉은 달러로 바꾼 1년 급여이고, 원래금액은 응답자가 자기 나라 돈으로 적은 값입니다.',
+      '직무는 원본 영문 그대로 씁니다. 한글 뜻은 대응표로 함께 봅니다.'],
+    takeaway: '열의 뜻과 단위를 모르면 계산 결과도 읽을 수 없습니다.' },
+  { label: 'info', title: 'info — 빈칸이 있는 열은 어디일까요?', aim: 'info로 열마다 값의 개수와 자료형 보기',
+    paragraphs: ['`info()`는 열마다 값이 들어 있는 개수(non-null)와 자료형(Dtype)을 보여 줍니다.',
+      '행은 49,191개인데 연봉 값은 23,947개입니다. 절반 넘게 비어 있습니다. 국적과 통화도 13,754칸씩 비었습니다.',
+      '빈칸을 어떻게 할지는 13-3에서 정합니다. 지금은 어디가 비었는지만 찾습니다.'],
+    takeaway: '행 수보다 값이 적은 열에는 **빈칸**이 있습니다.' },
+  { label: 'describe', title: 'describe — 이상한 숫자를 찾아봐요', aim: 'describe로 숫자 열 요약하고 이상한 값 찾기',
+    paragraphs: ['`describe()`는 숫자 열마다 개수·평균·표준편차·최솟값·사분위수(25%·50%·75%)·최댓값을 한 번에 봅니다. 50%가 **중앙값**입니다.',
+      '버튼으로 이상한 숫자를 하나씩 짚어 보세요. 연봉 최솟값 1달러, 최댓값 5천만 달러, 연차 100년이 있습니다.',
+      '연봉 평균이 중앙값보다 훨씬 큽니다. 큰 값 몇 개가 평균을 끌어올렸을 수 있습니다. 13-4에서 다시 봅니다.'],
+    takeaway: '요약표에서 **말이 안 되는 숫자**를 먼저 찾습니다.' },
+  { label: 'value_counts', title: 'value_counts — 몇 명씩일까요?', aim: '값마다 개수와 비율 세기',
+    paragraphs: ['`value_counts()`는 값마다 몇 번 나오는지 세어 많은 순으로 돌려줍니다. `normalize=True`를 주면 비율로 바꿉니다.',
+      '나이는 25~34세가 16,519명(33.6%)으로 가장 많습니다.',
+      'Chapter 12에서 성별을 셌던 자리입니다. 이 설문은 성별 같은 민감한 항목을 처음부터 공개하지 않습니다.'],
+    takeaway: '개수와 비율을 함께 봅니다.' },
+  { label: '나라와 이름', title: '나라별 인원 — 같은 나라가 두 이름이에요', aim: '나라별 인원 세고 다른 표기 합치기',
+    paragraphs: ['나라마다 응답자 수가 크게 다릅니다. 미국 7,233명, 독일 3,025명, 인도 2,547명입니다.',
+      '한국은 `South Korea`(48명)와 `Republic of Korea`(38명) 두 이름으로 적혀 있습니다. 세기 전에 `replace`로 하나로 맞추면 86명입니다. 북한 표기는 다른 나라라 그대로 둡니다.',
+      '한국만 떼어 직무별로 나누면 몇 명씩 남을까요? 13-6에서 다시 만납니다.'],
+    takeaway: '세기 전에 **같은 대상이 여러 이름**으로 적혀 있지 않은지 봅니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData, inspect]
+const intros = [startIntros(realData), inspectIntros(inspect)]
+const ChapterScenes = [StartScene, InspectScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
   [
@@ -60,6 +90,13 @@ const stuck: readonly (readonly HelpItem[])[] = [
     { q: 'set_index를 했는데 그대로예요', at: [6], steps: ['결과를 다시 담았는지 봅니다.', '``data = data.set_index("일련번호")``'] },
   ],
 ]
+
+const stuck2: readonly HelpItem[] = [
+  { q: '숫자 열이 object로 나와요', at: [1], steps: ['숫자 사이에 글자가 섞인 칸이 있는지 봅니다.', '``data["연봉"].head(20)``처럼 앞부분을 직접 봅니다.'] },
+  { q: 'describe에 글자 열이 안 나와요', at: [2], steps: ['기본은 숫자 열만 요약합니다.', '글자 열은 ``data.describe(include="object")``로 봅니다. 값 종류 수(unique)와 가장 많은 값(top)이 나옵니다.'] },
+  { q: '2.2e+70은 무슨 뜻인가요?', at: [2], steps: ['2.2 × 10^70, 70자리가 넘는 큰 수라는 뜻입니다.', '이런 값이 하나만 있어도 평균이 크게 흔들립니다(13-4).'] },
+]
+const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [
@@ -91,7 +128,7 @@ export function Lecture13({ index, go }: { index: number; go: (index: number) =>
     </section>
     : <SixParts current={sixPosition[index]} line={previewLines[index]} parts={sixParts13} />
   const help = (step: number) => {
-    const stuckItems = forScene(stuck[index] ?? [], step)
+    const stuckItems = forScene(stuckByChapter[index] ?? [], step)
     const deeperItems = forScene(deeper[index] ?? [], step)
     if (!stuckItems.length && !deeperItems.length) return null
     return <>
@@ -104,5 +141,5 @@ export function Lecture13({ index, go }: { index: number; go: (index: number) =>
     sceneIntros={intros[index]}
     manualScene={(_, intro) => !intro}
     nextChapter={index < thirteenthLecture.length - 1 ? () => go(index + 1) : undefined}
-    renderScene={step => <FitScene key={index + '-' + step} min={0.7} probe><StartScene step={step} /></FitScene>} />
+    renderScene={step => { const Scene = ChapterScenes[index]; return <FitScene key={index + '-' + step} min={0.7} probe><Scene step={step} /></FitScene> }} />
 }

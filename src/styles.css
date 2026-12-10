@@ -2910,3 +2910,46 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .c13-term-card { width: min(100%, 300px); }
   .c13-index-side { min-width: 0; }
 }
+/* 13-2 */
+.c13-table td[data-nan] { color: #c46b14; }
+.c13-colinfo { display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 10px; }
+.c13-colinfo code { font-size: .8em; }
+.c13-ko { display: grid; gap: 3px; margin: 0; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1.5px solid #d3dcec; list-style: none; font-size: .82rem; }
+.c13-ko li { display: flex; justify-content: space-between; gap: 14px; }
+.c13-ko code { color: #33465f; }
+.c13-ko span { color: #152441; font-weight: 750; }
+.c13-more { color: #7d8fab; }
+.c13-fill { display: grid; gap: 5px; width: min(100%, 440px); margin: 0; padding: 0; list-style: none; }
+.c13-fill li { display: grid; grid-template-columns: 64px 1fr 62px; align-items: center; gap: 8px; font-size: .86rem; }
+.c13-fill-name { color: #33465f; font-weight: 750; text-align: right; }
+.c13-fill-track { height: 15px; border-radius: 4px; background: repeating-linear-gradient(-45deg, #fde7c8 0 6px, #fbd9a8 6px 12px); overflow: hidden; }
+.c13-fill-have { display: block; height: 100%; background: #4f83cc; transition: width .9s ease; }
+.c13-fill-count { color: #152441; font: 700 .82rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.c13-fill-demo[data-beat="0"] .c13-fill-track { background: #e3e9f4; }
+@media (prefers-reduced-motion: reduce) { .c13-fill-have { transition: none; } }
+.c13-describe td { min-width: 70px; text-align: right; transition: background .3s; }
+.c13-describe td[data-mark] { outline: 2px solid #e08a2e; outline-offset: -2px; }
+.c13-tags { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 560px; }
+.c13-name-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1.5px solid #a9b6f0; border-radius: 8px; background: #fff; transition: all .5s; }
+.c13-name-tag code { color: #152441; font-weight: 750; }
+.c13-name-tag b { padding: 1px 7px; border-radius: 999px; background: #e3e9ff; color: #2c3fa8; }
+.c13-name-tag[data-kind="nk"] { border-color: #d3dcec; opacity: .7; }
+.c13-name-tag[data-kind="nk"] b { background: #eef2f9; color: #5b6b82; }
+.c13-tags[data-merged] .c13-name-tag[data-kind="kr"] { border-style: dashed; opacity: .45; }
+.c13-merge-total { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 2px solid #0b7a6c; border-radius: 10px; background: #effaf6; animation: c13-in .45s ease both; }
+.c13-merge-total code { color: #0b5e55; font-weight: 850; }
+.c13-merge-total b { padding: 1px 8px; border-radius: 999px; background: #0b7a6c; color: #fff; }
+.c13-merge-demo { position: relative; display: grid; grid-template-columns: auto auto; grid-template-areas: "a b" "env env"; justify-items: center; gap: 22px 18px; padding: 8px; }
+.c13-merge-demo > .c13-name-tag:nth-child(1) { grid-area: a; }
+.c13-merge-demo > .c13-name-tag:nth-child(2) { grid-area: b; }
+.c13-envelope { grid-area: env; display: inline-flex; align-items: center; gap: 10px; min-width: 220px; justify-content: center; padding: 14px 18px; border: 2px dashed #a9b6f0; border-radius: 6px 6px 16px 16px; background: #f6f8fc; transition: all .5s; }
+.c13-envelope code { color: #33465f; font-weight: 800; }
+.c13-envelope b { min-width: 28px; padding: 1px 8px; border-radius: 999px; background: #e3e9ff; color: #2c3fa8; text-align: center; }
+.c13-merge-demo[data-beat="1"] > .c13-name-tag { transform: translateY(26px) scale(.92); opacity: .6; }
+.c13-merge-demo[data-beat="1"] > .c13-name-tag:nth-child(1) { transform: translate(40px, 26px) scale(.92); }
+.c13-merge-demo[data-beat="1"] > .c13-name-tag:nth-child(2) { transform: translate(-40px, 26px) scale(.92); }
+.c13-merge-demo[data-beat="2"] > .c13-name-tag { opacity: .25; }
+.c13-merge-demo[data-beat="2"] .c13-envelope { border-style: solid; border-color: #0b7a6c; background: #effaf6; }
+.c13-merge-demo[data-beat="2"] .c13-envelope b { background: #0b7a6c; color: #fff; }
+.c13-name-tag s { color: #a12b2b; }
+.c13-scroll { max-width: 100%; overflow-x: auto; }
