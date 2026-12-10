@@ -43,14 +43,12 @@ const pad = (number: number) => String(number).padStart(2, '0')
 export function App() {
   const [route, setRoute] = useState(() => getRoute(location.hash))
   const [openMenu, setOpenMenu] = useState(false)
-  const [showChapters, setShowChapters] = useState(false)
   const [preferredPath, setPreferredPath] = useState<SetupPath>(() => route.path ?? 'vscode')
   const [outlineCollapsed, setOutlineCollapsed] = useState(false)
   const [presenting, setPresenting] = useState(false)
   const workspace = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLElement>(null)
   /* Set by the fold button; the effect below brings lecture 07 and the rows after it into view. */
-  const foldMoved = useRef(false)
 
   useEffect(() => {
     function handleHash() {
@@ -114,23 +112,8 @@ export function App() {
     setRoute(next)
   }
 
-  /* Folded list: lectures 00~07, plus the lecture being read. The rest (08~12) open with the button
-     at the end of the list (2026-12-02 lecture owner request). In lecture 12 the outline is scrolled
-     down to its long chapter list, so the rows that open or fold are out of sight: after the button
-     is pressed, the outline scrolls to lecture 07 so the change shows (2026-12-09). */
-  const hidden = showChapters ? [] : Array.from({ length: chapters.length + 1 }, (_, number) => number).filter(number => number >= 8 && number !== route.lecture)
-  const hiddenNumbers = new Set(hidden)
-
-  useEffect(() => {
-    if (!foldMoved.current) return
-    foldMoved.current = false
-    const box = rail.current
-    const row = box?.querySelector<HTMLElement>('[data-lecture="7"]')
-    if (!box || !row) return
-    const behavior: ScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-    if (box.scrollHeight > box.clientHeight) box.scrollTo({ top: box.scrollTop + row.getBoundingClientRect().top - box.getBoundingClientRect().top - 8, behavior })
-    else row.scrollIntoView({ block: 'start', behavior })
-  }, [showChapters])
+  /* Every lecture 00~13 is listed in order; only the lecture being read opens its chapter list.
+     The fold button for lectures 08~12 was removed (2026-12-10 lecture owner request). */
 
   function chapterRoute(number: Route['lecture'], index: number): Route {
     return number === 1 ? firstRoute(index) : { lecture: number, index }
@@ -176,7 +159,6 @@ export function App() {
           <nav className="panel outline">
             <h2>강의 목차</h2>
             {Array.from({ length: chapters.length + 1 }, (_, number) => {
-              if (hiddenNumbers.has(number)) return null
               const group = lectureGroups.find(item => item.number === number)
               if (group) return renderGroup(group)
               const item = unopened.find(entry => entry.number === number)!
@@ -184,9 +166,6 @@ export function App() {
                 <span className="chapter"><Icon name={chapterIcons[number - 1]} /><small>{pad(number)}</small><span>{item.title}</span></span>
               </li></ol>
             })}
-            {(showChapters || hidden.length > 0) && <button className="quiet expand" type="button" aria-expanded={showChapters} onClick={() => { foldMoved.current = true; setShowChapters(value => !value) }}>
-              {showChapters ? '추가 강의 접기' : `강의 ${pad(hidden[0])}~${pad(hidden[hidden.length - 1])} · ${hidden.length}개 더 보기`}
-            </button>}
           </nav>
         </aside>
         <PresentationContext.Provider value={{ presenting, togglePresentation }}>
