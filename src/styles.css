@@ -2750,7 +2750,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c13-tag { display: inline-block; color: #5b6b82; font-size: .78em; font-weight: 750; letter-spacing: .02em; }
 .c13-code { display: flex; align-items: baseline; gap: 8px; margin: 0 auto; padding: 6px 12px; max-width: min(100%, 760px); border-radius: 8px; background: #152441; color: #e6ecff; font: 650 .9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .c13-code > span { color: #8fa3d9; flex: none; }
-.c13-code code { white-space: pre-wrap; word-break: break-all; }
+.c13-code code { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
 .c13-stat { display: grid; justify-items: center; gap: 2px; min-width: 120px; padding: 8px 14px; border: 1.5px solid #d3dcec; border-radius: 10px; background: #fff; text-align: center; }
 .c13-stat > span { color: #5b6b82; font-size: .8em; font-weight: 700; }
 .c13-stat > b { color: #152441; font-size: 1.15em; font-weight: 850; }
@@ -2878,7 +2878,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c13-shape[data-on="true"] { opacity: 1; }
 .c13-table th[data-mark], .c13-table td[data-mark] { background: #fff1e0; color: #9a4a12; }
 .c13-error { display: grid; gap: 4px; max-width: 360px; padding: 10px 12px; border: 1.5px solid #e79b9b; border-radius: 8px; background: #fff0f0; color: #a12b2b; }
-.c13-error code { color: #6b2020; font-size: .78rem; word-break: break-all; }
+.c13-error code { color: #6b2020; font-size: .78rem; word-break: keep-all; overflow-wrap: anywhere; }
 .c13-garble { color: #7d6a6a; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; }
 .c13-index table { transition: opacity .35s; }
 .c13-index[data-dim] table { opacity: .5; }
@@ -3316,3 +3316,9 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .c13-waffle-grid { grid-template-columns: repeat(20, 10px); gap: 2px; }
   .c13-waffle-grid i { width: 10px; height: 10px; }
 }
+
+/* Readability (2026-12-10): no single word left alone on the last line of a sentence, and code in a
+   sentence breaks at spaces before it breaks inside a name. */
+.main-content :is(p, li, figcaption), .intro-guide :is(p, li) { text-wrap: pretty; }
+.flow-note, .numpy-concept-caption { text-wrap: balance; }
+.inline-code { word-break: keep-all; }

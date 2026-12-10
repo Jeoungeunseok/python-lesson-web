@@ -60,7 +60,7 @@ function HeadTail() {
         {item.name === '직무' && <ul className="c13-ko">{jobSample.map(name => <li key={name}><code>{name}</code><span>{jobKo[name]}</span></li>)}<li className="c13-more">… 32종 대응표</li></ul>}
       </div>)}
     </Swap>
-    <Note tone={end === 'tail' ? 'warn' : 'info'}>{end === 'tail' ? '뒤쪽 세 사람은 연봉이 NaN입니다. 49190번은 나이·학력·코딩기간만 적었습니다.' : '열이 10개라 화면에는 다섯 열만 골라 보였습니다. 열을 누르면 뜻과 단위가 나옵니다.'}</Note>
+    <Note tone={end === 'tail' ? 'warn' : 'info'}>{end === 'tail' ? '뒤쪽 세 사람은 연봉이 NaN입니다. 49190번은 나이·학력·코딩기간만 적었습니다.' : '열이 10개라 화면에는 다섯 열만 골라 보여 줍니다. 열을 누르면 뜻과 단위가 나옵니다.'}</Note>
   </div>
 }
 
