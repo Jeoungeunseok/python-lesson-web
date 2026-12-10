@@ -221,7 +221,7 @@ function SalaryCut() {
     <Swap show={beat >= 3 ? 1 : 0}>
       {[
         <div className="c13-row" key="0">
-          <ol className="c13-topvals" data-on={beat >= 1 || undefined}>{topValues.map(v => <li key={v}>{v}</li>)}</ol>
+          <ol className="c13-topvals" data-on={beat >= 1 || undefined}>{topValues.map((v, i) => <li key={v}><span>{i + 1}.</span>{v}</li>)}</ol>
           <div className="c13-col">
             <Stat label="빈칸" value={beat >= 2 ? '25,227' : '?'} />
             <Stat label="1,000달러 미만" value={beat >= 2 ? '724' : '?'} sub="월 약 12만 원" />
