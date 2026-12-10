@@ -96,12 +96,33 @@ const flowSteps = [
   { name: '판단', what: '계산하고 비교해서, 결과에 근거와 한계를 붙입니다.', here: '직무별·언어 수별·프레임워크별 월급을 비교하고 가설을 판단', chapter: '13-5 ~ 13-9' },
 ] as const
 
-/** Four boxes in a row; the active one is filled, earlier ones are ticked. */
-function AnalysisFlow({ active, prep = false }: { active: number; prep?: boolean }) {
+/* Four stations with one small table travelling through them: a question bubble, a magnifier over
+   cells with blanks and a $1, the blanks filled or held and the $1 dropped into a hold tray, then
+   bars rising under a "근거 · 한계" stamp. A station replays its animation when it becomes active. */
+const cells = ['6만', '', '10만', '$1', '5만', '', '7만', '8만', '4만'] as const
+
+function MiniCells({ clean = false }: { clean?: boolean }) {
+  return <div className="c13-st-cells">{cells.map((v, i) => <span key={i}
+    data-blank={(!v && !(clean && i === 1)) || undefined} data-fill={(clean && i === 1) || undefined}
+    data-hold={(clean && i === 5) || undefined} data-odd={v === '$1' || undefined}>{clean && i === 1 ? '6.2만' : clean && i === 5 ? '보류' : v}</span>)}</div>
+}
+
+const stationPics = [
+  () => <div className="c13-st-pic c13-st-ask"><span className="c13-st-bubble">직무마다<br />월급이 다를까?</span><b className="c13-st-q">?</b></div>,
+  () => <div className="c13-st-pic c13-st-look"><MiniCells />
+    <svg className="c13-st-lens" viewBox="0 0 40 40"><circle cx="16" cy="16" r="13" fill="rgba(255,255,255,.15)" stroke="#152441" strokeWidth="2.5" /><line x1="26" y1="26" x2="37" y2="37" stroke="#152441" strokeWidth="4" strokeLinecap="round" /></svg></div>,
+  () => <div className="c13-st-pic c13-st-clean"><MiniCells clean /><span className="c13-st-tray">보류</span><span className="c13-st-drop">$1</span></div>,
+  () => <div className="c13-st-pic c13-st-judge"><div className="c13-st-bars">{[46, 70, 58, 88].map((h, i) => <i key={i} style={{ height: `${h}%`, animationDelay: `${0.15 * i}s` }} />)}</div><span className="c13-st-stamp">근거 · 한계</span></div>,
+]
+
+/** The four steps of data analysis as four stations; all play in turn, or only the active one. */
+function AnalysisFlow({ active, prep = false, all = false }: { active: number; prep?: boolean; all?: boolean }) {
   return <div className="c13-flow4" data-prep={prep || undefined}>
-    {flowSteps.map((step, index) => <div key={step.name} className="c13-flow4-box" data-on={index === active || undefined} data-done={index < active || undefined} data-prep={index === 2 || undefined}>
-      <span className="c13-flow4-no">{index + 1}</span>
-      <b>{step.name}</b>
+    {flowSteps.map((step, index) => <div key={`${step.name}-${all ? 'all' : index === active}`} className="c13-flow4-box"
+      data-on={index === active || undefined} data-done={index < active || undefined} data-prep={index === 2 || undefined}
+      data-play={all || index === active || undefined} style={{ ['--d' as string]: all ? `${index * 1.1}s` : '0s' }}>
+      {stationPics[index]()}
+      <span className="c13-flow4-label"><span className="c13-flow4-no">{index + 1}</span><b>{step.name}</b></span>
       <small>{step.chapter}</small>
     </div>)}
     <span className="c13-flow4-tag" aria-hidden={!prep}>전처리</span>
@@ -152,41 +173,48 @@ function DomainPic() {
 const pics = [<CodingPic key="c" />, <StatsPic key="s" />, <DomainPic key="d" />]
 
 /** Coding + statistics + domain knowledge = data analysis: three moving pictures in a row. */
-function Knowledge({ detail = false }: { detail?: boolean }) {
+function Knowledge({ detail = false, focus, upto = 2 }: { detail?: boolean; focus?: number; upto?: number }) {
   return <div className="c13-know" aria-label="데이터 분석에 필요한 세 가지 지식: 코딩, 통계, 도메인 지식">
-    {knowledge.map((item, index) => <div key={item.name} className="c13-know-item">
+    {knowledge.map((item, index) => <div key={item.name} className="c13-know-item" data-dim={(focus !== undefined && focus !== index) || index > upto || undefined}>
       {index > 0 && <span className="c13-know-op" aria-hidden>+</span>}
       <figure className="c13-know-card" data-domain={index === 2 || undefined}>
-        {pics[index]}
+        {index <= upto ? pics[index] : <div className="c13-pic c13-pic-wait" />}
         <figcaption><b>{item.name}</b><small>{item.what}</small>{detail && <em>{item.here}</em>}</figcaption>
       </figure>
     </div>)}
-    <span className="c13-know-op" aria-hidden>=</span>
-    <div className="c13-know-sum">데이터 분석</div>
+    {upto >= 2 && <div className="c13-know-total"><span className="c13-know-op" aria-hidden>=</span><div className="c13-know-sum">데이터 분석</div></div>}
   </div>
 }
 
 function AnalysisSteps() {
   const [pick, setPick] = useState(0)
   return <div className="flow-stack c13-scene">
-    <Choice label="분석 단계 고르기" value={pick} onChange={setPick} center options={[...flowSteps.map((step, index) => ({ value: index, label: <>{index + 1} {step.name}</> })), { value: 4, label: '필요한 지식' }]} />
-    <Swap show={pick === 4 ? 1 : 0}>
-      {[
-        <div className="flow-stack" key="flow">
-          <AnalysisFlow active={pick} prep={pick === 2} />
-          <Swap show={Math.min(pick, 3)}>
-            {flowSteps.map(step => <div className="c13-flow4-card" key={step.name}>
-              <p><b>{step.name}</b> · {step.what}</p>
-              <p className="c13-flow4-here">이 강의에서는 <b>{step.here}</b></p>
-            </div>)}
-          </Swap>
-        </div>,
-        <Knowledge detail key="know" />,
-      ]}
+    <Choice label="분석 단계 고르기" value={pick} onChange={setPick} center options={flowSteps.map((step, index) => ({ value: index, label: <>{index + 1} {step.name}</> }))} />
+    <AnalysisFlow active={pick} prep={pick === 2} />
+    <Swap show={pick}>
+      {flowSteps.map(step => <div className="c13-flow4-card" key={step.name}>
+        <p><b>{step.name}</b> · {step.what}</p>
+        <p className="c13-flow4-here">이 강의에서는 <b>{step.here}</b></p>
+      </div>)}
     </Swap>
-    <Note tone="info">{pick === 4
-      ? '셋 중 하나만 있으면 놓칩니다. 코드는 돌고 평균도 계산되지만, 연봉 1달러가 이상하다고 알아보는 것은 도메인 지식입니다.'
-      : '네 단계는 한 번에 끝나지 않습니다. 확인하다 질문을 고치고, 정리하다 다시 확인합니다.'}</Note>
+    <Note tone="info">네 단계는 한 번에 끝나지 않습니다. 확인하다 질문을 고치고, 정리하다 다시 확인합니다.</Note>
+  </div>
+}
+
+/* ---------- 2. what data analysis needs ---------- */
+
+const knowNotes = [
+  '코딩은 데이터를 읽고 고르고 묶는 손입니다. 강의 12에서 배운 pandas가 여기에 들어갑니다.',
+  '통계는 비교하는 방법입니다. 평균만 볼지 중앙값도 볼지, 두 열이 함께 움직이는지 판단합니다.',
+  '도메인 지식은 숫자가 현장에서 무슨 뜻인지 아는 것입니다. 코드는 1달러도 평균에 넣고 계산합니다. 이상하다고 알아보는 것은 사람의 몫입니다.',
+] as const
+
+function KnowledgeSteps() {
+  const [pick, setPick] = useState(0)
+  return <div className="flow-stack c13-scene">
+    <Choice label="필요한 지식 고르기" value={pick} onChange={setPick} center options={knowledge.map((item, index) => ({ value: index, label: item.name }))} />
+    <Knowledge detail focus={pick} key={pick} />
+    <Note tone={pick === 2 ? 'warn' : 'info'}>{knowNotes[pick]}</Note>
   </div>
 }
 
@@ -480,10 +508,15 @@ function IndexDemo({ beat }: { beat: number }) {
 
 const concepts: readonly (Concept | undefined)[] = [
   { title: '데이터 분석', definition: '**데이터 분석**은 질문을 정하고, 데이터를 확인하고 정리해서, 판단에 필요한 근거를 찾는 일입니다.',
-    guide: '질문 → 확인 → 정리 → 판단, 네 단계로 나아갑니다. 코딩(데이터 다루기), 통계(비교하는 방법), 도메인 지식(숫자가 현장에서 뜻하는 것)이 함께 필요합니다. ‘연봉 1달러는 말이 안 된다’고 알아보는 것이 도메인 지식입니다.',
+    guide: '질문 → 확인 → 정리 → 판단, 네 단계로 나아갑니다. 작은 표 하나가 네 정거장을 지나는 모습으로 봅니다. 정리 단계가 바로 전처리입니다.',
     takeaway: '분석은 계산이 아니라 **질문에 근거 있게 답하는 일**입니다.',
-    captions: ['질문 → 확인 → 정리 → 판단', '정리 단계가 전처리입니다', '데이터 분석 = 코딩 + 통계 + 도메인 지식'],
-    picture: beat => beat === 2 ? <Knowledge /> : <AnalysisFlow active={beat === 0 ? -1 : 2} prep={beat === 1} /> },
+    captions: ['질문 → 확인 → 정리 → 판단', '정리 단계가 전처리입니다'],
+    picture: beat => <AnalysisFlow active={beat === 0 ? -1 : 2} prep={beat === 1} all={beat === 0} /> },
+  { title: '분석에 필요한 세 가지', definition: '데이터 분석에는 **코딩**(데이터 다루기), **통계**(비교하는 방법), **도메인 지식**(숫자가 현장에서 뜻하는 것)이 함께 필요합니다.',
+    guide: '코드는 연봉 1달러도 평균에 넣어 계산합니다. 통계로 평균과 중앙값을 비교할 수 있지만, 그 값이 말이 안 된다고 알아보는 것은 도메인 지식입니다.',
+    takeaway: '셋 중 하나만 있으면 놓칩니다.',
+    captions: ['코딩 · 데이터를 읽고 묶는 손', '통계 · 평균과 중앙값으로 비교하기', '도메인 지식 · 연봉 1달러는 말이 안 된다'],
+    picture: beat => <Knowledge upto={beat} /> },
   undefined,
   { title: '데이터 전처리', definition: '**데이터 전처리**는 계산하기 전에 데이터를 믿을 수 있는 상태로 손질하는 일입니다. 분석 네 단계 중 ‘정리’입니다.',
     guide: '요리 전에 장 봐 온 재료를 펼쳐 보고, 빠진 재료와 상한 재료를 골라내는 일과 같습니다. 재료가 엉망이면 레시피가 맞아도 요리가 엉망입니다.',
@@ -514,5 +547,5 @@ export function startIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function StartScene({ step }: { step: number }) {
-  return [<AnalysisSteps />, <LowestPay />, <Terms />, <Preview />, <SixMap />, <Hypotheses />, <ReadFiles />, <SetIndex />][step]
+  return [<AnalysisSteps />, <KnowledgeSteps />, <LowestPay />, <Terms />, <Preview />, <SixMap />, <Hypotheses />, <ReadFiles />, <SetIndex />][step]
 }
