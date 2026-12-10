@@ -1,0 +1,265 @@
+import type { ChapterScene } from './IntroLesson'
+import { FitScene, Note } from './flow'
+import { useExampleSteps } from './parts'
+import { ConceptDemo, type Concept } from './matplotlib12'
+import { Icon } from './icons'
+import { CodeLine, Stat, Swap, fmt } from './data13'
+import { HBars } from './start13'
+
+/* Lecture 13 · chapter 13-3: missing values. Count them, look at the rows, try the common
+   textbook way (fill with the mean) and see what it does, check the original answers, fill only
+   what has evidence (USD answers), label empty categories and hold the rest. */
+
+/* ---------- pictures ---------- */
+
+const ways = [
+  { name: '지우기', icon: 'alert', note: '그 행을 분석에서 뺍니다' },
+  { name: '채우기', icon: 'calculator', note: '평균 같은 값을 넣습니다' },
+  { name: '원자료로 채우기', icon: 'receipt', note: '같은 사람의 다른 답에서 찾습니다' },
+  { name: '보류', icon: 'lock', note: '이유를 적고 따로 둡니다' },
+] as const
+
+function Ways({ on = 4, mark }: { on?: number; mark?: number }) {
+  return <ul className="c13-ways">{ways.map((way, i) => <li key={way.name} data-on={i < on} data-mark={mark === i || undefined}>
+    <Icon name={way.icon} size={20} /><b>{way.name}</b><small>{way.note}</small>
+  </li>)}</ul>
+}
+
+const missingRows = [['연봉', 25244], ['원래금액', 24325], ['AI사용', 15471], ['국적', 13754], ['통화', 13754], ['연차', 6298], ['코딩기간', 6149], ['직무', 5511], ['학력', 1042]] as const
+
+/** Salary histogram in 25,000-dollar bins (0 ~ 300,000). The spike is what filling with the mean adds. */
+const bins = ['0', '25k', '50k', '75k', '100k', '125k', '150k', '175k', '200k', '225k', '250k', '275k']
+const before = [4324, 3465, 4102, 3691, 2627, 1647, 1323, 772, 660, 310, 275, 114]
+const after = [4324, 3465, 4102, 3691, 27871, 1647, 1323, 772, 660, 310, 275, 114]
+
+function Histogram({ filled, median }: { filled: boolean; median?: 'before' | 'after' }) {
+  const values = filled ? after : before
+  const top = Math.max(...values)
+  return <div className="c13-hist" aria-label="연봉 분포">
+    <div className="c13-hist-bars">{values.map((value, i) => <span key={i} className="c13-hist-bar" data-spike={filled && i === 4 || undefined}>
+      <i style={{ height: `${(value / top) * 100}%` }} />{filled && i === 4 && <b>+25,244</b>}
+    </span>)}
+      {median && <span className="c13-median" style={{ left: median === 'before' ? '25.1%' : '33.9%' }}>중앙값 {median === 'before' ? '75,320' : '101,762'}</span>}
+    </div>
+    <div className="c13-hist-axis">{bins.map(label => <span key={label}>{label}</span>)}</div>
+    <small className="c13-chapter">연봉(달러) · 25,000달러 구간 · 30만 달러 이상 637명은 생략</small>
+  </div>
+}
+
+/* fillna with a Series: values line up by 일련번호, and only empty cells are filled. */
+const slots = [[5, 60000, 'USD'], [6, 120000, 'USD'], [49124, null, 'USD'], [49125, null, 'USD'], [99, null, 'EUR · 0'], [14, null, 'INR · 금액 없음']] as const
+const usdAmounts = [[5, 60000], [6, 120000], [49124, 175000], [49125, 135000]] as const
+
+function SeriesFill({ beat }: { beat: number }) {
+  return <div className="c13-sfill" data-beat={beat}>
+    <div className="c13-col">
+      <span className="c13-tag">data["연봉"]</span>
+      <ul className="c13-slots">{slots.map(([no, value, note]) => {
+        const match = usdAmounts.find(item => item[0] === no)
+        const fill = value === null && match && beat >= 2
+        return <li key={no} data-empty={value === null || undefined} data-fill={fill || undefined}>
+          <span className="c13-slot-no">{no}</span>
+          <b>{value !== null ? value : fill ? match[1] : 'NaN'}</b>
+          <small>{note}</small>
+        </li>
+      })}</ul>
+    </div>
+    <span className="c13-arrow" data-on={beat >= 1}><code>fillna</code>←</span>
+    <div className="c13-col" data-on={beat >= 1}>
+      <span className="c13-tag">USD 원래금액 Series</span>
+      <ul className="c13-slots c13-usd">{usdAmounts.map(([no, value]) => <li key={no} data-hit={beat >= 1 && (no === 49124 || no === 49125) || undefined}>
+        <span className="c13-slot-no">{no}</span><b>{value}</b>
+      </li>)}</ul>
+    </div>
+  </div>
+}
+
+/* ---------- 1. what a missing value is ---------- */
+
+function MissingCount() {
+  return <div className="flow-stack c13-scene">
+    <HBars rows={missingRows.map(([label, value]) => ({ label, value }))} unit="칸" mark={[0]} />
+    <CodeLine code="data.isna().sum()" />
+    <Note tone="warn">연봉은 49,191칸 중 25,244칸(51%)이 비었습니다. 빈칸이 많을수록 어떻게 처리하느냐가 결과를 크게 바꿉니다.</Note>
+  </div>
+}
+
+/* ---------- 2. rows with blanks ---------- */
+
+const blankRows = [[14, 'Developer, full-stack', 'India', 'INR Indian rupee', 'NaN', 'NaN'], [99, 'Student', 'Germany', 'EUR European Euro', '0.0', 'NaN'],
+  [7127, 'Student', 'NaN', 'NaN', 'NaN', 'NaN'], [7129, 'Developer, full-stack', 'NaN', 'NaN', 'NaN', 'NaN']] as const
+const reasons = [['국적부터 비었음', 13754, 'none'], ['나라는 있고 금액이 빔', 10571, 'amount'], ['금액은 있는데 달러만 빔', 919, 'dollar']] as const
+
+const rowSteps = ['연봉이 빈 행 보기', '빈 이유로 나눠 세기'] as const
+const rowCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data[data["연봉"].isna()]', 'data.loc[data["연봉"].isna(), ["국적", "원래금액"]].isna().value_counts()']
+const rowNotes = ['세기만 하지 말고 어떤 행이 비었는지 직접 봅니다.', '비어 있는 모양이 다릅니다. 14번은 나라·통화는 있는데 금액을 안 적었고, 99번은 0을 적었고, 7127번은 나라부터 비었습니다.',
+  '연봉 빈칸 25,244칸은 이유가 셋입니다. 원자료(원래금액)로 확인해 볼 수 있는 것은 금액을 적은 919칸뿐입니다.']
+
+function BlankRows() {
+  const { beat, controls } = useExampleSteps(rowSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <div className="c13-scroll"><table className="out-table c13-table">
+      <thead><tr><th>일련번호</th><th>직무</th><th>국적</th><th>통화</th><th>원래금액</th><th>연봉</th></tr></thead>
+      <tbody>{blankRows.map(row => <tr key={row[0]}>
+        {row.map((cell, c) => c === 0 ? <th key={c}>{cell}</th> : <td key={c} data-nan={beat >= 1 && cell === 'NaN' || undefined}>{beat >= 1 ? cell : c === 5 ? 'NaN' : cell}</td>)}
+      </tr>)}</tbody>
+    </table></div>
+    <div className="c13-split" data-on={beat >= 2 || undefined}>{reasons.map(([name, count, kind]) => <span key={kind} data-kind={kind} style={{ flexGrow: count }}>
+      <b>{fmt(count)}</b><small>{name}</small></span>)}</div>
+    <CodeLine code={rowCode[beat]} />
+    <Note tone="info">{rowNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- 3. the common way: fill with the mean ---------- */
+
+const meanSteps = ['평균 계산', '복사본에 채우기', '중앙값 비교'] as const
+const meanCode = ['# [공통교안 방식] 복사본에서 실행만 합니다', 'data["연봉"].mean()', 'book = data["연봉"].fillna(data["연봉"].mean())', 'print(data["연봉"].median(), book.median())']
+const meanNotes = ['공통교안은 빈칸을 평균으로 채웁니다. 원본은 두고 복사본에서 그대로 해 봅니다.', '연봉 평균은 101,762달러입니다.',
+  '빈칸 25,244칸이 모두 101,762달러가 되었습니다. 한 구간에 막대가 솟았습니다.', '중앙값이 75,320에서 101,762로 바뀌었습니다. 빈칸이 절반이라 가운데 값이 평균 자체가 되었습니다.']
+
+function MeanFill() {
+  const { beat, controls } = useExampleSteps(meanSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <div className="c13-row">
+      <Histogram filled={beat >= 2} median={beat >= 3 ? 'after' : 'before'} />
+      <div className="c13-col">
+        <Stat label="평균" value={beat >= 1 ? '101,762' : '?'} />
+        <Stat label="빈칸" value={beat >= 2 ? '0' : '25,244'} tone={beat >= 2 ? 'warn' : undefined} />
+        <Stat label="중앙값" value={beat >= 3 ? '75,320 → 101,762' : '75,320'} tone={beat >= 3 ? 'bad' : undefined} />
+      </div>
+    </div>
+    <CodeLine code={meanCode[beat]} />
+    <Note tone={beat >= 3 ? 'warn' : 'info'}>{meanNotes[beat]}</Note>
+    {beat >= 3 && <p className="c13-key">빈칸이 없어지는 것과 값이 정확해지는 것은 다릅니다.</p>}
+  </div>
+}
+
+/* ---------- 4. can the original answers tell us? ---------- */
+
+const checkSteps = ['원래금액은 있는데 연봉이 빈 사람', '그중 0을 적은 사람', 'USD 행에서 두 열 비교'] as const
+const checkCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'both = data["원래금액"].notna() & data["연봉"].isna()', '(data.loc[both, "원래금액"] == 0).sum()',
+  'usd = data[data["통화"] == "USD United States dollar"]\n(usd["원래금액"] == usd["연봉"]).mean()']
+const checkNotes = ['채우기 전에 “진짜 값을 알 방법은 없을까?”부터 묻습니다. 원래금액(자기 나라 돈으로 적은 연봉)을 봅니다.',
+  '919명은 원래금액을 적었는데 달러 연봉이 비었습니다.', '그중 751명은 원래금액에 0을 적었습니다. 0달러를 진짜 연봉으로 볼 근거가 없어 채울 수 없습니다.',
+  '통화가 USD이고 연봉이 있는 6,319명은 원래금액과 연봉이 100% 같습니다. USD는 바꿀 필요가 없어서입니다. 이것이 근거입니다.']
+
+function CheckSource() {
+  const { beat, controls } = useExampleSteps(checkSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <Swap show={beat === 3 ? 1 : 0}>
+      {[
+        <div className="c13-row" key="0">
+          <Stat label="원래금액 ○ · 연봉 ×" value={beat >= 1 ? '919' : '?'} />
+          <Stat label="그중 원래금액 0" value={beat >= 2 ? '751' : '?'} tone={beat >= 2 ? 'warn' : undefined} sub={beat >= 2 ? '채울 근거 없음' : undefined} />
+        </div>,
+        <div className="c13-pair" key="1">
+          <table className="out-table c13-table">
+            <thead><tr><th>일련번호</th><th>통화</th><th>원래금액</th><th /><th>연봉</th></tr></thead>
+            <tbody>{[[5, 60000], [6, 120000], [7, 6240], [8, 72000]].map(([no, value]) => <tr key={no}><th>{no}</th><td>USD</td><td>{value}</td><td className="c13-eq">=</td><td>{value}</td></tr>)}</tbody>
+          </table>
+          <Stat label="USD 6,319행" value="100% 같음" tone="good" />
+        </div>,
+      ]}
+    </Swap>
+    <CodeLine code={checkCode[beat]} />
+    <Note tone={beat === 3 ? 'good' : beat === 2 ? 'warn' : 'info'}>{checkNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- 5. fill only where there is evidence ---------- */
+
+const filled = [[49178, '미국', 17000], [49127, 'Costa Rica', 84000], [49162, 'Costa Rica', 84000], [49126, '미국', 100000], [49125, '미국', 135000], [49124, '미국', 175000], [49128, '미국', 200000], [49146, '미국', 230000],
+  [21400, 'Malaysia', '1.4e+08'], [47649, 'Viet Nam', '1.0e+09'], [36753, 'Mexico', '1.8e+09'], [33069, '미국', '6.1e+09'], [18755, '미국', '1.0e+15'], [22733, 'Philippines', '1.0e+17'], [28546, 'Micronesia', '9.2e+18'], [44527, 'Nepal', '8.0e+23'], [4934, '미국', '5.6e+74']] as const
+
+const fillSteps = ['USD 금액 고르기', 'fillna(Series)', '채운 칸 세기', '채운 값 보기'] as const
+const fillCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'usd = (data["통화"] == "USD United States dollar") & (data["원래금액"] > 0)',
+  'data["연봉"] = data["연봉"].fillna(data.loc[usd, "원래금액"])', 'print(before - data["연봉"].isna().sum())', 'data.loc[filled, "연봉"].sort_values()']
+const fillNotes = ['근거가 있는 USD 행만 채웁니다. 0은 빼고 0보다 큰 금액만 고릅니다.', 'USD로 0보다 큰 금액을 적은 6,336행을 골랐습니다.',
+  'fillna에 Series를 넣으면 일련번호가 같은 칸끼리 맞춰 채웁니다. 이미 값이 있는 칸은 건드리지 않습니다.', '17칸을 채웠습니다. 빈칸 25,244칸 중 근거가 있는 칸은 이만큼입니다.',
+  '채운 값도 바로 봅니다. 8개(17,000~230,000달러)는 그럴듯하고, 9개는 1억 달러가 넘습니다. 이 9개는 13-4에서 판단합니다.']
+
+function FillEvidence() {
+  const { beat, controls } = useExampleSteps(fillSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <Swap show={beat === 4 ? 1 : 0}>
+      {[
+        <div className="c13-col" key="0"><SeriesFill beat={Math.min(beat, 2)} /><Stat label="채운 칸" value={beat >= 3 ? '17' : '?'} tone={beat >= 3 ? 'good' : undefined} /></div>,
+        <ol className="c13-filled" key="1">{filled.map(([no, country, value], i) => <li key={no} data-tone={i < 8 ? 'good' : 'bad'}><span>{no}</span><span>{country}</span><b>{typeof value === 'number' ? fmt(value) : value}</b></li>)}</ol>,
+      ]}
+    </Swap>
+    <CodeLine code={fillCode[beat]} />
+    <Note tone={beat === 4 ? 'warn' : beat >= 2 ? 'good' : 'info'}>{fillNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- 6. categories and holding ---------- */
+
+const holdSteps = ['AI사용 빈칸을 무응답으로', '남은 연봉 빈칸은 보류', '통화·원래금액 빼기'] as const
+const holdCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["AI사용"] = data["AI사용"].fillna("무응답")', 'data["연봉"].isna().sum()', 'data = data.drop(columns=["통화", "원래금액"])']
+const holdNotes = ['남은 빈칸을 정리합니다.', '글자 열의 빈칸은 “답하지 않았다”는 뜻이 분명합니다. 지어낸 값이 아니라 사실을 적은 이름표 \'무응답\'을 붙입니다.',
+  '확인할 자료가 없는 연봉 빈칸 25,227칸은 보류합니다. 평균으로 채우면 이 사람들이 평균만큼 받는다고 지어내는 것입니다.', '원자료 확인에 쓴 두 열은 이제 쓰지 않으므로 뺍니다. 결과를 다시 담습니다. 10열 → 8열.']
+
+function HoldRest() {
+  const { beat, controls } = useExampleSteps(holdSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <div className="c13-row">
+      <div className="c13-cat">
+        <span className="c13-tag">AI사용</span>
+        <ul>{[['매일', 15883], ['빈칸', 15471], ['매주', 5958], ['안 씀', 5454]].map(([name, count]) => <li key={name} data-blank={name === '빈칸' || undefined} data-named={beat >= 1 && name === '빈칸' || undefined}>
+          <span>{beat >= 1 && name === '빈칸' ? '무응답' : name}</span><b>{fmt(count as number)}</b></li>)}</ul>
+      </div>
+      <div className="c13-hold" data-on={beat >= 2 || undefined}><Icon name="lock" size={22} /><b>보류</b><span>연봉 빈칸 25,227</span></div>
+      <div className="c13-cols" data-on={beat >= 3 || undefined}>{['나이', '학력', '직무', '연차', '코딩기간', '국적', '통화', '원래금액', '연봉', 'AI사용'].map(name =>
+        <span key={name} data-out={beat >= 3 && (name === '통화' || name === '원래금액') || undefined}>{name}</span>)}</div>
+    </div>
+    <CodeLine code={holdCode[beat]} />
+    <Note tone={beat >= 2 ? 'good' : 'info'}>{holdNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- concept demos ---------- */
+
+function MeanDemo({ beat }: { beat: number }) {
+  return <Histogram filled={beat >= 1} median={beat >= 2 ? 'after' : 'before'} />
+}
+
+const concepts: readonly (Concept | undefined)[] = [
+  { title: '결측치', definition: '**결측치**는 자리는 있는데 값이 없는 칸입니다. pandas는 `NaN`으로 표시하고, `isna()`로 찾습니다.',
+    guide: '처리 방법은 지우기, 채우기, 원자료로 확인해 채우기, 보류입니다. 고르는 기준은 왜 비었는지, 채울 근거가 있는지입니다.',
+    takeaway: '빈칸을 없애기 전에 **왜 비었는지, 채울 근거가 있는지** 묻습니다.',
+    captions: ['장바구니에서 빠진 재료 = 결측치', '처리 방법 네 가지', '고르는 기준: 왜 비었나, 근거가 있나'],
+    picture: beat => <Ways on={beat === 0 ? 0 : 4} mark={beat >= 2 ? 2 : undefined} /> },
+  undefined,
+  { title: '평균으로 채우면?', definition: '`fillna(값)`은 빈칸을 그 값으로 채운 새 Series를 돌려줍니다. 평균으로 채우면 빈칸만큼 같은 값이 쌓입니다.',
+    guide: '공통교안은 빈칸을 평균으로 채웁니다. 이번 자료는 연봉의 절반이 빈칸이라, 채우면 한 구간에 막대가 솟고 가운데 값(중앙값)까지 평균으로 바뀝니다.',
+    takeaway: '빈칸이 없어지는 것과 값이 정확해지는 것은 다릅니다.',
+    captions: ['연봉 분포 · 중앙값 75,320', '빈칸 25,244칸에 평균 101,762를 넣으면', '중앙값이 평균으로 바뀝니다'], picture: beat => <MeanDemo beat={beat} /> },
+  undefined,
+  { title: 'fillna에 Series', definition: '`fillna(Series)`는 행 이름표(일련번호)가 같은 칸끼리 맞춰 **빈칸만** 채웁니다.',
+    guide: 'USD로 답한 사람은 원래금액이 곧 달러 연봉입니다. 그 값만 Series로 골라 넣으면 번호가 맞는 빈칸만 채워지고, 근거가 없는 빈칸은 그대로 남습니다.',
+    takeaway: '근거가 있는 빈칸만 채우고, 나머지는 그대로 둡니다.',
+    captions: ['연봉 열과 USD 원래금액 Series', '같은 일련번호끼리 짝을 짓습니다', '빈칸 중 짝이 있는 칸만 채워집니다'], picture: beat => <SeriesFill beat={beat} /> },
+  undefined,
+]
+
+export function missingIntros(scenes: readonly ChapterScene[]) {
+  return concepts.map((concept, index) => concept && {
+    content: <FitScene key={index} min={0.7} probe><ConceptDemo concept={concept} /></FitScene>,
+    guide: { title: scenes[index].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+  })
+}
+
+export function MissingScene({ step }: { step: number }) {
+  if (step === 0) return <MissingCount />
+  if (step === 1) return <BlankRows />
+  if (step === 2) return <MeanFill />
+  if (step === 3) return <CheckSource />
+  if (step === 4) return <FillEvidence />
+  return <HoldRest />
+}

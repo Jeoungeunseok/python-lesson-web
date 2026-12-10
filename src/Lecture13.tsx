@@ -7,6 +7,7 @@ import { SixParts } from './data12'
 import { sixParts13 } from './data13'
 import { StartScene, startIntros } from './start13'
 import { InspectScene, inspectIntros } from './inspect13'
+import { MissingScene, missingIntros } from './missing13'
 
 /* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
    Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
@@ -78,9 +79,42 @@ const inspect = [
     takeaway: '세기 전에 **같은 대상이 여러 이름**으로 적혀 있지 않은지 봅니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [realData, inspect]
-const intros = [startIntros(realData), inspectIntros(inspect)]
-const ChapterScenes = [StartScene, InspectScene]
+const missing = [
+  { label: '결측치란?', title: '결측치는 무엇일까요?', aim: '결측치의 뜻과 처리 방법 네 가지 알기',
+    paragraphs: ['**결측치**는 자리는 있는데 값이 없는 칸입니다. pandas는 `NaN`으로 표시하고 `isna()`로 찾습니다. 장바구니에서 빠진 재료와 같습니다.',
+      '처리 방법은 지우기, 채우기, 원자료로 확인해 채우기, 보류 네 가지입니다. 고르는 기준은 **왜 비었는지, 채울 근거가 있는지**입니다.',
+      '열마다 빈칸을 세면 연봉이 25,244칸(51%)으로 가장 많습니다.'],
+    takeaway: '빈칸을 없애기 전에 왜 비었는지부터 봅니다.' },
+  { label: '빈칸 행 보기', title: '빈칸이 있는 행을 직접 봐요', aim: '빈칸이 생긴 모양과 이유 나누기',
+    paragraphs: ['세기만 하지 말고 어떤 행이 비었는지 직접 봅니다.',
+      '연봉 빈칸 25,244칸은 이유가 셋입니다. 나라부터 답하지 않은 사람 13,754명, 나라는 있는데 금액을 적지 않은 사람 10,571명, 금액은 적었는데 달러 연봉만 빈 사람 919명입니다.',
+      '같은 빈칸이라도 이유가 다르면 처리도 달라집니다.'],
+    takeaway: '빈칸이 생긴 **이유**를 나눠 봅니다.' },
+  { label: '평균으로 채우면?', title: '공통교안처럼 평균으로 채우면?', aim: '평균 채우기가 분포를 어떻게 바꾸는지 보기',
+    paragraphs: ['공통교안은 빈칸을 평균으로 채웁니다. 원본은 두고 복사본에서 그대로 실행해 봅니다.',
+      '빈칸 25,244칸이 모두 101,762달러가 됩니다. 한 구간의 막대가 솟고, 가운데 값(중앙값)이 75,320에서 101,762로 바뀝니다. 빈칸이 절반이라 평균이 곧 가운데 값이 되었습니다.',
+      '“이 25,244명은 평균만큼 받는다”고 지어낸 것과 같습니다.'],
+    takeaway: '**빈칸이 없어지는 것과 값이 정확해지는 것은 다릅니다.**' },
+  { label: '원자료로 확인', title: '원자료로 확인할 수 있을까요?', aim: '같은 사람의 다른 답에서 근거 찾기',
+    paragraphs: ['채우기 전에 “진짜 값을 알 방법은 없을까?”부터 묻습니다. 이 설문에는 자기 나라 돈으로 적은 **원래금액**과 그 **통화**가 있습니다.',
+      '원래금액은 있는데 연봉이 빈 919명 중 751명은 0을 적었습니다. 0을 진짜 연봉으로 볼 근거는 없습니다.',
+      '통화가 USD이고 연봉이 있는 6,319명은 원래금액과 연봉이 100% 같습니다. 달러로 적었으니 바꿀 필요가 없기 때문입니다. 이것이 채울 근거입니다.'],
+    takeaway: '같은 사람의 다른 답이 **근거**가 됩니다.' },
+  { label: '근거 있는 칸만', title: '근거가 있는 칸만 채워요', aim: 'fillna에 Series를 넣어 근거 있는 빈칸만 채우기',
+    paragraphs: ['USD이고 0보다 큰 원래금액만 골라 Series로 만들고 `fillna`에 넣습니다. 일련번호가 같은 칸끼리 맞춰 **빈칸만** 채우고, 이미 값이 있는 칸은 건드리지 않습니다.',
+      '17칸이 채워집니다. 빈칸 25,244칸 중 근거가 있는 칸은 이만큼입니다.',
+      '채운 값도 바로 확인합니다. 8개는 17,000~230,000달러로 그럴듯하지만 9개는 1억 달러가 넘습니다. 이 9개는 13-4에서 판단합니다.'],
+    takeaway: '근거가 있어도 **채운 값을 다시 확인**합니다.' },
+  { label: '범주 빈칸과 보류', title: '남은 빈칸은 어떻게 할까요?', aim: '범주 빈칸에 이름 붙이고 나머지 보류하기',
+    paragraphs: ['AI사용처럼 글자로 된 열의 빈칸은 “답하지 않았다”는 뜻이 분명합니다. 지어낸 값이 아니라 사실을 적은 이름표 `\'무응답\'`을 붙입니다.',
+      '확인할 자료가 없는 연봉 빈칸 25,227칸은 **보류**합니다. 13-4에서 hold로 따로 둡니다. 지우는 것과 결과는 같지만 이유를 남깁니다.',
+      '원자료 확인에 쓴 통화·원래금액 열은 `drop`으로 뺍니다. 결과를 다시 담습니다.'],
+    takeaway: '근거가 있으면 채우고, 근거가 없으면 **보류**합니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData, inspect, missing]
+const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing)]
+const ChapterScenes = [StartScene, InspectScene, MissingScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
   [
@@ -96,7 +130,12 @@ const stuck2: readonly HelpItem[] = [
   { q: 'describe에 글자 열이 안 나와요', at: [2], steps: ['기본은 숫자 열만 요약합니다.', '글자 열은 ``data.describe(include="object")``로 봅니다. 값 종류 수(unique)와 가장 많은 값(top)이 나옵니다.'] },
   { q: '2.2e+70은 무슨 뜻인가요?', at: [2], steps: ['2.2 × 10^70, 70자리가 넘는 큰 수라는 뜻입니다.', '이런 값이 하나만 있어도 평균이 크게 흔들립니다(13-4).'] },
 ]
-const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2]
+const stuck3: readonly HelpItem[] = [
+  { q: 'fillna를 했는데 빈칸이 그대로예요', at: [4, 5], steps: ['결과를 다시 담았는지 봅니다.', '``data["연봉"] = data["연봉"].fillna(...)``'] },
+  { q: '채운 칸이 17이 아니에요', at: [4], steps: ['통화 이름을 한 글자씩 비교합니다. ``"USD United States dollar"``입니다.', '0보다 큰 금액만 골랐는지(`> 0`) 확인합니다. 0까지 넣으면 245칸이 채워집니다.'] },
+  { q: 'drop 했는데 열이 남아 있어요', at: [5], steps: ['결과를 다시 담았는지 봅니다.', '``data = data.drop(columns=["통화", "원래금액"])``'] },
+]
+const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [
