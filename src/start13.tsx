@@ -13,15 +13,15 @@ import { CodeLine, Stat, Swap, fmt, jobKo, jobPay, previewCode, previewParts, si
 /* ---------- shared pictures ---------- */
 
 /** A bar list drawn in HTML so one bar can be marked and long names stay readable. */
-export function HBars({ rows, unit, max, mark = [], dim = [], small = false }: {
-  rows: readonly { label: ReactNode; value: number; sub?: ReactNode }[]; unit: string; max?: number
+export function HBars({ rows, unit, max, min = 0, mark = [], dim = [], small = false }: {
+  rows: readonly { label: ReactNode; value: number; sub?: ReactNode }[]; unit: string; max?: number; min?: number
   mark?: readonly number[]; dim?: readonly number[]; small?: boolean
 }) {
   const top = max ?? Math.max(...rows.map(row => row.value))
   return <ul className="c13-bars" data-small={small || undefined}>
     {rows.map((row, i) => <li key={i} data-mark={mark.includes(i) || undefined} data-dim={dim.includes(i) || undefined}>
       <span className="c13-bar-name">{row.label}{row.sub && <small>{row.sub}</small>}</span>
-      <span className="c13-bar-track"><span className="c13-bar" style={{ width: `${(row.value / top) * 100}%` }} /></span>
+      <span className="c13-bar-track"><span className="c13-bar" style={{ width: `${Math.max(0, (row.value - min) / (top - min)) * 100}%` }} /></span>
       <span className="c13-bar-value">{fmt(row.value)}{unit}</span>
     </li>)}
   </ul>

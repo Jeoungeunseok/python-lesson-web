@@ -9,6 +9,7 @@ import { StartScene, startIntros } from './start13'
 import { InspectScene, inspectIntros } from './inspect13'
 import { MissingScene, missingIntros } from './missing13'
 import { OutlierScene, outlierIntros } from './outliers13'
+import { MonthlyScene, monthlyIntros } from './monthly13'
 
 /* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
    Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
@@ -164,9 +165,41 @@ const outliers = [
     takeaway: '자료·빈칸 규칙·이상치 규칙·기록·지킬 것을 함께 보냅니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [realData, inspect, missing, outliers]
-const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers)]
-const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene]
+const monthly = [
+  { label: '실습 안내', title: '13-5 실습은 이렇게 해요', aim: '실습 단계와 끝나면 볼 결과 확인하기',
+    paragraphs: ['13-5는 실습 챕터입니다. 13-4에서 만든 분석용 표 `clean`(23,177행)으로 노트북에서 직접 실행합니다.',
+      '단계 버튼을 눌러 질문, 쓰는 도구, 끝나면 보는 결과를 확인합니다. 결과가 이 숫자와 같으면 다음 단계로 넘어갑니다.'],
+    takeaway: '단계마다 **질문 → 도구 → 결과**를 먼저 보고 실행합니다.' },
+  { label: '월급 열', title: '월급 열을 만들어요', aim: '파생 열을 만들고 astype 결과를 다시 담기',
+    paragraphs: ['연봉(달러, 1년)을 12로 나누고 환율 1,458원을 곱해 **월급(원)** 열을 만듭니다. 이미 있는 열로 계산해 만든 열을 **파생 열**이라고 합니다.',
+      '`astype(int)`는 정수로 바꾼 **결과를 돌려줄 뿐** 표를 바꾸지 않습니다. `set_index`·`fillna`처럼 다시 담아야 바뀝니다.',
+      '`astype(int)`는 반올림하지 않고 소수점 아래를 버립니다.'],
+    takeaway: '바꾼 결과는 **다시 담아야** 표에 남습니다.' },
+  { label: '전체·한국', title: '전체와 한국은 얼마를 받을까요?', aim: '평균·중앙값과 한국 인원 확인하기',
+    paragraphs: ['전체 평균은 1,144만 원, 중앙값은 936만 원입니다. 많이 받는 사람들이 평균을 끌어올려 평균이 중앙값보다 큽니다.',
+      '한국을 고르려면 표에 적힌 이름을 정확히 알아야 합니다. `unique()`로 값 종류를 먼저 봅니다.',
+      '한국은 38명, 평균 805만 원입니다. 사람 수가 적어 한국 개발자 전체의 결론으로 쓰지 않고 참고로만 봅니다.'],
+    takeaway: '숫자 옆에는 **몇 명의 값인지**를 함께 적습니다.' },
+  { label: '나라별', title: '나라별로 묶어요', aim: 'groupby와 agg로 나라별 평균·인원 구하기',
+    paragraphs: ['`groupby("국적")`은 같은 국적끼리 묶습니다. `agg(["mean", "count"])`로 묶음마다 평균과 인원을 함께 냅니다.',
+      '평균이 높은 순으로 줄 세우면 오만(3명)·북한(2명)·안도라(4명)가 위에 옵니다. 몇 사람의 값이 나라 평균이 되었습니다.',
+      '인원 300명 이상인 16개국만 남겨 비교합니다. 300은 분석하는 사람이 정한 기준이라 이유를 함께 적습니다.'],
+    takeaway: '묶어 비교할 때는 **인원이 적은 묶음**부터 걸러 냅니다.' },
+  { label: '막대', title: '막대로 그려요', aim: '0부터 시작하는 가로 막대 그리기',
+    paragraphs: ['16개국 평균 월급을 가로 막대로 그립니다. 미국 2,018만 원, 인도 380만 원입니다.',
+      '막대그래프는 **길이**로 값을 비교하므로 축을 0부터 시작합니다. 중간에서 시작하면 차이가 실제보다 크게 보입니다.',
+      '가로축 시작을 바꿔 보며 인도 막대가 어떻게 보이는지 확인합니다.'],
+    takeaway: '막대그래프의 축은 **0부터** 시작합니다.' },
+  { label: '학력별', title: '학력별 평균에 인원을 붙여요', aim: '학력별 평균과 인원을 함께 보기',
+    paragraphs: ['학력별 평균은 고등학교 850만 → 학사 1,161만 → 석사 1,191만 → 박사·전문 1,351만 원으로 오릅니다.',
+      '그런데 초등학교 945만 원이 고등학교보다 높습니다. 인원을 붙이면 초등학교는 108명, 학사는 10,102명입니다.',
+      '학력과 월급의 관계는 13-6에서 직무와 나라를 함께 보며 다시 확인합니다.'],
+    takeaway: '평균 옆에는 항상 **인원**을 붙입니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData, inspect, missing, outliers, monthly]
+const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly)]
+const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
   [
@@ -192,7 +225,14 @@ const stuck4: readonly HelpItem[] = [
   { q: 'map을 했더니 NaN이 생겨요', at: [4], steps: ['사전에 없는 값(65세 이상·나이 미상)은 NaN이 됩니다.', 'NaN과 비교하면 False라서 그 사람들은 모순으로 걸리지 않습니다. 의도한 결과입니다.'] },
   { q: '“1,000달러 말고 5,000달러로 하면요?”', at: [7], steps: ['가능합니다. 기준을 바꿔서 결론이 달라지는지 확인해 보세요.', '결과를 보고 나서 원하는 결론이 나오게 기준을 바꾸는 것만 피합니다.'] },
 ]
-const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4]
+const stuck5: readonly HelpItem[] = [
+  { q: "NameError: name 'clean' is not defined", at: [0, 1], steps: ['13-4 노트북의 마지막 셀까지 실행해야 `clean`이 생깁니다.', '13-5 노트북 첫 셀이 13-4 처리를 다시 실행합니다. 첫 셀부터 차례로 실행합니다.'] },
+  { q: 'astype(int)를 했는데 dtype이 그대로예요', at: [1], steps: ['결과를 다시 담았는지 봅니다.', '``clean["월급"] = clean["월급"].astype(int)``'] },
+  { q: 'ValueError: cannot convert float NaN to integer', at: [1], steps: ['빈칸(NaN)은 정수로 바꿀 수 없습니다. `data`가 아니라 연봉 빈칸을 뺀 `clean`에서 계산했는지 봅니다.', '``clean["월급"].isna().sum()``이 0이어야 합니다.'] },
+  { q: '한국이 0명으로 나와요', at: [2], steps: ['이름을 한 글자씩 비교합니다. ``"South Korea"``입니다.', '13-2의 `replace`를 실행했는지 봅니다. 하지 않았다면 `Republic of Korea`로 남아 있습니다.'] },
+  { q: '막대 이름이 □□로 나와요', at: [4], steps: ['Matplotlib 기본 글꼴에는 한글이 없습니다. 준비 셀의 ``plt.rcParams["font.family"] = ...`` 줄을 먼저 실행했는지 봅니다.', 'Windows는 `Malgun Gothic`, Mac은 `AppleGothic`입니다.'] },
+]
+const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [
