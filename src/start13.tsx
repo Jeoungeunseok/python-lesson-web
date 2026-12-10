@@ -114,14 +114,52 @@ const knowledge = [
   { name: '도메인 지식', what: '숫자가 현장에서 뜻하는 것', here: '“연봉 1달러, 25세에 연차 100년은 말이 안 된다”' },
 ] as const
 
-/** Coding + statistics + domain knowledge = data analysis, as three cards in a row. */
+/* Three small moving pictures: code being typed, a histogram with its median and mean, and a
+   magnifier that stops on the value only field knowledge can call wrong. */
+function CodingPic() {
+  return <div className="c13-pic c13-pic-code" aria-hidden>
+    <div className="c13-pic-bar"><i /><i /><i /></div>
+    <code style={{ animationDelay: '.1s' }}><span>pd.</span>read_csv(…)</code>
+    <code style={{ animationDelay: '.9s' }}>.groupby(<span>"직무"</span>)</code>
+    <code style={{ animationDelay: '1.7s' }}>.mean()<b className="c13-pic-caret" /></code>
+  </div>
+}
+
+const histBars = [14, 30, 46, 38, 24, 14, 8, 4]
+function StatsPic() {
+  return <svg className="c13-pic c13-pic-stats" viewBox="0 0 160 92" aria-hidden>
+    <line x1="6" y1="78" x2="154" y2="78" stroke="#9fb0e6" strokeWidth="1.5" />
+    {histBars.map((h, i) => <rect key={i} x={10 + i * 18} y={78 - h} width="14" height={h} rx="2" fill="#7c8fe0" style={{ animationDelay: `${i * 0.08}s` }} />)}
+    <g className="c13-pic-mark" style={{ animationDelay: '.9s' }}>
+      <line x1="58" y1="20" x2="58" y2="80" stroke="#152441" strokeWidth="2" strokeDasharray="3 3" /><text x="58" y="14" textAnchor="middle">중앙값</text>
+    </g>
+    <g className="c13-pic-mark c13-pic-mean" style={{ animationDelay: '1.4s' }}>
+      <line x1="80" y1="34" x2="80" y2="80" stroke="#e08a2e" strokeWidth="2.5" /><text x="98" y="30" textAnchor="middle" fill="#9a4a12">평균</text>
+    </g>
+    <text x="80" y="91" textAnchor="middle" className="c13-pic-axis">연봉 분포</text>
+  </svg>
+}
+
+const domainValues = ['$6만', '$10만', '$1', '$5만']
+function DomainPic() {
+  return <div className="c13-pic c13-pic-domain" aria-hidden>
+    <div className="c13-pic-vals">{domainValues.map((v, i) => <span key={v} data-odd={i === 2 || undefined}>{v}</span>)}</div>
+    <svg className="c13-pic-lens" viewBox="0 0 40 40"><circle cx="16" cy="16" r="11" fill="rgba(255,255,255,.35)" stroke="#152441" strokeWidth="3" /><line x1="24" y1="24" x2="36" y2="36" stroke="#152441" strokeWidth="4" strokeLinecap="round" /></svg>
+    <span className="c13-pic-alert">연봉 1달러?</span>
+  </div>
+}
+
+const pics = [<CodingPic key="c" />, <StatsPic key="s" />, <DomainPic key="d" />]
+
+/** Coding + statistics + domain knowledge = data analysis: three moving pictures in a row. */
 function Knowledge({ detail = false }: { detail?: boolean }) {
-  return <div className="c13-know" aria-label="데이터 분석에 필요한 세 가지 지식">
+  return <div className="c13-know" aria-label="데이터 분석에 필요한 세 가지 지식: 코딩, 통계, 도메인 지식">
     {knowledge.map((item, index) => <div key={item.name} className="c13-know-item">
       {index > 0 && <span className="c13-know-op" aria-hidden>+</span>}
-      <div className="c13-know-card" data-domain={index === 2 || undefined}>
-        <b>{item.name}</b><small>{item.what}</small>{detail && <em>{item.here}</em>}
-      </div>
+      <figure className="c13-know-card" data-domain={index === 2 || undefined}>
+        {pics[index]}
+        <figcaption><b>{item.name}</b><small>{item.what}</small>{detail && <em>{item.here}</em>}</figcaption>
+      </figure>
     </div>)}
     <span className="c13-know-op" aria-hidden>=</span>
     <div className="c13-know-sum">데이터 분석</div>
