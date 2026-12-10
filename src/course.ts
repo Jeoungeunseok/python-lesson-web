@@ -9,13 +9,13 @@ export const lessons = [
 
 export const chapters = [
   '파이썬 시작하기', '변수와 자료형', '연산자', '조건문', '리스트와 튜플',
-  '반복문', '딕셔너리', '함수', '파일', '모듈과 클래스', '예외 처리', '파이썬 라이브러리',
+  '반복문', '딕셔너리', '함수', '파일', '모듈과 클래스', '예외 처리', '파이썬 라이브러리', '실데이터 분석',
 ]
 export const chapterActions = [
   '금액을 계산하고 출력하기', '이름과 금액 기억하기', '금액 더하기와 비교하기',
   '식비만 고르기', '지출 내역 묶기', '내역을 하나씩 처리하기', '날짜·항목·금액에 이름 붙이기',
   '합계 계산을 다시 사용하기', '지출 내역 읽고 저장하기', '관련 정보와 동작 묶기', '빠지거나 잘못된 값에 대응하기',
-  '배열·표·그래프로 자료 다루기',
+  '배열·표·그래프로 자료 다루기', '개발자 설문으로 전처리와 가설 검증하기',
 ]
 
 export const problems = [
@@ -96,14 +96,21 @@ export const twelfthLecture = [
   { id: 'kobis', no: '12-3-3', part: 2, title: '종합실습 — KOBIS 영화 자료 시각화' },
 ] as const
 
+/* Lecture 13 follows the Notion sections 13-1 ~ 13-9 without parts (docs/chapters/chapter-13.md).
+   Chapters are added here as they are built. */
+export const thirteenthLecture = [
+  { id: 'real-data', title: '실데이터 분석 — 가설을 먼저 세우고 불러오기' },
+] as const
+
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
-export type LectureNumber = 0 | 1 | 2 | 3 | 12
+export type LectureNumber = 0 | 1 | 2 | 3 | 12 | 13
 export const lectureGroups: readonly { number: LectureNumber; name: string; chapters: readonly ChapterItem[] }[] = [
   { number: 0, name: 'AI와 코딩', chapters: lessons },
   { number: 1, name: chapters[0], chapters: firstLecture },
   { number: 2, name: chapters[1], chapters: secondLecture },
   { number: 3, name: chapters[2], chapters: thirdLecture },
   { number: 12, name: chapters[11], chapters: twelfthLecture },
+  { number: 13, name: chapters[12], chapters: thirteenthLecture },
 ]
 export const lectureGroup = (number: LectureNumber) => lectureGroups.find(group => group.number === number)!
 
@@ -118,6 +125,8 @@ export function getRoute(hash: string): Route {
   const locConcept = pathname === locIlocConceptHash
   const id = locConcept ? 'dataframe' : pathname.startsWith('#/lecture/') ? pathname.slice(10) : ''
   const intro = lessons.findIndex(item => item.id === id)
+  const thirteenth = thirteenthLecture.findIndex(item => item.id === id)
+  if (thirteenth >= 0) return { lecture: 13, index: thirteenth }
   const twelfth = twelfthLecture.findIndex(item => item.id === id)
   if (twelfth >= 0) {
     if (locConcept) return { lecture: 12, index: twelfth, locIloc: 'concept' }

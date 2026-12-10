@@ -364,6 +364,8 @@ function RulesScene({ step }: { step: number }) {
 /* 0-4: the learning map as a road of chapter stops. */
 const mapGroups = [[0, 3], [3, 8], [8, 11]] as const
 const groupNames = ['계산과 출력', '여러 건 처리', '저장과 오류 대응']
+/* The map road keeps its first twelve stops; lectures added later do not change its layout. */
+const mapChapters = chapters.slice(0, 12)
 
 function mapPoint(index: number, narrow: boolean): [number, number] {
   const a = Math.ceil(index / 2) * 3
@@ -375,7 +377,7 @@ function buildMapScene(narrow: boolean, step: number): SceneSpec {
   const [start, end] = mapGroups[step]
   const inGroup = (index: number) => index >= start && index < end
   /* A narrow stage shows only the current group, so its stops stay large enough to read. */
-  const blocks: BlockSpec[] = chapters.map((_, index) => {
+  const blocks: BlockSpec[] = mapChapters.map((_, index) => {
     const [x, y] = mapPoint(narrow ? index - start : index, false)
     return { id: 'stop-' + index, kind: 'pad', x, y, tone: inGroup(index) ? 'blue' : 'slate', label: String(index + 1).padStart(2, '0'), state: inGroup(index) ? 'active' : narrow ? 'hidden' : 'ghost' }
   })
@@ -383,9 +385,9 @@ function buildMapScene(narrow: boolean, step: number): SceneSpec {
   const packets: PacketSpec[] = Array.from({ length: span }, (_, i) => ({ route: 'road-' + (start + i), tone: 'data', cycle: span * 1.1 + 0.8, start: (i * 1.1 + 0.1) / (span * 1.1 + 0.8), end: (i * 1.1 + 1.1) / (span * 1.1 + 0.8), still: 0.5 }))
   return {
     blocks,
-    routes: chapters.slice(1).map((_, index) => ({ id: 'road-' + index, from: 'stop-' + index, to: 'stop-' + (index + 1), state: inGroup(index) && inGroup(index + 1) ? 'active' : narrow ? 'hidden' : 'ghost' })),
+    routes: mapChapters.slice(1).map((_, index) => ({ id: 'road-' + index, from: 'stop-' + index, to: 'stop-' + (index + 1), state: inGroup(index) && inGroup(index + 1) ? 'active' : narrow ? 'hidden' : 'ghost' })),
     packets,
-    bubbles: chapters.map((chapter, index): BubbleSpec => ({
+    bubbles: mapChapters.map((chapter, index): BubbleSpec => ({
       id: 'chapter-' + index, at: 'stop-' + index, width: 112,
       side: index % 2 ? 'bottom' : 'top',
       state: inGroup(index) ? 'active' : 'hidden', text: <><strong>{chapter}</strong><br />{chapterActions[index]}</>,

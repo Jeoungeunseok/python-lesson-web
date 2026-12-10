@@ -8,6 +8,7 @@ const Lecture01 = lazy(() => import('./Lecture01').then(({ Lecture01 }) => ({ de
 const Lecture02 = lazy(() => import('./Lecture02').then(({ Lecture02 }) => ({ default: Lecture02 })))
 const Lecture03 = lazy(() => import('./Lecture03').then(({ Lecture03 }) => ({ default: Lecture03 })))
 const Lecture12 = lazy(() => import('./Lecture12').then(({ Lecture12 }) => ({ default: Lecture12 })))
+const Lecture13 = lazy(() => import('./Lecture13').then(({ Lecture13 }) => ({ default: Lecture13 })))
 
 class LectureLoadBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -28,7 +29,7 @@ class LectureLoadBoundary extends Component<{ children: ReactNode }, { failed: b
   }
 }
 
-const chapterIcons: IconName[] = ['terminal', 'tag', 'calculator', 'fork', 'list', 'loop', 'book', 'terminal', 'file', 'book', 'fork', 'grid']
+const chapterIcons: IconName[] = ['terminal', 'tag', 'calculator', 'fork', 'list', 'loop', 'book', 'terminal', 'file', 'book', 'fork', 'grid', 'chart']
 /* The outline shows a chapter's name without its subtitle ("변수 — 데이터에 이름표 붙이기" → "변수");
    the full title is the page heading. */
 const shortTitle = (title: string) => title.split(' — ')[0]
@@ -169,7 +170,7 @@ export function App() {
           <Icon name="panelLeft" size={16} /> {outlineCollapsed ? '목차 펼치기' : '목차 접기'}
         </button>
       </header>
-      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : route.lecture === 2 ? ' lecture-02' : '') + (route.lecture === 12 ? ' lecture-12' : '') + (route.lecture === 3 ? ' lecture-03' : '')}
+      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : route.lecture === 2 ? ' lecture-02' : '') + (route.lecture === 12 ? ' lecture-12' : route.lecture === 13 ? ' lecture-12 lecture-13' : '') + (route.lecture === 3 ? ' lecture-03' : '')}
         ref={workspace} data-outline-collapsed={outlineCollapsed || undefined} data-presenting={presenting || undefined}>
         <aside ref={rail} className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
@@ -191,7 +192,9 @@ export function App() {
         <PresentationContext.Provider value={{ presenting, togglePresentation }}>
           <LectureLoadBoundary key={`${route.lecture}:${route.index}`}>
             <Suspense fallback={<main className="main-content" id="main"><p className="panel" role="status">강의를 불러오는 중입니다.</p></main>}>
-              {route.lecture === 12
+              {route.lecture === 13
+                ? <Lecture13 key={route.index} index={route.index} go={index => navigate({ lecture: 13, index })} />
+                : route.lecture === 12
                 ? <Lecture12 key={route.index + '-' + (route.locIloc ?? '')} index={route.index} locIloc={route.locIloc} go={index => navigate({ lecture: 12, index })} />
                 : route.lecture === 3
                 ? <Lecture03 key={route.index} index={route.index} go={index => navigate({ lecture: 3, index })} />

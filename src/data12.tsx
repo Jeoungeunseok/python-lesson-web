@@ -17,10 +17,12 @@ const sixParts = [
 export const sixPartData = sixParts
 
 /** The six parts of the preview code. `current` is the part being learned (0-5); 6 means all of them. */
-export function SixParts({ current, line }: { current: number; line?: string }) {
+export function SixParts({ current, line, parts = sixParts }: { current: number; line?: string
+  /** Another lecture's six parts (lecture 13 uses its own). */
+  parts?: readonly { no: string; name: string; where: string; code: string }[] }) {
   return <section className="panel four-parts six-parts" aria-label="미리 보기 여섯 칸">
     <h2>미리 보기 여섯 칸{line && <span className="six-line">미리 보기의 이 줄 <code>{line}</code></span>}</h2>
-    <ol>{sixParts.map(({ no, name, where, code }, index) => {
+    <ol>{parts.map(({ no, name, where, code }, index) => {
       const state = current === 6 ? 'now' : index < current ? 'done' : index === current ? 'now' : 'next'
       return <li key={no} data-state={state} aria-current={state === 'now' && current < 6 ? 'step' : undefined}>
         <span className="part-no">{state === 'done' ? <Icon name="check" size={14} /> : no}</span>

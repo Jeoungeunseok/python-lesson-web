@@ -1,0 +1,108 @@
+import { ChapterFrame, type ChapterScene } from './IntroLesson'
+import { Rich } from './rich'
+import { HelpList, type HelpItem, forScene } from './help'
+import { thirteenthLecture } from './course'
+import { FitScene } from './flow'
+import { SixParts } from './data12'
+import { sixParts13 } from './data13'
+import { StartScene, startIntros } from './start13'
+
+/* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
+   Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
+   the code shows as one line under the picture (2026-12-10 lecture owner request). */
+
+const realData = [
+  { label: '가장 적게 받는 개발자', title: '가장 적게 받는 개발자는 얼마를 받을까요?', aim: '실제 자료에 섞인 이상한 값 보기',
+    paragraphs: ['이번 강의의 자료는 Stack Overflow 개발자 설문 2025입니다. 177개 나라 개발자 49,191명이 나이·학력·직무·연차·연봉 등을 답했습니다.',
+      '연봉(달러)을 월급(원)으로 바꿔 가장 적게 받는 사람부터 줄을 세워 봅니다. 실행하기 전에 가장 적은 월급이 얼마쯤일지 예상해 보세요.',
+      '월급 121.5원(연봉 1달러)인 사람이 28명이고, 25~34세인데 연차 100년이라고 적은 사람도 있습니다. 코드는 틀리지 않았습니다.'],
+    takeaway: '코드는 도는데 자료가 이상할 수 있습니다. 오늘은 이런 값을 **판단하는 방법**을 배웁니다.' },
+  { label: '분석과 전처리란?', title: '데이터 분석과 전처리는 무엇일까요?', aim: '데이터 분석과 전처리의 뜻, 용어 알기',
+    paragraphs: ['**데이터 분석**은 질문을 정하고, 데이터를 살펴보고 정리해서, 판단에 필요한 근거를 찾는 일입니다. 코딩·통계·도메인 지식이 함께 필요합니다.',
+      '**데이터 전처리**는 계산하기 전에 데이터를 믿을 수 있는 상태로 손질하는 일입니다. 요리 전에 장 봐 온 재료를 펼쳐 보고, 빠진 재료를 확인하고, 상한 재료를 골라내는 것과 같습니다.',
+      '위의 용어 버튼을 누르면 그림의 번호와 이 자료의 예가 함께 나옵니다.'],
+    takeaway: '빈칸·이상한 값을 **근거가 있으면 고치고, 근거가 없으면 보류**합니다.' },
+  { label: '완성품 미리 보기', title: '완성품을 먼저 실행해 볼까요?', aim: '전처리와 분석을 한 번에 하는 완성 코드 보기',
+    paragraphs: ['이번 강의를 마치면 쓸 수 있게 될 코드입니다. 지금은 문법을 몰라도 됩니다.',
+      '실행하기 전에 예상해 보세요. 정리하면 몇 행이 남을까요? AI·머신러닝 엔지니어가 가장 많이 받을까요?',
+      '‘실행 결과 · 칸별로 보기’를 누르면 결과마다 어느 칸에서 나왔는지 함께 보입니다.'],
+    takeaway: '완성품을 먼저 보고, 칸마다 **왜 그렇게 했는지**를 하나씩 확인합니다.' },
+  { label: '여섯 칸', title: '여섯 칸 — 무엇을 하고, 무엇을 볼까요?', aim: '실습 순서와 결과 미리 보기',
+    paragraphs: ['이번 실습은 여섯 칸으로 나뉩니다. ① 읽고 확인 ② 결측치 ③ 이상치 ④ 계산 ⑤ 묶어 비교 ⑥ 관계·그림입니다.',
+      '칸을 누르면 그 칸에서 답할 질문, 쓰는 도구, 끝나면 보게 될 결과, 배우는 챕터가 나옵니다.',
+      '13-8에서는 기술 표를 합쳐 새 표를 만들고, 13-9에서 여섯 칸을 다시 조립합니다.'],
+    takeaway: '대부분 Chapter 12에서 본 도구입니다. 새로운 것은 **언제 믿고 언제 의심할지** 정하는 판단입니다.' },
+  { label: '가설을 먼저', title: '가설을 먼저 적어요', aim: '시나리오를 읽고 가설 세 개 적기',
+    paragraphs: ['**가설**은 데이터로 확인할 수 있는 예상 문장입니다. 결과를 보고 나서 기준을 바꾸지 않도록 분석 **전에** 적어 둡니다.',
+      '시나리오: 부트캠프를 마친 신입 개발자는 급여·직무·기술 선택을 고민합니다. 현업 개발자 설문으로 월급과 함께 움직이는 것을 찾아봅니다.',
+      '가설 버튼을 누르면 어느 챕터에서, 어떤 열과 도구로 답하는지 나옵니다.'],
+    takeaway: '가설 1은 13-6, 가설 2는 13-7, 가설 3은 13-8에서 답합니다.' },
+  { label: 'CSV 두 개 읽기', title: 'CSV 두 개를 읽어요', aim: 'read_csv로 연봉 표와 기술 표 읽기',
+    paragraphs: ['연봉 표 `SO2025_Salary.csv`에는 한 사람이 한 줄로, 나이·학력·직무·연차·국적·연봉 등 11열이 있습니다.',
+      '기술 표 `SO2025_Skills.csv`에는 같은 사람의 사용 언어와 웹 프레임워크가 있습니다. 이 파일은 `euc-kr`로 저장되어 있어 utf8로 읽으면 `UnicodeDecodeError`가 납니다.',
+      '읽은 뒤에는 모양부터 봅니다. 연봉 표는 49,191행 × 11열입니다.'],
+    takeaway: '파일마다 저장한 방식(`encoding`)에 맞춰 읽습니다.' },
+  { label: '일련번호를 이름표로', title: '일련번호를 행 이름표로 바꿔요', aim: 'set_index와 다시 담기',
+    paragraphs: ['`set_index("일련번호")`는 일련번호 열을 왼쪽 행 이름표(index) 자리로 옮긴 새 표를 돌려줍니다.',
+      '실행만 하고 data를 다시 보면 그대로입니다. 결과를 `data = …`로 다시 담아야 바뀝니다. Chapter 12의 `drop`과 같습니다.',
+      '이제 `data.loc[3]`처럼 일련번호로 사람을 바로 찾습니다. 일련번호는 열 목록에서 빠졌습니다.'],
+    takeaway: '`set_index`·`drop`·`astype` — 결과를 **다시 담아야** 바뀝니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData]
+const intros = [startIntros(realData)]
+
+const stuck: readonly (readonly HelpItem[])[] = [
+  [
+    { q: 'FileNotFoundError가 나요', at: [5], steps: ['준비 셀이 출력한 현재 작업 폴더를 확인합니다. 노트북은 `절별_실습` 폴더에서 엽니다.', '`data` 폴더 안에 `SO2025_Salary.csv`, `SO2025_Skills.csv`가 있는지 봅니다.'] },
+    { q: 'UnicodeDecodeError가 나요 (기술 표)', at: [5], steps: ['`SO2025_Skills.csv`는 `euc-kr`로 저장되어 있습니다.', '``pd.read_csv(skills_path, encoding="euc-kr", index_col="일련번호")``'] },
+    { q: "KeyError: '일련번호'", at: [6], steps: ['이미 `set_index`로 행 이름표가 되었습니다. 열이 아니라 `data.index`에 있습니다.', '`print(data.index[:5])`로 확인합니다.'] },
+    { q: 'set_index를 했는데 그대로예요', at: [6], steps: ['결과를 다시 담았는지 봅니다.', '``data = data.set_index("일련번호")``'] },
+  ],
+]
+
+const deeper: readonly (readonly HelpItem[])[] = [
+  [
+    { q: '이 자료는 어디서 왔나요?', at: [0, 3], steps: ['Stack Overflow가 해마다 공개하는 개발자 설문(2025)의 원자료입니다. 공개 라이선스는 ODbL입니다.', '수업용 파일은 원자료 172열 중 필요한 열만 골라 이름을 한글로 바꾸고 두 파일로 나눈 것입니다.', 'Stack Overflow 사용자가 스스로 답한 설문이라 세계 모든 개발자를 대표하지는 않습니다. 13-9 한계에서 다시 봅니다.'] },
+    { q: '월급을 계산할 때 환율은 왜 1,458원으로 고정하나요?', at: [0], steps: ['오늘 환율을 쓰면 내일 결과가 달라집니다.', '같은 코드가 언제 실행해도 같은 결과를 내도록 기준을 정해 적어 둡니다.'] },
+  ],
+]
+
+const goals = [
+  '외부에서 가져온 실제 데이터로 **시나리오와 가설**을 먼저 세웁니다.',
+  '계산 전에 데이터의 **생김새**(`info`·`describe`·`value_counts`)를 확인합니다.',
+  '**결측치·이상치**를 찾고, 근거가 있을 때만 고치고 근거가 없으면 **보류**합니다.',
+  '파생 열을 만들고, **묶어 비교**(`groupby`·`pivot_table`)하고, **관계**(산점도·상관계수)를 잽니다.',
+  '두 표를 **합쳐**(`split`·`explode`·`merge`) 새 질문에 답합니다.',
+  '결론에 **근거와 한계**를 함께 적습니다.',
+]
+
+/* The six-part position of each chapter and the preview line it looks at closely. */
+const sixPosition = [0, 0, 1, 2, 3, 4, 5, 6, 6]
+const previewLines = [undefined, 'data.info()', 'data["연봉"].fillna(…)', 'hold = …', 'clean["월급"] = …', 'clean.groupby("직무")', '….corr(…)', undefined, undefined]
+
+export function Lecture13({ index, go }: { index: number; go: (index: number) => void }) {
+  const chapter = thirteenthLecture[index]
+  const scenes = chapterScenes[index]
+  const opening = index === 0
+    ? <section className="panel intro-goals">
+      <h2>강의 전체 목표</h2>
+      <ul>{goals.map(goal => <li key={goal}><Rich text={goal} /></li>)}</ul>
+    </section>
+    : <SixParts current={sixPosition[index]} line={previewLines[index]} parts={sixParts13} />
+  const help = (step: number) => {
+    const stuckItems = forScene(stuck[index] ?? [], step)
+    const deeperItems = forScene(deeper[index] ?? [], step)
+    if (!stuckItems.length && !deeperItems.length) return null
+    return <>
+      {stuckItems.length > 0 && <HelpList title="막혔을 때" items={stuckItems} />}
+      {deeperItems.length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeperItems} />}
+    </>
+  }
+  return <ChapterFrame lecture={13} lectureName="실데이터 분석" number={'13-' + (index + 1)} title={chapter.title}
+    scenes={scenes} stageTitles={scenes.map(scene => scene.label)} opening={opening} help={help}
+    sceneIntros={intros[index]}
+    manualScene={(_, intro) => !intro}
+    nextChapter={index < thirteenthLecture.length - 1 ? () => go(index + 1) : undefined}
+    renderScene={step => <FitScene key={index + '-' + step} min={0.7} probe><StartScene step={step} /></FitScene>} />
+}
