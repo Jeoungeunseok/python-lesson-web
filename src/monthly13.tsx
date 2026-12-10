@@ -91,17 +91,51 @@ const worldCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clea
 const worldNotes = ['전체 평균과 한국 평균을 구합니다.', '평균 1,144만 원, 중앙값 936만 원입니다. 많이 받는 사람들이 평균을 끌어올립니다.',
   '13-2에서 Republic of Korea를 South Korea로 합쳤습니다. 이름을 정확히 알아야 고를 수 있습니다.', '한국은 38명뿐입니다. 평균 805만 원, 중앙값 491만 원으로 차이가 큽니다. 38명으로 한국 개발자 전체를 말하기는 어렵습니다.'] as const
 
+/* Monthly pay in 만 원 on a 0 ~ 4,000 axis. All: 250만-wide bins of the 23,177 people (last bin = 3,750 and up).
+   Korea: the 38 people one by one (one at 6,072만 sits past the edge). pandas 2.2.3. */
+const allBins = [3129, 2572, 3343, 3440, 2775, 2140, 1426, 1187, 889, 649, 393, 254, 242, 110, 155, 473]
+const korea = [18, 18, 27, 45, 89, 111, 122, 225, 286, 304, 313, 321, 357, 357, 402, 402, 438, 446, 446, 536, 536, 536, 536, 554, 589, 625, 648, 729, 763, 786, 893, 1072, 1205, 1701, 1822, 2679, 3572, 6072]
+const pos = (v: number) => Math.min(v, 4000) / 4000 * 100
+
+function PayMarks({ median, mean, on }: { median: number; mean: number; on: boolean }) {
+  return <>
+    <span className="c13-dist-mark" data-on={on || undefined} style={{ left: `${pos(median)}%` }}><i>중앙값 {fmt(median)}</i></span>
+    <span className="c13-dist-mark c13-dist-mean" data-on={on || undefined} style={{ left: `${pos(mean)}%` }}><i>평균 {fmt(mean)}</i></span>
+  </>
+}
+
+/** Everyone as a histogram, Korea as 38 single dots, each with its median and mean. */
+function PayDist({ beat }: { beat: number }) {
+  const top = Math.max(...allBins)
+  const stack: Record<number, number> = {}
+  return <div className="c13-dist">
+    <div className="c13-dist-row">
+      <span className="c13-dist-name">전체<small>23,177명</small></span>
+      <div className="c13-dist-plot">
+        {allBins.map((n, i) => <b key={i} className="c13-dist-bar" style={{ left: `${i * 6.25}%`, height: `${n / top * 100}%` }} />)}
+        <PayMarks median={936} mean={1144} on={beat >= 1} />
+      </div>
+    </div>
+    <div className="c13-dist-row" data-on={beat >= 3 || undefined}>
+      <span className="c13-dist-name">한국<small>38명</small></span>
+      <div className="c13-dist-plot c13-dist-dots">
+        {korea.map((v, i) => { const col = Math.floor(pos(v) / 2); const level = stack[col] = (stack[col] ?? -1) + 1
+          return <b key={i} className="c13-dist-dot" data-edge={v > 4000 || undefined} style={{ left: `${pos(v)}%`, bottom: `${level * 7}px`, transitionDelay: `${i * 0.025}s` }} /> })}
+        <PayMarks median={491} mean={805} on={beat >= 3} />
+        <span className="c13-dist-edge">6,072 →</span>
+      </div>
+    </div>
+    <div className="c13-dist-axis">{[0, 1000, 2000, 3000, 4000].map(v => <small key={v} style={{ left: `${pos(v)}%` }}>{v === 4000 ? '4,000만 원' : fmt(v)}</small>)}</div>
+  </div>
+}
+
 function WorldKorea() {
   const { beat, controls } = useExampleSteps(worldSteps)
   return <div className="flow-stack c13-scene">
     {controls}
     <Swap show={beat === 2 ? 1 : 0}>
       {[
-        <div className="c13-row" key="0">
-          <Stat label="전체 평균" value={beat >= 1 ? '1,144만 원' : '?'} />
-          <Stat label="전체 중앙값" value={beat >= 1 ? '936만 원' : '?'} />
-          <Stat label="한국 평균" value={beat >= 3 ? '805만 원' : '?'} tone={beat >= 3 ? 'warn' : undefined} sub={beat >= 3 ? '38명 · 중앙값 491만' : ' '} />
-        </div>,
+        <PayDist beat={beat} key="0" />,
         <div className="c13-tags" key="1">
           {['United States of America', 'Germany', 'India', 'South Korea', 'North Korea', 'Japan', '… 159개'].map(name =>
             <span key={name} className="c13-name-tag" data-kind={name === 'South Korea' ? 'pick' : name === 'North Korea' ? 'nk' : undefined}>{name}</span>)}
@@ -142,27 +176,33 @@ const groupCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'coun
 const groupNotes = ['같은 국적끼리 봉투에 모아 봉투마다 평균과 인원을 셉니다.', '159개 나라의 봉투가 생겼습니다. 143개국은 300명이 안 되고, 15개국은 1명뿐입니다.',
   '1위부터 4위가 2~4명짜리 나라입니다. 북한 응답자 2명도 있습니다. 몇 명의 값이 그 나라의 평균이 됩니다.', '300명 이상인 16개국만 남깁니다. 17,075명, 분석용 행의 74%입니다. 300이라는 기준도 이유와 함께 적습니다.'] as const
 
+/** 159 countries as squares, most people first: 16 with 300+ people, 15 with a single person. */
+function Waffle({ beat }: { beat: number }) {
+  return <div className="c13-waffle">
+    <div className="c13-waffle-grid" aria-label="나라 159개">
+      {Array.from({ length: 159 }, (_, i) => <i key={i} data-big={beat >= 3 && i < 16 || undefined} data-one={beat >= 1 && beat < 3 && i >= 144 || undefined} data-on={beat >= 1 || undefined} style={{ transitionDelay: `${i * 0.004}s` }} />)}
+    </div>
+    <div className="c13-waffle-key">
+      <p data-on={beat >= 1 || undefined}><b>{beat >= 1 ? '159' : '?'}</b>개 나라 봉투</p>
+      <p data-on={beat >= 1 && beat < 3 || undefined}><i data-one /> 1명뿐 <b>15</b>개국 · 300명 미만 143개국</p>
+      <p data-on={beat >= 3 || undefined}><i data-big /> 300명 이상 <b>16</b>개국 · 17,075명(74%)</p>
+    </div>
+  </div>
+}
+
 function ByCountry() {
   const { beat, controls } = useExampleSteps(groupSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat >= 3 ? 2 : beat >= 2 ? 1 : 0}>
+    <Swap show={beat === 2 ? 1 : 0}>
       {[
-        <div className="c13-row" key="0">
-          <Stat label="봉투(나라)" value={beat >= 1 ? '159개' : '?'} />
-          <Stat label="300명 미만" value={beat >= 1 ? '143개' : '?'} tone={beat >= 1 ? 'warn' : undefined} />
-          <Stat label="1명뿐" value={beat >= 1 ? '15개' : '?'} tone={beat >= 1 ? 'warn' : undefined} />
-        </div>,
+        <Waffle beat={beat} key="0" />,
         <table className="out-table c13-table" key="1">
           <thead><tr><th>국적</th><th>mean(만 원)</th><th>count</th></tr></thead>
           <tbody>{topByMean.map(([en, ko, count, mean]) => <tr key={en}>
             <th>{ko} <small>{en.length > 12 ? 'United States…' : en}</small></th><td>{fmt(mean)}</td><td data-mark={count < 300 || undefined}>{fmt(count)}</td>
           </tr>)}</tbody>
         </table>,
-        <div className="c13-row" key="2">
-          <Stat label="300명 이상" value="16개국" tone="info" />
-          <Stat label="사람 수" value="17,075명" sub="분석용 행의 74%" />
-        </div>,
       ]}
     </Swap>
     <CodeLine code={groupCode[beat]} />

@@ -333,10 +333,31 @@ function SixMap() {
 /* ---------- 5. hypotheses first ---------- */
 
 const hypotheses = [
-  { text: '직무에 따라 월급이 다르고, AI/ML 엔지니어가 가장 많이 받을 것이다.', where: '13-6', cols: '직무 · 월급', tool: 'groupby' },
-  { text: '다룰 수 있는 언어가 많을수록 월급이 많을 것이다.', where: '13-7', cols: '사용언어 · 월급', tool: 'corr' },
-  { text: '월급이 높은 웹 프레임워크가 있을 것이다. FastAPI는 몇 위일까?', where: '13-8', cols: '웹프레임워크 · 월급', tool: 'explode · merge' },
+  { text: '직무에 따라 월급이 다르고, AI/ML 엔지니어가 가장 많이 받을 것이다.', where: '13-6', cols: ['직무', '연봉'], tool: 'groupby' },
+  { text: '다룰 수 있는 언어가 많을수록 월급이 많을 것이다.', where: '13-7', cols: ['사용언어', '연봉'], tool: 'corr' },
+  { text: '월급이 높은 웹 프레임워크가 있을 것이다. FastAPI는 몇 위일까?', where: '13-8', cols: ['웹프레임워크', '연봉'], tool: 'explode · merge' },
 ] as const
+const salaryCols = ['일련번호', '나이', '학력', '직무', '연차', '코딩기간', '국적', '연봉', 'AI사용']
+const skillCols = ['일련번호', '사용언어', '웹프레임워크']
+const course = ['13-1', '13-2', '13-3', '13-4', '13-5', '13-6', '13-7', '13-8', '13-9']
+
+/** The two tables' column headers with the columns this hypothesis needs lit, and where it is answered. */
+function HypoMap({ pick }: { pick: number }) {
+  const item = hypotheses[pick]
+  const strip = (name: string, cols: readonly string[]) => <div className="c13-hmap-table">
+    <span className="c13-hmap-name">{name}</span>
+    <div className="c13-hmap-cols">{cols.map(col => <span key={col} data-on={(item.cols as readonly string[]).includes(col) || undefined}>{col}{col === '연봉' && (item.cols as readonly string[]).includes(col) && <i>→ 월급</i>}</span>)}</div>
+  </div>
+  return <div className="c13-hmap" key={pick}>
+    {strip('연봉 표', salaryCols)}
+    {strip('기술 표', skillCols)}
+    <div className="c13-hmap-track">
+      {course.map(no => <span key={no} data-on={no === item.where || undefined} data-prep={['13-2', '13-3', '13-4', '13-5'].includes(no) || undefined}>{no}</span>)}
+      <code className="c13-hmap-tool">{item.tool}</code>
+    </div>
+    <p className="c13-hmap-note">13-2 ~ 13-5에서 자료를 확인하고 정리한 뒤, <b>{item.where}</b>에서 답합니다.</p>
+  </div>
+}
 
 function HypoBox({ beat }: { beat: number }) {
   return <div className="c13-hypo">
@@ -353,14 +374,8 @@ function Hypotheses() {
   const item = hypotheses[pick]
   return <div className="flow-stack c13-scene">
     <Choice label="가설 고르기" value={pick} onChange={setPick} center options={hypotheses.map((_, i) => ({ value: i, label: `가설 ${i + 1}` }))} />
-    <div className="c13-row">
-      <p className="c13-hypo-card c13-hypo-big" data-on><b>가설 {pick + 1}</b>{item.text}</p>
-      <div className="c13-col">
-        <Stat label="답하는 챕터" value={item.where} />
-        <Stat label="쓰는 열" value={item.cols} />
-        <Stat label="쓰는 도구" value={<code>{item.tool}</code>} />
-      </div>
-    </div>
+    <p className="c13-hypo-card c13-hypo-big" data-on><b>가설 {pick + 1}</b>{item.text}</p>
+    <HypoMap pick={pick} />
     <CodeLine code={`hypotheses[${pick}]  # 결과를 보기 전에 적어 둔 문장`} />
   </div>
 }

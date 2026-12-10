@@ -118,14 +118,40 @@ const bookCode = ['# [공통교안 처리] 따라 치지 않고 실행만 합니
 const bookNotes = ['공통교안은 IQR 경계 밖의 값을 모두 중앙값으로 바꿉니다. 복사본에서 그대로 실행합니다.', '연봉 1,069개, 연차 608개가 중앙값으로 바뀌었습니다.',
   '1,000달러 미만 724행은 그대로 남았습니다. 아래 경계가 음수였기 때문입니다.', '① 말이 안 되는 1달러는 남고 ② 연차 608명은 모두 10년이 되었습니다. 이 608명이 정말 다 틀린 값일까요? 확인할 방법이 있을까요?']
 
+type Dot = { at: number; out?: boolean; low?: boolean }
+/* Positions in % of each axis. Salary axis 0 ~ 300,000 dollars (median 75,410 = 25%, bound 244,641 = 82%);
+   years axis 0 ~ 100 (median 10, bound 42.5). */
+const payDots: readonly Dot[] = [{ at: .3, low: true }, { at: .7, low: true }, { at: 1.2, low: true }, { at: 12 }, { at: 17 }, { at: 21 }, { at: 25 }, { at: 29 }, { at: 34 }, { at: 41 }, { at: 50 }, { at: 63 }, { at: 88, out: true }, { at: 93, out: true }, { at: 98, out: true }]
+const yearDots: readonly Dot[] = [{ at: 3 }, { at: 5 }, { at: 8 }, { at: 12 }, { at: 15 }, { at: 20 }, { at: 25 }, { at: 31 }, { at: 37 }, { at: 45, out: true }, { at: 50, out: true }, { at: 62, out: true }, { at: 100, out: true }]
+
+/** A number line whose dots outside the IQR bound slide onto the median when the textbook step runs. */
+function JumpLine({ name, dots, median, bound, beat, ticks, moved, mark }: {
+  name: string; dots: readonly Dot[]; median: number; bound: number; beat: number; ticks: readonly [number, string][]; moved: string; mark: 'low' | 'out' | null
+}) {
+  return <div className="c13-jump">
+    <span className="c13-jump-name">{name}</span>
+    <div className="c13-jump-axis">
+      <span className="c13-jump-bound" data-right={bound > 70 || undefined} style={{ left: `${bound}%` }}><i>위 경계{name === '연봉' ? ' 24.5만' : ''}</i></span>
+      <span className="c13-jump-median" style={{ left: `${median}%` }}><i>중앙값</i></span>
+      {dots.map((dot, i) => <b key={i} className="c13-jump-dot" data-out={dot.out || undefined} data-low={dot.low || undefined}
+        data-hot={(mark === 'low' && dot.low) || (mark === 'out' && dot.out) || undefined}
+        style={{ left: `${beat >= 1 && dot.out ? median : dot.at}%`, transitionDelay: `${i * 0.03}s` }} />)}
+      {ticks.map(([at, label]) => <small key={label} style={{ left: `${at}%` }}>{label}</small>)}
+    </div>
+    <span className="c13-jump-count" data-on={beat >= 1 || undefined}>{moved}</span>
+  </div>
+}
+
 function BookRun() {
   const { beat, controls } = useExampleSteps(bookSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <div className="c13-row">
-      <Stat label="연봉 → 중앙값" value={beat >= 1 ? '1,069' : '?'} />
-      <Stat label="연차 → 10년" value={beat >= 1 ? '608' : '?'} tone={beat >= 3 ? 'warn' : undefined} />
-      <Stat label="남은 1,000달러 미만" value={beat >= 2 ? '724' : '?'} tone={beat >= 2 ? 'bad' : undefined} />
+    <div className="c13-jumps">
+      <JumpLine name="연봉" dots={payDots} median={25} bound={82} beat={beat} moved="1,069개 → 중앙값" mark={beat === 2 || beat === 3 ? 'low' : null}
+        ticks={[[0, '0'], [25, '7.5만'], [100, '30만+ 달러']]} />
+      <JumpLine name="연차" dots={yearDots} median={10} bound={42.5} beat={beat} moved="608개 → 10년" mark={beat === 3 ? 'out' : null}
+        ticks={[[0, '0'], [42.5, '42.5'], [100, '100년']]} />
+      <p className="c13-jump-flag" data-on={beat >= 2 || undefined}><b>1,000달러 미만 724행</b>은 경계 안이라 그대로</p>
     </div>
     <CodeLine code={bookCode[beat]} />
     <Note tone={beat >= 2 ? 'warn' : 'info'}>{bookNotes[beat]}</Note>
