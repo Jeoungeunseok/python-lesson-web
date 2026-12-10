@@ -3147,3 +3147,19 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .c13-read > * { max-width: 100%; }
   .c13-index { max-width: 100%; overflow-x: auto; }
 }
+
+/* 13-1 three kinds of knowledge: coding + statistics + domain = data analysis */
+.c13-know { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 680px; }
+.c13-know-item { display: flex; align-items: center; gap: 8px; animation: c13-pop .45s ease both; }
+.c13-know-item:nth-child(2) { animation-delay: .2s; } .c13-know-item:nth-child(3) { animation-delay: .4s; }
+.c13-know-card { display: grid; justify-items: center; gap: 2px; width: 150px; padding: 12px 8px; border: 2px solid #9fb0e6; border-radius: 12px; background: #fff; text-align: center; }
+.c13-know-card b { color: #152441; font-size: 1.02rem; }
+.c13-know-card small { color: #5b6b82; font-size: .78rem; }
+.c13-know-card em { margin-top: 4px; color: #2c3fa8; font-size: .76rem; font-style: normal; font-weight: 700; }
+.c13-know-card[data-domain] { border-color: #e08a2e; background: #fff4e6; }
+.c13-know-card[data-domain] em { color: #9a4a12; }
+.c13-know-op { color: #7d8fab; font-size: 1.3rem; font-weight: 800; }
+.c13-know-sum { padding: 12px 16px; border-radius: 12px; background: #4156cc; color: #fff; font-weight: 850; animation: c13-pop .45s .6s ease both; }
+@container scene (max-width: 520px) {
+  .c13-know-card { width: 120px; }
+}
