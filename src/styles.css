@@ -2818,17 +2818,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c13-vote > b { color: #152441; }
 
 /* 13-1 data analysis: three kinds of knowledge and the kitchen */
-.c13-venn { position: relative; width: 360px; height: 250px; }
-.c13-venn > span { position: absolute; display: grid; place-content: center; width: 170px; height: 170px; border: 2px solid #4156cc; border-radius: 50%; background: rgba(129, 147, 232, .16); text-align: center; animation: c13-in .5s ease both; }
-.c13-venn > span[data-n="1"] { left: 20px; top: 0; }
-.c13-venn > span[data-n="2"] { right: 20px; top: 0; border-color: #0b7a6c; background: rgba(76, 186, 160, .16); animation-delay: .15s; }
-.c13-venn > span[data-n="3"] { left: 95px; top: 80px; border-color: #c46b14; background: rgba(236, 189, 122, .2); animation-delay: .3s; }
-.c13-venn > span b { color: #152441; font-size: 1rem; }
-.c13-venn > span small { color: #4d607a; font-size: .72rem; }
-.c13-venn > span[data-n="1"] { place-content: start start; padding: 46px 0 0 28px; }
-.c13-venn > span[data-n="2"] { place-content: start end; padding: 46px 28px 0 0; }
-.c13-venn > span[data-n="3"] { place-content: end center; padding-bottom: 26px; }
-.c13-venn em { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: #152441; color: #fff; font-style: normal; font-weight: 800; font-size: .82rem; white-space: nowrap; }
 .c13-kitchen { display: grid; grid-template-columns: auto auto; grid-template-areas: "basket basket" "receipt hold" "clean clean"; justify-items: center; gap: 12px 18px; padding: 12px 14px; border-radius: 14px; background: #f6efe4; }
 .c13-basket { grid-area: basket; display: flex; align-items: end; gap: 10px; padding: 10px 14px 12px; border: 2px solid #c79a62; border-radius: 10px 10px 22px 22px; background: #fff8ee; }
 .c13-veg, .c13-receipt, .c13-hold-box, .c13-clean-box { position: relative; transition: box-shadow .3s, transform .3s; }
@@ -3081,10 +3070,11 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 /* lecture 13: chapters with 8+ scenes keep only the current scene's label */
 @media (max-width: 1700px) {
   .lecture-13 .scene-stepper:has(li:nth-child(8)) li { flex: 0 0 auto; }
-  .lecture-13 .scene-stepper:has(li:nth-child(8)) li[aria-current] { flex: 0 1 auto; }
+  .lecture-13 .scene-stepper:has(li:nth-child(8)) li[aria-current] { flex: 0 1 auto; min-width: 0; }
+  .lecture-13 .scene-stepper:has(li:nth-child(8)) li[aria-current] button { max-width: 100%; }
   .lecture-13 .scene-stepper:has(li:nth-child(8)) li:not([aria-current]) .stepper-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .lecture-13 .scene-stepper:has(li:nth-child(8)) li:not([aria-current]) button { padding-right: 3px; }
-  .lecture-13 .scene-stepper:has(li:nth-child(8)) li[aria-current] .stepper-label { white-space: nowrap; }
+  .lecture-13 .scene-stepper:has(li:nth-child(8)) li[aria-current] .stepper-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* 13-5 monthly pay and group means */
@@ -3126,3 +3116,34 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 }
 .c13-wide { display: grid; justify-items: center; width: 100%; }
 .c13-wide .c13-bars { width: min(100%, 600px); }
+
+/* 13-1 data analysis flow: question → check → clean → judge */
+.c13-flow4 { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; width: min(100%, 620px); padding-top: 26px; }
+.c13-flow4-box { position: relative; display: grid; justify-items: center; gap: 2px; padding: 12px 6px; border: 2px solid #c9d3ea; border-radius: 12px; background: #fff; color: #33465f; transition: background .35s, border-color .35s, transform .35s; animation: c13-pop .45s ease both; }
+.c13-flow4-box:nth-child(2) { animation-delay: .15s; } .c13-flow4-box:nth-child(3) { animation-delay: .3s; } .c13-flow4-box:nth-child(4) { animation-delay: .45s; }
+.c13-flow4-box:not(:last-of-type)::after { content: '→'; position: absolute; right: -21px; top: 50%; transform: translateY(-50%); color: #7d8fab; font-weight: 800; }
+.c13-flow4-box b { font-size: 1.05rem; color: #152441; }
+.c13-flow4-box small { color: #7d8fab; font-size: .72rem; font-weight: 600; }
+.c13-flow4-no { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e3e9ff; color: #4156cc; font-size: .75rem; font-weight: 800; }
+.c13-flow4-box[data-done] { border-color: #9fb0e6; }
+.c13-flow4-box[data-on] { border-color: #4156cc; background: #eef1ff; transform: translateY(-3px); }
+.c13-flow4-box[data-on] .c13-flow4-no { background: #4156cc; color: #fff; }
+.c13-flow4[data-prep] .c13-flow4-box[data-prep] { border-color: #e08a2e; background: #fff4e6; }
+.c13-flow4-tag { position: absolute; top: 0; left: 50%; width: calc(25% - 20px); margin-left: 13px; padding: 1px 0; border-radius: 999px; background: #e08a2e; color: #fff; font-size: .74rem; font-weight: 800; text-align: center; opacity: 0; transition: opacity .35s; }
+.c13-flow4[data-prep] .c13-flow4-tag { opacity: 1; }
+.c13-flow4-card { display: grid; gap: 4px; width: min(100%, 560px); padding: 10px 14px; border-radius: 10px; background: #f6f8fd; color: #33465f; }
+.c13-flow4-card p { margin: 0; }
+.c13-flow4-here { font-size: .9rem; }
+@container scene (max-width: 520px) {
+  .c13-flow4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 26px; }
+  .c13-flow4-box:nth-of-type(2)::after { content: none; }
+  .c13-flow4-tag { left: 0; width: calc(50% - 13px); top: auto; bottom: -22px; margin-left: 0; }
+}
+/* lecture 13 on narrow screens: wide tables scroll inside the scene instead of widening the page */
+@container scene (max-width: 520px) {
+  .c13-scene .out-table, .lecture-13 .numpy-concept-diagram .out-table { display: block; max-width: 100%; overflow-x: auto; }
+  .c13-error { max-width: 100%; }
+  .c13-index-side { min-width: 0; }
+  .c13-read > * { max-width: 100%; }
+  .c13-index { max-width: 100%; overflow-x: auto; }
+}

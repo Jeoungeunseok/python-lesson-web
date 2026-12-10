@@ -6,8 +6,8 @@ import { ConceptDemo, type Concept } from './matplotlib12'
 import { Icon } from './icons'
 import { CodeLine, Stat, Swap, fmt, jobKo, jobPay, previewCode, previewParts, sixParts13 } from './data13'
 
-/* Lecture 13 · chapter 13-1: the opening question, what data analysis and preprocessing are,
-   the finished program, the six-part practice guide, hypotheses first, reading the two files and
+/* Lecture 13 · chapter 13-1: what data analysis is (question → check → clean → judge), the opening
+   question, what preprocessing is, the finished program, the six-part practice guide, hypotheses first, reading the two files and
    set_index. Pictures carry the idea; code appears as one line under the picture. */
 
 /* ---------- shared pictures ---------- */
@@ -87,16 +87,43 @@ function LowestPay() {
   </div>
 }
 
-/* ---------- 2. data analysis and preprocessing ---------- */
+/* ---------- 1. data analysis: question → check → clean → judge ---------- */
 
-function Knowledge() {
-  return <div className="c13-venn" aria-label="데이터 분석의 세 가지 지식">
-    <span data-n="1"><b>코딩</b><small>데이터 다루기</small></span>
-    <span data-n="2"><b>통계</b><small>비교하는 방법</small></span>
-    <span data-n="3"><b>도메인 지식</b><small>숫자가 현장에서 뜻하는 것</small></span>
-    <em>데이터 분석</em>
+const flowSteps = [
+  { name: '질문', what: '무엇을 알고 싶은지 정합니다.', here: '직무에 따라 월급이 다를까? 언어를 많이 알면 더 받을까?', chapter: '13-1 가설' },
+  { name: '확인', what: '자료가 그 질문에 답할 수 있는지 생김새부터 봅니다.', here: '49,191명 · 연봉 칸 절반이 빈칸 · 1달러와 5,000만 달러가 섞여 있음', chapter: '13-2' },
+  { name: '정리', what: '계산하기 전에 믿을 수 있는 상태로 손질합니다. 이것이 전처리입니다.', here: '근거가 있는 빈칸만 채우고, 말이 안 되는 값은 보류', chapter: '13-3 · 13-4' },
+  { name: '판단', what: '계산하고 비교해서, 결과에 근거와 한계를 붙입니다.', here: '직무별·언어 수별·프레임워크별 월급을 비교하고 가설을 판단', chapter: '13-5 ~ 13-9' },
+] as const
+
+/** Four boxes in a row; the active one is filled, earlier ones are ticked. */
+function AnalysisFlow({ active, prep = false }: { active: number; prep?: boolean }) {
+  return <div className="c13-flow4" data-prep={prep || undefined}>
+    {flowSteps.map((step, index) => <div key={step.name} className="c13-flow4-box" data-on={index === active || undefined} data-done={index < active || undefined} data-prep={index === 2 || undefined}>
+      <span className="c13-flow4-no">{index + 1}</span>
+      <b>{step.name}</b>
+      <small>{step.chapter}</small>
+    </div>)}
+    <span className="c13-flow4-tag" aria-hidden={!prep}>전처리</span>
   </div>
 }
+
+function AnalysisSteps() {
+  const [pick, setPick] = useState(0)
+  return <div className="flow-stack c13-scene">
+    <Choice label="분석 단계 고르기" value={pick} onChange={setPick} center options={flowSteps.map((step, index) => ({ value: index, label: <>{index + 1} {step.name}</> }))} />
+    <AnalysisFlow active={pick} prep={pick === 2} />
+    <Swap show={pick}>
+      {flowSteps.map(step => <div className="c13-flow4-card" key={step.name}>
+        <p><b>{step.name}</b> · {step.what}</p>
+        <p className="c13-flow4-here">이 강의에서는 <b>{step.here}</b></p>
+      </div>)}
+    </Swap>
+    <Note tone="info">네 단계는 한 번에 끝나지 않습니다. 확인하다 질문을 고치고, 정리하다 다시 확인합니다.</Note>
+  </div>
+}
+
+/* ---------- 3. preprocessing ---------- */
 
 type Part = 'missing' | 'outlier' | 'error' | 'check' | 'hold' | 'clean'
 const kitchenParts: readonly { key: Part; no: string; like: string; term: string }[] = [
@@ -370,12 +397,17 @@ function IndexDemo({ beat }: { beat: number }) {
 }
 
 const concepts: readonly (Concept | undefined)[] = [
+  { title: '데이터 분석', definition: '**데이터 분석**은 질문을 정하고, 데이터를 확인하고 정리해서, 판단에 필요한 근거를 찾는 일입니다.',
+    guide: '질문 → 확인 → 정리 → 판단, 네 단계로 나아갑니다. 코딩(데이터 다루기), 통계(비교하는 방법), 도메인 지식(숫자가 현장에서 뜻하는 것)이 함께 필요합니다. ‘연봉 1달러는 말이 안 된다’고 알아보는 것이 도메인 지식입니다.',
+    takeaway: '분석은 계산이 아니라 **질문에 근거 있게 답하는 일**입니다.',
+    captions: ['질문 → 확인 → 정리 → 판단', '정리 단계가 전처리입니다'],
+    picture: beat => <AnalysisFlow active={beat === 0 ? -1 : 2} prep={beat === 1} /> },
   undefined,
-  { title: '데이터 분석과 전처리', definition: '**데이터 분석**은 질문을 정하고 데이터를 살펴보고 정리해서 판단 근거를 찾는 일입니다. **데이터 전처리**는 계산하기 전에 데이터를 믿을 수 있는 상태로 손질하는 일입니다.',
-    guide: '분석에는 코딩·통계·도메인 지식이 함께 필요합니다. ‘연봉 1달러는 말이 안 된다’는 판단이 도메인 지식입니다. 전처리는 요리 전에 장 봐 온 재료를 펼쳐 보고, 빠진 재료와 상한 재료를 골라내는 일과 같습니다.',
-    takeaway: '재료가 엉망이면 레시피가 맞아도 요리가 엉망입니다.',
-    captions: ['데이터 분석 = 코딩 + 통계 + 도메인 지식', '장 봐 온 재료 = 읽은 그대로의 자료', '손질: 빠진 재료 · 큰 감자 · 상한 재료 · 영수증 · 확인 중 바구니'],
-    picture: beat => beat === 0 ? <Knowledge /> : <Kitchen labels={beat >= 2} /> },
+  { title: '데이터 전처리', definition: '**데이터 전처리**는 계산하기 전에 데이터를 믿을 수 있는 상태로 손질하는 일입니다. 분석 네 단계 중 ‘정리’입니다.',
+    guide: '요리 전에 장 봐 온 재료를 펼쳐 보고, 빠진 재료와 상한 재료를 골라내는 일과 같습니다. 재료가 엉망이면 레시피가 맞아도 요리가 엉망입니다.',
+    takeaway: '빈칸·이상한 값은 **근거가 있으면 고치고, 근거가 없으면 보류**합니다.',
+    captions: ['장 봐 온 재료 = 읽은 그대로의 자료', '손질: 빠진 재료 · 큰 감자 · 상한 재료 · 영수증 · 확인 중 바구니'],
+    picture: beat => <Kitchen labels={beat >= 1} /> },
   undefined,
   undefined,
   { title: '가설', definition: '**가설**은 데이터로 확인할 수 있는 예상 문장입니다. 결과를 보기 **전에** 적어 둡니다.',
@@ -400,11 +432,5 @@ export function startIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function StartScene({ step }: { step: number }) {
-  if (step === 0) return <LowestPay />
-  if (step === 1) return <Terms />
-  if (step === 2) return <Preview />
-  if (step === 3) return <SixMap />
-  if (step === 4) return <Hypotheses />
-  if (step === 5) return <ReadFiles />
-  return <SetIndex />
+  return [<AnalysisSteps />, <LowestPay />, <Terms />, <Preview />, <SixMap />, <Hypotheses />, <ReadFiles />, <SetIndex />][step]
 }
