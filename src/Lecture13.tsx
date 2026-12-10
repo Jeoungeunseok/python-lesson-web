@@ -8,6 +8,7 @@ import { sixParts13 } from './data13'
 import { StartScene, startIntros } from './start13'
 import { InspectScene, inspectIntros } from './inspect13'
 import { MissingScene, missingIntros } from './missing13'
+import { OutlierScene, outlierIntros } from './outliers13'
 
 /* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
    Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
@@ -112,9 +113,60 @@ const missing = [
     takeaway: '근거가 있으면 채우고, 근거가 없으면 **보류**합니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [realData, inspect, missing]
-const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing)]
-const ChapterScenes = [StartScene, InspectScene, MissingScene]
+const outliers = [
+  { label: '평균·중앙값', title: '평균과 중앙값을 비교해요', aim: '평균과 중앙값의 차이로 이상치 짐작하기',
+    paragraphs: ['**평균**은 모두 더해 개수로 나눈 값이라 튀는 값에 끌려갑니다. **중앙값**은 크기 순으로 줄 세운 가운데 값이라 양 끝의 값에 거의 흔들리지 않습니다.',
+      '대부분 수입이 없는 초등학생 사이에 아역 배우 몇 명이 섞이면 ‘초등학생 평균 수입’이 높게 나옵니다.',
+      '지금 연봉 평균은 2.3 × 10^70, 중앙값은 75,410입니다. 13-3에서 채운 값 하나가 평균을 끌고 갔습니다.'],
+    takeaway: '평균과 중앙값 차이가 크면 **이상치**가 있을 가능성이 큽니다.' },
+  { label: 'IQR', title: 'IQR로 확인 경계를 정해요', aim: 'Q1·Q3·IQR과 1.5배 경계 구하기',
+    paragraphs: ['줄을 세웠을 때 25% 지점이 **Q1**, 75% 지점이 **Q3**입니다. 가운데 50%가 퍼진 폭 **IQR = Q3 − Q1**입니다.',
+      'Q1 − 1.5×IQR보다 작거나 Q3 + 1.5×IQR보다 크면 **확인할 후보**로 봅니다. 연봉의 경계는 −85,711 ~ 244,641입니다.',
+      '아래 경계가 음수라 연봉 1달러도 ‘정상 범위’에 들어갑니다. IQR은 만능 판정기가 아닙니다.'],
+    takeaway: '경계 밖은 오류가 아니라 **확인할 후보**입니다.' },
+  { label: '박스플롯', title: '박스플롯으로 봐요', aim: '박스플롯 읽기',
+    paragraphs: ['박스플롯에서 상자는 Q1~Q3(가운데 50%), 상자 안 선은 중앙값, 수염은 경계 안의 가장 바깥 값, 수염 밖의 점이 확인할 후보입니다.',
+      '연봉 전체로 그리면 가장 큰 값 때문에 상자가 0 근처로 눌려 보이지 않습니다. 100만 달러 미만만 그리면 상자가 보입니다.',
+      '연차는 42.5년을 넘는 608명이 점으로 찍힙니다. 점이 찍혔다고 모두 틀린 값은 아닙니다.'],
+    takeaway: '점이 찍혔다고 모두 틀린 값은 아닙니다.' },
+  { label: '공통교안', title: '공통교안 처리를 그대로 실행해 봐요', aim: 'IQR 밖을 중앙값으로 바꾸는 처리의 결과 확인하기',
+    paragraphs: ['공통교안은 경계 밖의 값을 모두 **중앙값으로 바꿉니다**. 복사본에서 그대로 실행해 결과를 확인합니다.',
+      '연봉 1,069개, 연차 608개가 바뀌었습니다. 그런데 1,000달러 미만 724행은 그대로 남았습니다. 아래 경계가 음수였기 때문입니다.',
+      '연차 608명은 모두 10년이 되었습니다. 이 608명이 정말 다 틀린 값일까요?'],
+    takeaway: '처리를 실행했으면 **결과가 말이 되는지** 확인합니다.' },
+  { label: '나이·연차', title: '나이 구간과 연차를 맞춰 봐요', aim: '구간의 상한으로 논리적 모순 찾기',
+    paragraphs: ['나이는 `25-34 years old` 같은 구간으로만 있습니다. 그 사람이 25세인지 34세인지 모르므로 **가장 나이가 많은 경우(상한)**로 쳐도 연차가 가능한지 봅니다.',
+      '25~34세에 연차 40년이면 34 − 40 = −6세에 시작한 셈입니다. 태어나기 전부터 일했으니 불가능합니다. `map`으로 구간마다 상한을 붙이고 `연차 > 나이 상한`을 찾으면 53명입니다.',
+      '연차 경계(42.5년) 밖 608명 중 모순은 45명뿐이고 563명은 나이와 맞습니다. 경계 안에도 모순이 8명 있습니다(18~24세에 연차 26년 등).'],
+    takeaway: '가장 나이 많은 쪽으로 쳐도 불가능하면 **가정 없는 확실한 오류**입니다.' },
+  { label: '숫자 기준', title: '기준에 숫자를 넣으면 가설이 돼요', aim: '논리적 모순과 가정이 들어간 기준 구분하기',
+    paragraphs: ['“14세 전에는 일할 수 없다”는 숫자를 넣으면 116명, 18세로 바꾸면 518명이 걸립니다. 숫자를 정하는 순간 그 기준 자체가 **검증해야 할 가설**이 됩니다.',
+      '그래서 이번 분석은 가정 없는 모순 53명만 보류합니다.',
+      '65세 이상·나이 미상은 상한이 없어 연차 100년이라도 모순이라 단정할 수 없습니다. 판단할 수 없는 값 5명은 그대로 두고 **기록**합니다.'],
+    takeaway: '확실한 모순은 보류하고, 가정이 들어간 기준은 근거를 적고 바꿔 봅니다.' },
+  { label: '칸 보류', title: '행이 아니라 칸만 보류해요', aim: '틀린 칸만 NaN으로 비우기',
+    paragraphs: ['틀린 것은 연차 한 칸입니다. 행 전체를 지우면 같은 사람의 연봉·직무까지 사라집니다.',
+      '`data.loc[wrong, "연차"] = np.nan`으로 연차 칸만 비웁니다. 그 사람의 연봉은 13-5 이후 분석에 그대로 씁니다.',
+      '원본 교안의 기술 개수는 원자료(기술 목록)로 **고칠 수** 있었지만, 연차는 정답을 알 수 없어 **보류**합니다.'],
+    takeaway: '정답을 모르면 고치지 않고 그 칸만 보류합니다.' },
+  { label: '연봉 기준', title: '연봉 보류 기준과 바꿔 보기', aim: '말이 안 되는 연봉을 보류하고 기준의 영향 보기',
+    paragraphs: ['연봉은 대조할 자료가 없어 **말이 되는지**로 판단합니다. 맨 위는 10^74, 10^23처럼 아무 숫자나 넣은 흔적이라 보류합니다.',
+      '1,000달러 미만은 월 약 12만 원이라 1년 직업 소득으로 보기 어렵고, 999,999달러 이상도 보류합니다. 빈칸 25,227 + 724 + 63 = 26,014행입니다.',
+      '이 기준은 분석하는 사람이 정한 것입니다. 아래 기준을 100~10,000달러로 바꿔 보면 평균 월급이 1,124~1,238만 원으로 달라집니다.'],
+    takeaway: '기준은 **이유와 함께 적고**, 바꿔 보며 결론이 흔들리는지 봅니다.' },
+  { label: '전후 비교', title: '처리 전후를 비교해요', aim: 'describe 두 개로 처리 결과 확인하기',
+    paragraphs: ['처리 전후의 요약을 나란히 놓습니다. 23,964행 → 23,177행, 최솟값 1 → 1,000, 최댓값 5.6 × 10^74 → 988,273입니다.',
+      '평균이 다시 읽을 수 있는 값(94,155달러)이 되었습니다. 분석용 표는 `clean`입니다.'],
+    takeaway: '손질이 끝난 재료 `clean` 23,177행으로 계산합니다.' },
+  { label: 'AI 요청', title: 'AI에게 정리를 맡기면?', aim: '규칙을 주고 AI에게 정리를 요청하기',
+    paragraphs: ['“이 데이터 정리해 줘.”만 보내면 AI가 대신 정합니다. 빈칸을 평균으로 채우고, IQR 밖을 지우고, 경고를 숨길 수 있습니다. 오늘 하나씩 확인한 것과 반대입니다.',
+      '가운데에서 규칙을 하나씩 켜 보세요. 답은 수업마다 같도록 미리 준비한 예시입니다. AI가 만든 코드는 직접 실행해 확인합니다.'],
+    takeaway: '자료·빈칸 규칙·이상치 규칙·기록·지킬 것을 함께 보냅니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData, inspect, missing, outliers]
+const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers)]
+const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
   [
@@ -135,7 +187,12 @@ const stuck3: readonly HelpItem[] = [
   { q: '채운 칸이 17이 아니에요', at: [4], steps: ['통화 이름을 한 글자씩 비교합니다. ``"USD United States dollar"``입니다.', '0보다 큰 금액만 골랐는지(`> 0`) 확인합니다. 0까지 넣으면 245칸이 채워집니다.'] },
   { q: 'drop 했는데 열이 남아 있어요', at: [5], steps: ['결과를 다시 담았는지 봅니다.', '``data = data.drop(columns=["통화", "원래금액"])``'] },
 ]
-const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3]
+const stuck4: readonly HelpItem[] = [
+  { q: '박스플롯 축에 1e74가 보여요', at: [2], steps: ['10^74, 즉 74자리 숫자라는 뜻입니다. 큰 값 하나가 축을 늘렸습니다.', '``data.loc[data["연봉"] < 1000000, "연봉"]``처럼 범위를 정해 다시 그려 봅니다.'] },
+  { q: 'map을 했더니 NaN이 생겨요', at: [4], steps: ['사전에 없는 값(65세 이상·나이 미상)은 NaN이 됩니다.', 'NaN과 비교하면 False라서 그 사람들은 모순으로 걸리지 않습니다. 의도한 결과입니다.'] },
+  { q: '“1,000달러 말고 5,000달러로 하면요?”', at: [7], steps: ['가능합니다. 기준을 바꿔서 결론이 달라지는지 확인해 보세요.', '결과를 보고 나서 원하는 결론이 나오게 기준을 바꾸는 것만 피합니다.'] },
+]
+const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [

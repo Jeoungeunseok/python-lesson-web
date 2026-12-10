@@ -102,6 +102,7 @@ export const thirteenthLecture = [
   { id: 'real-data', title: '실데이터 분석 — 가설을 먼저 세우고 불러오기' },
   { id: 'inspect', title: '데이터 확인 — 받으면 생김새부터' },
   { id: 'missing', title: '결측치 — 빈칸을 찾고 근거 있게 처리하기' },
+  { id: 'outliers', title: '이상치 — 튀는 값을 찾고 판단하기' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
