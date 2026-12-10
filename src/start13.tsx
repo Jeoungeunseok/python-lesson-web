@@ -365,7 +365,7 @@ const hypotheses = [
   { text: '다룰 수 있는 언어가 많을수록 월급이 많을 것이다.', where: '13-7', cols: ['사용언어', '연봉'], tool: 'corr' },
   { text: '월급이 높은 웹 프레임워크가 있을 것이다. FastAPI는 몇 위일까?', where: '13-8', cols: ['웹프레임워크', '연봉'], tool: 'explode · merge' },
 ] as const
-const salaryCols = ['일련번호', '나이', '학력', '직무', '연차', '코딩기간', '국적', '연봉', 'AI사용']
+const salaryCols = ['일련번호', '나이', '학력', '직무', '연차', '코딩기간', '거주국', '연봉', 'AI사용']
 const skillCols = ['일련번호', '사용언어', '웹프레임워크']
 const course = ['13-1', '13-2', '13-3', '13-4', '13-5', '13-6', '13-7', '13-8', '13-9']
 
@@ -418,7 +418,7 @@ function MiniTable({ head, rows, index, mark }: { head: readonly string[]; rows:
   </table>
 }
 
-const salaryHead = ['일련번호', '나이', '국적', '연봉']
+const salaryHead = ['일련번호', '나이', '거주국', '연봉']
 const salaryRows = [[1, '25-34 years old', 'Ukraine', 61256], [2, '25-34 years old', 'Netherlands', 104413], [3, '35-44 years old', 'Ukraine', 53061]] as const
 
 function ReadDemo({ beat }: { beat: number }) {
@@ -463,7 +463,7 @@ function ReadFiles() {
 function IndexTable({ moved, dim = false }: { moved: boolean; dim?: boolean }) {
   return <div className="c13-index" data-moved={moved || undefined} data-dim={dim || undefined}>
     <table className="out-table c13-table">
-      <thead><tr><th className="c13-idx-head">{moved ? '일련번호' : ''}</th>{!moved && <th data-mark>일련번호</th>}<th>나이</th><th>국적</th><th>연봉</th></tr></thead>
+      <thead><tr><th className="c13-idx-head">{moved ? '일련번호' : ''}</th>{!moved && <th data-mark>일련번호</th>}<th>나이</th><th>거주국</th><th>연봉</th></tr></thead>
       <tbody>{salaryRows.map((row, r) => <tr key={r}>
         <th className="c13-idx">{moved ? row[0] : r}</th>{!moved && <td data-mark>{row[0]}</td>}<td>{row[1]}</td><td>{row[2]}</td><td>{row[3]}</td>
       </tr>)}</tbody>

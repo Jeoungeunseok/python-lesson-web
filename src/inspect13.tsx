@@ -17,7 +17,7 @@ const columns = [
   { name: '직무', means: '하는 일', unit: '32종 · 대응표', example: 'Developer, back-end' },
   { name: '연차', means: '개발 일을 한 해 수', unit: '년', example: '8.0' },
   { name: '코딩기간', means: '코딩을 한 해 수', unit: '년', example: '14.0' },
-  { name: '국적', means: '사는 나라', unit: '177개', example: 'Ukraine' },
+  { name: '거주국', means: '지금 사는 나라(국적 아님)', unit: '177개', example: 'Ukraine' },
   { name: '통화', means: '연봉을 적은 돈의 단위', unit: '142종', example: 'EUR European Euro' },
   { name: '원래금액', means: '그 통화로 적은 연봉', unit: '통화 단위', example: '52800.0' },
   { name: '연봉', means: '달러로 바꾼 1년 급여', unit: '달러', example: '61256.0' },
@@ -34,7 +34,7 @@ const tailRows = [
   [49190, '25-34 years old', 'NaN', 'NaN', 'NaN', 'NaN'],
   [49191, '18-24 years old', 'Student', 'NaN', 'NaN', 'NaN'],
 ] as const
-const showCols = ['나이', '직무', '연차', '국적', '연봉']
+const showCols = ['나이', '직무', '연차', '거주국', '연봉']
 const jobSample = ['Developer, full-stack', 'Developer, back-end', 'Developer, front-end', 'AI/ML engineer', 'Student'] as const
 
 function HeadTail() {
@@ -66,7 +66,7 @@ function HeadTail() {
 
 /* ---------- info: how many values each column has ---------- */
 
-const infoRows = [['나이', 49191], ['학력', 48149], ['직무', 43680], ['연차', 42893], ['코딩기간', 43042], ['국적', 35437], ['통화', 35437], ['원래금액', 24866], ['연봉', 23947], ['AI사용', 33720]] as const
+const infoRows = [['나이', 49191], ['학력', 48149], ['직무', 43680], ['연차', 42893], ['코딩기간', 43042], ['거주국', 35437], ['통화', 35437], ['원래금액', 24866], ['연봉', 23947], ['AI사용', 33720]] as const
 const total = 49191
 
 function FillBars({ sorted = false, show = true }: { sorted?: boolean; show?: boolean }) {
@@ -84,7 +84,7 @@ const infoNotes = [
   '열마다 값이 몇 개 들었는지 봅니다. 행은 49,191개입니다.',
   '49,191행 × 10열 · 일련번호는 이제 행 이름표라 열 수에서 빠졌습니다.',
   '나이만 49,191개가 꽉 찼습니다. 연봉은 23,947개 · 절반 넘게 비었습니다(13-3).',
-  '빈칸이 많은 열부터 봅니다. 연봉·원래금액·국적·통화가 함께 비어 있습니다.',
+  '빈칸이 많은 열부터 봅니다. 연봉·원래금액·거주국·통화가 함께 비어 있습니다.',
 ]
 
 function InfoScene() {
@@ -164,12 +164,12 @@ function KoreaTags({ merged }: { merged: boolean }) {
   </div>
 }
 
-const ctySteps = ['국적 세기', 'Korea가 들어간 이름 찾기', 'replace로 합치기', '한국 다시 세기'] as const
-const ctyCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["국적"].value_counts()', '[name for name in data["국적"].dropna().unique() if "Korea" in name]',
-  'data["국적"] = data["국적"].replace({"Republic of Korea": "South Korea"})', '(data["국적"] == "South Korea").sum()']
+const ctySteps = ['거주국 세기', 'Korea가 들어간 이름 찾기', 'replace로 합치기', '한국 다시 세기'] as const
+const ctyCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["거주국"].value_counts()', '[name for name in data["거주국"].dropna().unique() if "Korea" in name]',
+  'data["거주국"] = data["거주국"].replace({"Republic of Korea": "South Korea"})', '(data["거주국"] == "South Korea").sum()']
 const ctyNotes = [
   '나라마다 응답자 수가 비슷할까요? 한국은 몇 명일까요?',
-  '177개 나라 · 미국 7,233명이 가장 많습니다. 13,754명은 국적이 비어 있습니다.',
+  '177개 나라 · 미국 7,233명이 가장 많습니다. 13,754명은 거주국이 비어 있습니다.',
   '한국을 가리키는 이름이 두 가지입니다. 북한을 가리키는 이름도 두 가지가 섞여 있습니다.',
   '같은 나라를 다르게 적은 값은 하나로 맞춥니다. 북한 표기는 다른 나라라 그대로 둡니다.',
   '한국은 86명 · 미국의 약 1.2%입니다. 한국만 떼어 나누면 몇 명씩 남을지 기억해 두세요(13-5·13-6).',
@@ -181,7 +181,7 @@ function Countries() {
     {controls}
     <Swap show={beat === 0 ? 0 : beat === 1 ? 1 : 2}>
       {[
-        <div className="c13-row" key="0"><Stat label="국적" value="?" /><Stat label="한국" value="?" /></div>,
+        <div className="c13-row" key="0"><Stat label="거주국" value="?" /><Stat label="한국" value="?" /></div>,
         <div className="c13-col" key="1"><HBars rows={topCountries.map(([label, value]) => ({ label, value }))} unit="명" /><span className="c13-chapter">… 171개 나라 더 · 빈칸 13,754</span></div>,
         <KoreaTags key="2" merged={beat >= 3} />,
       ]}

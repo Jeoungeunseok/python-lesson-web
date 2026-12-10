@@ -16,7 +16,7 @@ export const sixParts13 = [
 export const previewCode = [
   'data = pd.read_csv(salary_path, encoding="utf8").set_index("일련번호")',
   'skills = pd.read_csv(skills_path, encoding="euc-kr", index_col="일련번호")',
-  'data["국적"] = data["국적"].replace({"Republic of Korea": "South Korea"})',
+  'data["거주국"] = data["거주국"].replace({"Republic of Korea": "South Korea"})',
   'usd = (data["통화"] == "USD United States dollar") & (data["원래금액"] > 0)',
   'data["연봉"] = data["연봉"].fillna(data.loc[usd, "원래금액"])',
   'data["AI사용"] = data["AI사용"].fillna("무응답")',

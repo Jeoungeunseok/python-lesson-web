@@ -113,9 +113,9 @@ function BoxScene() {
 
 /* ---------- the common treatment, run as is ---------- */
 
-const bookSteps = ['[공통교안 처리] 실행', '1,000달러 미만 남았나?', '이상한 점 두 가지'] as const
-const bookCode = ['# [공통교안 처리] 따라 치지 않고 실행만 합니다', 'for col in ["연봉", "연차"]: … book.loc[outside, col] = book[col].median()', '(book["연봉"] < 1000).sum()', '# 1,000달러 미만은 남고, 연차 608명은 모두 10년이 됨']
-const bookNotes = ['공통교안은 IQR 경계 밖의 값을 모두 중앙값으로 바꿉니다. 복사본에서 그대로 실행합니다.', '연봉 1,069개, 연차 608개가 중앙값으로 바뀌었습니다.',
+const bookSteps = ['중앙값으로 바꾸기 실행', '1,000달러 미만 남았나?', '이상한 점 두 가지'] as const
+const bookCode = ['# 따라 치지 않고 실행만 합니다', 'for col in ["연봉", "연차"]: … book.loc[outside, col] = book[col].median()', '(book["연봉"] < 1000).sum()', '# 1,000달러 미만은 남고, 연차 608명은 모두 10년이 됨']
+const bookNotes = ['IQR 경계 밖의 값을 모두 중앙값으로 바꾸는 방법도 많이 쓰입니다. 복사본에서 그대로 실행합니다.', '연봉 1,069개, 연차 608개가 중앙값으로 바뀌었습니다.',
   '1,000달러 미만 724행은 그대로 남았습니다. 아래 경계가 음수였기 때문입니다.', '① 말이 안 되는 1달러는 남고 ② 연차 608명은 모두 10년이 되었습니다. 이 608명이 정말 다 틀린 값일까요? 확인할 방법이 있을까요?']
 
 type Dot = { at: number; out?: boolean; low?: boolean }

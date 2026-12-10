@@ -25,7 +25,7 @@ function Ways({ on = 4, mark }: { on?: number; mark?: number }) {
   </li>)}</ul>
 }
 
-const missingRows = [['연봉', 25244], ['원래금액', 24325], ['AI사용', 15471], ['국적', 13754], ['통화', 13754], ['연차', 6298], ['코딩기간', 6149], ['직무', 5511], ['학력', 1042]] as const
+const missingRows = [['연봉', 25244], ['원래금액', 24325], ['AI사용', 15471], ['거주국', 13754], ['통화', 13754], ['연차', 6298], ['코딩기간', 6149], ['직무', 5511], ['학력', 1042]] as const
 
 /** Salary histogram in 25,000-dollar bins (0 ~ 300,000). The spike is what filling with the mean adds. */
 const bins = ['0', '25k', '50k', '75k', '100k', '125k', '150k', '175k', '200k', '225k', '250k', '275k']
@@ -88,10 +88,10 @@ function MissingCount() {
 
 const blankRows = [[14, 'Developer, full-stack', 'India', 'INR Indian rupee', 'NaN', 'NaN'], [99, 'Student', 'Germany', 'EUR European Euro', '0.0', 'NaN'],
   [7127, 'Student', 'NaN', 'NaN', 'NaN', 'NaN'], [7129, 'Developer, full-stack', 'NaN', 'NaN', 'NaN', 'NaN']] as const
-const reasons = [['국적부터 비었음', 13754, 'none'], ['나라는 있고 금액이 빔', 10571, 'amount'], ['금액은 있는데 달러만 빔', 919, 'dollar']] as const
+const reasons = [['거주국부터 비었음', 13754, 'none'], ['나라는 있고 금액이 빔', 10571, 'amount'], ['금액은 있는데 달러만 빔', 919, 'dollar']] as const
 
 const rowSteps = ['연봉이 빈 행 보기', '빈 이유로 나눠 세기'] as const
-const rowCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data[data["연봉"].isna()]', 'data.loc[data["연봉"].isna(), ["국적", "원래금액"]].isna().value_counts()']
+const rowCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data[data["연봉"].isna()]', 'data.loc[data["연봉"].isna(), ["거주국", "원래금액"]].isna().value_counts()']
 const rowNotes = ['세기만 하지 말고 어떤 행이 비었는지 직접 봅니다.', '비어 있는 모양이 다릅니다. 14번은 나라·통화는 있는데 금액을 안 적었고, 99번은 0을 적었고, 7127번은 나라부터 비었습니다.',
   '연봉 빈칸 25,244칸은 이유가 셋입니다. 원자료(원래금액)로 확인해 볼 수 있는 것은 금액을 적은 919칸뿐입니다.']
 
@@ -100,7 +100,7 @@ function BlankRows() {
   return <div className="flow-stack c13-scene">
     {controls}
     <div className="c13-scroll"><table className="out-table c13-table">
-      <thead><tr><th>일련번호</th><th>직무</th><th>국적</th><th>통화</th><th>원래금액</th><th>연봉</th></tr></thead>
+      <thead><tr><th>일련번호</th><th>직무</th><th>거주국</th><th>통화</th><th>원래금액</th><th>연봉</th></tr></thead>
       <tbody>{blankRows.map(row => <tr key={row[0]}>
         {row.map((cell, c) => c === 0 ? <th key={c}>{cell}</th> : <td key={c} data-nan={beat >= 1 && cell === 'NaN' || undefined}>{beat >= 1 ? cell : c === 5 ? 'NaN' : cell}</td>)}
       </tr>)}</tbody>
@@ -115,8 +115,8 @@ function BlankRows() {
 /* ---------- 3. the common way: fill with the mean ---------- */
 
 const meanSteps = ['평균 계산', '복사본에 채우기', '중앙값 비교'] as const
-const meanCode = ['# [공통교안 방식] 복사본에서 실행만 합니다', 'data["연봉"].mean()', 'book = data["연봉"].fillna(data["연봉"].mean())', 'print(data["연봉"].median(), book.median())']
-const meanNotes = ['공통교안은 빈칸을 평균으로 채웁니다. 원본은 두고 복사본에서 그대로 해 봅니다.', '연봉 평균은 101,762달러입니다.',
+const meanCode = ['# 복사본에서 실행만 합니다', 'data["연봉"].mean()', 'book = data["연봉"].fillna(data["연봉"].mean())', 'print(data["연봉"].median(), book.median())']
+const meanNotes = ['빈칸을 평균으로 채우는 방법이 많이 쓰입니다. 원본은 두고 복사본에서 그대로 해 봅니다.', '연봉 평균은 101,762달러입니다.',
   '빈칸 25,244칸이 모두 101,762달러가 되었습니다. 한 구간에 막대가 솟았습니다.', '중앙값이 75,320에서 101,762로 바뀌었습니다. 빈칸이 절반이라 가운데 값이 평균 자체가 되었습니다.']
 
 function MeanFill() {
@@ -215,7 +215,7 @@ function HoldRest() {
           <span>{beat >= 1 && name === '빈칸' ? '무응답' : name}</span><b>{fmt(count as number)}</b></li>)}</ul>
       </div>
       <div className="c13-hold" data-on={beat >= 2 || undefined}><Icon name="lock" size={22} /><b>보류</b><span>연봉 빈칸 25,227</span></div>
-      <div className="c13-cols" data-on={beat >= 3 || undefined}>{['나이', '학력', '직무', '연차', '코딩기간', '국적', '통화', '원래금액', '연봉', 'AI사용'].map(name =>
+      <div className="c13-cols" data-on={beat >= 3 || undefined}>{['나이', '학력', '직무', '연차', '코딩기간', '거주국', '통화', '원래금액', '연봉', 'AI사용'].map(name =>
         <span key={name} data-out={beat >= 3 && (name === '통화' || name === '원래금액') || undefined}>{name}</span>)}</div>
     </div>
     <CodeLine code={holdCode[beat]} />
@@ -237,7 +237,7 @@ const concepts: readonly (Concept | undefined)[] = [
     picture: beat => <Ways on={beat === 0 ? 0 : 4} mark={beat >= 2 ? 2 : undefined} /> },
   undefined,
   { title: '평균으로 채우면?', definition: '`fillna(값)`은 빈칸을 그 값으로 채운 새 Series를 돌려줍니다. 평균으로 채우면 빈칸만큼 같은 값이 쌓입니다.',
-    guide: '공통교안은 빈칸을 평균으로 채웁니다. 이번 자료는 연봉의 절반이 빈칸이라, 채우면 한 구간에 막대가 솟고 가운데 값(중앙값)까지 평균으로 바뀝니다.',
+    guide: '빈칸을 평균으로 채우는 방법이 많이 쓰입니다. 이번 자료는 연봉의 절반이 빈칸이라, 채우면 한 구간에 막대가 솟고 가운데 값(중앙값)까지 평균으로 바뀝니다.',
     takeaway: '빈칸이 없어지는 것과 값이 정확해지는 것은 다릅니다.',
     captions: ['연봉 분포 · 중앙값 75,320', '빈칸 25,244칸에 평균 101,762를 넣으면', '중앙값이 평균으로 바뀝니다'], picture: beat => <MeanDemo beat={beat} /> },
   undefined,

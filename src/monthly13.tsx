@@ -87,9 +87,9 @@ function MonthlyColumn() {
 /* ---------- 3. the world and Korea ---------- */
 
 const worldSteps = ['평균 · 중앙값', '한국 이름 확인', '한국만 보기'] as const
-const worldCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["월급"].mean(), clean["월급"].median()', 'clean["국적"].unique()', 'kr = clean.loc[clean["국적"] == "South Korea", "월급"]']
+const worldCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["월급"].mean(), clean["월급"].median()', 'clean["거주국"].unique()', 'kr = clean.loc[clean["거주국"] == "South Korea", "월급"]']
 const worldNotes = ['전체 평균과 한국 평균을 구합니다.', '평균 1,144만 원, 중앙값 936만 원입니다. 많이 받는 사람들이 평균을 끌어올립니다.',
-  '13-2에서 Republic of Korea를 South Korea로 합쳤습니다. 이름을 정확히 알아야 고를 수 있습니다.', '한국은 38명뿐입니다. 평균 805만 원, 중앙값 491만 원으로 차이가 큽니다. 38명으로 한국 개발자 전체를 말하기는 어렵습니다.'] as const
+  '13-2에서 Republic of Korea를 South Korea로 합쳤습니다. 이름을 정확히 알아야 고를 수 있습니다.', '한국은 38명뿐입니다. 평균 805만 원, 중앙값 491만 원으로 차이가 큽니다. 38명으로 한국에 사는 개발자 전체를 말하기는 어렵습니다.'] as const
 
 /* Monthly pay in 만 원 on a 0 ~ 4,000 axis. All: 250만-wide bins of the 23,177 people (last bin = 3,750 and up).
    Korea: the 38 people one by one (one at 6,072만 sits past the edge). pandas 2.2.3. */
@@ -159,7 +159,7 @@ function Envelopes({ beat }: { beat: number }) {
     <ul className="c13-env-rows" data-gone={beat >= 1 || undefined}>
       {toy.map(([name, pay], i) => <li key={i} data-c={tone(name)}><b>{name}</b>{fmt(pay)}만</li>)}
     </ul>
-    <span className="c13-env-arrow" data-on={beat >= 1 || undefined}>groupby("국적") →</span>
+    <span className="c13-env-arrow" data-on={beat >= 1 || undefined}>groupby("거주국") →</span>
     <div className="c13-env-boxes">
       {toyGroups.map(([name, count, mean]) => <div key={name} className="c13-env-box" data-c={tone(name)} data-on={beat >= 1 || undefined}>
         <span className="c13-env-name">{name} 봉투</span>
@@ -172,8 +172,8 @@ function Envelopes({ beat }: { beat: number }) {
 
 const topByMean = [['Oman', '오만', 3, 3174], ['North Korea', '북한', 2, 2842], ['Andorra', '안도라', 4, 2536], ['Angola', '앙골라', 3, 2427], ['United States of America', '미국', 5158, 2018]] as const
 const groupSteps = ['groupby', '평균 높은 순', '300명 이상만'] as const
-const groupCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'country = clean.groupby("국적")["월급"].agg(["mean", "count"])', 'country.sort_values("mean", ascending=False).head()', 'big = country[country["count"] >= 300]']
-const groupNotes = ['같은 국적끼리 봉투에 모아 봉투마다 평균과 인원을 셉니다.', '159개 나라의 봉투가 생겼습니다. 143개국은 300명이 안 되고, 15개국은 1명뿐입니다.',
+const groupCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'country = clean.groupby("거주국")["월급"].agg(["mean", "count"])', 'country.sort_values("mean", ascending=False).head()', 'big = country[country["count"] >= 300]']
+const groupNotes = ['사는 나라가 같은 사람끼리 봉투에 모아 봉투마다 평균과 인원을 셉니다.', '159개 나라의 봉투가 생겼습니다. 143개국은 300명이 안 되고, 15개국은 1명뿐입니다.',
   '1위부터 4위가 2~4명짜리 나라입니다. 북한 응답자 2명도 있습니다. 몇 명의 값이 그 나라의 평균이 됩니다.', '300명 이상인 16개국만 남깁니다. 17,075명, 분석용 행의 74%입니다. 300이라는 기준도 이유와 함께 적습니다.'] as const
 
 /** 159 countries as squares, most people first: 16 with 300+ people, 15 with a single person. */
@@ -198,7 +198,7 @@ function ByCountry() {
       {[
         <Waffle beat={beat} key="0" />,
         <table className="out-table c13-table" key="1">
-          <thead><tr><th>국적</th><th>mean(만 원)</th><th>count</th></tr></thead>
+          <thead><tr><th>거주국</th><th>mean(만 원)</th><th>count</th></tr></thead>
           <tbody>{topByMean.map(([en, ko, count, mean]) => <tr key={en}>
             <th>{ko} <small>{en.length > 12 ? 'United States…' : en}</small></th><td>{fmt(mean)}</td><td data-mark={count < 300 || undefined}>{fmt(count)}</td>
           </tr>)}</tbody>
@@ -258,10 +258,10 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '열 이름에 `=`로 담으면 새 열이 생기고, 계산은 모든 행에 한 번에 적용됩니다.',
     captions: ['연봉 열(달러, 1년)', '칸마다 ÷ 12 → 한 달 치', '칸마다 × 1,458 → 원'], picture: beat => <PayColumn op stage={beat as 0 | 1 | 2} /> },
   undefined,
-  { title: 'groupby', definition: '**groupby**는 같은 값을 가진 행끼리 묶어 묶음마다 계산합니다. `groupby("국적")["월급"].mean()`은 나라마다 월급 평균을 냅니다.',
+  { title: 'groupby', definition: '**groupby**는 같은 값을 가진 행끼리 묶어 묶음마다 계산합니다. `groupby("거주국")["월급"].mean()`은 나라마다 월급 평균을 냅니다.',
     guide: '우편물을 동네별 봉투에 나눠 담고 봉투마다 개수를 세는 것과 같습니다. 12-2에서 연령대별로 묶었던 것과 같은 방법입니다.',
     takeaway: '묶음마다 **평균과 인원을 함께** 봐야 몇 명짜리 묶음에 속지 않습니다.',
-    captions: ['여섯 사람의 국적과 월급', '같은 국적끼리 봉투에 모음', '봉투마다 평균과 인원'], picture: beat => <Envelopes beat={beat} /> },
+    captions: ['여섯 사람의 거주국과 월급', '같은 나라끼리 봉투에 모음', '봉투마다 평균과 인원'], picture: beat => <Envelopes beat={beat} /> },
   undefined,
   undefined,
 ]
