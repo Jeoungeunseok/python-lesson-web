@@ -106,6 +106,7 @@ export const thirteenthLecture = [
   { id: 'monthly-pay', title: '월급과 그룹 평균 — 실습' },
   { id: 'job-pay', title: '가설 1 — 직무에 따라 월급이 다를까' },
   { id: 'language-count', title: '가설 2 — 언어가 많을수록 월급이 많을까' },
+  { id: 'web-framework', title: '가설 3 — 월급이 높은 웹 프레임워크가 있을까' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }

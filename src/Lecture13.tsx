@@ -12,6 +12,7 @@ import { OutlierScene, outlierIntros } from './outliers13'
 import { MonthlyScene, monthlyIntros } from './monthly13'
 import { JobScene, jobIntros } from './jobpay13'
 import { LangScene, langIntros } from './langcount13'
+import { WebScene, webIntros } from './webfw13'
 
 /* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
    Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
@@ -276,9 +277,47 @@ const langs = [
     takeaway: '처리 방법은 결론을 바꿀 수 있으니 **처리 방법을 함께 적습니다**.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [realData, inspect, missing, outliers, monthly, jobs, langs]
-const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly), jobIntros(jobs), langIntros(langs)]
-const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene, JobScene, LangScene]
+const webs = [
+  { label: '기술 표', title: '기술 표를 확인해요', aim: '한 칸에 여러 값이 든 열과 빈칸 확인하기',
+    paragraphs: ['**가설 3**: 월급이 높은 웹 프레임워크가 있을 것이다. FastAPI는 몇 위일까?',
+      '기술 표의 `웹프레임워크`는 한 사람이 쓴 프레임워크 여러 개를 `;`로 이어 한 칸에 담았습니다.',
+      '프레임워크별로 세려면 자르고(split) → 펼치고(explode) → 월급 표와 합치는(merge) 세 단계가 필요합니다.'],
+    takeaway: '한 칸에 여러 값이 있으면 **펼친 뒤에** 셉니다.' },
+  { label: 'split', title: '쪼개기 — split', aim: 'str.split으로 글자를 리스트로 바꾸기',
+    paragraphs: ['`str.split(";")`는 글자를 `;`에서 잘라 리스트로 만듭니다.',
+      '3번 사람의 `"Next.js;Node.js;React"`는 세 개짜리 리스트가 됩니다.',
+      '빈칸(NaN)은 자를 글자가 없어 그대로 NaN입니다.'],
+    takeaway: '자르면 칸마다 **리스트**가 들어갑니다.' },
+  { label: 'explode', title: '한 줄에 하나씩 — explode', aim: 'explode로 리스트를 한 줄씩 펼치기',
+    paragraphs: ['`explode()`는 리스트 속 값마다 한 줄씩 펼칩니다. 펼친 줄은 같은 일련번호를 가집니다.',
+      '49,191행이 113,183행이 되었습니다. 프레임워크는 28종입니다.',
+      '이제 한 줄에 프레임워크 이름이 하나씩 있어 셀 수 있습니다.'],
+    takeaway: '펼치면 **행이 늘어나고** 같은 사람이 여러 줄이 됩니다.' },
+  { label: 'merge', title: '두 표 합치기 — merge', aim: '일련번호로 두 표를 합치고 how 비교하기',
+    paragraphs: ['월급은 `clean`, 프레임워크는 펼친 표에 있습니다. 같은 일련번호끼리 `merge`로 합칩니다.',
+      '합치기 전에 clean의 번호가 펼친 표에 모두 있는지 확인합니다. inner로 합치면 68,022줄입니다.',
+      '`how`를 바꾸면 짝이 없는 번호를 남기는 방법이 달라집니다.'],
+    takeaway: '합치기 전에 **번호가 맞는지** 먼저 확인합니다.' },
+  { label: '없음으로', title: '빈칸은 없음으로 채워요', aim: '범주 빈칸에 이름을 붙이고 가정 적기',
+    paragraphs: ['합친 표의 프레임워크 빈칸은 7,024줄입니다. 웹 프레임워크를 하나도 고르지 않은 사람입니다.',
+      '안 쓰는 사람과 답을 건너뛴 사람이 섞여 있어 "없음(답 안 함 포함)으로 본다"는 가정을 적고 `"없음"`으로 채웁니다.',
+      '연봉을 평균으로 채운 것과 달리 없던 숫자를 만들지 않고, 범주에 이름만 붙여 따로 셉니다.'],
+    takeaway: '채울 때는 **무엇을 가정했는지** 함께 적습니다.' },
+  { label: '프레임워크별', title: '프레임워크별 월급과 인원을 봐요', aim: '평균과 줄 수로 순위를 보고 가설 판단하기',
+    paragraphs: ['FastAPI는 29개 중 13위(1,122만 원)이고, 1위는 Ruby on Rails(1,467만 원)입니다.',
+      '웹 프레임워크를 안 쓰는 "없음"이 4위(1,192만 원)로 FastAPI보다 높습니다. "없음" 무리에 연차가 긴 사람이 많기 때문입니다.',
+      '프레임워크가 월급을 정했다고 말할 수 없으므로 가설 3은 **보류**입니다.'],
+    takeaway: '함께 나타난 것은 **원인이 아닙니다**.' },
+  { label: '신입만(선택)', title: '한 걸음 더 — 신입만 보면?', aim: '비슷한 연차끼리만 다시 비교하기',
+    paragraphs: ['시간이 부족하면 건너뛰어도 되는 장면입니다.',
+      '연차 5년 미만 4,101명만 보면 FastAPI는 28종 중 10위(510만 원)입니다.',
+      '비교하는 사람들의 조건을 맞추면 순위와 차이가 달라집니다.'],
+    takeaway: '섞인 조건을 **맞춘 뒤** 다시 비교합니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData, inspect, missing, outliers, monthly, jobs, langs, webs]
+const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly), jobIntros(jobs), langIntros(langs), webIntros(webs)]
+const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene, JobScene, LangScene, WebScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
   [
@@ -323,7 +362,13 @@ const stuck7: readonly HelpItem[] = [
   { q: '산점도 점이 한 덩어리로 겹쳐요', at: [0, 1], steps: ['점 크기를 줄이고 투명도를 줍니다.', '``plt.scatter(x, y, s=3, alpha=0.3)``'] },
   { q: '히트맵 글자가 □로 나와요', at: [3], steps: ['준비 셀의 ``plt.rcParams["font.family"] = ...`` 줄을 먼저 실행했는지 봅니다.', 'Windows는 `Malgun Gothic`, Mac은 `AppleGothic`입니다.'] },
 ]
-const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5, stuck6, stuck7]
+const stuck8: readonly HelpItem[] = [
+  { q: 'UnicodeDecodeError가 나요 (기술 표)', at: [0], steps: ['기술 표는 `euc-kr`로 저장되어 있습니다.', '``pd.read_csv(skills_path, encoding="euc-kr", index_col="일련번호")``'] },
+  { q: 'explode를 했는데 행 수가 그대로예요', at: [2], steps: ['결과를 다시 담았는지 봅니다.', '``fw = fw.explode()``'] },
+  { q: 'merge 결과가 0줄이에요', at: [3], steps: ['두 표 모두 일련번호가 행 이름표인지 봅니다(`set_index`, `index_col`).', '``left_index=True, right_index=True``를 둘 다 넣었는지 봅니다.'] },
+  { q: '"없음"이 0개로 나와요', at: [4], steps: ['결과를 다시 담았는지 봅니다.', 'merge 뒤의 표(`merged`)에서 채웠는지 봅니다.'] },
+]
+const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5, stuck6, stuck7, stuck8]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [
@@ -339,6 +384,10 @@ const deeper: readonly (readonly HelpItem[])[] = [
     { q: '상관계수가 0이면 아무 관계도 없나요?', at: [2], steps: ['상관계수는 한 줄(직선)로 함께 움직이는 관계만 잽니다. U자처럼 휘는 관계는 0에 가깝게 나올 수 있습니다.', '그래서 숫자와 함께 산점도를 꼭 봅니다.'] },
     { q: '함께 움직이면 원인인가요?', at: [2, 4], steps: ['아닙니다. 연차와 코딩기간처럼 함께 움직이게 만드는 다른 이유가 있을 수 있습니다.', '상관계수는 함께 움직이는 정도까지만 말해 줍니다.'] },
     { q: '미국만 보면 어떤가요?', at: [4], steps: ['미국만 골라 계산하면 언어 수–월급은 −0.01입니다.', '언어 수 구간별 평균도 1-3개 1,099만 · 4-6개 1,138만 · 7-10개 1,208만 · 11개 이상 1,173만 원으로 크게 다르지 않습니다.'] },
+  ],
+  [
+    { q: '사람 수로 세려면?', at: [5, 6], steps: ['한 사람이 여러 줄이라 count는 사람 수가 아니라 줄 수입니다.', '``merged.index.nunique()``는 일련번호 중복을 뺀 사람 수입니다.'] },
+    { q: '언어에도 같은 방법을 쓰면?', at: [5], steps: ['사용언어도 split → explode → merge로 펼치면 300줄 이상 34종, 1위 Scala 1,524만 원, Python 14위입니다.', '언어 역시 함께 나타난 것일 뿐 원인은 아닙니다.'] },
   ],
 ]
 
