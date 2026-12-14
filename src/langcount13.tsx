@@ -1,0 +1,323 @@
+import { useState, type ReactNode } from 'react'
+import type { ChapterScene } from './IntroLesson'
+import { FitScene, Note } from './flow'
+import { useExampleSteps } from './parts'
+import { ConceptDemo, type Concept } from './matplotlib12'
+import { CodeLine, Swap, fmt } from './data13'
+import { HBars } from './start13'
+import { langSample, salarySample } from './lang13data'
+
+/* Lecture 13 · chapter 13-7: hypothesis 2 — do people who use more languages earn more? A scatter
+   plot (one dot = one person), the language count from the skills table (split → len), the
+   correlation coefficient (−1 ~ 1), an optional heatmap, and how the cleaning choice changes a
+   conclusion: filling half of the salaries with one mean erases the experience–pay relation.
+   Values: pandas 2.2.3 on SO2025_Salary.csv / SO2025_Skills.csv (notebooks-src/lecture13/values.py). */
+
+/** Monthly pay in 만 원 from a yearly salary in thousand dollars (÷ 12 × 1,458). */
+const payOf = (thousand: number) => thousand * 1000 / 12 * 1458 / 10000
+
+/** A small scatter frame: axes, a label on each, and dots placed in 0 ~ 1 coordinates. */
+function Plot({ x, y, children, w = 300, h = 200 }: { x: string; y: string; children: ReactNode; w?: number; h?: number }) {
+  return <svg className="c13-lc-plot" viewBox={`0 0 ${w + 48} ${h + 50}`} role="img" aria-label={`${x}와 ${y} 산점도`}>
+    <g transform="translate(40 20)">
+      <path className="c13-lc-axis" d={`M0 0V${h}H${w}`} />
+      {children}
+      <text className="c13-lc-label" x={w} y={h + 26} textAnchor="end">{x} →</text>
+      <text className="c13-lc-label" x={-4} y={-8} textAnchor="start">↑ {y}</text>
+    </g>
+  </svg>
+}
+
+/* ---------- 1. what a scatter plot is ---------- */
+
+const firstRows = [[1, 61256, 744], [2, 104413, 1269], [4, 36197, 440]] as const
+const SAL_MAX = 300   // thousand dollars on the x axis
+
+/** Concept: three rows fly onto the plot as three dots, then 300 people make one straight line. */
+function RowsToDots({ beat }: { beat: number }) {
+  const W = 300, H = 200, ymax = payOf(SAL_MAX)
+  const px = (k: number) => Math.min(k, SAL_MAX) / SAL_MAX * W, py = (pay: number) => H - Math.min(pay, ymax) / ymax * H
+  return <div className="c13-lc-rows">
+    <table className="out-table c13-table">
+      <thead><tr><th>일련번호</th><th>연봉(달러)</th><th>월급(만 원)</th></tr></thead>
+      <tbody>{firstRows.map(([no, sal, pay], i) => <tr key={no} data-mark={beat >= 1 || undefined} style={{ transitionDelay: `${i * 0.2}s` }}><th>{no}</th><td>{fmt(sal)}</td><td>{fmt(pay)}</td></tr>)}</tbody>
+    </table>
+    <span className="c13-lc-arrow" data-on={beat >= 1 || undefined}>→</span>
+    <Plot x="연봉" y="월급" w={W} h={H}>
+      {beat >= 2 && salarySample.map((k, i) => <circle key={i} className="c13-lc-dot c13-lc-dot-many" cx={px(k)} cy={py(payOf(k))} r={2.2} style={{ animationDelay: `${i * 3}ms` }} />)}
+      {firstRows.map(([no, sal, pay], i) => <g key={no} className="c13-lc-first" data-on={beat >= 1 || undefined} style={{ transitionDelay: `${i * 0.25}s` }}>
+        <circle className="c13-lc-dot" cx={px(sal / 1000)} cy={py(pay)} r={5} />
+        <text x={px(sal / 1000) + 8} y={py(pay) + 4}>{no}번</text>
+      </g>)}
+    </Plot>
+  </div>
+}
+
+const scatterSteps = ['산점도 그리기', '상관계수'] as const
+const scatterCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'plt.scatter(clean["연봉"], clean["월급"] / 10000, s=3)', 'clean["연봉"].corr(clean["월급"])']
+const scatterNotes = ['연봉을 가로축, 월급을 세로축에 놓고 사람마다 점을 찍습니다.',
+  '점들이 정확히 한 줄로 섭니다. 월급은 연봉 ÷ 12 × 1,458로 계산해 만든 열이기 때문입니다.',
+  '한 줄로 함께 커지는 정도를 숫자로 나타낸 것이 상관계수입니다. 연봉과 월급은 1.0으로 가장 큰 값입니다.'] as const
+
+function SalaryLine() {
+  const { beat, controls } = useExampleSteps(scatterSteps)
+  const W = 420, H = 230, ymax = payOf(SAL_MAX)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <div className="c13-lc-one">
+      <Plot x="연봉(천 달러, 300까지)" y="월급(만 원)" w={W} h={H}>
+        {beat >= 1 && salarySample.map((k, i) => <circle key={i} className="c13-lc-dot c13-lc-dot-many" cx={Math.min(k, SAL_MAX) / SAL_MAX * W} cy={H - Math.min(payOf(k), ymax) / ymax * H} r={2.4} style={{ animationDelay: `${i * 3}ms` }} />)}
+      </Plot>
+      <b className="c13-lc-r" data-on={beat >= 2 || undefined}>상관계수 <em>1.0</em></b>
+    </div>
+    <CodeLine code={scatterCode[beat]} />
+    <Note tone="info">{scatterNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- 2. language count and pay ---------- */
+
+const langRows = [['Bash/Shell (all shells);Dart;SQL', 3], ['Java', 1], ['Dart;HTML/CSS;JavaScript;TypeScript', 4]] as const
+/** Mean monthly pay (만 원) by language count, counts with 30+ people. */
+const langMeans = [[1, 1114], [2, 1070], [3, 1112], [4, 1130], [5, 1111], [6, 1172], [7, 1183], [8, 1225], [9, 1241], [10, 1199], [11, 1177], [12, 1149], [13, 1181], [14, 1137], [15, 1058], [16, 1224], [17, 1137]] as const
+const LX = 21, LY = 4000
+
+function SplitRows({ beat }: { beat: number }) {
+  return <ul className="c13-lc-split">
+    {langRows.map(([text, n]) => <li key={text}>
+      <code className="c13-lc-split-text" data-gone={beat >= 1 || undefined}>{text}</code>
+      <span className="c13-lc-chips" data-on={beat >= 1 || undefined}>{text.split(';').map((part, i) => <i key={i} style={{ transitionDelay: `${i * 0.12}s` }}>{part}</i>)}</span>
+      <b className="c13-lc-count" data-on={beat >= 2 || undefined}>{n}</b>
+    </li>)}
+  </ul>
+}
+
+/** 1,500 sampled people: language count across, monthly pay up; the mean line sits almost flat. */
+function LangScatter({ mean }: { mean: boolean }) {
+  const W = 440, H = 220
+  const px = (n: number) => (Math.min(n, LX) - 0.5) / LX * W, py = (pay: number) => H - Math.min(pay, LY) / LY * H
+  return <Plot x="언어 개수" y="월급(만 원, 4,000까지)" w={W} h={H}>
+    {[1, 5, 10, 15, 20].map(n => <text key={n} className="c13-lc-tick" x={px(n)} y={H + 12} textAnchor="middle">{n}</text>)}
+    {[1000, 2000, 3000, 4000].map(v => <text key={v} className="c13-lc-tick" x={-4} y={py(v) + 3} textAnchor="end">{fmt(v)}</text>)}
+    {langSample.map(([n, pay], i) => <circle key={i} className="c13-lc-dot c13-lc-dot-cloud" cx={px(n) + ((i * 37) % 11 - 5) * 1.2} cy={py(pay)} r={1.9} />)}
+    <polyline className="c13-lc-mean" data-on={mean || undefined} points={langMeans.map(([n, v]) => `${px(n)},${py(v)}`).join(' ')} />
+    {mean && <text className="c13-lc-mean-label" x={px(17) + 6} y={py(1137) - 6}>언어 수별 평균</text>}
+  </Plot>
+}
+
+const langSteps = ['split(";")', 'str.len()', '산점도', '언어 수별 평균'] as const
+const langCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'skills["사용언어"].str.split(";")', 'clean["언어개수"] = skills["사용언어"].str.split(";").str.len()',
+  'plt.scatter(clean["언어개수"], clean["월급"] / 10000, s=3, alpha=0.3)', 'clean.groupby("언어개수")["월급"].mean()']
+const langNotes = ['기술 표의 사용언어는 언어 이름을 ; 로 이어 붙인 글자입니다.',
+  'split(";")는 글자를 ; 자리에서 잘라 리스트로 만듭니다.',
+  'str.len()은 리스트의 길이, 곧 언어 개수입니다. 두 표는 일련번호로 맞춰 들어갑니다. 언어 답이 빈 1,656명은 NaN으로 남습니다.',
+  '1,500명 표본을 찍었습니다. 언어가 몇 개든 월급이 위아래로 넓게 퍼져 있습니다.',
+  '언어 수별 평균을 이으면 1,070만 ~ 1,241만 원 사이에서 거의 평평합니다. 언어가 많다고 월급이 뚜렷하게 오르지 않습니다.'] as const
+
+function LangCount() {
+  const { beat, controls } = useExampleSteps(langSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <Swap show={beat >= 3 ? 1 : 0}>
+      {[<SplitRows key="0" beat={beat} />, <LangScatter key="1" mean={beat >= 4} />]}
+    </Swap>
+    <CodeLine code={langCode[beat]} />
+    <Note tone="info">{langNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- 3. correlation coefficient ---------- */
+
+/** Deterministic toy points: a rising band, a cloud, a falling band. */
+const rand = (n: number) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
+const toy = (kind: 1 | 0 | -1) => Array.from({ length: 40 }, (_, i) => {
+  const t = ((i * 29) % 40) / 39, wob = (((i * 53) % 17) / 16 - 0.5)
+  return kind === 0 ? [rand(i + 1), rand(i + 101)] : [t, kind === 1 ? t * 0.8 + 0.1 + wob * 0.18 : 0.9 - t * 0.8 + wob * 0.18]
+})
+const shapes = [[1, '키와 몸무게', '+1에 가까움'], [0, '신발 색과 시험 점수', '0에 가까움'], [-1, '휴대폰 사용 시간과 배터리', '−1에 가까움']] as const
+
+function Ruler({ marks }: { marks: readonly { value: number; label: string; tone?: 'hot' }[] }) {
+  const pos = (v: number) => `${(v + 1) / 2 * 100}%`
+  return <div className="c13-lc-ruler">
+    <span className="c13-lc-ruler-bar" />
+    {[-1, -0.5, 0, 0.5, 1].map(v => <small key={v} style={{ left: pos(v) }}>{v === 0 ? '0' : v > 0 ? '+' + v : '−' + -v}</small>)}
+    {marks.map((m, i) => <b key={m.label} className="c13-lc-needle" data-tone={m.tone} data-up={i % 2 === 1 || undefined} style={{ left: pos(m.value) }}><i>{m.label}</i></b>)}
+  </div>
+}
+
+function ThreeShapes({ beat }: { beat: number }) {
+  return <div className="c13-lc-shapes">
+    <div className="c13-lc-minis">
+      {shapes.map(([kind, name, near], i) => <figure key={name} className="c13-lc-mini" data-on={beat >= i || undefined}>
+        <svg viewBox="0 0 120 90" aria-hidden="true"><path className="c13-lc-axis" d="M6 4V84H116" />
+          {toy(kind).map(([x, y], j) => <circle key={j} className="c13-lc-dot" cx={8 + x * 104} cy={82 - y * 74} r={2.6} />)}</svg>
+        <figcaption>{name}<b>{near}</b></figcaption>
+      </figure>)}
+    </div>
+    <Ruler marks={[{ value: 0.9, label: '키·몸무게' }, { value: 0, label: '신발 색·점수' }, { value: -0.9, label: '휴대폰·배터리' }].filter((_, i) => i <= beat)} />
+  </div>
+}
+
+const corrSteps = ['언어 개수', '연차', '코딩기간'] as const
+const corrCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["언어개수"].corr(clean["월급"])', 'clean["연차"].corr(clean["월급"])', 'clean["코딩기간"].corr(clean["월급"])']
+const corrNotes = ['세 열이 월급과 얼마나 함께 움직이는지 같은 눈금 위에 놓아 봅니다.',
+  '언어 개수와 월급은 0.03입니다. 0에 아주 가까워 관계가 거의 없습니다.',
+  '연차와 월급은 0.30입니다. 오래 일할수록 월급이 약하게 함께 오릅니다.',
+  '코딩기간과 월급은 0.33입니다. corr는 두 열 중 하나라도 빈 행은 빼고 계산합니다.'] as const
+const corrMarks = [{ value: 0.03, label: '언어 0.03', tone: 'hot' as const }, { value: 0.30, label: '연차 0.30' }, { value: 0.33, label: '코딩기간 0.33' }]
+
+function CorrRuler() {
+  const { beat, controls } = useExampleSteps(corrSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <div className="c13-lc-corr">
+      <Ruler marks={corrMarks.slice(0, beat)} />
+      <HBars small unit="" max={1} blank={beat === 0} mark={[0]} rows={corrMarks.map((m, i) => ({ label: m.label.split(' ')[0], value: i < beat ? m.value : 0 }))} />
+    </div>
+    <CodeLine code={corrCode[beat]} />
+    <Note tone="info">{corrNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- 4. (optional) heatmap ---------- */
+
+const heatCols = ['월급', '언어개수', '연차', '코딩기간'] as const
+const heat = [[1, 0.03, 0.3, 0.33], [0.03, 1, -0.01, 0.03], [0.3, -0.01, 1, 0.86], [0.33, 0.03, 0.86, 1]] as const
+
+const heatSteps = ['상관 표', '색칠하기', '가장 높은 칸'] as const
+const heatCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'table = clean[["월급", "언어개수", "연차", "코딩기간"]].corr()',
+  'sns.heatmap(table, annot=True, cmap="Blues", vmin=-1, vmax=1)', 'table.loc["연차", "코딩기간"]']
+const heatNotes = ['네 열을 골라 corr()를 하면 두 열씩 짝지은 상관계수가 모두 담긴 표가 나옵니다.',
+  '같은 열끼리 만나는 대각선은 모두 1입니다. 표는 대각선을 기준으로 위아래가 같습니다.',
+  '값이 클수록 진하게 칠하면 숫자를 하나씩 읽지 않아도 강한 짝이 눈에 들어옵니다.',
+  '가장 진한 칸은 연차–코딩기간 0.86입니다. 오래 코딩한 사람이 오래 일했기 때문에 두 열은 거의 같은 정보를 담고 있습니다.'] as const
+
+function Heatmap() {
+  const { beat, controls } = useExampleSteps(heatSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <table className="out-table c13-table c13-lc-heat" data-color={beat >= 2 || undefined}>
+      <thead><tr><th />{heatCols.map(c => <th key={c}>{c}</th>)}</tr></thead>
+      <tbody>{heatCols.map((r, i) => <tr key={r}><th>{r}</th>{heat[i].map((v, j) => {
+        const top = beat >= 3 && v === 0.86
+        return <td key={j} data-top={top || undefined} data-dim={beat >= 3 && !top && v !== 1 || undefined} data-strong={beat >= 2 && v >= 0.6 || undefined}
+          style={{ ['--a' as string]: String(Math.max(0, v)), transitionDelay: `${(i * 4 + j) * 0.04}s` }}>{beat >= 1 ? v.toFixed(2) : '?'}</td>
+      })}</tr>)}</tbody>
+    </table>
+    <CodeLine code={heatCode[beat]} />
+    <Note tone="info">{heatNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- 5. another cleaning, another conclusion ---------- */
+
+const bandsLabel = ['1년', '2-4년', '5-9년', '10-19년', '20년 이상'] as const
+const ours = [418, 580, 972, 1326, 1523] as const
+const book = [1188, 1155, 1136, 1187, 1190] as const
+
+function Staircase({ flat }: { flat: boolean }) {
+  const vals = flat ? book : ours
+  return <div className="c13-lc-stairs">
+    <div className="c13-lc-stairs-bars">
+      {vals.map((v, i) => <div key={i} className="c13-lc-stair">
+        <b>{fmt(v)}</b>
+        <i data-flat={flat || undefined} style={{ height: `${v / 1600 * 100}%` }} />
+        <small>{bandsLabel[i]}</small>
+      </div>)}
+    </div>
+    <p className="c13-lc-stairs-cap">연차 구간별 평균 월급(만 원)</p>
+  </div>
+}
+
+function SamePile({ on }: { on: boolean }) {
+  return <div className="c13-lc-pile" data-on={on || undefined}>
+    <span className="c13-lc-pile-dots">{Array.from({ length: 100 }, (_, i) => <i key={i} data-same={i < 73 || undefined} />)}</span>
+    <p>연봉이 똑같이 <b>101,762달러</b>인 사람<br /><b>36,029명 (73%)</b></p>
+  </div>
+}
+
+function Readout({ flat }: { flat: boolean }) {
+  return <div className="c13-lc-read">
+    <span><small>언어 수–월급</small><b>{flat ? '0.026' : '0.035'}</b></span>
+    <span data-hot={flat || undefined}><small>연차–월급</small><b>{flat ? '0.068' : '0.299'}</b></span>
+  </div>
+}
+
+function Verdict() {
+  const [pick, setPick] = useState<number | null>(null)
+  return <div className="c13-jp-judge">
+    <p className="c13-jp-judge-h"><span className="c13-tag">가설 2</span>다룰 수 있는 언어가 많을수록 월급이 많을 것이다.</p>
+    <div className="c13-jp-piece" data-shown={pick !== null || undefined}>
+      <span className="c13-jp-piece-text">언어가 많을수록 월급이 많다</span>
+      <span className="c13-jp-piece-btns" role="group" aria-label="가설 2 판단">
+        {['지지', '반대', '보류'].map((label, v) => <button type="button" key={label} className="quiet" aria-pressed={pick === v}
+          data-right={pick !== null && v === 1 || undefined} onClick={() => setPick(v)}>{label}</button>)}
+      </span>
+      <span className="c13-jp-piece-why" data-tone="bad">✗ 반대 — 언어 수–월급 0.03, 언어 수별 평균도 거의 평평</span>
+    </div>
+    <div className="c13-jp-verdict" data-on={pick !== null || undefined}>
+      <b className="c13-jp-verdict-stamp">반대</b>
+      <ul>
+        <li><b>근거</b> 언어 수와 월급의 상관계수 0.03으로 관계가 거의 없습니다.</li>
+        <li><b>한계</b> 언어 개수는 숙련도가 아닙니다. 한 언어를 깊이 아는 사람도 1개로 셉니다.</li>
+        <li><b>처리</b> 처리 방법에 따라 연차처럼 결론이 바뀌는 열도 있어 처리 방법을 함께 적습니다.</li>
+      </ul>
+    </div>
+  </div>
+}
+
+const cleanSteps = ['우리 처리', '비교용 처리', '가설 판단하기'] as const
+const cleanCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["연차"].corr(clean["월급"])', 'book["연차"].corr(book["월급"])', 'clean["언어개수"].corr(clean["월급"])']
+const cleanNotes = ['같은 질문을 처리 방법만 바꿔 다시 계산해 봅니다. 우리 처리는 근거 없는 빈칸을 보류했습니다.',
+  '우리 처리에서는 연차가 늘수록 평균 월급이 418만 원에서 1,523만 원으로 계단처럼 오릅니다. 연차와 월급의 상관계수는 0.30입니다.',
+  '빈칸을 평균으로 채우고 IQR 밖을 중앙값으로 바꾸면 73%가 같은 연봉이 됩니다. 계단이 무너지고 연차와 월급의 상관계수가 0.07로 떨어집니다. 언어 수는 두 처리 모두 0 근처라 결론이 같습니다.',
+  '가설 2를 판단해 보세요. 고르면 근거가 나오고 판단 도장이 찍힙니다.'] as const
+
+function CleaningChoice() {
+  const { beat, controls } = useExampleSteps(cleanSteps)
+  const flat = beat === 2
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <Swap show={beat >= 3 ? 1 : 0}>
+      {[
+        <div key="0" className="c13-lc-compare">
+          <Staircase flat={flat} />
+          <div className="c13-lc-side">
+            <SamePile on={flat} />
+            <Readout flat={flat} />
+          </div>
+        </div>,
+        <Verdict key="1" />,
+      ]}
+    </Swap>
+    <CodeLine code={cleanCode[beat]} />
+    <Note tone={flat ? 'warn' : 'info'}>{cleanNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- intros ---------- */
+
+const concepts: readonly (Concept | undefined)[] = [
+  { title: '산점도', definition: '**산점도**는 두 열의 값을 가로 · 세로 위치로 삼아 사람(행)마다 점을 하나씩 찍은 그림입니다. 점들이 모인 모양으로 두 열의 관계를 봅니다.',
+    guide: '반 학생들의 키와 몸무게를 모눈종이에 한 명씩 점으로 찍는 것과 같습니다.',
+    takeaway: '점 **하나가 사람 하나**입니다. 점들의 모양으로 관계를 짐작합니다.',
+    captions: ['표의 한 행 = 한 사람', '행마다 점 하나를 찍습니다', '사람이 많아지면 모양이 보입니다'], picture: beat => <RowsToDots beat={beat} /> },
+  undefined,
+  { title: '상관계수', definition: '**상관계수**는 두 열이 한 줄로 함께 움직이는 정도를 −1 ~ 1의 숫자로 나타냅니다. `a.corr(b)`로 구합니다.',
+    guide: '키가 큰 학생이 대체로 몸무게도 많이 나가는 것처럼, 한쪽이 클 때 다른 쪽도 큰지를 숫자 하나로 말해 줍니다.',
+    takeaway: '0에 가까우면 **관계가 거의 없습니다.** 상관계수는 원인을 말해 주지 않습니다.',
+    captions: ['함께 커지면 +1에 가까움', '관계가 없으면 0에 가까움', '반대로 움직이면 −1에 가까움'], picture: beat => <ThreeShapes beat={beat} /> },
+  undefined,
+  undefined,
+]
+
+export function langIntros(scenes: readonly ChapterScene[]) {
+  return concepts.map((concept, index) => concept && {
+    content: <FitScene key={index} min={0.7} probe><ConceptDemo concept={concept} /></FitScene>,
+    guide: { title: scenes[index].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+  })
+}
+
+export function LangScene({ step }: { step: number }) {
+  return [<SalaryLine />, <LangCount />, <CorrRuler />, <Heatmap />, <CleaningChoice />][step]
+}

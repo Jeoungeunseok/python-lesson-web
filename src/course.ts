@@ -105,6 +105,7 @@ export const thirteenthLecture = [
   { id: 'outliers', title: '이상치 — 튀는 값을 찾고 판단하기' },
   { id: 'monthly-pay', title: '월급과 그룹 평균 — 실습' },
   { id: 'job-pay', title: '가설 1 — 직무에 따라 월급이 다를까' },
+  { id: 'language-count', title: '가설 2 — 언어가 많을수록 월급이 많을까' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }

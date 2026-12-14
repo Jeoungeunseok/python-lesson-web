@@ -11,6 +11,7 @@ import { MissingScene, missingIntros } from './missing13'
 import { OutlierScene, outlierIntros } from './outliers13'
 import { MonthlyScene, monthlyIntros } from './monthly13'
 import { JobScene, jobIntros } from './jobpay13'
+import { LangScene, langIntros } from './langcount13'
 
 /* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
    Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
@@ -247,9 +248,37 @@ const jobs = [
     takeaway: '비율을 읽을 때는 **분모에 누가 들어갔는지** 확인합니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [realData, inspect, missing, outliers, monthly, jobs]
-const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly), jobIntros(jobs)]
-const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene, JobScene]
+const langs = [
+  { label: '산점도', title: '산점도란 무엇일까요?', aim: '점 하나가 사람 하나인 그림 읽기',
+    paragraphs: ['**가설 2**: 다룰 수 있는 언어가 많을수록 월급이 많을 것이다.',
+      '두 열의 관계를 보려면 **산점도**를 그립니다. 가로축과 세로축에 두 열을 놓고 사람마다 점을 하나씩 찍습니다.',
+      '연봉과 월급을 찍으면 정확히 한 줄이 됩니다. 월급이 연봉으로 계산한 열이기 때문입니다.'],
+    takeaway: '점 **하나가 사람 하나**입니다.' },
+  { label: '언어 개수', title: '언어 개수를 세고 월급과 함께 찍어요', aim: 'split과 str.len으로 언어 개수 열 만들기',
+    paragraphs: ['기술 표의 `사용언어`는 `"Java;SQL"`처럼 언어 이름을 `;`로 이어 붙인 글자입니다.',
+      '`str.split(";")`로 자르고 `.str.len()`으로 개수를 세어 `clean["언어개수"]`에 담습니다. 두 표는 일련번호로 맞춰 들어갑니다.',
+      '언어 개수와 월급의 산점도는 위아래로 넓게 흩어지고, 언어 수별 평균도 거의 평평합니다.'],
+    takeaway: '`split` → `str.len()`으로 **글자 속 개수**를 셉니다.' },
+  { label: '상관계수', title: '관계를 숫자 하나로 말해요', aim: '상관계수를 구하고 세 열 비교하기',
+    paragraphs: ['상관계수는 두 열이 한 줄로 함께 움직이는 정도를 −1 ~ 1로 나타냅니다.',
+      '언어 개수–월급 0.03, 연차–월급 0.30, 코딩기간–월급 0.33입니다.',
+      '언어 수는 월급과 관계가 거의 없고, 연차와 코딩기간은 약하게 함께 오릅니다.'],
+    takeaway: '상관계수는 **함께 움직이는 정도**일 뿐 원인이 아닙니다.' },
+  { label: '히트맵(선택)', title: '한 걸음 더 — 상관 표를 색으로 칠해요', aim: 'corr 표와 히트맵 읽기',
+    paragraphs: ['시간이 부족하면 건너뛰어도 되는 장면입니다.',
+      '여러 열에 `corr()`를 쓰면 두 열씩 짝지은 상관계수 표가 나옵니다. `sns.heatmap`으로 값이 클수록 진하게 칠합니다.',
+      '가장 진한 칸은 연차–코딩기간 0.86입니다. 두 열이 거의 같은 정보를 담고 있다는 뜻입니다.'],
+    takeaway: '히트맵은 **강한 짝**을 한눈에 찾게 해 줍니다.' },
+  { label: '처리와 판단', title: '처리 방법을 바꾸면 결론도 바뀔까요?', aim: '처리 방법에 따라 바뀌는 결론을 보고 가설 판단하기',
+    paragraphs: ['13-3 · 13-4의 비교용 처리(빈칸은 평균, IQR 밖은 중앙값)로 만든 표 `book`과 우리 처리 `clean`을 비교합니다.',
+      '비교용 처리에서는 73%가 같은 연봉이 되어 연차–월급 상관계수가 0.30에서 0.07로 떨어집니다. 실제로 있던 관계가 지워졌습니다.',
+      '언어 수–월급은 두 처리 모두 0 근처라 가설 2의 판단은 **반대**입니다. 판단 옆에 처리 방법도 함께 적습니다.'],
+    takeaway: '처리 방법은 결론을 바꿀 수 있으니 **처리 방법을 함께 적습니다**.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData, inspect, missing, outliers, monthly, jobs, langs]
+const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly), jobIntros(jobs), langIntros(langs)]
+const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene, JobScene, LangScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
   [
@@ -288,7 +317,13 @@ const stuck6: readonly HelpItem[] = [
   { q: 'pivot_table에 NaN 칸이 있어요', at: [3], steps: ['그 나라 · 직무 조합에 사람이 없으면 NaN이 됩니다. 빈칸이 아니라 "해당 없음"입니다.', '``aggfunc="count"``로 인원 표를 함께 봅니다.'] },
   { q: '1년 차 매일 비율이 0.32가 아니에요', at: [6], steps: ['`pd.cut`에 ``right=False``를 넣었는지 봅니다. 빠지면 구간 경계가 바뀝니다(0년이 빠지고 2년이 1년 구간에 들어감).', '`clean`이 아니라 `data`로 셌는지 봅니다.'] },
 ]
-const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5, stuck6]
+const stuck7: readonly HelpItem[] = [
+  { q: 'str.len()이 너무 큰 숫자를 줘요', at: [1], steps: ['split 없이 쓰면 글자 수를 셉니다. "Java"는 4가 됩니다.', '``skills["사용언어"].str.split(";").str.len()``처럼 자른 뒤 셉니다.'] },
+  { q: '언어개수에 NaN이 있어요', at: [1, 2], steps: ['언어 답이 빈 1,656명입니다. 정상입니다.', '`corr`는 두 열 중 하나라도 NaN인 행을 빼고 계산합니다.'] },
+  { q: '산점도 점이 한 덩어리로 겹쳐요', at: [0, 1], steps: ['점 크기를 줄이고 투명도를 줍니다.', '``plt.scatter(x, y, s=3, alpha=0.3)``'] },
+  { q: '히트맵 글자가 □로 나와요', at: [3], steps: ['준비 셀의 ``plt.rcParams["font.family"] = ...`` 줄을 먼저 실행했는지 봅니다.', 'Windows는 `Malgun Gothic`, Mac은 `AppleGothic`입니다.'] },
+]
+const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5, stuck6, stuck7]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [
@@ -299,6 +334,11 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [
     { q: '응답자가 전체 개발자를 대표하나요?', at: [4], steps: ['Stack Overflow 설문에 스스로 답한 사람들입니다. 나라 · 직무별 응답자 비율이 실제 개발자 비율과 다를 수 있습니다.', '그래서 판단 옆에 한계를 함께 적습니다. 13-9에서 세 가설의 한계를 모아 봅니다.'] },
     { q: '전체 평균은 왜 뒤집히나요?', at: [5], steps: ['전체 평균은 나라별 평균을 사람 수만큼 섞은 값입니다.', '인도 사람은 매일 쓰는 11,028명 중 649명(5.9%), 안 쓰는 3,324명 중 36명(1.1%)입니다. 월급이 낮은 인도 사람이 매일 쪽에 더 많이 섞여 그쪽 평균을 끌어내립니다.'] },
+  ],
+  [
+    { q: '상관계수가 0이면 아무 관계도 없나요?', at: [2], steps: ['상관계수는 한 줄(직선)로 함께 움직이는 관계만 잽니다. U자처럼 휘는 관계는 0에 가깝게 나올 수 있습니다.', '그래서 숫자와 함께 산점도를 꼭 봅니다.'] },
+    { q: '함께 움직이면 원인인가요?', at: [2, 4], steps: ['아닙니다. 연차와 코딩기간처럼 함께 움직이게 만드는 다른 이유가 있을 수 있습니다.', '상관계수는 함께 움직이는 정도까지만 말해 줍니다.'] },
+    { q: '미국만 보면 어떤가요?', at: [4], steps: ['미국만 골라 계산하면 언어 수–월급은 −0.01입니다.', '언어 수 구간별 평균도 1-3개 1,099만 · 4-6개 1,138만 · 7-10개 1,208만 · 11개 이상 1,173만 원으로 크게 다르지 않습니다.'] },
   ],
 ]
 
