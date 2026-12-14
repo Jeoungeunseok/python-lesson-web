@@ -10,6 +10,7 @@ import { InspectScene, inspectIntros } from './inspect13'
 import { MissingScene, missingIntros } from './missing13'
 import { OutlierScene, outlierIntros } from './outliers13'
 import { MonthlyScene, monthlyIntros } from './monthly13'
+import { JobScene, jobIntros } from './jobpay13'
 
 /* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
    Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
@@ -208,9 +209,47 @@ const monthly = [
     takeaway: '평균 옆에는 항상 **인원**을 붙입니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [realData, inspect, missing, outliers, monthly]
-const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly)]
-const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene]
+const jobs = [
+  { label: '직무별', title: '직무별 평균 월급을 구해요', aim: '직무로 묶어 평균과 인원을 구하고 작은 묶음 거르기',
+    paragraphs: ['**가설 1**: 직무에 따라 월급이 다르고, AI/ML 엔지니어가 가장 많이 받을 것이다.',
+      '13-5에서 나라로 묶었던 `groupby`를 이번에는 직무로 씁니다. 묶음마다 평균과 인원을 함께 냅니다.',
+      '직무는 32종입니다. 150명이 안 되는 7개 직무는 몇 사람의 값에 평균이 흔들리므로 빼고 25개 직무만 비교합니다.'],
+    takeaway: '묶어 비교할 때는 **인원 기준**을 먼저 정합니다.' },
+  { label: '막대 0부터', title: '막대는 0부터 그려요', aim: '25개 직무를 0부터 그리고 AI/ML 순위 확인하기',
+    paragraphs: ['25개 직무의 평균 월급을 가로 막대로 그립니다. AI/ML 엔지니어 막대만 다른 색으로 칠합니다.',
+      'AI/ML 엔지니어는 1,399만 원으로 8위입니다. 1위는 임원 1,989만 원입니다.',
+      '축을 중간에서 시작하면 차이가 실제보다 크게 보입니다. 가로축 시작을 바꿔 가며 확인합니다.'],
+    takeaway: '막대의 **길이**가 값이므로 축은 0부터 시작합니다.' },
+  { label: '나라까지', title: '나라까지 함께 묶어요', aim: '열 두 개로 묶어 멀티 인덱스 결과 읽기',
+    paragraphs: ['같은 직무라도 나라마다 월급이 다를 수 있습니다. 미국 · 독일 · 인도와 다섯 직무만 골라 봅니다.',
+      '`groupby(["거주국", "직무"])`처럼 열 두 개로 묶으면 이름표가 두 겹인 결과가 나옵니다.',
+      '미국 AI/ML 엔지니어는 2,470만 원, 인도 AI/ML 엔지니어는 278만 원입니다.'],
+    takeaway: '같은 직무도 **나라에 따라** 9배 가까이 차이 납니다.' },
+  { label: 'pivot_table', title: 'pivot_table로 펼쳐요', aim: '행은 나라, 열은 직무인 표로 펼쳐 비교하기',
+    paragraphs: ['두 겹 이름표 결과는 세로로 길어 비교하기 어렵습니다. `pivot_table`로 나라는 행, 직무는 열로 펼칩니다.',
+      '`idxmax(axis=1)`로 행마다 가장 높은 직무를 찾으면 나라마다 1위가 다릅니다.',
+      '평균 표 옆에 인원 표도 펼쳐 봅니다. 인원이 적은 칸은 조심해서 읽습니다.'],
+    takeaway: '평균 표와 **인원 표**를 함께 펼쳐 봅니다.' },
+  { label: '한국·판단', title: '한국은 몇 명이고, 가설은 맞았을까요?', aim: '한국 인원을 확인하고 가설을 두 조각으로 판단하기',
+    paragraphs: ['한국 38명을 직무별로 세면 풀스택 12명, 백엔드 8명이고 나머지는 1~3명입니다. 직무별 비교는 보류합니다.',
+      '가설 1에는 주장이 두 개 들어 있습니다. ① 직무에 따라 월급이 다르다, ② AI/ML 엔지니어가 가장 많이 받는다.',
+      '①은 지지, ②는 반대이므로 가설 전체는 **일부 지지**입니다. 판단 옆에 근거와 한계를 함께 적습니다.'],
+    takeaway: '가설을 **조각으로 나눠** 판단하고, 근거와 한계를 함께 적습니다.' },
+  { label: '심슨의 역설(선택)', title: '한 걸음 더 — AI를 매일 쓰면 더 받을까요?', aim: '전체와 나라별 비교가 뒤집히는 경우 보기',
+    paragraphs: ['시간이 부족하면 건너뛰어도 되는 장면입니다.',
+      '전체로 보면 AI를 매일 쓰는 사람이 안 쓰는 사람보다 적게 받습니다. 그런데 나라 안에서 비교하면 여섯 나라 모두 반대입니다.',
+      '월급이 낮은 인도에서 AI를 매일 쓰는 비율이 62%로 높아, 전체로 섞으면 결과가 뒤집힙니다.'],
+    takeaway: '묶는 기준을 빼고 비교하면 **결론이 뒤집힐** 수 있습니다.' },
+  { label: 'crosstab(선택)', title: '한 걸음 더 — 개수만 세는 표 crosstab', aim: 'crosstab과 normalize로 비율 구하고 분모 확인하기',
+    paragraphs: ['시간이 부족하면 실행만 해도 되는 장면입니다.',
+      '`pd.crosstab(행, 열)`은 값 조합마다 개수를 셉니다. `normalize="index"`를 주면 행마다 비율로 바꿉니다.',
+      '무응답을 넣고 빼는 것만으로 1년 차의 매일 사용 비율이 32%에서 51%로 바뀝니다.'],
+    takeaway: '비율을 읽을 때는 **분모에 누가 들어갔는지** 확인합니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData, inspect, missing, outliers, monthly, jobs]
+const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly), jobIntros(jobs)]
+const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene, JobScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
   [
@@ -243,12 +282,23 @@ const stuck5: readonly HelpItem[] = [
   { q: '한국이 0명으로 나와요', at: [2], steps: ['이름을 한 글자씩 비교합니다. ``"South Korea"``입니다.', '13-2의 `replace`를 실행했는지 봅니다. 하지 않았다면 `Republic of Korea`로 남아 있습니다.'] },
   { q: '막대 이름이 □□로 나와요', at: [4], steps: ['Matplotlib 기본 글꼴에는 한글이 없습니다. 준비 셀의 ``plt.rcParams["font.family"] = ...`` 줄을 먼저 실행했는지 봅니다.', 'Windows는 `Malgun Gothic`, Mac은 `AppleGothic`입니다.'] },
 ]
-const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5]
+const stuck6: readonly HelpItem[] = [
+  { q: "KeyError: 'AI/ML Engineer'", at: [0, 1], steps: ['직무 값은 영어 원래 이름입니다. 대소문자 · 쉼표 · 공백까지 같아야 합니다.', '``print(job.index.tolist())``로 이름을 확인하고 복사해 씁니다.'] },
+  { q: '두 겹 이름표에서 값 하나를 꺼내려면?', at: [2], steps: ['괄호 안에 (나라, 직무)를 순서대로 줍니다.', '``two.loc[("India", "AI/ML engineer")]``'] },
+  { q: 'pivot_table에 NaN 칸이 있어요', at: [3], steps: ['그 나라 · 직무 조합에 사람이 없으면 NaN이 됩니다. 빈칸이 아니라 "해당 없음"입니다.', '``aggfunc="count"``로 인원 표를 함께 봅니다.'] },
+  { q: '1년 차 매일 비율이 0.32가 아니에요', at: [6], steps: ['`pd.cut`에 ``right=False``를 넣었는지 봅니다. 빠지면 구간 경계가 바뀝니다(0년이 빠지고 2년이 1년 구간에 들어감).', '`clean`이 아니라 `data`로 셌는지 봅니다.'] },
+]
+const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5, stuck6]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [
     { q: '이 자료는 어디서 왔나요?', at: [0, 5], steps: ['Stack Overflow가 해마다 공개하는 개발자 설문(2025)의 원자료입니다. 공개 라이선스는 ODbL입니다.', '수업용 파일은 원자료 172열 중 필요한 열만 골라 이름을 한글로 바꾸고 두 파일로 나눈 것입니다.', 'Stack Overflow 사용자가 스스로 답한 설문이라 세계 모든 개발자를 대표하지는 않습니다. 13-9 한계에서 다시 봅니다.'] },
     { q: '월급을 계산할 때 환율은 왜 1,458원으로 고정하나요?', at: [2], steps: ['오늘 환율을 쓰면 내일 결과가 달라집니다.', '같은 코드가 언제 실행해도 같은 결과를 내도록 기준을 정해 적어 둡니다.'] },
+  ],
+  [], [], [], [],
+  [
+    { q: '응답자가 전체 개발자를 대표하나요?', at: [4], steps: ['Stack Overflow 설문에 스스로 답한 사람들입니다. 나라 · 직무별 응답자 비율이 실제 개발자 비율과 다를 수 있습니다.', '그래서 판단 옆에 한계를 함께 적습니다. 13-9에서 세 가설의 한계를 모아 봅니다.'] },
+    { q: '전체 평균은 왜 뒤집히나요?', at: [5], steps: ['전체 평균은 나라별 평균을 사람 수만큼 섞은 값입니다.', '인도 사람은 매일 쓰는 11,028명 중 649명(5.9%), 안 쓰는 3,324명 중 36명(1.1%)입니다. 월급이 낮은 인도 사람이 매일 쪽에 더 많이 섞여 그쪽 평균을 끌어내립니다.'] },
   ],
 ]
 

@@ -13,16 +13,16 @@ import { CodeLine, Stat, Swap, fmt, jobKo, jobPay, previewCode, previewParts, si
 /* ---------- shared pictures ---------- */
 
 /** A bar list drawn in HTML so one bar can be marked and long names stay readable. */
-export function HBars({ rows, unit, max, min = 0, mark = [], dim = [], small = false }: {
+export function HBars({ rows, unit, max, min = 0, mark = [], dim = [], small = false, blank = false }: {
   rows: readonly { label: ReactNode; value: number; sub?: ReactNode }[]; unit: string; max?: number; min?: number
-  mark?: readonly number[]; dim?: readonly number[]; small?: boolean
+  mark?: readonly number[]; dim?: readonly number[]; small?: boolean; blank?: boolean
 }) {
   const top = max ?? Math.max(...rows.map(row => row.value))
   return <ul className="c13-bars" data-small={small || undefined}>
     {rows.map((row, i) => <li key={i} data-mark={mark.includes(i) || undefined} data-dim={dim.includes(i) || undefined}>
       <span className="c13-bar-name">{row.label}{row.sub && <small>{row.sub}</small>}</span>
       <span className="c13-bar-track"><span className="c13-bar" style={{ width: `${Math.max(0, (row.value - min) / (top - min)) * 100}%` }} /></span>
-      <span className="c13-bar-value">{fmt(row.value)}{unit}</span>
+      <span className="c13-bar-value">{blank ? '?' : fmt(row.value) + unit}</span>
     </li>)}
   </ul>
 }
@@ -287,7 +287,7 @@ function ResultCard({ part, children }: { part: number; children: ReactNode }) {
 
 const pickJobs = ['Developer, front-end', 'Developer, full-stack', 'Developer, back-end', 'AI/ML engineer', 'Cloud infrastructure engineer', 'Senior executive (C-suite, VP, etc.)']
 const someJobs = jobPay.filter(([name]) => pickJobs.includes(name)).map(([name, value]) => ({ label: jobKo[name] ?? name, value }))
-const aiRow = { label: 'AI·머신러닝 엔지니어', value: 1399 }
+const aiRow = { label: 'AI/ML 엔지니어', value: 1399 }
 
 function Preview() {
   const [pick, setPick] = useState(0)
@@ -299,7 +299,7 @@ function Preview() {
           <div className="dense-code"><CodeWindow file="13-1 완성품 · 개발자 49,191명" lines={previewCode} tags={partTags} compact on /></div>
           <ul className="c13-questions">
             <li>빈칸과 이상한 값을 정리하면 몇 행이 남을까요?</li>
-            <li>AI·머신러닝 엔지니어가 가장 많이 받을까요?</li>
+            <li>AI/ML 엔지니어가 가장 많이 받을까요?</li>
             <li>다룰 수 있는 언어가 많으면 월급도 많을까요?</li>
           </ul>
         </div>,

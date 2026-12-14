@@ -104,6 +104,7 @@ export const thirteenthLecture = [
   { id: 'missing', title: '결측치 — 빈칸을 찾고 근거 있게 처리하기' },
   { id: 'outliers', title: '이상치 — 튀는 값을 찾고 판단하기' },
   { id: 'monthly-pay', title: '월급과 그룹 평균 — 실습' },
+  { id: 'job-pay', title: '가설 1 — 직무에 따라 월급이 다를까' },
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }

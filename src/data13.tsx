@@ -55,7 +55,7 @@ export const jobKo: Readonly<Record<string, string>> = {
   'Developer, desktop or enterprise applications': '데스크톱·기업용 앱 개발자', 'Other (please specify):': '기타',
   'Developer, mobile': '모바일 개발자', 'Developer, embedded applications or devices': '임베디드 개발자',
   'Academic researcher': '학술 연구자', 'Engineering manager': '엔지니어링 매니저', 'DevOps engineer or professional': '데브옵스 엔지니어',
-  'Data engineer': '데이터 엔지니어', 'AI/ML engineer': 'AI·머신러닝 엔지니어', 'Data scientist': '데이터 과학자',
+  'Data engineer': '데이터 엔지니어', 'AI/ML engineer': 'AI/ML 엔지니어', 'Data scientist': '데이터 과학자',
   'Senior executive (C-suite, VP, etc.)': '고위 임원', 'System administrator': '시스템 관리자', 'Retired': '은퇴',
   'Developer, game or graphics': '게임·그래픽스 개발자', 'Cloud infrastructure engineer': '클라우드 인프라 엔지니어',
   'Founder, technology or otherwise': '창업자', 'Cybersecurity or InfoSec professional': '사이버보안 전문가',
