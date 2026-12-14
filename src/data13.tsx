@@ -51,7 +51,7 @@ export const jobPay: readonly (readonly [string, number, number])[] = [
 /** Short Korean names for the job list (the full table is in chapter-13.md). */
 export const jobKo: Readonly<Record<string, string>> = {
   'Developer, full-stack': '풀스택 개발자', 'Developer, back-end': '백엔드 개발자', 'Student': '학생',
-  'Architect, software or solutions': '소프트웨어·솔루션 아키텍트', 'Developer, front-end': '프론트엔드 개발자',
+  'Architect, software or solutions': '소프트웨어 아키텍트', 'Developer, front-end': '프론트엔드 개발자',
   'Developer, desktop or enterprise applications': '데스크톱·기업용 앱 개발자', 'Other (please specify):': '기타',
   'Developer, mobile': '모바일 개발자', 'Developer, embedded applications or devices': '임베디드 개발자',
   'Academic researcher': '학술 연구자', 'Engineering manager': '엔지니어링 매니저', 'DevOps engineer or professional': '데브옵스 엔지니어',

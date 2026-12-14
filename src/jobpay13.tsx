@@ -5,6 +5,7 @@ import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
 import { CodeLine, Stat, Swap, fmt, jobKo, jobPay } from './data13'
 import { HBars } from './start13'
+import { JobIcon } from './jobIcons13'
 
 /* Lecture 13 · chapter 13-6: hypothesis 1 — does monthly pay depend on the job? Group by job (keep
    jobs with 150+ people), bars from zero, group by country and job (two-level labels), spread with
@@ -27,7 +28,7 @@ function JobEnvelopes({ beat }: { beat: number }) {
     <p className="c13-jp-env-count">직무 봉투 <b>{beat === 0 ? '?' : beat === 1 ? '32개' : '25개'}</b>{beat === 2 && <small>150명 미만 7개 제외</small>}</p>
     <ul className="c13-jp-env-list" data-on={beat >= 1 || undefined}>
       {allJobs.map(({ name, count }, i) => <li key={name} data-small={beat >= 2 && count < 150 || undefined} data-ai={name === AI || undefined} style={{ transitionDelay: `${i * 0.02}s` }}>
-        <b>{beat >= 1 ? fmt(count) : '?'}</b><span>{jobKo[name] ?? name}</span>
+        <em className="c13-jp-env-top"><JobIcon job={name} size={17} /><b>{beat >= 1 ? fmt(count) : '?'}</b></em><span>{jobKo[name] ?? name}</span>
         {count < 150 && <i className="c13-jp-env-stamp" data-on={beat >= 2 || undefined}>150명 미만</i>}
       </li>)}
     </ul>
@@ -57,7 +58,7 @@ const aiRank = byMean.findIndex(([name]) => name === AI)
 
 function JobBars() {
   const [from, setFrom] = useState(0)
-  const rows = byMean.map(([name, value], i) => ({ label: <><b className="c13-jp-rank">{i + 1}</b>{jobKo[name] ?? name}</>, value }))
+  const rows = byMean.map(([name, value], i) => ({ label: <><b className="c13-jp-rank">{i + 1}</b><JobIcon job={name} size={14} />{jobKo[name] ?? name}</>, value }))
   return <div className="flow-stack c13-scene">
     <Choice label="가로축 시작" value={from} onChange={setFrom} center options={[{ value: 0, label: '0부터' }, { value: 800, label: '800만부터' }]} />
     <div className="c13-jp-bars">
@@ -90,12 +91,12 @@ function SplitEnvelope({ beat }: { beat: number }) {
   const parts = [['미국', 80, 2470, 'a'], ['독일', 16, 1388, 'c'], ['인도', 23, 278, 'b']] as const
   return <div className="c13-jp-split">
     <div className="c13-jp-split-one" data-gone={beat >= 1 || undefined}>
-      <span className="c13-jp-tag"><b>AI/ML</b></span>
+      <span className="c13-jp-tag"><b><JobIcon job={AI} size={14} />AI/ML</b></span>
       <span>335명 · 평균 <b>1,399만</b></span>
     </div>
     <div className="c13-jp-split-many">
       {parts.map(([name, count, mean, c], i) => <div key={name} className="c13-jp-split-box" data-c={c} data-on={beat >= 1 || undefined} style={{ transitionDelay: `${i * 0.15}s` }}>
-        <span className="c13-jp-tag"><i>{name}</i><b>AI/ML</b></span>
+        <span className="c13-jp-tag"><i>{name}</i><b><JobIcon job={AI} size={14} />AI/ML</b></span>
         <span>{count}명 · <b>{fmt(mean)}만</b></span>
         <span className="c13-jp-split-bar" data-on={beat >= 2 || undefined}><i style={{ width: `${mean / 2470 * 100}%` }} /></span>
       </div>)}
@@ -109,7 +110,7 @@ function SplitEnvelope({ beat }: { beat: number }) {
 function PickChips({ on }: { on: boolean }) {
   return <div className="c13-jp-pick">
     <div><span className="c13-tag">거주국</span>{three.map(([en, name]) => <i key={en} data-on={on || undefined}>{name}</i>)}<i data-rest>그 밖 156개국</i></div>
-    <div><span className="c13-tag">직무</span>{five.map(([en, name]) => <i key={en} data-on={on || undefined}>{name}</i>)}<i data-rest>그 밖 27개</i></div>
+    <div><span className="c13-tag">직무</span>{five.map(([en, name]) => <i key={en} data-on={on || undefined}><JobIcon job={en} size={15} />{name}</i>)}<i data-rest>그 밖 27개</i></div>
     <Stat label="part" value={on ? '4,407행' : '?'} tone={on ? 'info' : undefined} />
   </div>
 }
@@ -122,7 +123,7 @@ function TwoLevel({ hot }: { hot: boolean }) {
       const mark = hot && ((country !== 'Germany' && job === AI) || (country === 'United States of America' && job === 'Developer, back-end'))
       return <tr key={country + job} data-first={j === 0 || undefined}>
         {j === 0 && <th rowSpan={5}>{country === 'United States of America' ? 'United States…' : country}<small>{ko(country)}</small></th>}
-        <th>{job}<small>{name}</small></th>
+        <th><JobIcon job={job} size={14} />{job}<small>{name}</small></th>
         <td data-mark={mark || undefined}>{fmt(grid[country][j][0])}</td>
       </tr>
     }))}</tbody>
@@ -181,7 +182,7 @@ function PivotGrid() {
   return <div className="flow-stack c13-scene">
     {controls}
     <table className="out-table c13-table c13-jp-grid" data-counts={counts || undefined}>
-      <thead><tr><th>{counts ? 'count' : 'mean(만 원)'}</th>{five.map(([job, name]) => <th key={job}>{name}</th>)}</tr></thead>
+      <thead><tr><th>{counts ? 'count' : 'mean(만 원)'}</th>{five.map(([job, name]) => <th key={job}><JobIcon job={job} size={16} />{name}</th>)}</tr></thead>
       <tbody>{gridOrder.map(country => {
         const row = grid[country], top = Math.max(...row.map(([mean]) => mean))
         return <tr key={country}>
@@ -200,14 +201,14 @@ function PivotGrid() {
 /* ---------- 5. Korea and the verdict ---------- */
 
 /** The 38 people in Korea by job: five jobs with 2+ people, then 11 jobs with one person each. */
-const koreaJobs = [['풀스택', 12], ['백엔드', 8], ['프론트엔드', 3], ['연구자', 2], ['클라우드', 2], ['1명씩 11개 직무', 11]] as const
+const koreaJobs = [['풀스택', 12, 'Developer, full-stack'], ['백엔드', 8, 'Developer, back-end'], ['프론트엔드', 3, 'Developer, front-end'], ['연구자', 2, 'Academic researcher'], ['클라우드', 2, 'Cloud infrastructure engineer'], ['1명씩 11개 직무', 11, '']] as const
 
 function KoreaDots({ grouped }: { grouped: boolean }) {
   return <div className="c13-jp-korea" data-grouped={grouped || undefined}>
     <div className="c13-jp-korea-cols">
-      {koreaJobs.map(([name, n], c) => <div key={name} className="c13-jp-korea-col" data-row={c === 5 || undefined}>
+      {koreaJobs.map(([name, n, en], c) => <div key={name} className="c13-jp-korea-col" data-row={c === 5 || undefined}>
         <span className="c13-jp-korea-dots">{Array.from({ length: n }, (_, i) => <i key={i} style={{ transitionDelay: `${(c * 3 + i) * 0.02}s` }} />)}</span>
-        <small>{name}<b>{grouped ? n + '명' : ''}</b></small>
+        <small><JobIcon job={en} size={18} />{name}<b>{grouped ? n + '명' : ''}</b></small>
       </div>)}
     </div>
     <p className="c13-jp-korea-line" data-on={grouped || undefined}>직무별 비교 기준 150명 — 한 직무도 넘지 못합니다</p>
@@ -254,7 +255,7 @@ const koreaCount = 'clean.loc[clean["거주국"] == "South Korea", "직무"].val
 const koreaCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', koreaCount, koreaCount]
 const koreaNotes = ['한국에 사는 사람만 골라 직무별로 셉니다.',
   '한국 38명이 16개 직무에 흩어져 있습니다. 가장 많은 풀스택도 12명이라 직무별 평균을 비교할 수 없습니다.',
-  '가설에는 주장이 두 개 들어 있습니다. 조각마다 지지 · 반대 · 보류 중 하나를 골라 보세요.'] as const
+  '가설에는 주장이 두 개 들어 있습니다. 조각마다 지지 · 반대 · 보류 중 하나를 고르면 근거가 나오고, 둘 다 고르면 가설 전체의 판단이 나옵니다.'] as const
 
 function KoreaVerdict() {
   const { beat, controls } = useExampleSteps(koreaSteps)

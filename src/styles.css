@@ -3480,3 +3480,16 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .c13-jp-verdict { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .c13-jp-korea-cols { gap: 8px; }
 }
+
+/* Job icons (jobIcons13.tsx) */
+.c13-job-icon { flex: none; color: #4156cc; }
+.c13-jp-env-top { display: inline-flex; align-items: center; gap: 4px; font-style: normal; }
+.c13-jp-env-list li[data-ai] .c13-job-icon { color: #c2410c; }
+.c13-jp-env-list li[data-small] .c13-job-icon { color: #9aa3b5; }
+.c13-jp-bars .c13-bar-name .c13-job-icon { margin-right: 4px; vertical-align: -2px; }
+.c13-jp-bars li[data-mark] .c13-job-icon { color: #c2410c; }
+.c13-jp-korea-col small .c13-job-icon { margin-bottom: 2px; }
+.c13-jp-pick i .c13-job-icon, .c13-jp-tag .c13-job-icon { margin-right: 4px; vertical-align: -2px; }
+.c13-jp-tag b .c13-job-icon { color: #c2410c; }
+.c13-jp-two th .c13-job-icon { margin-right: 5px; vertical-align: -2px; }
+.c13-jp-grid thead th .c13-job-icon { display: block; margin: 0 auto 2px; }
