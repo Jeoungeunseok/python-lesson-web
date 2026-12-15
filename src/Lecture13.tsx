@@ -13,6 +13,7 @@ import { MonthlyScene, monthlyIntros } from './monthly13'
 import { JobScene, jobIntros } from './jobpay13'
 import { LangScene, langIntros } from './langcount13'
 import { WebScene, webIntros } from './webfw13'
+import { InsightScene, insightIntros } from './insight13'
 
 /* Lecture 13 · 실데이터 분석. Chapters 13-1 ~ 13-9 follow the Notion sections; the data is the
    Stack Overflow Developer Survey 2025 (docs/chapters/chapter-13.md). Pictures carry each idea and
@@ -315,9 +316,37 @@ const webs = [
     takeaway: '섞인 조건을 **맞춘 뒤** 다시 비교합니다.' },
 ] satisfies ChapterScene[]
 
-const chapterScenes = [realData, inspect, missing, outliers, monthly, jobs, langs, webs]
-const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly), jobIntros(jobs), langIntros(langs), webIntros(webs)]
-const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene, JobScene, LangScene, WebScene]
+const insights = [
+  { label: '결과 모으기', title: '결과를 코드로 다시 모아요', aim: '세 가설의 숫자를 다시 실행해 한곳에 모으기',
+    paragraphs: ['13-6 ~ 13-8에서 확인한 세 가설의 숫자를 한곳에 다시 모읍니다.',
+      '숫자는 화면이나 기억에서 옮겨 적지 않고, 만든 표(`job`, `clean`, `top`)로 코드를 다시 실행해 꺼냅니다.',
+      '가설 1은 AI/ML 8위, 가설 2는 0.03, 가설 3은 FastAPI 13위입니다.'],
+    takeaway: '결과 숫자는 **코드로 다시 꺼냅니다**.' },
+  { label: '종합 표', title: '종합 표 — 판단 · 근거 · 한계', aim: '판단 · 근거 · 한계와 전처리 판단을 한 표로 남기기',
+    paragraphs: ['세 가설의 판단은 일부 지지 · 반대 · 보류입니다. 판단마다 근거와 한계를 붙입니다.',
+      '모든 판단에는 "Stack Overflow 설문에 스스로 답한 사람들"이라는 공통 한계가 있습니다.',
+      '어떤 전처리를 했는지도 표로 남깁니다. **전처리 판단도 결과의 일부**입니다. 13-1에서 적어 둔 내 예상과도 비교해 봅니다.'],
+    takeaway: '판단 옆에 **근거 · 한계 · 전처리**를 함께 남깁니다.' },
+  { label: '인사이트', title: '인사이트를 써 봐요', aim: '결과 · 근거 · 한계로 문장을 쓰고 말하면 안 되는 문장 고르기',
+    paragraphs: ['인사이트는 **결과 + 근거 + 한계**로 된 한 문장입니다.',
+      '원인으로 말하거나("배우면 오른다") 범위를 넘으면("한국 개발자 전체") 말하면 안 되는 문장입니다.',
+      '범위를 밝히면("이 설문에서", "300줄 이상 29종 중") 말할 수 있습니다.'],
+    takeaway: '말할 수 있는 만큼만, **범위를 밝혀** 말합니다.' },
+  { label: '페르소나(선택)', title: '한 걸음 더 — 페르소나와 고객 여정', aim: '분석 결과로 가상 사용자와 여정 그리기',
+    paragraphs: ['시간이 부족하면 건너뛰어도 되는 장면입니다.',
+      '응답자가 많은 독일(2,116명)에서 가상 인물 레나를 만들고, 고민에 답할 근거 숫자를 붙입니다. 한국은 38명이라 판단을 보류합니다.',
+      '레나가 고민을 풀어 가는 단계를 고객 여정으로 그립니다.'],
+    takeaway: '페르소나에도 **근거 숫자와 한계**를 함께 적습니다.' },
+  { label: '여섯 칸', title: '여섯 칸을 다시 봐요', aim: '미리 보기 여섯 칸의 확인 값을 다시 맞춰 보기',
+    paragraphs: ['13-1에서 본 여섯 칸을 다시 켭니다. 칸마다 미리 보기의 확인 값이 그대로 다시 나옵니다.',
+      '17 / 53 / 26,014 / 23,177행 / 25개 · 1,399만 / 0.03입니다.',
+      '칸을 누르면 미리 보기 뒤에서 더 한 일을 볼 수 있습니다. 이것으로 강의 13을 마칩니다.'],
+    takeaway: '같은 코드를 다시 실행하면 **같은 결과**가 나옵니다.' },
+] satisfies ChapterScene[]
+
+const chapterScenes = [realData, inspect, missing, outliers, monthly, jobs, langs, webs, insights]
+const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly), jobIntros(jobs), langIntros(langs), webIntros(webs), insightIntros(insights)]
+const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene, JobScene, LangScene, WebScene, InsightScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
   [
@@ -368,7 +397,11 @@ const stuck8: readonly HelpItem[] = [
   { q: 'merge 결과가 0줄이에요', at: [3], steps: ['두 표 모두 일련번호가 행 이름표인지 봅니다(`set_index`, `index_col`).', '``left_index=True, right_index=True``를 둘 다 넣었는지 봅니다.'] },
   { q: '"없음"이 0개로 나와요', at: [4], steps: ['결과를 다시 담았는지 봅니다.', 'merge 뒤의 표(`merged`)에서 채웠는지 봅니다.'] },
 ]
-const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5, stuck6, stuck7, stuck8]
+const stuck9: readonly HelpItem[] = [
+  { q: "NameError: name 'top' is not defined", at: [0], steps: ['13-9 노트북 맨 위의 준비 셀을 먼저 실행했는지 봅니다.', '준비 셀이 `job` · `clean` · `top`을 다시 만듭니다.'] },
+  { q: '종합 표 숫자가 13-6 ~ 13-8과 달라요', at: [0, 1], steps: ['보류 기준 같은 처리 방법을 바꿨다면 숫자도 바뀝니다.', '준비 셀부터 순서대로 다시 실행합니다.'] },
+]
+const stuckByChapter: readonly (readonly HelpItem[])[] = [stuck[0], stuck2, stuck3, stuck4, stuck5, stuck6, stuck7, stuck8, stuck9]
 
 const deeper: readonly (readonly HelpItem[])[] = [
   [
@@ -388,6 +421,10 @@ const deeper: readonly (readonly HelpItem[])[] = [
   [
     { q: '사람 수로 세려면?', at: [5, 6], steps: ['한 사람이 여러 줄이라 count는 사람 수가 아니라 줄 수입니다.', '``merged.index.nunique()``는 일련번호 중복을 뺀 사람 수입니다.'] },
     { q: '언어에도 같은 방법을 쓰면?', at: [5], steps: ['사용언어도 split → explode → merge로 펼치면 300줄 이상 34종, 1위 Scala 1,524만 원, Python 14위입니다.', '언어 역시 함께 나타난 것일 뿐 원인은 아닙니다.'] },
+  ],
+  [
+    { q: '응답자 편향이 무엇인가요?', at: [1, 2], steps: ['설문에 스스로 답한 사람만 데이터에 들어간다는 뜻입니다. Stack Overflow를 쓰고 설문에 시간을 낸 개발자만 담깁니다.', '그래서 결론에 "이 설문에서"라는 범위를 붙여 말합니다.'] },
+    { q: '왜 한국 페르소나는 만들지 않나요?', at: [3], steps: ['한국 응답자는 분석용 38명이고 16개 직무에 흩어져 있습니다.', '근거 숫자를 댈 수 없는 카드는 만들지 않고, "판단 보류"를 한계로 적습니다.'] },
   ],
 ]
 

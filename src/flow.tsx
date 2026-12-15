@@ -233,6 +233,9 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
       for (const pre of content.querySelectorAll('pre')) if (pre.scrollWidth > pre.clientWidth + 1) return false
       // Lecture 13 tables in a scroll box: zoom out before the box needs a sideways scroll bar.
       for (const box of content.querySelectorAll('.c13-scroll')) if (box.scrollWidth > box.clientWidth + 1) return false
+      // Lecture 13 blocks: a block whose own box is wider than the frame would scroll sideways in fullscreen.
+      // Box widths only, so small decorations that stick out on purpose (stamps, labels) do not count.
+      for (const block of content.querySelectorAll('.c13-scene > *, .c13-swap-item, .c13-swap-item > *')) if (block.getBoundingClientRect().width > frame.width + 1) return false
       for (const row of content.querySelectorAll('.flow, .compare-rows')) if (row.scrollWidth > row.clientWidth + 1) return false
       for (const card of content.querySelectorAll('.flow-card')) if (card.scrollWidth > card.clientWidth + 1) return false
       for (const words of content.querySelectorAll<HTMLElement>('.flow-bubble p')) if (words.clientHeight > parseFloat(getComputedStyle(words).lineHeight) * 4.6) return false

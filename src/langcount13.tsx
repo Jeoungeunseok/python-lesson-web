@@ -136,7 +136,7 @@ const toy = (kind: 1 | 0 | -1) => Array.from({ length: 40 }, (_, i) => {
 })
 const shapes = [[1, '키와 몸무게', '+1에 가까움'], [0, '신발 색과 시험 점수', '0에 가까움'], [-1, '휴대폰 사용 시간과 배터리', '−1에 가까움']] as const
 
-function Ruler({ marks }: { marks: readonly { value: number; label: string; tone?: 'hot' }[] }) {
+export function Ruler({ marks }: { marks: readonly { value: number; label: string; tone?: 'hot' }[] }) {
   const pos = (v: number) => `${(v + 1) / 2 * 100}%`
   return <div className="c13-lc-ruler">
     <span className="c13-lc-ruler-bar" />
