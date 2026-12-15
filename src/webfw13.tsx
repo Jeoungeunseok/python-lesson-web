@@ -292,31 +292,77 @@ function FrameworkPay() {
   </div>
 }
 
-/* ---------- 7. (optional) juniors only ---------- */
+/* ---------- 7. same conditions: juniors only, then one country ---------- */
 
 const juniors = [['Ruby on Rails', 668, 99], ['Axum', 624, 95], ['없음', 600, 1282], ['Deno', 583, 113], ['Phoenix', 570, 51], ['Blazor', 566, 222],
   ['Flask', 555, 499], ['Svelte', 554, 267], ['React', 522, 1513], ['FastAPI', 510, 556], ['ASP.NET', 509, 400], ['Node.js', 506, 1505]] as const
 
-const juniorSteps = ['연차 5년 미만', '50줄 이상'] as const
-const juniorCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'junior = merged[merged["연차"] < 5]', 'jp = jp[jp["count"] >= 50].sort_values("mean", ascending=False)']
+const juniorSteps = ['연차 5년 미만', '50줄 이상', '미국만'] as const
+const juniorCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'junior = merged[merged["연차"] < 5]', 'jp = jp[jp["count"] >= 50].sort_values("mean", ascending=False)',
+  'us = merged[merged["거주국"] == "United States of America"]\nus.groupby("웹프레임워크")["월급"].mean()[["FastAPI", "없음"]]']
 const juniorNotes = ['연차가 섞인 것이 문제였다면, 비슷한 연차끼리만 비교해 봅니다.',
   '연차 5년 미만은 4,101명입니다. 사람이 줄어 기준을 300줄에서 50줄로 낮춥니다.',
-  '50줄 이상 28종 중 FastAPI는 10위(510만 원, 556줄)입니다. 위 12개만 그렸습니다. 신입끼리는 프레임워크 사이 차이가 더 작습니다.'] as const
+  '50줄 이상 28종 중 FastAPI는 10위(510만 원, 556줄)입니다. 위 12개만 그렸습니다. 신입끼리는 프레임워크 사이 차이가 더 작습니다.',
+  '이번에는 나라를 맞춥니다. 미국만 보면 FastAPI 2,156만 원(478줄)이 "없음" 2,090만 원(1,578줄)보다 높습니다. 조건을 맞추면 순서가 뒤집힐 수 있습니다.'] as const
 
 function JuniorOnly() {
   const { beat, controls } = useExampleSteps(juniorSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <div className="c13-wide">
-      <HBars small unit="만" max={700} blank={beat < 2} mark={beat >= 2 ? [9] : []}
-        rows={juniors.map(([name, mean, n], i) => ({ label: <><b className="c13-jp-rank">{i + 1}</b>{name}{beat >= 2 && <small className="c13-wf-n">{fmt(n)}줄</small>}</>, value: beat >= 2 ? mean : 0 }))} />
-    </div>
+    <Swap show={beat >= 3 ? 1 : 0}>{[
+      <div key="0" className="c13-wide">
+        <HBars small unit="만" max={700} blank={beat < 2} mark={beat >= 2 ? [9] : []}
+          rows={juniors.map(([name, mean, n], i) => ({ label: <><b className="c13-jp-rank">{i + 1}</b>{name}{beat >= 2 && <small className="c13-wf-n">{fmt(n)}줄</small>}</>, value: beat >= 2 ? mean : 0 }))} />
+      </div>,
+      <div key="1" className="c13-row c13-wf-us">
+        <Stat label="미국 · FastAPI (478줄)" value="2,156만" tone="good" />
+        <Stat label="미국 · 없음 (1,578줄)" value="2,090만" />
+      </div>]}
+    </Swap>
     <CodeLine code={juniorCode[beat]} />
     <Note tone="info">{juniorNotes[beat]}</Note>
   </div>
 }
 
 /* ---------- intros ---------- */
+
+/* A hidden variable: experience drives both "no web framework" and pay, so the two show up
+   together without one causing the other. Values: pandas 2.2.3, notebooks-src/lecture13 13-8. */
+function Hidden({ beat }: { beat: number }) {
+  return <div className="c13-hid" data-beat={beat}>
+    <div className="c13-hid-pair">
+      {([['없음', '4위', '1,192만', '14.5년', '29%'], ['FastAPI', '13위', '1,122만', '11.5년', '18%']] as const).map(([name, rank, pay, yrs, old]) =>
+        <div key={name} className="c13-hid-card"><b>{name}</b><span>{rank} · {pay}</span>
+          {beat >= 1 && <small>평균 연차 <strong>{yrs}</strong> · 20년 이상 <strong>{old}</strong></small>}</div>)}
+    </div>
+    {beat >= 2 && <svg className="c13-hid-arrows" viewBox="0 0 360 150" aria-hidden="true">
+      <defs><marker id="c13-hid-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" /></marker></defs>
+      <path className="c13-hid-cause" d="M160 30L80 104" markerEnd="url(#c13-hid-head)" />
+      <path className="c13-hid-cause" d="M200 30L280 104" markerEnd="url(#c13-hid-head)" />
+      <path className="c13-hid-link" data-cut={beat >= 3 || undefined} d="M110 124H250" />
+      <text x="180" y="22" className="c13-hid-box" data-kind="hidden">연차 (숨은 변수)</text>
+      <text x="62" y="130" className="c13-hid-box">프레임워크 없음</text>
+      <text x="298" y="130" className="c13-hid-box">월급</text>
+      <text x="180" y="146" className="c13-hid-note">{beat >= 3 ? '함께 나타날 뿐 · 원인이 아님' : '함께 나타남'}</text>
+    </svg>}
+  </div>
+}
+
+/* Comparing like with like: narrow to people who share the hidden variable, then rank again. */
+const sameRows = [
+  ['전체', '13위 · 1,122만', '4위 · 1,192만', '2,494'],
+  ['연차 5년 미만', '10위 · 510만', '3위 · 600만', '556'],
+  ['미국만', '2,156만', '2,090만', '478'],
+  ['미국 · 5년 미만', '1,077만', '1,106만', '64'],
+] as const
+function SameGround({ beat }: { beat: number }) {
+  return <table className="c13-same">
+    <thead><tr><th>조건</th><th>FastAPI</th><th>없음</th><th>FastAPI 인원</th></tr></thead>
+    <tbody>{sameRows.map(([cond, fast, none, n], i) => <tr key={cond} data-on={i <= beat || undefined} data-mark={i === beat || undefined}
+      data-flip={i === 2 && beat >= 2 || undefined} data-few={i === 3 && beat >= 3 || undefined}>
+      <th>{cond}</th><td>{fast}</td><td>{none}</td><td>{n}명</td></tr>)}</tbody>
+  </table>
+}
 
 const concepts: readonly (Concept | undefined)[] = [
   undefined,
@@ -333,8 +379,16 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '`inner`는 **두 표에 모두 있는 번호**만 남깁니다.',
     captions: ['명부와 명단, 번호가 공통', '같은 번호끼리 연결', 'inner: 짝이 있는 줄만 남음'], picture: beat => <MatchLists beat={beat} /> },
   undefined,
-  undefined,
-  undefined,
+  { title: '숨은 변수 — 상관은 원인이 아님', definition: '두 값이 **함께 나타난다고** 한쪽이 다른 쪽의 원인은 아닙니다. 둘 모두에 영향을 주는 제3의 값을 **숨은 변수(교란 변수)**라고 합니다.',
+    guide: '아이스크림이 많이 팔리는 날 물놀이 사고도 많습니다. 아이스크림이 사고를 부른 것이 아니라, 더운 날씨가 둘 다를 늘렸습니다.',
+    takeaway: '“없음”이 FastAPI보다 높은 것은 **연차가 긴 사람이 많아서**일 수 있습니다. 프레임워크가 월급을 정했다고 말하지 않습니다.',
+    captions: ['“없음” 4위가 FastAPI 13위보다 높음', '“없음” 무리는 연차가 더 김', '연차가 프레임워크 선택과 월급 둘 다에 영향', '함께 나타날 뿐 원인이 아님 · 가설 3은 보류'],
+    picture: beat => <Hidden beat={beat} /> },
+  { title: '조건을 맞춰 비교하기', definition: '숨은 변수가 의심되면 그 값이 **비슷한 사람끼리만** 골라 다시 비교합니다. 연차나 나라를 맞추는 식입니다.',
+    guide: '1학년과 3학년이 섞인 두 반의 달리기 기록은 바로 비교하지 않습니다. 같은 학년끼리 비교해야 반의 차이가 보입니다.',
+    takeaway: '조건을 맞추면 **순서가 바뀔 수 있습니다.** 다만 조건을 맞출수록 사람 수가 줄어드니 인원도 함께 봅니다.',
+    captions: ['전체: FastAPI 13위 · 없음 4위', '연차 5년 미만만: FastAPI 10위', '미국만: FastAPI가 없음보다 높아짐', '조건을 겹칠수록 인원이 줄어 흔들림 (64명)'],
+    picture: beat => <SameGround beat={beat} /> },
 ]
 
 export function webIntros(scenes: readonly ChapterScene[]) {

@@ -408,6 +408,26 @@ function CrossTab() {
 
 /* ---------- intros ---------- */
 
+/* Judging a hypothesis: split it into checkable pieces, stamp each with 지지 · 반대 · 보류,
+   combine, and write the verdict with its evidence and its limits. */
+const judgeRules = [['지지', '숫자가 주장과 같은 방향'], ['반대', '숫자가 반대 방향이거나 차이가 없음'], ['보류', '판단할 숫자가 부족함 (인원이 적음 등)']] as const
+const judgePieces = [['① 직무에 따라 월급이 다르다', '지지', '프론트엔드 935만 ~ 임원 1,989만 · 2배 넘게 차이'], ['② AI/ML 엔지니어가 가장 많이 받는다', '반대', 'AI/ML은 25개 중 8위 (1,399만)']] as const
+
+function JudgeSteps({ beat }: { beat: number }) {
+  return <div className="c13-judge" data-beat={beat}>
+    <p className="c13-judge-h"><span className="c13-tag">가설 1</span>직무에 따라 월급이 다르고, AI/ML 엔지니어가 가장 많이 받을 것이다.</p>
+    {beat === 1 && <ul className="c13-judge-rules">{judgeRules.map(([name, rule]) => <li key={name} data-kind={name}><b>{name}</b><span>{rule}</span></li>)}</ul>}
+    {beat !== 1 && beat < 4 && <ul className="c13-judge-pieces">{judgePieces.map(([text, verdict, why]) => <li key={text}>
+      <span>{text}</span>{beat >= 2 && <><b className="c13-judge-stamp" data-kind={verdict}>{verdict}</b><small>{why}</small></>}</li>)}</ul>}
+    {beat === 3 && <p className="c13-judge-sum">지지 + 반대 → <b className="c13-judge-stamp" data-kind="일부 지지">일부 지지</b></p>}
+    {beat >= 4 && <dl className="c13-judge-card">
+      <dt>판단</dt><dd><b className="c13-judge-stamp" data-kind="일부 지지">일부 지지</b></dd>
+      <dt>근거</dt><dd>25개 직무(150명 이상) 평균 · 프론트엔드 935만 ~ 임원 1,989만 · AI/ML 8위 1,399만</dd>
+      <dt>한계</dt><dd>나라를 섞은 평균 · 설문 응답자만 · 한국은 38명이라 직무별 보류</dd>
+    </dl>}
+  </div>
+}
+
 const concepts: readonly (Concept | undefined)[] = [
   undefined,
   undefined,
@@ -419,7 +439,11 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '엑셀의 피벗 테이블과 같습니다. 줄줄이 적힌 목록을 가로세로 표로 바꿔 한눈에 비교합니다.',
     takeaway: '나라는 **행**, 직무는 **열**로 펼치면 두 기준의 차이가 한 표에 보입니다.',
     captions: ['세로로 긴 결과: 이름표 (나라 | 직무)', 'columns="직무" → 직무가 가로로 펼쳐짐', '행은 나라, 열은 직무인 표'], picture: beat => <Unfold beat={beat} /> },
-  undefined,
+  { title: '가설 판단 방법', definition: '가설은 **확인할 수 있는 조각**으로 나눠, 조각마다 숫자로 **지지 · 반대 · 보류**를 정합니다. 판단 옆에는 **근거와 한계**를 함께 적습니다.',
+    guide: '재판에서 혐의가 여러 개면 혐의마다 따로 판결하고, 판결문에는 증거와 함께 판단하지 못한 부분도 적습니다. 가설도 조각마다 따로 판단합니다.',
+    takeaway: '판단은 **판단 · 근거 · 한계** 세 줄로 적습니다. 숫자가 부족하면 억지로 정하지 않고 보류합니다.',
+    captions: ['가설에 들어 있는 주장을 조각으로 나눔', '판단 기준: 지지 · 반대 · 보류', '조각마다 숫자로 판단', '조각을 합치면 일부 지지', '판단 · 근거 · 한계를 함께 적음'],
+    picture: beat => <JudgeSteps beat={beat} /> },
   { title: '심슨의 역설', definition: '**심슨의 역설**은 전체로 합쳐 볼 때와 묶음별로 나눠 볼 때 결론이 뒤집히는 현상입니다. 묶음마다 사람이 섞인 비율이 다를 때 생깁니다.',
     guide: '두 반의 평균 점수를 비교할 때, 한 반에만 어려운 시험을 본 학생이 몰려 있으면 그 반 평균이 낮게 나옵니다. 시험별로 나눠 보면 그 반이 더 잘했을 수도 있습니다.',
     takeaway: '전체 평균을 비교하기 전에 **섞여 있는 묶음**(나라)을 나눠 봅니다.',

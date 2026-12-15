@@ -32,7 +32,7 @@ const bins = ['0', '25k', '50k', '75k', '100k', '125k', '150k', '175k', '200k', 
 const before = [4324, 3465, 4102, 3691, 2627, 1647, 1323, 772, 660, 310, 275, 114]
 const after = [4324, 3465, 4102, 3691, 27871, 1647, 1323, 772, 660, 310, 275, 114]
 
-function Histogram({ filled, median }: { filled: boolean; median?: 'before' | 'after' }) {
+function Histogram({ filled, median, band }: { filled: boolean; median?: 'before' | 'after'; band?: boolean }) {
   const values = filled ? after : before
   const top = Math.max(...values)
   return <div className="c13-hist" aria-label="연봉 분포">
@@ -42,6 +42,9 @@ function Histogram({ filled, median }: { filled: boolean; median?: 'before' | 'a
       {median && <span className="c13-median" style={{ left: median === 'before' ? '25.1%' : '33.9%' }}>중앙값 {median === 'before' ? '75,320' : '101,762'}</span>}
     </div>
     <div className="c13-hist-axis">{bins.map(label => <span key={label}>{label}</span>)}</div>
+    {band && <div className="c13-hist-bands">{([['채우기 전', 38171, 120596, '82,425'], ['채운 뒤', 76729, 101762, '25,033']] as const).map(([name, lo, hi, width], i) =>
+      <div key={name} className="c13-hist-bandrow" data-after={i === 1 || undefined}><small>{name}</small>
+        <span><i style={{ left: `${lo / 3000}%`, width: `${(hi - lo) / 3000}%` }} /><em style={{ left: `${hi / 3000}%` }}>가운데 절반 폭 {width}</em></span></div>)}</div>}
     <small className="c13-chapter">연봉(달러) · 25,000달러 구간 · 30만 달러 이상 637명은 생략</small>
   </div>
 }
@@ -114,26 +117,28 @@ function BlankRows() {
 
 /* ---------- 3. the common way: fill with the mean ---------- */
 
-const meanSteps = ['평균 계산', '복사본에 채우기', '중앙값 비교'] as const
-const meanCode = ['# 복사본에서 실행만 합니다', 'data["연봉"].mean()', 'book = data["연봉"].fillna(data["연봉"].mean())', 'print(data["연봉"].median(), book.median())']
+const meanSteps = ['평균 계산', '복사본에 채우기', '중앙값 비교', '퍼짐 비교'] as const
+const meanCode = ['# 복사본에서 실행만 합니다', 'data["연봉"].mean()', 'book = data["연봉"].fillna(data["연봉"].mean())', 'print(data["연봉"].median(), book.median())', 'print(data["연봉"].quantile([0.25, 0.75]))\nprint(book.quantile([0.25, 0.75]))']
 const meanNotes = ['빈칸을 평균으로 채우는 방법이 많이 쓰입니다. 원본은 두고 복사본에서 그대로 해 봅니다.', '연봉 평균은 101,762달러입니다.',
-  '빈칸 25,244칸이 모두 101,762달러가 되었습니다. 한 구간에 막대가 솟았습니다.', '중앙값이 75,320에서 101,762로 바뀌었습니다. 빈칸이 절반이라 가운데 값이 평균 자체가 되었습니다.']
+  '빈칸 25,244칸이 모두 101,762달러가 되었습니다. 한 구간에 막대가 솟았습니다.', '중앙값이 75,320에서 101,762로 바뀌었습니다. 빈칸이 절반이라 가운데 값이 평균 자체가 되었습니다.',
+  '가운데 절반(25% ~ 75%)이 퍼진 폭이 82,425에서 25,033으로 좁아집니다. 51.3%가 같은 값이 되어 사람 사이의 차이가 지워졌습니다.']
 
 function MeanFill() {
   const { beat, controls } = useExampleSteps(meanSteps)
   return <div className="flow-stack c13-scene">
     {controls}
     <div className="c13-row">
-      <Histogram filled={beat >= 2} median={beat >= 3 ? 'after' : 'before'} />
+      <Histogram filled={beat >= 2} median={beat === 3 ? 'after' : beat < 3 ? 'before' : undefined} band={beat >= 4} />
       <div className="c13-col">
         <Stat label="평균" value={beat >= 1 ? '101,762' : '?'} />
         <Stat label="빈칸" value={beat >= 2 ? '0' : '25,244'} tone={beat >= 2 ? 'warn' : undefined} />
         <Stat label="중앙값" value={beat >= 3 ? '75,320 → 101,762' : '75,320'} tone={beat >= 3 ? 'bad' : undefined} />
+        {beat >= 4 && <Stat label="가운데 절반의 폭" value="82,425 → 25,033" tone="bad" />}
       </div>
     </div>
     <CodeLine code={meanCode[beat]} />
     <Note tone={beat >= 3 ? 'warn' : 'info'}>{meanNotes[beat]}</Note>
-    {beat >= 3 && <p className="c13-key">빈칸이 없어지는 것과 값이 정확해지는 것은 다릅니다.</p>}
+    {beat === 3 && <p className="c13-key">빈칸이 없어지는 것과 값이 정확해지는 것은 다릅니다.</p>}
   </div>
 }
 
@@ -225,8 +230,48 @@ function HoldRest() {
 
 /* ---------- concept demos ---------- */
 
+/* Why a cell is empty decides what deleting it does. Rates and shares: pandas 2.2.3 on SO2025_Salary.csv. */
+const kinds = [
+  { name: '우연히 빠짐', note: '실수로 넘긴 칸 · 누가 비울지 무작위', ok: '지워도 결과가 비슷' },
+  { name: '다른 답 따라 빠짐', note: '나라 · 나이에 따라 비운 비율이 다름', ok: '지우면 그 무리가 줄어듦' },
+  { name: '값 때문에 빠짐', note: '아주 많이 · 적게 받는 사람이 안 적음', ok: '자료로는 확인이 어려움' },
+] as const
+const blankRates = [['미국', 27.5], ['독일', 29.2], ['인도', 57], ['35-44세', 42.7], ['18-24세', 71.8]] as const
+const shareShift = [['미국', 20.4, 21.9], ['인도', 7.2, 4.6], ['18-24세', 18.7, 10.9]] as const
+
+/** A number column can be averaged; a category column is a set of name tags you count.
+    An empty tag can be named honestly ('무응답'); an empty number has no honest stand-in. */
+function ColumnKinds({ beat }: { beat: number }) {
+  const num = ['120,000', '85,000', 'NaN'], cat = ['매일', '매주', 'NaN']
+  return <div className="c13-ckinds" data-beat={beat}>
+    {([['연봉', '숫자', num, 'mean() → 102,500', beat >= 3 ? '0?  평균?' : 'NaN'], ['AI사용', '범주(이름표)', cat, 'value_counts() → 매일 1 · 매주 1', beat >= 2 ? '무응답' : 'NaN']] as const).map(([name, kind, cells, op, last], c) =>
+      <div key={name} className="c13-ckind" data-cat={c === 1 || undefined}>
+        <span className="c13-tag">{name} · {kind}</span>
+        <ul>{cells.map((cell, i) => <li key={i} data-nan={i === 2 || undefined}
+          data-named={i === 2 && c === 1 && beat >= 2 || undefined} data-bad={i === 2 && c === 0 && beat >= 3 || undefined}>{i === 2 ? last : cell}</li>)}</ul>
+        <code data-on={beat >= 1 || undefined}>{op}</code>
+        {colNote(c, beat)}
+      </div>)}
+  </div>
+}
+const colNote = (c: number, beat: number) => c === 1
+  ? <small data-on={beat >= 2 || undefined}>답하지 않았다는 <b>사실</b>을 적은 이름표</small>
+  : <small data-on={beat >= 3 || undefined}>0을 넣으면 0달러를 받는 사람, 평균을 넣으면 평균만큼 받는 사람이 됩니다 · <b>지어낸 값</b> → 보류</small>
+
+function BlankKinds({ beat }: { beat: number }) {
+  return <div className="c13-kinds" data-beat={beat}>
+    <ul className="c13-kinds-cards">{kinds.map((kind, i) => <li key={kind.name} data-on={beat >= i || undefined} data-mark={beat === i || beat >= 3 && i === 1 || undefined}>
+      <b>{kind.name}</b><small>{kind.note}</small><em>{kind.ok}</em></li>)}</ul>
+    {beat === 3 && <div className="c13-kinds-data"><span className="c13-tag">연봉 빈칸 비율 (%)</span>
+      <HBars small unit="%" max={100} mark={[2, 4]} rows={blankRates.map(([label, value]) => ({ label, value }))} /></div>}
+    {beat >= 4 && <div className="c13-kinds-data"><span className="c13-tag">빈칸 행을 지우면 · 전체에서 차지하는 비율</span>
+      <ul className="c13-shift">{shareShift.map(([label, from, to]) => <li key={label} data-down={to < from || undefined}>
+        <span>{label}</span><b>{from}%</b><i>→</i><b>{to}%</b></li>)}</ul></div>}
+  </div>
+}
+
 function MeanDemo({ beat }: { beat: number }) {
-  return <Histogram filled={beat >= 1} median={beat >= 2 ? 'after' : 'before'} />
+  return <Histogram filled={beat >= 1} median={beat === 2 ? 'after' : beat < 2 ? 'before' : undefined} band={beat >= 3} />
 }
 
 const concepts: readonly (Concept | undefined)[] = [
@@ -235,17 +280,25 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '빈칸을 없애기 전에 **왜 비었는지, 채울 근거가 있는지** 묻습니다.',
     captions: ['장바구니에서 빠진 재료 = 결측치', '처리 방법 네 가지', '고르는 기준: 왜 비었나, 근거가 있나'],
     picture: beat => <Ways on={beat === 0 ? 0 : 4} mark={beat >= 2 ? 2 : undefined} /> },
-  undefined,
+  { title: '빈칸이 생기는 세 가지 방식', definition: '빈칸은 **우연히**, **다른 답에 따라**, **그 값 때문에** 생깁니다. 어느 쪽이냐에 따라 지우거나 채웠을 때 결과가 달라집니다.',
+    guide: '시험지 마지막 장을 안 낸 학생이 무작위면 평균이 거의 그대로지만, 어려운 문제를 못 푼 학생만 안 냈다면 남은 점수로 낸 평균은 실제보다 높게 나옵니다.',
+    takeaway: '빈칸 행을 지우면 **빈칸이 많은 무리가 결과에서 줄어듭니다.** 그래서 지우기 전에 누가 비웠는지 봅니다.',
+    captions: ['① 우연히 빠짐 · 지워도 결과가 비슷', '② 다른 답 따라 빠짐 · 나라 · 나이마다 비율이 다름', '③ 값 때문에 빠짐 · 자료로는 확인이 어려움', '연봉 빈칸은 인도 57% · 18-24세 72% — ②에 가까움', '빈칸 행을 지우면 인도와 18-24세가 결과에서 줄어듦'],
+    picture: beat => <BlankKinds beat={beat} /> },
   { title: '평균으로 채우면?', definition: '`fillna(값)`은 빈칸을 그 값으로 채운 새 Series를 돌려줍니다. 평균으로 채우면 빈칸만큼 같은 값이 쌓입니다.',
     guide: '빈칸을 평균으로 채우는 방법이 많이 쓰입니다. 이번 자료는 연봉의 절반이 빈칸이라, 채우면 한 구간에 막대가 솟고 가운데 값(중앙값)까지 평균으로 바뀝니다.',
     takeaway: '빈칸이 없어지는 것과 값이 정확해지는 것은 다릅니다.',
-    captions: ['연봉 분포 · 중앙값 75,320', '빈칸 25,244칸에 평균 101,762를 넣으면', '중앙값이 평균으로 바뀝니다'], picture: beat => <MeanDemo beat={beat} /> },
+    captions: ['연봉 분포 · 중앙값 75,320', '빈칸 25,244칸에 평균 101,762를 넣으면', '중앙값이 평균으로 바뀝니다', '가운데 절반의 폭 82,425 → 25,033 · 사람 사이의 차이가 지워짐'], picture: beat => <MeanDemo beat={beat} /> },
   undefined,
   { title: 'fillna에 Series', definition: '`fillna(Series)`는 행 이름표(일련번호)가 같은 칸끼리 맞춰 **빈칸만** 채웁니다.',
     guide: 'USD로 답한 사람은 원래금액이 곧 달러 연봉입니다. 그 값만 Series로 골라 넣으면 번호가 맞는 빈칸만 채워지고, 근거가 없는 빈칸은 그대로 남습니다.',
     takeaway: '근거가 있는 빈칸만 채우고, 나머지는 그대로 둡니다.',
     captions: ['연봉 열과 USD 원래금액 Series', '같은 일련번호끼리 짝을 짓습니다', '빈칸 중 짝이 있는 칸만 채워집니다'], picture: beat => <SeriesFill beat={beat} /> },
-  undefined,
+  { title: '숫자 열과 범주 열', definition: '**숫자 열**(연봉, 연차)은 더하고 평균을 낼 수 있습니다. **범주 열**(AI사용, 직무, 거주국)은 이름표라서 개수를 셉니다.',
+    guide: '학생 명부에서 키는 평균을 내지만, 반 이름은 반마다 몇 명인지 셉니다. 빈칸도 마찬가지로, 반 이름 빈칸에는 “미기재”라고 적을 수 있지만 키 빈칸에 숫자를 적으면 재지 않은 키를 지어낸 것입니다.',
+    takeaway: '범주 빈칸에는 **사실을 적은 이름표**를 붙이고, 근거 없는 숫자 빈칸은 **보류**합니다.',
+    captions: ['숫자 열과 범주(이름표) 열', '숫자는 평균 · 범주는 개수 세기', '범주 빈칸 → 무응답 · 답하지 않았다는 사실', '숫자 빈칸에 0이나 평균 → 지어낸 값 · 그래서 보류'],
+    picture: beat => <ColumnKinds beat={beat} /> },
 ]
 
 export function missingIntros(scenes: readonly ChapterScene[]) {

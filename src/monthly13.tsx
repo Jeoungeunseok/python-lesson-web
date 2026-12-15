@@ -251,13 +251,44 @@ function EducationPay() {
 
 /* ---------- intros ---------- */
 
+/* One person changes a 3-person average a lot and a 300-person average hardly at all.
+   Then the plausible range of the mean: Korea 38명 805만 ± 369만, US 5,158명 2,018만 ± 35만
+   (about 2 standard errors; notebooks-src/lecture13 13-5). */
+function SmallGroup({ beat }: { beat: number }) {
+  const swap = beat >= 1
+  const small = [800, 900, swap ? 4000 : 1000], smallMean = Math.round(small.reduce((a, b) => a + b) / 3)
+  if (beat <= 2) return <div className="c13-small">
+    {([['3명 봉투', 3, smallMean], ['300명 봉투', 300, swap ? 910 : 900]] as const).map(([name, n, mean]) =>
+      <div key={name} className="c13-small-box" data-big={n > 3 || undefined}>
+        <span className="c13-tag">{name}</span>
+        <div className="c13-small-dots">{Array.from({ length: n === 3 ? 3 : 60 }, (_, i) => <i key={i} data-hot={swap && i === (n === 3 ? 2 : 0) || undefined} />)}{n > 3 && <small>… 300명</small>}</div>
+        {n === 3 && <div className="c13-small-vals">{small.map((v, i) => <b key={i} data-hot={swap && i === 2 || undefined}>{fmt(v)}만</b>)}</div>}
+        <div className="c13-small-mean" data-moved={swap && n === 3 || undefined}>평균 <b>{fmt(mean)}만</b>{swap && <em>{n === 3 ? '+1,000만' : '+10만'}</em>}</div>
+      </div>)}
+  </div>
+  const x = (v: number) => `${v / 2500 * 100}%`
+  return <div className="c13-range">
+    {([['한국 · 38명', 805, 369], ['미국 · 5,158명', 2018, 35]] as const).map(([name, mean, half]) => <div key={name} className="c13-range-row">
+      <span>{name}</span>
+      <div className="c13-range-track"><i style={{ left: x(mean - half), width: x(half * 2) }} /><b style={{ left: x(mean) }} />
+        <em style={{ left: x(mean) }}>{fmt(mean - half)} ~ {fmt(mean + half)}만</em></div>
+    </div>)}
+    <div className="c13-range-axis">{[0, 500, 1000, 1500, 2000, 2500].map(v => <span key={v} style={{ left: x(v) }}>{fmt(v)}</span>)}</div>
+    <small>월급 평균(만 원) · 막대 = 다른 사람들을 뽑았다면 평균이 나올 만한 범위</small>
+  </div>
+}
+
 const concepts: readonly (Concept | undefined)[] = [
   undefined,
   { title: '파생 열', definition: '**파생 열**은 이미 있는 열로 계산해 새로 만든 열입니다. `clean["월급"] = clean["연봉"] / 12 * 1458`처럼 열 전체에 한 번에 계산합니다.',
     guide: '엑셀에서 한 칸에 수식을 넣고 아래로 끌어 채우는 것과 같습니다. pandas는 끌어 내리지 않아도 모든 행에 같은 계산을 적용합니다.',
     takeaway: '열 이름에 `=`로 담으면 새 열이 생기고, 계산은 모든 행에 한 번에 적용됩니다.',
     captions: ['연봉 열(달러, 1년)', '칸마다 ÷ 12 → 한 달 치', '칸마다 × 1,458 → 원'], picture: beat => <PayColumn op stage={beat as 0 | 1 | 2} /> },
-  undefined,
+  { title: '작은 묶음은 흔들린다', definition: '평균은 사람 수가 적을수록 **한두 사람의 값에 크게 흔들립니다.** 그래서 평균 옆에 인원을 함께 적습니다.',
+    guide: '동전을 세 번 던져 앞면이 세 번 나와도 이상하지 않지만, 300번 던져 모두 앞면이 나오면 이상합니다. 적게 모은 결과일수록 우연이 크게 섞입니다.',
+    takeaway: '한국 38명의 평균 805만 원은 **436만 ~ 1,174만 원 사이 어디든** 나올 수 있었던 값입니다. 참고로만 봅니다.',
+    captions: ['평균이 같은 3명 봉투와 300명 봉투', '한 사람을 많이 받는 사람으로 바꾸면', '3명 평균은 크게 뛰고 300명 평균은 거의 그대로', '한국 38명은 범위가 넓고, 미국 5,158명은 좁음'],
+    picture: beat => <SmallGroup beat={beat} /> },
   { title: 'groupby', definition: '**groupby**는 같은 값을 가진 행끼리 묶어 묶음마다 계산합니다. `groupby("거주국")["월급"].mean()`은 나라마다 월급 평균을 냅니다.',
     guide: '우편물을 동네별 봉투에 나눠 담고 봉투마다 개수를 세는 것과 같습니다. 12-2에서 연령대별로 묶었던 것과 같은 방법입니다.',
     takeaway: '묶음마다 **평균과 인원을 함께** 봐야 몇 명짜리 묶음에 속지 않습니다.',

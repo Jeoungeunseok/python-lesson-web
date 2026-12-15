@@ -114,6 +114,19 @@ const langNotes = ['기술 표의 사용언어는 언어 이름을 ; 로 이어 
   '1,500명 표본을 찍었습니다. 언어가 몇 개든 월급이 위아래로 넓게 퍼져 있습니다.',
   '언어 수별 평균을 이으면 1,070만 ~ 1,241만 원 사이에서 거의 평평합니다. 언어가 많다고 월급이 뚜렷하게 오르지 않습니다.'] as const
 
+/** .str: each cell gets its own scissors (split) and its own count (len). Empty stays NaN. */
+const strRows = [['Python;SQL;Java', ['Python', 'SQL', 'Java']], ['Bash;Go', ['Bash', 'Go']], [null, null]] as const
+function StrCells({ beat }: { beat: number }) {
+  return <div className="c13-lc-str" data-beat={beat}>
+    <div className="c13-lc-str-head"><span>사용언어</span><span data-on={beat >= 1 || undefined}>.str.split(";")</span><span data-on={beat >= 2 || undefined}>.str.len()</span></div>
+    {strRows.map(([text, parts], i) => <div key={i} className="c13-lc-str-row" data-nan={!text && beat >= 3 || undefined}>
+      <code>{text ?? 'NaN'}</code>
+      <span data-on={beat >= 1 || undefined}>{parts ? parts.map(t => <i key={t}>{t}</i>) : <code>NaN</code>}</span>
+      <b data-on={beat >= 2 || undefined}>{parts ? parts.length : 'NaN'}</b>
+    </div>)}
+  </div>
+}
+
 function LangCount() {
   const { beat, controls } = useExampleSteps(langSteps)
   return <div className="flow-stack c13-scene">
@@ -136,10 +149,46 @@ const toy = (kind: 1 | 0 | -1) => Array.from({ length: 40 }, (_, i) => {
 })
 const shapes = [[1, '키와 몸무게', '+1에 가까움'], [0, '신발 색과 시험 점수', '0에 가까움'], [-1, '휴대폰 사용 시간과 배터리', '−1에 가까움']] as const
 
-export function Ruler({ marks }: { marks: readonly { value: number; label: string; tone?: 'hot' }[] }) {
+/* A rising band whose spread grows: r = 0.91, 0.50 and 0.29 on these 40 points (k = 0.35, 1.6, 4).
+   Each cloud is then stretched to fit the frame, which leaves r unchanged. */
+const spread = (k: number) => {
+  const raw = Array.from({ length: 40 }, (_, i) => {
+    const t = ((i * 29) % 40) / 39, wob = (((i * 53) % 17) / 16 - 0.5), w2 = rand(i + 7) - 0.5
+    return [t, 0.1 + 0.8 * t + (wob * 0.6 + w2 * 0.9) * k]
+  })
+  const ys = raw.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys)
+  return raw.map(([t, y]) => [t, 0.04 + (y - lo) / (hi - lo) * 0.92])
+}
+const xs40 = Array.from({ length: 40 }, (_, i) => ((i * 29) % 40) / 39)
+const morePics = [
+  [[[spread(0.35), '점이 촘촘', '약 0.9'], [spread(1.6), '조금 흩어짐', '약 0.5'], [spread(4), '많이 흩어짐', '약 0.3']]],
+  [[[xs40.map(t => [t, 0.1 + 0.8 * t]), '가파른 직선', '+1'], [xs40.map(t => [t, 0.4 + 0.2 * t]), '완만한 직선', '+1'], [xs40.map(t => [t, 0.1 + 3.2 * (t - 0.5) ** 2]), 'U자 모양', '0 · 그래도 관계 있음']]],
+] as const
+
+function MiniCloud({ pts, name, value }: { pts: readonly (readonly number[])[]; name: string; value: string }) {
+  return <figure className="c13-lc-mini" data-on>
+    <svg viewBox="0 0 120 90" aria-hidden="true"><path className="c13-lc-axis" d="M6 4V84H116" />
+      {pts.map(([x, y], j) => <circle key={j} className="c13-lc-dot" cx={8 + x * 104} cy={82 - y * 74} r={2.6} />)}</svg>
+    <figcaption>{name}<b>{value}</b></figcaption>
+  </figure>
+}
+
+/** beat 0 ~ 2: the three classic shapes on the ruler. 3: the number is about spread, not slope.
+    4: two straight lines of different slope are both +1; a U shape is related but near 0. */
+function CorrPicture({ beat }: { beat: number }) {
+  if (beat <= 2) return <ThreeShapes beat={beat} />
+  const [row] = morePics[beat - 3]
+  return <div className="c13-lc-shapes">
+    <div className="c13-lc-minis">{row.map(([pts, name, value]) => <MiniCloud key={name} pts={pts} name={name} value={value} />)}</div>
+  </div>
+}
+
+export function Ruler({ marks, bands }: { marks: readonly { value: number; label: string; tone?: 'hot' }[]; bands?: boolean }) {
   const pos = (v: number) => `${(v + 1) / 2 * 100}%`
-  return <div className="c13-lc-ruler">
+  return <div className="c13-lc-ruler" data-bands={bands || undefined}>
     <span className="c13-lc-ruler-bar" />
+    {bands && <span className="c13-lc-bands">{([[0.1, 0.3, '약함'], [0.3, 0.5, '중간'], [0.5, 1, '강함']] as const).map(([from, to, t]) =>
+      <span key={t} style={{ left: pos(from), width: `${(to - from) / 2 * 100}%` }}>{t}</span>)}</span>}
     {[-1, -0.5, 0, 0.5, 1].map(v => <small key={v} style={{ left: pos(v) }}>{v === 0 ? '0' : v > 0 ? '+' + v : '−' + -v}</small>)}
     {marks.map((m, i) => <b key={m.label} className="c13-lc-needle" data-tone={m.tone} data-up={i % 2 === 1 || undefined} style={{ left: pos(m.value) }}><i>{m.label}</i></b>)}
   </div>
@@ -158,21 +207,23 @@ function ThreeShapes({ beat }: { beat: number }) {
   </div>
 }
 
-const corrSteps = ['언어 개수', '연차', '코딩기간'] as const
-const corrCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["언어개수"].corr(clean["월급"])', 'clean["연차"].corr(clean["월급"])', 'clean["코딩기간"].corr(clean["월급"])']
+const corrSteps = ['언어 개수', '연차', '코딩기간', '순위로 바꾸면?'] as const
+const corrCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["언어개수"].corr(clean["월급"])', 'clean["연차"].corr(clean["월급"])', 'clean["코딩기간"].corr(clean["월급"])', 'clean["연차"].corr(clean["월급"], method="spearman")']
 const corrNotes = ['세 열이 월급과 얼마나 함께 움직이는지 같은 눈금 위에 놓아 봅니다.',
   '언어 개수와 월급은 0.03입니다. 0에 아주 가까워 관계가 거의 없습니다.',
   '연차와 월급은 0.30입니다. 오래 일할수록 월급이 약하게 함께 오릅니다.',
-  '코딩기간과 월급은 0.33입니다. corr는 두 열 중 하나라도 빈 행은 빼고 계산합니다.'] as const
+  '코딩기간과 월급은 0.33입니다. 흔히 0.1은 약함, 0.3은 중간, 0.5는 강함으로 읽습니다. corr는 두 열 중 하나라도 빈 행은 빼고 계산합니다.',
+  '값을 순위로 바꿔 계산하는 순위 상관(스피어먼)에서는 언어 0.04 · 연차 0.44 · 코딩기간 0.46입니다. 아주 큰 월급에 덜 끌려가 연차는 더 강하게 나오지만, 결론은 같습니다.'] as const
 const corrMarks = [{ value: 0.03, label: '언어 0.03', tone: 'hot' as const }, { value: 0.30, label: '연차 0.30' }, { value: 0.33, label: '코딩기간 0.33' }]
+const rankMarks = [{ value: 0.04, label: '언어 0.04', tone: 'hot' as const }, { value: 0.44, label: '연차 0.44' }, { value: 0.46, label: '코딩기간 0.46' }]
 
 function CorrRuler() {
   const { beat, controls } = useExampleSteps(corrSteps)
   return <div className="flow-stack c13-scene">
     {controls}
     <div className="c13-lc-corr">
-      <Ruler marks={corrMarks.slice(0, beat)} />
-      <HBars small unit="" max={1} blank={beat === 0} mark={[0]} rows={corrMarks.map((m, i) => ({ label: m.label.split(' ')[0], value: i < beat ? m.value : 0 }))} />
+      <Ruler bands marks={beat >= 4 ? rankMarks : corrMarks.slice(0, beat)} />
+      <HBars small unit="" max={1} blank={beat === 0} mark={[0]} rows={(beat >= 4 ? rankMarks : corrMarks).map((m, i) => ({ label: m.label.split(' ')[0] + (beat >= 4 ? ' (순위)' : ''), value: i < beat ? m.value : 0 }))} />
     </div>
     <CodeLine code={corrCode[beat]} />
     <Note tone="info">{corrNotes[beat]}</Note>
@@ -190,7 +241,24 @@ const heatCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'table
 const heatNotes = ['네 열을 골라 corr()를 하면 두 열씩 짝지은 상관계수가 모두 담긴 표가 나옵니다.',
   '같은 열끼리 만나는 대각선은 모두 1입니다. 표는 대각선을 기준으로 위아래가 같습니다.',
   '값이 클수록 진하게 칠하면 숫자를 하나씩 읽지 않아도 강한 짝이 눈에 들어옵니다.',
-  '가장 진한 칸은 연차–코딩기간 0.86입니다. 오래 코딩한 사람이 오래 일했기 때문에 두 열은 거의 같은 정보를 담고 있습니다.'] as const
+  '가장 진한 칸은 연차–코딩기간 0.86입니다. 오래 코딩한 사람이 오래 일했기 때문에 두 열은 거의 같은 정보입니다. 이런 두 열은 둘 다 넣지 않고 하나만 써도 됩니다.'] as const
+
+function HeatLegend({ on }: { on: boolean }) {
+  return <div className="c13-lc-legend" data-on={on || undefined}><span>0</span><i /><span>1</span><small>색이 진할수록 함께 움직임이 강함 (대각선 = 자기 자신)</small></div>
+}
+
+/** Concept: a table of pairwise correlations → the diagonal is 1 → mirror halves → colour it. */
+function HeatConcept({ beat }: { beat: number }) {
+  return <div className="c13-lc-heatc" data-beat={beat}>
+    <table className="c13-lc-heat c13-lc-heatc-t" data-color={beat >= 3 || undefined}>
+      <thead><tr><th />{heatCols.map(c => <th key={c}>{c}</th>)}</tr></thead>
+      <tbody>{heatCols.map((r, i) => <tr key={r}><th>{r}</th>{heat[i].map((v, j) => <td key={j}
+        data-diag={beat >= 1 && i === j || undefined} data-pair={beat === 2 && ((i === 2 && j === 3) || (i === 3 && j === 2)) || undefined}
+        data-strong={beat >= 3 && v >= 0.6 || undefined} style={{ ['--a' as string]: String(Math.max(0, v)) }}>{v.toFixed(2)}</td>)}</tr>)}</tbody>
+    </table>
+    <HeatLegend on={beat >= 3} />
+  </div>
+}
 
 function Heatmap() {
   const { beat, controls } = useExampleSteps(heatSteps)
@@ -204,6 +272,7 @@ function Heatmap() {
           style={{ ['--a' as string]: String(Math.max(0, v)), transitionDelay: `${(i * 4 + j) * 0.04}s` }}>{beat >= 1 ? v.toFixed(2) : '?'}</td>
       })}</tr>)}</tbody>
     </table>
+    <HeatLegend on={beat >= 2} />
     <CodeLine code={heatCode[beat]} />
     <Note tone="info">{heatNotes[beat]}</Note>
   </div>
@@ -302,12 +371,18 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '반 학생들의 키와 몸무게를 모눈종이에 한 명씩 점으로 찍는 것과 같습니다.',
     takeaway: '점 **하나가 사람 하나**입니다. 점들의 모양으로 관계를 짐작합니다.',
     captions: ['표의 한 행 = 한 사람', '행마다 점 하나를 찍습니다', '사람이 많아지면 모양이 보입니다'], picture: beat => <RowsToDots beat={beat} /> },
-  undefined,
-  { title: '상관계수', definition: '**상관계수**는 두 열이 한 줄로 함께 움직이는 정도를 −1 ~ 1의 숫자로 나타냅니다. `a.corr(b)`로 구합니다.',
-    guide: '키가 큰 학생이 대체로 몸무게도 많이 나가는 것처럼, 한쪽이 클 때 다른 쪽도 큰지를 숫자 하나로 말해 줍니다.',
-    takeaway: '0에 가까우면 **관계가 거의 없습니다.** 상관계수는 원인을 말해 주지 않습니다.',
-    captions: ['함께 커지면 +1에 가까움', '관계가 없으면 0에 가까움', '반대로 움직이면 −1에 가까움'], picture: beat => <ThreeShapes beat={beat} /> },
-  undefined,
+  { title: '.str — 칸마다 글자 작업', definition: '`.str`을 붙이면 열의 **칸마다** 글자 작업을 합니다. `str.split(";")`은 `;` 자리에서 잘라 리스트로, `str.len()`은 그 리스트의 개수를 셉니다.',
+    guide: '칸마다 가위로 자르고 조각 수를 세는 것과 같습니다. split 없이 `str.len()`만 쓰면 글자 수를 셉니다(“Java” → 4).',
+    takeaway: '`.str.split(";")` → `.str.len()` 순서로 **언어 개수**를 셉니다. 빈칸은 NaN 그대로입니다.',
+    captions: ['한 칸에 언어가 ;로 이어진 글자', 'str.split(";") · 칸마다 잘라 리스트로', 'str.len() · 칸마다 개수를 셈', '빈칸은 NaN 그대로 · 0개로 바꾸지 않음'], picture: beat => <StrCells beat={beat} /> },
+  { title: '상관계수', definition: '**상관계수**는 두 열이 한 줄로 함께 움직이는 정도를 −1 ~ 1의 숫자로 나타냅니다. `a.corr(b)`로 구합니다. 흔히 0.1은 약함, 0.3은 중간, 0.5는 강함으로 읽습니다.',
+    guide: '키가 큰 학생이 대체로 몸무게도 많이 나가는 것처럼, 한쪽이 클 때 다른 쪽도 큰지를 숫자 하나로 말해 줍니다. 숫자는 기울기가 아니라 점이 한 줄에 얼마나 모였는지입니다.',
+    takeaway: '0에 가까우면 **직선 관계가 거의 없습니다.** 휘어진 관계는 산점도로 확인하고, 상관계수는 원인을 말해 주지 않습니다.',
+    captions: ['함께 커지면 +1에 가까움', '관계가 없으면 0에 가까움', '반대로 움직이면 −1에 가까움', '숫자는 한 줄에 모인 정도 · 흩어질수록 0 쪽', '기울기와 무관 · 휘어진 관계(U자)는 0에 가까움'], picture: beat => <CorrPicture beat={beat} /> },
+  { title: '상관 행렬과 히트맵', definition: '**상관 행렬**은 여러 열을 두 개씩 짝지어 구한 상관계수를 모은 표입니다. 그 숫자를 색 진하기로 칠한 그림이 **히트맵**입니다.',
+    guide: '날씨 지도에서 기온을 색으로 칠하면 더운 곳이 바로 보이듯, 상관계수를 색으로 칠하면 강한 짝이 바로 보입니다.',
+    takeaway: '대각선을 뺀 가장 진한 칸이 **가장 함께 움직이는 두 열**입니다. 거의 같은 정보인 두 열은 하나만 씁니다.',
+    captions: ['두 열씩 짝지은 상관계수를 모은 표', '대각선은 자기 자신과의 짝이라 모두 1', '대각선을 기준으로 위아래가 같음 (연차–코딩기간 = 코딩기간–연차)', '숫자를 색 진하기로 바꾸면 히트맵'], picture: beat => <HeatConcept beat={beat} /> },
   undefined,
 ]
 

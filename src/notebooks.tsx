@@ -41,8 +41,8 @@ export const notebooks = {
   outliers13: { file: '13-4_이상치.ipynb', id: '1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj' },
   monthlyPay13: { file: '13-5_실습_월급과_그룹_평균.ipynb', id: '1HSdlxt71PGKpcnRPyX1JVY637t3qDyao' },
   jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '1LBuGzawdYwnTU8-1PlcNf5kN-odIitGq' },
-  langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '11Wi_kAsMKd2-4XBkf6gM4--GCaJfuAMZ' },
-  webFramework13: { file: '13-8_가설3_웹_프레임워크.ipynb', id: '1MSiYQ2d6EnQoNTK3ArmU1xHJcEAU1K6d' },
+  langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '1SD_thBAtBXItVkkcLE_DjlfthdPrDLaZ' },
+  webFramework13: { file: '13-8_가설3_웹_프레임워크.ipynb', id: '1RPKqu8GpRtupFxYlrhNbIYwSPLT6LqHp' },
   insight13: { file: '13-9_분석_결과_종합.ipynb', id: '1kmrFqfP2d8Am6KmehCEKVB6LLsKI-PW9' },
 } as const
 

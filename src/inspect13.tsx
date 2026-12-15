@@ -107,6 +107,7 @@ const descCols = ['연차', '코딩기간', '원래금액', '연봉'] as const
 const descRows: readonly (readonly [string, ...string[]])[] = [
   ['count', '42893', '43042', '24866', '23947'],
   ['mean', '13.4', '16.6', '2.2e+70', '101761.5'],
+  ['std', '10.8', '11.8', '3.5e+72', '461756.9'],
   ['min', '1.0', '1.0', '0.0', '1.0'],
   ['25%', '5.0', '8.0', '55000.0', '38171.0'],
   ['50%', '10.0', '14.0', '105000.0', '75320.0'],
@@ -114,11 +115,13 @@ const descRows: readonly (readonly [string, ...string[]])[] = [
   ['max', '100.0', '100.0', '5.6e+74', '50000000.0'],
 ]
 const odd = [
-  { label: '연봉 최솟값', cells: [[2, 4]], text: '연봉 1달러 · 1년 급여로 볼 수 없습니다.' },
-  { label: '연봉 최댓값', cells: [[6, 4]], text: '연봉 5천만 달러 · 정말일까요?' },
-  { label: '연차 최댓값', cells: [[6, 1], [6, 2]], text: '연차 100년, 코딩 100년 · 사람이 일할 수 있는 기간일까요?' },
-  { label: '원래금액', cells: [[1, 3], [6, 3]], text: '5.6 × 10^74 · 74자리 숫자를 적은 사람이 있습니다.' },
-  { label: '평균 vs 중앙값', cells: [[1, 4], [4, 4]], text: '평균 101,762가 중앙값 75,320보다 훨씬 큽니다. 큰 값이 평균을 끌어올렸을 수 있습니다(13-4).' },
+  { label: '연봉 최솟값', cells: [[3, 4]], text: '연봉 1달러 · 1년 급여로 볼 수 없습니다.' },
+  { label: '연봉 최댓값', cells: [[7, 4]], text: '연봉 5천만 달러 · 정말일까요?' },
+  { label: '연차 최댓값', cells: [[7, 1], [7, 2]], text: '연차 100년, 코딩 100년 · 사람이 일할 수 있는 기간일까요?' },
+  { label: '원래금액', cells: [[1, 3], [7, 3]], text: '5.6 × 10^74 · 74자리 숫자를 적은 사람이 있습니다.' },
+  { label: '평균 vs 중앙값', cells: [[1, 4], [5, 4]], text: '평균 101,762가 중앙값 75,320보다 훨씬 큽니다. 큰 값이 평균을 끌어올렸을 수 있습니다(13-4).' },
+  { label: '25% · 50% · 75%', cells: [[4, 4], [5, 4], [6, 4]], text: '연봉을 작은 순으로 줄 세웠을 때 25% 자리 38,171, 가운데(50%) 75,320, 75% 자리 120,596입니다. 가운데 절반이 이 사이에 있습니다.' },
+  { label: '표준편차', cells: [[2, 4]], text: '연봉 표준편차(std) 461,757은 평균보다도 큽니다. 아주 큰 값 몇 개가 퍼진 정도까지 크게 만듭니다.' },
 ] as const
 
 function Describe() {
@@ -201,6 +204,59 @@ function MergeDemo({ beat }: { beat: number }) {
   </div>
 }
 
+/* Two classes with the same mean, a narrow and a wide hill; then the salary histogram (0 ~ 300,000,
+   25,000-dollar bins, values as in 13-3) with its quartiles and the mean pulled to the right. */
+const hill = (sd: number) => Array.from({ length: 41 }, (_, i) => { const x = i / 40; return [x, Math.exp(-((x - 0.5) ** 2) / (2 * sd * sd))] })
+const hillPath = (sd: number) => {
+  const pts = hill(sd), top = Math.max(...pts.map(p => p[1]))
+  return 'M' + pts.map(([x, y]) => `${(8 + x * 184).toFixed(1)} ${(92 - y / top * 70 * (0.09 / sd) ** 0.5).toFixed(1)}`).join('L')
+}
+const salaryBins = [4324, 3465, 4102, 3691, 2627, 1647, 1323, 772, 660, 310, 275, 114]
+
+function Spread({ beat }: { beat: number }) {
+  if (beat <= 1) return <div className="c13-spread">
+    {([[0.09, 'A반 · 65~75점에 모임', '표준편차 작음'], [0.2, 'B반 · 30~100점에 흩어짐', '표준편차 큼']] as const).map(([sd, name, std]) =>
+      <figure key={name} className="c13-spread-fig">
+        <svg viewBox="0 0 200 110" aria-hidden="true">
+          <path className="c13-spread-hill" d={hillPath(sd) + 'L192 92L8 92Z'} />
+          <path className="c13-lc-axis" d="M4 92H196" />
+          <path className="c13-spread-mean" d="M100 14V96" />
+          {beat >= 1 && <g className="c13-spread-sd"><path d={`M${100 - sd * 184} 102H${100 + sd * 184}`} /><path d={`M${100 - sd * 184} 98V106M${100 + sd * 184} 98V106`} /></g>}
+        </svg>
+        <figcaption>{name}<span>평균 70점</span>{beat >= 1 && <b>{std}</b>}</figcaption>
+      </figure>)}
+  </div>
+  const top = Math.max(...salaryBins), x = (v: number) => `${v / 3000}%`
+  return <div className="c13-skew">
+    <div className="c13-skew-bars">{salaryBins.map((v, i) => <i key={i} style={{ height: `${v / top * 100}%` }} />)}
+      {beat === 2 && ([[38171, '25%'], [75320, '50%'], [120596, '75%']] as const).map(([v, t]) => <span key={t} className="c13-skew-q" style={{ left: x(v) }}><em>{t}</em></span>)}
+      {beat >= 3 && <><span className="c13-skew-line" data-kind="median" style={{ left: x(75320) }}><em>중앙값 75,320</em></span>
+        <span className="c13-skew-line" data-kind="mean" style={{ left: x(101762) }}><em>평균 101,762</em></span></>}
+    </div>
+    <div className="c13-skew-axis">{['0', '10만', '20만', '30만 달러'].map((t, i) => <span key={t} style={{ left: `${i / 3 * 100}%` }}>{t}</span>)}</div>
+    {beat >= 3 && <small className="c13-skew-tail">오른쪽 꼬리 → 평균이 끌려감</small>}
+  </div>
+}
+
+/* The survey's answerers are a sample of all developers, and not a random one. */
+const dots = Array.from({ length: 90 }, (_, i) => { const a = i * 2.39996, r = Math.sqrt((i + 0.5) / 90); return [50 + Math.cos(a) * r * 44, 50 + Math.sin(a) * r * 44] })
+function Sample({ beat }: { beat: number }) {
+  const inside = ([x, y]: readonly number[]) => (x - 64) ** 2 + (y - 40) ** 2 < 24 ** 2
+  return <div className="c13-sample" data-beat={beat}>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle className="c13-sample-all" cx="50" cy="50" r="48" />
+      {dots.map((p, i) => <circle key={i} className="c13-sample-dot" data-in={beat >= 1 && inside(p) || undefined} cx={p[0]} cy={p[1]} r="1.8" />)}
+      {beat >= 1 && <circle className="c13-sample-ring" cx="64" cy="40" r="24" />}
+    </svg>
+    <ul className="c13-sample-legend">
+      <li data-on><i data-kind="all" /><b>모집단</b><span>알고 싶은 전체 · 세상의 모든 개발자</span></li>
+      <li data-on={beat >= 1 || undefined}><i data-kind="in" /><b>표본</b><span>실제로 답한 49,191명</span></li>
+      <li data-on={beat >= 2 || undefined}><i data-kind="bias" /><b>응답자 편향</b><span>Stack Overflow를 쓰고, 설문을 보고, 답할 시간이 있는 사람</span></li>
+      <li data-on={beat >= 3 || undefined}><i data-kind="say" /><b>말하는 법</b><span>“응답자의 33.6%가 25~34세” · 모든 개발자로 넓히지 않음</span></li>
+    </ul>
+  </div>
+}
+
 const concepts: readonly (Concept | undefined)[] = [
   undefined,
   { title: 'info', definition: '`info()`는 열마다 값이 들어 있는 개수(non-null)와 자료형을 한 번에 보여 줍니다.',
@@ -208,8 +264,16 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '행 수보다 적은 열에는 빈칸이 있습니다.',
     captions: ['열마다 칸이 49,191개', '값이 있는 만큼 채워집니다', '주황 = 빈칸 · 연봉은 절반 넘게 비었습니다'],
     picture: beat => <div className="c13-fill-demo" data-beat={beat}><FillBars show={beat >= 1} /></div> },
-  undefined,
-  undefined,
+  { title: '표준편차와 분포 모양', definition: '**표준편차(std)**는 값들이 평균에서 평균적으로 얼마나 떨어져 있는지입니다. **사분위수**는 값을 작은 순으로 줄 세웠을 때 25% · 50% · 75% 자리의 값입니다.',
+    guide: '두 반의 시험 평균이 똑같이 70점이어도, 한 반은 모두 65~75점이고 다른 반은 30점부터 100점까지 흩어져 있을 수 있습니다. 평균 하나로는 이 차이가 보이지 않습니다.',
+    takeaway: '평균 옆에 **퍼진 정도(표준편차, 사분위수)**를 함께 봅니다. 꼬리가 긴 자료는 평균이 꼬리 쪽으로 끌려갑니다.',
+    captions: ['평균이 같은 두 반 · 모양이 다름', '표준편차 = 평균에서 떨어진 정도 · 넓게 퍼질수록 큼', '연봉을 줄 세운 25% · 50% · 75% 자리', '오른쪽 꼬리가 길면 평균이 중앙값보다 오른쪽'],
+    picture: beat => <Spread beat={beat} /> },
+  { title: '표본과 응답자', definition: '**모집단**은 알고 싶은 전체이고, **표본**은 실제로 조사한 일부입니다. 이 설문은 답한 사람만 담고 있습니다.',
+    guide: '국 간을 볼 때 한 숟가락으로 냄비 전체를 짐작합니다. 잘 저은 뒤 떠야 하는데, 위에 뜬 것만 뜨면 냄비 전체 맛을 잘못 판단합니다. 설문에 답하는 사람도 고루 섞인 숟가락이 아닙니다.',
+    takeaway: '결과는 **“응답자의 몇 %”**로 말합니다. 모든 개발자에 대한 말로 넓히지 않습니다.',
+    captions: ['모집단 = 알고 싶은 전체', '표본 = 실제로 답한 사람', '답하는 사람은 한쪽에 몰려 있을 수 있음 = 응답자 편향', '“응답자의 33.6%가 25~34세”라고 말합니다'],
+    picture: beat => <Sample beat={beat} /> },
   { title: '같은 대상, 다른 이름', definition: '`replace({바꿀 값: 새 값})`은 열 안의 값을 사전대로 바꾼 새 Series를 돌려줍니다.',
     guide: '설문에서 한국을 고르는 칸이 두 가지였습니다. 같은 나라를 다르게 적은 값은 세기 전에 하나로 맞춥니다. 같은 이름처럼 보여도 다른 대상(북한)은 합치지 않습니다.',
     takeaway: '세기 전에 같은 대상이 여러 이름으로 적혀 있지 않은지 봅니다.',
