@@ -236,6 +236,7 @@
 - 실행만 하는 셀: `[준비 셀]`, `[미리 보기]`(13-1), `[비교용 처리]`(13-3·13-4·13-7), `[대조]`(13-9), `[틀린 예]`. 에러 셀은 `raises-exception` 태그.
 - 강사용: 같은 순서에 설명과 주석 달린 완성 코드, 절마다 '웹 시연'(웹에서 누를 버튼 순서). 확인 값은 `강사용/README.md` 표에 있다.
 - 강사용 실무(2026-12-15 강의 소유자 요청): 65절 모두 '웹 시연' 다음에 `### 강사용 실무` 칸을 둔다. 설명만 적고 코드와 FastAPI는 넣지 않는다. 항목은 **실무에서는**(현업에서 보통 어떻게 하는지) · **왜 이렇게 되나요?** · **이렇게 하면 안 되는 이유** · **물어보기**(학생에게 던질 질문과 예상 답)다. 내용은 `build.py` 안의 `PRACTICE` 사전에 절 번호(①~⑪)별로 있고, `add_practice`가 각 절의 첫 강사용 칸 뒤에 넣는다. 실습용 노트북은 바뀌지 않는다(다시 만들어 바이트 단위로 같음을 확인).
+- 13-4 ② 강사용 보강(2026-12-15 강의 소유자 요청): `### 사분위수와 IQR — 더 알아보기` 칸과 `[강사 시연]` 코드 칸(강사용에만 있음)을 더했다. 사분위수(줄 세워 네 묶음으로 나누는 경계 세 개, 반 40명 키 비유), 평균 ± 표준편차 대신 IQR을 쓰는 이유(이 자료에서 평균 ± 3 표준편차 밖은 1개), 보통 쓰는 배수(1.5배 안쪽 울타리 = 튜키 『Exploratory Data Analysis』(1977)의 관례 · 박스플롯 기본 `whis=1.5`, 정규분포라면 경계 밖 약 0.7% / 3배 바깥 울타리 약 0.0002%), 이 자료의 비교(연봉 1.5배 244,641 · 1,069개 4.5% / 3배 368,523 · 362개 1.5%, 사이 707명은 245,000 ~ 367,582달러, 연차 42.5년 608 / 65년 48)와 물어보기 두 개. 진행 대본의 13-4 IQR 장면도 같은 내용으로 늘리고 4분 → 6분(박스플롯 3 → 2, AI 요청 3 → 2).
 - 같은 날 강사용 문구 세 곳을 웹에 맞췄다: 13-6 ⑥ 심슨의 역설 · ⑦ crosstab은 (선택) 장면, 13-7 웹 산점도는 1,500명 표본, 13-9 ④ 페르소나 웹 시연은 레나(독일 · 가상 인물)와 근거 숫자. 강사용 아홉 개와 README를 다시 올려 id가 바뀌었고(아래 표), 예전 파일은 휴지통으로 옮겼다. 올린 파일은 크기와 내용(13-9 내려받아 비교)이 생성본과 같고, 공개 범위는 소유자만이다.
 - 실행 확인: `KERNEL=pd22 python verify.py out <data가 있는 폴더>`(pandas 2.2.3), 아홉 개 모두 에러 셀 외 오류 없음(강사용 실무를 넣은 뒤 2026-12-15에 다시 확인). `values.py`로 웹 장면 값 99개가 노트북 결과와 같은지 확인했다(거주국 이름 변경 뒤에도 99/99). Drive에 다시 올린 `SO2025_Salary.csv`는 내려받아 원본과 같은지, 13-6을 새로 받은 자료로 실행해 오류가 없는지 확인했다(2026-12-14).
 
@@ -245,7 +246,7 @@
 | 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1GGWdv4e-oeI-bLObYhj-2uTefrHtdxTM` | `1uWRSWHW9lBG1EErwhiOZUsP7uAKVTsem` |
 | 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1hsvJmNBVFhCzguAodBp4cTyc2wgtqhuC` | `14jsJqotEzeGkZrXKBngEBAg06TepK9dk` |
 | 13-3 | 13-3_결측치.ipynb | `missing13` | `1GL4rNlJi5wFVal6EhBNUVpWtsrMpTJux` | `1XfSFhKHkqE7HpGQCq9X5Y8-Y_QLwj_Ko` |
-| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj` | `1ouIeTofkT-3BTgT76tUJNZlvxDkWiYnS` |
+| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj` | `14nrV9Sj3sHNFWwvtr6wSL6KGgkNxZMLa` |
 | 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `1HSdlxt71PGKpcnRPyX1JVY637t3qDyao` | `1LEu5K8g20qzVlXOsBt8DGzPp2q48MurE` |
 | 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1LBuGzawdYwnTU8-1PlcNf5kN-odIitGq` | `1ZWCe5exjHtevfiBJowcufwZPRISz9-c4` |
 | 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `11Wi_kAsMKd2-4XBkf6gM4--GCaJfuAMZ` | `15Nruc8_xbz4uqNqyFIofHR0TS87mT5ip` |
