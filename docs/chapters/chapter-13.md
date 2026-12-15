@@ -237,6 +237,7 @@
 - 강사용: 같은 순서에 설명과 주석 달린 완성 코드, 절마다 '웹 시연'(웹에서 누를 버튼 순서). 확인 값은 `강사용/README.md` 표에 있다.
 - 강사용 실무(2026-12-15 강의 소유자 요청): 65절 모두 '웹 시연' 다음에 `### 강사용 실무` 칸을 둔다. 설명만 적고 코드와 FastAPI는 넣지 않는다. 항목은 **실무에서는**(현업에서 보통 어떻게 하는지) · **왜 이렇게 되나요?** · **이렇게 하면 안 되는 이유** · **물어보기**(학생에게 던질 질문과 예상 답)다. 내용은 `build.py` 안의 `PRACTICE` 사전에 절 번호(①~⑪)별로 있고, `add_practice`가 각 절의 첫 강사용 칸 뒤에 넣는다. 실습용 노트북은 바뀌지 않는다(다시 만들어 바이트 단위로 같음을 확인).
 - 13-4 ② 강사용 보강(2026-12-15 강의 소유자 요청): `### 사분위수와 IQR — 더 알아보기` 칸과 `[강사 시연]` 코드 칸(강사용에만 있음)을 더했다. 사분위수(줄 세워 네 묶음으로 나누는 경계 세 개, 반 40명 키 비유), 평균 ± 표준편차 대신 IQR을 쓰는 이유(이 자료에서 평균 ± 3 표준편차 밖은 1개), 보통 쓰는 배수(1.5배 안쪽 울타리 = 튜키 『Exploratory Data Analysis』(1977)의 관례 · 박스플롯 기본 `whis=1.5`, 정규분포라면 경계 밖 약 0.7% / 3배 바깥 울타리 약 0.0002%), 이 자료의 비교(연봉 1.5배 244,641 · 1,069개 4.5% / 3배 368,523 · 362개 1.5%, 사이 707명은 245,000 ~ 367,582달러, 연차 42.5년 608 / 65년 48)와 물어보기 두 개. 진행 대본의 13-4 IQR 장면도 같은 내용으로 늘리고 4분 → 6분(박스플롯 3 → 2, AI 요청 3 → 2).
+- 더 알아보기(강사용) 열 곳(2026-12-15 강의 소유자 요청): `build.py`의 `DEEP` 사전으로 절 끝에 설명 칸과 `[강사 시연]` 코드 칸을 넣는다(실습용 변화 없음). 13-2 ③ describe의 25% · 50% · 75% = 사분위수 / 13-3 ① 빈칸의 세 종류(연봉 빈칸 미국 27.5% · 인도 57.0% · 18-24세 71.8%), ③ 평균 · 중앙값 채우기의 결과(표준편차 83,339 → 58,113, IQR 82,000 → 14,693, 중앙값 채우기는 IQR 0)와 실무의 채우기 방법 표, ⑥ 보류의 대가(인도 7.2% → 4.6%, 18-24세 18.7% → 10.9%) / 13-4 ① 절사평균(5% 83,032 · 10% 80,268, 큰 값 하나 빼도 3.3×10^19), ③ 박스플롯 읽는 법과 로그 축(로그 IQR 6,784 ~ 679,514달러, 아래 2,051개에 1,000달러 미만 724개 모두), ④ 자르기 86,967 · 중앙값 79,418 · 지우기 79,605, ⑧ 상하위 1%(65 ~ 450,000, 468개, 이상한 값 490개를 남기고 그럴듯한 값 171개를 뺌) / 13-5 ② 인원과 평균의 흔들림(한국 38명 ±369만, 미국 ±35만) / 13-7 ③ 상관 크기 관례(0.1 · 0.3 · 0.5)와 순위 상관(연차 0.299 → 0.441). 숫자는 모두 강사용을 pandas 2.2.3으로 실행해 확인했다. 진행 대본에는 같은 내용을 장면마다 접히는 '더 알아보기'로 넣고, 13-2 앞뒤 4 → 3 · describe 4 → 5, 13-3 빈칸 행 3 → 2 · 평균 채우기 5 → 6, 13-4 박스플롯 2 → 3 · AI 요청 2 → 1로 맞췄다(챕터 합계 그대로).
 - 같은 날 강사용 문구 세 곳을 웹에 맞췄다: 13-6 ⑥ 심슨의 역설 · ⑦ crosstab은 (선택) 장면, 13-7 웹 산점도는 1,500명 표본, 13-9 ④ 페르소나 웹 시연은 레나(독일 · 가상 인물)와 근거 숫자. 강사용 아홉 개와 README를 다시 올려 id가 바뀌었고(아래 표), 예전 파일은 휴지통으로 옮겼다. 올린 파일은 크기와 내용(13-9 내려받아 비교)이 생성본과 같고, 공개 범위는 소유자만이다.
 - 실행 확인: `KERNEL=pd22 python verify.py out <data가 있는 폴더>`(pandas 2.2.3), 아홉 개 모두 에러 셀 외 오류 없음(강사용 실무를 넣은 뒤 2026-12-15에 다시 확인). `values.py`로 웹 장면 값 99개가 노트북 결과와 같은지 확인했다(거주국 이름 변경 뒤에도 99/99). Drive에 다시 올린 `SO2025_Salary.csv`는 내려받아 원본과 같은지, 13-6을 새로 받은 자료로 실행해 오류가 없는지 확인했다(2026-12-14).
 
@@ -244,12 +245,12 @@
 |---|---|---|---|---|
 | (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` | — |
 | 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1GGWdv4e-oeI-bLObYhj-2uTefrHtdxTM` | `1uWRSWHW9lBG1EErwhiOZUsP7uAKVTsem` |
-| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1hsvJmNBVFhCzguAodBp4cTyc2wgtqhuC` | `14jsJqotEzeGkZrXKBngEBAg06TepK9dk` |
-| 13-3 | 13-3_결측치.ipynb | `missing13` | `1GL4rNlJi5wFVal6EhBNUVpWtsrMpTJux` | `1XfSFhKHkqE7HpGQCq9X5Y8-Y_QLwj_Ko` |
-| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj` | `14nrV9Sj3sHNFWwvtr6wSL6KGgkNxZMLa` |
-| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `1HSdlxt71PGKpcnRPyX1JVY637t3qDyao` | `1LEu5K8g20qzVlXOsBt8DGzPp2q48MurE` |
+| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1hsvJmNBVFhCzguAodBp4cTyc2wgtqhuC` | `1QTQq2OsBJc49fWPA0uaOeB41jdb-yyMa` |
+| 13-3 | 13-3_결측치.ipynb | `missing13` | `1GL4rNlJi5wFVal6EhBNUVpWtsrMpTJux` | `1Uxa0DxeZ7ettPc8y7kQQVF9zOyzzULWR` |
+| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj` | `1z6OEgTOXSxTplV0kRAWvWgR7wLa4V08-` |
+| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `1HSdlxt71PGKpcnRPyX1JVY637t3qDyao` | `17cNRR44wKWUE2TQiUezBbhxVjLTHcMzz` |
 | 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1LBuGzawdYwnTU8-1PlcNf5kN-odIitGq` | `1ZWCe5exjHtevfiBJowcufwZPRISz9-c4` |
-| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `11Wi_kAsMKd2-4XBkf6gM4--GCaJfuAMZ` | `15Nruc8_xbz4uqNqyFIofHR0TS87mT5ip` |
+| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `11Wi_kAsMKd2-4XBkf6gM4--GCaJfuAMZ` | `1Myqxssd5pFtqRz53HaJ0sxIupgSAc_vM` |
 | 13-8 | 13-8_가설3_웹_프레임워크.ipynb | `webFramework13` | `1MSiYQ2d6EnQoNTK3ArmU1xHJcEAU1K6d` | `1ADoiN04kKyOrSHZLlKs4vvTJqSZTUH_l` |
 | 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1kmrFqfP2d8Am6KmehCEKVB6LLsKI-PW9` | `1O9PiCsdTCRwqg_n18YqHbQAXavn9tDFN` |
 
