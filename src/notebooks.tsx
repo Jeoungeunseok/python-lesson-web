@@ -2,7 +2,8 @@ import { brandUrl } from './flow'
 import { Icon } from './icons'
 
 /* Student practice notebooks kept in the course Google Drive (chapter1, chapter2 and
-   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; lecture 12 also keeps its data/ there). Only the student
+   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; lecture 12 also keeps its data/ there;
+   lecture 13 in its own 절별_실습_1210 with data/). Only the student
    copies are linked here; the 강사용 folder is never linked from the public site.
    Replacing a file in Drive gives it a new id, so update the id here when a
    notebook is uploaded again. */
@@ -34,6 +35,15 @@ export const notebooks = {
   matplotlib: { file: '12-3-1_Matplotlib_그래프.ipynb', id: '1GkIKdj2v9iZoq84CaYtPSbDBg5oukQaa' },
   seaborn: { file: '12-3-2_Seaborn_그래프.ipynb', id: '1ucn5PJBHBKdtHkjKUpNY9XPPX8Z3UcrC' },
   kobis: { file: '12-3-3_종합실습_KOBIS_영화_자료_시각화.ipynb', id: '11NujWwg5SPnDJCyAVgvPz86ifJFUu0JY' },
+  realData13: { file: '13-1_실데이터_분석_시작.ipynb', id: '1GGWdv4e-oeI-bLObYhj-2uTefrHtdxTM' },
+  inspect13: { file: '13-2_데이터_확인.ipynb', id: '1hsvJmNBVFhCzguAodBp4cTyc2wgtqhuC' },
+  missing13: { file: '13-3_결측치.ipynb', id: '1GL4rNlJi5wFVal6EhBNUVpWtsrMpTJux' },
+  outliers13: { file: '13-4_이상치.ipynb', id: '1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj' },
+  monthlyPay13: { file: '13-5_실습_월급과_그룹_평균.ipynb', id: '1HSdlxt71PGKpcnRPyX1JVY637t3qDyao' },
+  jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '1LBuGzawdYwnTU8-1PlcNf5kN-odIitGq' },
+  langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '11Wi_kAsMKd2-4XBkf6gM4--GCaJfuAMZ' },
+  webFramework13: { file: '13-8_가설3_웹_프레임워크.ipynb', id: '1MSiYQ2d6EnQoNTK3ArmU1xHJcEAU1K6d' },
+  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '1kmrFqfP2d8Am6KmehCEKVB6LLsKI-PW9' },
 } as const
 
 export type NotebookKey = keyof typeof notebooks

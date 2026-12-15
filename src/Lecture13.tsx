@@ -1,6 +1,7 @@
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { Rich } from './rich'
 import { HelpList, type HelpItem, forScene } from './help'
+import { NotebookLink, type NotebookKey } from './notebooks'
 import { thirteenthLecture } from './course'
 import { FitScene } from './flow'
 import { SixParts } from './data12'
@@ -441,6 +442,21 @@ const goals = [
 const sixPosition = [0, 0, 1, 2, 3, 4, 5, 6, 6]
 const previewLines = [undefined, 'data.info()', 'data["연봉"].fillna(…)', 'hold = …', 'clean["월급"] = …', 'clean.groupby("직무")', '….corr(…)', undefined, undefined]
 
+/* Student practice notebooks, one per chapter, offered on the chapter's first scene
+   (the 강사용 copies are never linked). 13-1 also offers lecture 12's install check. */
+const chapterNotebooks: readonly NotebookKey[] = ['realData13', 'inspect13', 'missing13', 'outliers13', 'monthlyPay13', 'jobPay13', 'langCount13', 'webFramework13', 'insight13']
+const notebookNotes: readonly (string | undefined)[] = [
+  '노트북과 data 폴더를 같은 폴더에 둡니다. Colab은 첫 준비 셀이 자료 두 개를 내려받습니다.',
+  '첫 준비 셀이 앞 챕터의 처리를 다시 실행합니다. 이 노트북만 열어도 됩니다.',
+  undefined,
+  undefined,
+  '이번에는 혼자서 합니다. 막히면 13-2~13-4 노트북을 다시 봅니다.',
+  undefined,
+  undefined,
+  undefined,
+  '앞의 결과를 모아 정리합니다. 막히면 13-6~13-8 노트북을 다시 봅니다.',
+]
+
 export function Lecture13({ index, go }: { index: number; go: (index: number) => void }) {
   const chapter = thirteenthLecture[index]
   const scenes = chapterScenes[index]
@@ -453,8 +469,12 @@ export function Lecture13({ index, go }: { index: number; go: (index: number) =>
   const help = (step: number) => {
     const stuckItems = forScene(stuckByChapter[index] ?? [], step)
     const deeperItems = forScene(deeper[index] ?? [], step)
-    if (!stuckItems.length && !deeperItems.length) return null
+    const install = step === 0 && index === 0
+    const practice = step === 0 ? chapterNotebooks[index] : undefined
+    if (!install && !practice && !stuckItems.length && !deeperItems.length) return null
     return <>
+      {install && <NotebookLink notebook="install12" note="처음 한 번 실행해 라이브러리 설치와 버전을 확인합니다. 강의 12에서 했다면 건너뜁니다." />}
+      {practice && <NotebookLink notebook={practice} note={notebookNotes[index]} />}
       {stuckItems.length > 0 && <HelpList title="막혔을 때" items={stuckItems} />}
       {deeperItems.length > 0 && <HelpList title="한 걸음 더" icon="search" items={deeperItems} />}
     </>
