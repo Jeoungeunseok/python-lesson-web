@@ -16,7 +16,8 @@
 | [01 · 파이썬 시작하기](chapters/chapter-1.md) | 1-1~1-5, 24장면. `language`, `python`, `setup`, `run`, `receipt` | 1-3의 마지막 장면과 1-4·1-5의 첫 장면에 실습 노트북을 연결했다. |
 | [02 · 변수와 자료형](chapters/chapter-2.md) | 2-1~2-5, 31장면. `variable`, `types`, `strings`, `convert`, `receipt-tool` | 장면마다 개념 시연과 그림 중심 예시(2026-12-16). 각 챕터 첫 장면에 실습 노트북을 연결했다. 진행 대본 154분. |
 | [03 · 연산자](chapters/chapter-03.md) | 3-1~3-6, 32장면. `operators`, `augmented-assignment`, `comparison`, `logic`, `membership`, `receipt-operators` | 30장면에 개념 시연, 각 챕터 첫 장면에 실습 노트북을 연결했다. 예시는 버튼마다 그림(계산 나무·저금통·글자 기차·문지기 등)이 바뀌고, 그 단계의 식 접기 한 줄을 그림 아래 캡션으로 둔다. 3-6 첫 장면은 실습 안내(입력 → 합계 → 판단 → 나누기). 진행 대본 `Claude outputs/lecture03_대본_3-1_3-6.html`. |
-| 04~11 | 목차와 0-4 학습 지도에 이름 표시 | 웹 장면 구현 대기. |
+| [04 · 조건문](chapters/chapter-04.md) | 4-1~4-5, 32장면. `if`, `else`, `elif`, `condition-patterns`, `receipt-if` | 30장면에 개념 시연, 각 챕터 첫 장면에 실습 노트북을 연결했다. 예시는 들여 쓴 블록 그림에서 실행한 줄·건너뛴 블록이 버튼마다 바뀌고, 우회로·갈림길·분류 레일·문 안의 문·입구 그림을 옆에 둔다. 4-5 첫 장면은 실습 안내(식비 → 확인 안내 → 수량 검사 → 나누기 → 이메일). 진행 대본 `Claude outputs/lecture04_대본_4-1_4-5.html`(135분 + 쉬는 시간 15분). |
+| 05~11 | 목차와 0-4 학습 지도에 이름 표시 | 웹 장면 구현 대기. |
 | [12-1 · NumPy](chapters/chapter-12.md#12-1-numpy-1) | 5챕터, 31장면. `library`, `array`, `array-math`, `array-select`, `numpy-movies` | 모든 장면의 개념 시연과 조작 예시를 구현했다. 실습 노트북 연결을 완료했다. |
 | [12-2 · pandas](chapters/chapter-12.md#12-2-pandas-1) | 4챕터, 27장면. `series`, `dataframe`, `csv`, `marriage` | Series·DataFrame·CSV·결혼 건수 실습의 조작 예시와 노트북을 연결했다. DataFrame 7장면에는 예시 앞에 개념 시연이 있다. |
 | [12-3 · Matplotlib·Seaborn](chapters/chapter-12.md#12-3-matplotlib--seaborn-설계) | 12-3-1 Matplotlib 5장면 `matplotlib`, 12-3-2 Seaborn 5장면 `seaborn`(2026-12-07), 12-3-3 종합실습 KOBIS 9장면 `kobis`(2026-12-09) | 예시는 한 줄씩 실행하며 SVG 그래프가 바뀐다. Seaborn은 countplot·평균과 합계·estimator·hue·lineplot. 12-3-3은 첫 장면에서 단계별 질문과 결과를 먼저 보여 준 뒤 2,000행을 읽기→기준월→세기→묶기→선 vs 막대·상위 5편→저장 확인→AI 확인 요청→여섯 칸 다시 보기. 12-3 세 챕터 모두 실습 노트북을 첫 장면에 연결했다(강의 12 노트북 열세 개 완료). |
