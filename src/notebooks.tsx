@@ -21,7 +21,7 @@ export const notebooks = {
   comparison: { file: '3-3_비교_연산자.ipynb', id: '1GxnwfL9fjA5cZeQR1gT9f5KNV68WvDvN' },
   logic: { file: '3-4_논리_연산자.ipynb', id: '1zXbn77k2hAHZpwk-csQJCzc6d2Hqcooj' },
   membership: { file: '3-5_in.ipynb', id: '1hOz9Uj6_DsaCR-jcqxYY9I4xXDzHP-HN' },
-  receiptOperators: { file: '3-6_종합_실습.ipynb', id: '1A3dcaQEG94l8ET4Q06c4V1pPIq82QYZ2' },
+  receiptOperators: { file: '3-6_종합_실습.ipynb', id: '18m1vszbPNxEySexJBtUdNw_M56CoHejr' },
   install12: { file: '12-0_설치_확인.ipynb', id: '1B-f45snAOJm14NPGUekY2UpxeGOTjZTX' },
   library: { file: '12-1-1_라이브러리_가져오기.ipynb', id: '1_K5oZDVW0rx2MmUni5R8WG5BiBBw36zY' },
   array: { file: '12-1-2_배열_만들고_확인하기.ipynb', id: '12qbltoAIlXqkY2Lh6OL_WQaJFHwjPL46' },
