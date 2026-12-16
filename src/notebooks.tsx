@@ -2,7 +2,7 @@ import { brandUrl } from './flow'
 import { Icon } from './icons'
 
 /* Student practice notebooks kept in the course Google Drive (chapter1, chapter2 and
-   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; lecture 12 also keeps its data/ there;
+   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; chapter4 in 절별_실습_1216; lecture 12 also keeps its data/ there;
    lecture 13 in its own 절별_실습_1210 with data/). Only the student
    copies are linked here; the 강사용 folder is never linked from the public site.
    Replacing a file in Drive gives it a new id, so update the id here when a
@@ -22,6 +22,11 @@ export const notebooks = {
   logic: { file: '3-4_논리_연산자.ipynb', id: '1zXbn77k2hAHZpwk-csQJCzc6d2Hqcooj' },
   membership: { file: '3-5_in.ipynb', id: '1hOz9Uj6_DsaCR-jcqxYY9I4xXDzHP-HN' },
   receiptOperators: { file: '3-6_종합_실습.ipynb', id: '18m1vszbPNxEySexJBtUdNw_M56CoHejr' },
+  ifStatement: { file: '4-1_if.ipynb', id: '1aic2HHiAv2ViZ16sXEMBNmP1_FEjexXD' },
+  elseStatement: { file: '4-2_else.ipynb', id: '1_s7RCuhx-7rA5cIi-OX7wv1bvaHXvvR9' },
+  elifStatement: { file: '4-3_elif.ipynb', id: '1a_7A8jLGdkrxIBY4KkprNKFUIRX7rrcJ' },
+  conditionPatterns: { file: '4-4_조건_다듬기.ipynb', id: '1XjOzo188aFjG4NYLFwZrIG0vMX5L0Z3J' },
+  receiptIf: { file: '4-5_종합_실습.ipynb', id: '1cC8Ypn_eISaG6LVXaRpAAZFYiyu1kaLz' },
   install12: { file: '12-0_설치_확인.ipynb', id: '1B-f45snAOJm14NPGUekY2UpxeGOTjZTX' },
   library: { file: '12-1-1_라이브러리_가져오기.ipynb', id: '1_K5oZDVW0rx2MmUni5R8WG5BiBBw36zY' },
   array: { file: '12-1-2_배열_만들고_확인하기.ipynb', id: '12qbltoAIlXqkY2Lh6OL_WQaJFHwjPL46' },
