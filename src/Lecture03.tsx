@@ -1,46 +1,28 @@
 import { useState, type ReactNode } from 'react'
 import { ChapterFrame } from './IntroLesson'
-import { Card, Cell, FitScene, Note } from './flow'
+import { Card, FitScene, Note } from './flow'
 import { forScene, HelpList } from './help'
 import { Choice, useExampleSteps } from './parts'
 import { Rich } from './rich'
 import { NotebookLink, type NotebookKey } from './notebooks'
 import { cafeTotal, thirdLecture, won } from './course'
-import { chapterThreeIntro } from './concept03'
+import { chapterThreeIntros } from './concept03'
 import { OperatorPromptScene } from './askAi'
 import { Bag, BoxScale, FlipSwitch, Gatekeepers, HeightBar, PiggyBank } from './illustrations03'
-import { analogyParts, deeper, operatorScenes, stuck, type Example, type ScenePicture, type Step } from './operators03'
-import { MotionToken, shownLines } from './operatorMotion03'
-import { FoldArea } from './fold03'
+import { analogyParts, deeper, operatorScenes, stuck, type Example, type ScenePicture } from './operators03'
+import { MotionToken } from './operatorMotion03'
+import { FoldLine } from './fold03'
+import { CalcTree, CompareLetters, EmailLetters, InputPour, PartPicture, Pipeline, PowerPicture, ScanLetters, ShareOut, StockPicture, TypesPicture, receiptStages } from './pictures03'
 
 const py = (value: boolean) => value ? 'True' : 'False'
 
-/** Where the learner is in an example: the step just run, how many output lines are visible, and
-    whether the whole cell has finished. */
-function progress(example: Example, beat: number) {
+/** Under every picture: the part Python works on now, folded into its value, then the note. */
+function Caption({ example, beat }: { example: Example; beat: number }) {
   const done = beat === example.steps.length
-  const ran = example.steps.slice(0, beat)
-  const step: Step | undefined = ran[ran.length - 1]
-  const shown = done ? (example.out?.length ?? 0) : ran.reduce((count, item) => item.shown ?? count, 0)
-  return { done, step, shown, failed: done && Boolean(example.error) }
-}
-
-function ExampleCell({ example, beat }: { example: Example; beat: number }) {
-  const { done, step, shown, failed } = progress(example, beat)
-  return <Cell n={done ? 1 : beat > 0 ? '*' : undefined} lines={example.lines} mark={step?.mark ?? []}
-    out={shownLines(example.out, shown)} error={example.error ? [failed ? example.error : ' '] : undefined} errorMark={0} on={beat > 0} />
-}
-
-/** The stage shows the expression folding step by step; the notebook cell is one tab away. */
-function Fold({ example, beat }: { example: Example; beat: number }) {
-  return <FoldArea steps={example.steps} beat={beat} lines={example.lines.length} cell={<ExampleCell example={example} beat={beat} />} />
-}
-
-function FoldRun({ example, beat }: { example: Example; beat: number }) {
-  return <>
-    <Fold example={example} beat={beat} />
-    {example.note && <div className="operator-note" data-visible={beat === example.steps.length}><Note>{example.note}</Note></div>}
-  </>
+  return <div className="op-caption">
+    <FoldLine steps={example.steps} beat={beat} />
+    {example.note && <div className="operator-note" data-visible={done}><Note tone={example.label === '=+' ? 'warn' : 'good'}>{example.note}</Note></div>}
+  </div>
 }
 
 /** A comparison picture with numbered parts and the list that pairs each number with code. */
@@ -57,111 +39,157 @@ function Analogy({ title, parts, on, children }: {
 }
 
 type RunProps = { example: Example; beat: number; pick: number }
+const partOf = (example: Example, beat: number) => example.steps[beat - 1]?.part ?? -1
+const errorName = (example: Example) => example.error?.split(':')[0]
 
 const piggyTotals = [0, 0, 9000, 14000, 14000, 14000]
 
 function PiggyRun({ example, beat }: RunProps) {
-  const part = progress(example, beat).step?.part ?? -1
-  return <div className="operator-pair">
-    <Fold example={example} beat={beat} />
-    <Analogy title="저금통" parts={analogyParts.piggy} on={part}>
-      <PiggyBank key={beat} on={part} value={piggyTotals[beat]} drop={beat === 2 || beat === 3 ? 'in' : undefined} />
-    </Analogy>
-  </div>
+  const part = partOf(example, beat)
+  return <Analogy title="저금통" parts={analogyParts.piggy} on={part}>
+    <PiggyBank key={beat} on={part} value={piggyTotals[beat]} drop={beat === 2 || beat === 3 ? 'in' : undefined} />
+  </Analogy>
 }
 
-function RefundRun({ example, beat, pick }: RunProps) {
+function RefundRun({ beat, pick }: RunProps) {
   const refund = pick === 0 ? 5000 : 0
   const totals = [0, 13500, 18500, 18500 - refund, 18500 - refund]
   const part = [-1, 1, 1, 2, 3][beat]
-  return <div className="operator-pair">
-    <Fold example={example} beat={beat} />
-    <Analogy title="저금통" parts={analogyParts.piggy} on={part}>
-      <PiggyBank key={beat} on={part} value={totals[beat]} drop={beat === 1 || beat === 2 ? 'in' : beat === 3 && refund ? 'out' : undefined} />
-    </Analogy>
-  </div>
+  return <Analogy title="저금통" parts={analogyParts.piggy} on={part}>
+    <PiggyBank key={beat} on={part} value={totals[beat]} drop={beat === 1 || beat === 2 ? 'in' : beat === 3 && refund ? 'out' : undefined} />
+  </Analogy>
 }
 
-function TrapRun({ example, beat, pick }: RunProps) {
+function TrapRun({ beat, pick }: RunProps) {
   const trap = pick === 0
   const value = beat === 0 ? 0 : beat === 1 ? 9000 : trap ? 5000 : 14000
   const part = [-1, 0, 1, 3][beat]
-  return <div className="operator-pair">
-    <div className="operator-stack">
-      <Fold example={example} beat={beat} />
-      <div className="operator-note" data-visible={beat === example.steps.length}><Note tone={trap ? 'warn' : 'good'}>{example.note}</Note></div>
-    </div>
-    <Analogy title="저금통" parts={analogyParts.piggy} on={part}>
-      <PiggyBank key={beat} on={part} value={value} old={trap && beat >= 2 ? 9000 : undefined} drop={!trap && beat === 2 ? 'in' : undefined} />
-    </Analogy>
-  </div>
+  return <Analogy title="저금통" parts={analogyParts.piggy} on={part}>
+    <PiggyBank key={beat} on={part} value={value} old={trap && beat >= 2 ? 9000 : undefined} drop={!trap && beat === 2 ? 'in' : undefined} />
+  </Analogy>
 }
 
 function HeightRun({ example, beat }: RunProps) {
-  const part = progress(example, beat).step?.part ?? -1
-  return <div className="operator-pair">
-    <Fold example={example} beat={beat} />
-    <Analogy title="키 재기 막대" parts={analogyParts.height} on={part}>
-      <HeightBar on={part} value={beat >= 1 ? 14000 : 0} answer={beat >= 2 ? false : undefined} />
-    </Analogy>
-  </div>
+  const part = partOf(example, beat)
+  return <Analogy title="키 재기 막대" parts={analogyParts.height} on={part}>
+    <HeightBar on={part} value={beat >= 1 ? 14000 : 0} answer={beat >= 2 ? false : undefined} />
+  </Analogy>
 }
 
 function ScaleRun({ example, beat, pick }: RunProps) {
-  const part = progress(example, beat).step?.part ?? -1
+  const part = partOf(example, beat)
   const equal = pick === 0
   const right = beat >= 3 ? '14000' : '15000'
   const answer = pick === 2 || beat < 2 ? undefined : equal ? beat === 2 : beat === 3
-  return <div className="operator-pair">
-    <Fold example={example} beat={beat} />
-    <Analogy title="상자와 저울" parts={analogyParts.scale} on={part}>
-      <BoxScale on={part} left={beat >= 1 && pick < 2 ? '15000' : '?'} right={right} answer={answer} />
-    </Analogy>
-  </div>
+  return <Analogy title="상자와 저울" parts={analogyParts.scale} on={part}>
+    <BoxScale on={part} left={beat >= 1 && pick < 2 ? '15000' : '?'} right={right} answer={answer} />
+  </Analogy>
 }
 
 function GatesRun({ example, beat, pick }: RunProps) {
-  const part = progress(example, beat).step?.part ?? -1
+  const part = partOf(example, beat)
   const kind = pick === 0 ? 'and' : 'or'
-  return <div className="operator-pair">
-    <Fold example={example} beat={beat} />
-    <Analogy title={kind === 'and' ? '문지기 두 명' : '문지기가 지키는 길 두 개'} parts={analogyParts.gates} on={part}>
-      <Gatekeepers kind={kind} on={part} first={beat >= 1 ? true : undefined} second={beat >= 2 ? false : undefined}
-        result={beat >= 3 ? kind === 'or' : undefined} />
-    </Analogy>
-  </div>
+  return <Analogy title={kind === 'and' ? '문지기 두 명' : '문지기가 지키는 길 두 개'} parts={analogyParts.gates} on={part}>
+    <Gatekeepers kind={kind} on={part} first={beat >= 1 ? true : undefined} second={beat >= 2 ? false : undefined}
+      result={beat >= 3 ? kind === 'or' : undefined} />
+  </Analogy>
 }
 
-function SwitchRun({ example, beat, pick }: RunProps) {
-  const part = [-1, 0, 2][beat]
-  return <div className="operator-pair">
-    <Fold example={example} beat={beat} />
-    <Analogy title="스위치" parts={analogyParts.switch} on={beat === 2 ? 1 : part}>
-      <FlipSwitch on={beat === 2 ? 1 : part} value={pick === 1} flipped={beat >= 2} />
-    </Analogy>
-  </div>
-}
-
-function BagRun({ example, beat }: RunProps) {
+/* 3-4 · the same two gatekeepers, now asking about age and login. */
+function Gates19Run({ example, beat }: RunProps) {
+  const [age, login] = [Number(example.lines[0].split('= ')[1]), example.lines[1].endsWith('True')]
   const part = [-1, 0, 1, 2][beat]
-  return <div className="operator-pair">
-    <Fold example={example} beat={beat} />
-    <Analogy title="가방" parts={analogyParts.bag} on={beat === 3 ? 3 : part}>
-      <Bag on={part} find="카페" inside="누리 카페" answer={beat >= 3 ? true : undefined} />
-    </Analogy>
+  return <Analogy title="문지기 두 명" parts={analogyParts.gates19} on={part}>
+    <Gatekeepers kind="and" on={part} labels={['19세 이상?', '로그인?']} first={beat >= 1 ? age >= 19 : undefined}
+      second={beat >= 2 ? login : undefined} result={beat >= 3 ? age >= 19 && login : undefined} />
+  </Analogy>
+}
+
+function SwitchRun({ beat, pick }: RunProps) {
+  const part = [-1, 0, 2][beat]
+  return <Analogy title="스위치" parts={analogyParts.switch} on={beat === 2 ? 1 : part}>
+    <FlipSwitch on={beat === 2 ? 1 : part} value={pick === 1} flipped={beat >= 2} />
+  </Analogy>
+}
+
+function BagRun({ beat }: RunProps) {
+  const part = [-1, 0, 1, 2][beat]
+  return <Analogy title="가방" parts={analogyParts.bag} on={beat === 3 ? 3 : part}>
+    <Bag on={part} find="카페" inside="누리 카페" answer={beat >= 3 ? true : undefined} />
+  </Analogy>
+}
+
+function TreeRun({ example, beat }: RunProps) {
+  return <CalcTree trees={example.tree ?? []} folded={beat} error={errorName(example)}
+    label={`${example.label}: 안쪽 계산부터 값 하나로 접습니다`} />
+}
+
+function PowerRun({ beat }: RunProps) { return <PowerPicture beat={beat} /> }
+
+function ZeroRun({ example, beat }: RunProps) {
+  return <ShareOut amount="14,000원" people={0} op={example.label} shared={beat >= 1} error={errorName(example)} />
+}
+
+function StockRun({ beat, pick }: RunProps) { return <StockPicture pick={pick} beat={beat} /> }
+function TypesRun({ beat, pick }: RunProps) { return <TypesPicture pick={pick} beat={beat} /> }
+
+function StrRun({ beat, pick }: RunProps) {
+  if (pick === 0) return <CompareLetters left="식비" right={beat >= 2 ? '교통비' : '식비'} compared={beat >= 1}
+    label={beat >= 2 ? '!= "교통비" · 다르면 True' : '== "식비" · 같으면 True'} />
+  return <CompareLetters left="nuri@example.com" right={beat >= 2 ? 'nuri@example.com' : 'Nuri@Example.COM'} compared={beat === 1 || beat >= 3}
+    label={beat === 2 ? 'typed.lower() · 소문자로 바꾼 새 값' : beat >= 3 ? '다시 비교 · 모두 같음' : 'saved == typed'} />
+}
+
+const scans = [
+  { text: 'Apple', find: 'a', kind: 'miss' },
+  { text: 'a3', find: '3', kind: 'type' },
+  { text: 'a3', find: '3', kind: 'hit' },
+] as const
+
+function ScanRun({ beat, pick }: RunProps) {
+  const { text, find, kind } = scans[pick]
+  return <ScanLetters text={text} find={find} kind={kind} beat={beat} />
+}
+
+function EmailRun({ example, beat }: RunProps) {
+  const value = example.lines[0].slice('email = "'.length, -1)
+  return <EmailLetters value={value} beat={beat} withLength={example.steps.length === 5} />
+}
+
+function SplitRun({ beat, pick }: RunProps) {
+  const people = pick === 0 ? 3 : 0
+  return <div className="op-split">
+    <span className="op-question" data-value={beat >= 1 ? py(people > 0) : undefined}>can_split = {people} &gt; 0 → {beat >= 1 ? py(people > 0) : '?'}</span>
+    <ShareOut amount="14,000원" people={people} op="//" shared={beat >= 2 || (people === 0 && beat >= 2)} each="4,666원" left="2원" error="ZeroDivisionError" />
+  </div>
+}
+
+function PourRun({ beat, pick }: RunProps) { return <InputPour text={pick === 0 ? '2' : '두잔'} beat={beat} /> }
+
+const pipelineTotals = [0, 9000, 14000, 14000]
+
+function PipelineRun({ beat, pick }: RunProps) {
+  return <div className="op-pipeline">
+    <Pipeline active={pick} done={pick} />
+    {pick === 1
+      ? <PiggyBank key={beat} on={-1} value={pipelineTotals[beat]} drop={beat === 1 || beat === 2 ? 'in' : undefined} />
+      : <PartPicture part={pick} beat={pick === 3 ? Math.min(beat, 1) : beat} />}
   </div>
 }
 
 const runners: Partial<Record<ScenePicture, (props: RunProps) => ReactNode>> = {
-  piggy: PiggyRun, refund: RefundRun, trap: TrapRun, height: HeightRun, scale: ScaleRun, gates: GatesRun, switch: SwitchRun, bag: BagRun,
+  piggy: PiggyRun, refund: RefundRun, trap: TrapRun, height: HeightRun, scale: ScaleRun, gates: GatesRun, gates19: Gates19Run,
+  switch: SwitchRun, bag: BagRun, tree: TreeRun, power: PowerRun, zero: ZeroRun, stock: StockRun, types: TypesRun,
+  strcmp: StrRun, scan: ScanRun, email: EmailRun, share: SplitRun, pour: PourRun, pipeline: PipelineRun,
 }
 
 function StepRun({ example, pick, picture }: { example: Example; pick: number; picture?: ScenePicture }) {
   const { beat, controls } = useExampleSteps(example.steps.map(step => step.act))
   const Runner = picture && runners[picture]
-  return <div className={Runner ? 'operator-wide' : 'operator-content'}>
+  return <div className="operator-wide">
     {controls}
-    {Runner ? <Runner example={example} beat={beat} pick={pick} /> : <FoldRun example={example} beat={beat} />}
+    <div className="op-picture">{Runner?.({ example, beat, pick })}</div>
+    <Caption example={example} beat={beat} />
   </div>
 }
 
@@ -219,9 +247,7 @@ function DivisionRun({ pizza }: { pizza: boolean }) {
           delay={moving ? index % 3 * 140 : 0} className="division-money">{value}</MotionToken> : null
       })}
     </div>
-    <FoldArea beat={beat} lines={lines.length} steps={lines.map((line, index) => ({
-      act: '', from: `⟦${line.slice(6, -1)}⟧`, to: `⟦${out[index]}⟧`, note: notes[index],
-    }))} cell={<Cell n={beat === lines.length ? 1 : beat > 0 ? '*' : undefined} mark={[beat - 1]} lines={lines} out={shownLines(out, beat)} on={beat > 0} />} />
+    <FoldLine beat={beat} steps={lines.map((line, index) => ({ act: '', from: `⟦${line.slice(6, -1)}⟧`, to: `⟦${out[index]}⟧`, note: notes[index] }))} />
   </div>
 }
 
@@ -260,11 +286,10 @@ function BoundaryRun({ choice }: { choice: typeof boundaries[number] }) {
       {current && <MotionToken key={beat} from={[17 + 33 * (beat - 1), 6]} to={[17 + 33 * (beat - 1), 46]}
         className={passes(current) ? 'operator-result-token' : 'operator-stop-token'}>{py(passes(current))}</MotionToken>}
     </figure>
-    <FoldArea beat={beat} lines={3} steps={testTotals.map(total => ({
+    <FoldLine beat={beat} steps={testTotals.map(total => ({
       act: '', from: `⟦${total} ${choice.value} 15000⟧`, to: `⟦${py(passes(total))}⟧`,
       note: total === 15000 ? (choice.inclusive ? '기준과 같은 값 · 포함' : '기준과 같은 값 · 제외') : total < 15000 ? '기준 바로 아래' : '기준 바로 위',
-    }))} cell={<Cell n={beat === 3 ? 1 : beat > 0 ? '*' : undefined} mark={[beat - 1]}
-      lines={testTotals.map(total => `print(${total} ${choice.value} 15000)`)} out={shownLines(testTotals.map(total => py(passes(total))), beat)} on={beat > 0} />} />
+    }))} />
     <div className="operator-note" data-visible={beat === 3}><Note tone="info">{reason}</Note></div>
   </div>
 }
@@ -304,11 +329,10 @@ function MembershipRun({ pick }: { pick: number }) {
       </div>
       <small className="membership-answer" data-visible={beat >= 1}>{entire ? '“누리 카페”와 “카페”는 전체가 다름' : pick === 0 ? '“카페”가 들어 있음' : '“식당”이 없음'}</small>
     </div>
-    <FoldArea beat={beat} lines={2} steps={[{
+    <FoldLine beat={beat} steps={[{
       act: '', from: `⟦${example.code.slice(6, -1).replace('shop_name', '"누리 카페"')}⟧`, to: `⟦${example.out}⟧`,
       note: entire ? '전체가 같은지 한 번에 비교' : pick === 0 ? '일부 글자가 들어 있음' : '들어 있지 않은지 물었음',
-    }]} cell={<Cell n={beat === 1 ? 1 : undefined} mark={[1]} lines={['shop_name = "누리 카페"', example.code]}
-      out={shownLines([example.out], beat)} on={beat > 0} />} />
+    }]} />
   </div>
 }
 
@@ -332,24 +356,11 @@ function ReceiptRun({ pick }: { pick: number }) {
   const { cups, refund } = receiptOptions[pick]
   const total = cafeTotal(cups, refund)
   const rule = total >= 15000
-  const lines = [
-    'americano_qty = int(americano_qty_text)',
-    'total = 0',
-    'total += americano_price * americano_qty',
-    'total += latte_price * latte_qty',
-    'total -= refund',
-    'is_food = category == "식비"',
-    'is_high_amount = total >= 15000',
-    'matches_rule = is_food and is_high_amount',
-    'per_person = total // people',
-    'left = total % people',
-    'print(total, per_person, left, matches_rule)',
-  ]
   const steps = [
-    { act: '', from: `americano_qty = ⟦int("${cups}")⟧`, to: `americano_qty: ⟦${cups}⟧`, note: 'input()이 준 글자를 정수로', mark: [0] },
-    { act: '', from: `total = ⟦0 + 4500 * ${cups} + 5000 * 1 - ${refund}⟧`, to: `total: ⟦${total}⟧`, note: '+= 두 번, -= 한 번', mark: [1, 2, 3, 4] },
-    { act: '', from: `matches_rule = ⟦"식비" == "식비" and ${total} >= 15000⟧`, to: `matches_rule: ⟦${py(rule)}⟧`, note: `True and ${py(rule)}`, mark: [5, 6, 7] },
-    { act: '', from: `⟦${total} // 3⟧, ⟦${total} % 3⟧`.replace('⟧, ⟦', ', '), to: `⟦${Math.floor(total / 3)}, ${total % 3}⟧`, note: '한 사람당 금액, 남는 금액', mark: [8, 9, 10] },
+    { act: '', from: `americano_qty = ⟦int("${cups}")⟧`, to: `americano_qty: ⟦${cups}⟧`, note: 'input()이 준 글자를 정수로' },
+    { act: '', from: `total = ⟦0 + 4500 * ${cups} + 5000 * 1 - ${refund}⟧`, to: `total: ⟦${total}⟧`, note: '+= 두 번, -= 한 번' },
+    { act: '', from: `matches_rule = ⟦"식비" == "식비" and ${total} >= 15000⟧`, to: `matches_rule: ⟦${py(rule)}⟧`, note: `True and ${py(rule)}` },
+    { act: '', from: `⟦${total} // 3, ${total} % 3⟧`, to: `⟦${Math.floor(total / 3)}, ${total % 3}⟧`, note: '한 사람당 금액, 남는 금액' },
   ]
   const result = [
     ['합계', beat >= 2 ? won(total) : '?'],
@@ -357,16 +368,52 @@ function ReceiptRun({ pick }: { pick: number }) {
     ['한 사람당', beat >= 4 ? won(Math.floor(total / 3)) : '?'],
     ['나머지', beat >= 4 ? won(total % 3) : '?'],
   ]
+  const part = Math.max(0, beat - 1)
   return <div className="operator-wide">
     {controls}
+    <Pipeline active={beat ? beat - 1 : -1} done={beat} />
     <div className="operator-pair receipt-operator">
-      <FoldArea steps={steps} beat={beat} lines={lines.length} cell={<Cell n={beat === 4 ? 1 : beat > 0 ? '*' : undefined} mark={steps[beat - 1]?.mark ?? []} on={beat > 0}
-        lines={lines} out={shownLines([`${total} ${Math.floor(total / 3)} ${total % 3} ${py(rule)}`], beat === 4 ? 1 : 0)} />} />
+      <div className="op-picture" key={part}>
+        <PartPicture part={part} beat={beat ? (part === 2 ? 3 : 1) : 0} lastBeat total={total} cups={cups} />
+      </div>
       <Card title="누리 카페 영수증" icon="receipt" tone="teal" on={beat === 4}>
         <p>입력 <code className="inline-code keep">"{cups}"</code> · 아메리카노 {cups}잔 · 카페라테 1잔</p>
         <p>{refund ? `환불 ${won(refund)}` : '환불 0원'} · 식비 · 3명</p>
         <dl>{result.map(([name, answer]) => <div key={name} data-filled={answer !== '?'}><dt>{name}</dt><dd>{answer}</dd></div>)}</dl>
       </Card>
+    </div>
+    <FoldLine steps={steps} beat={beat} />
+  </div>
+}
+
+/* 3-6 · practice guide: what each of the four parts asks, which operators it uses, what it shows. */
+const guideSteps = [
+  { question: '입력한 수량 글자를 숫자로 바꿀 수 있나요?', tools: ['input()', 'int()'], result: 'americano_qty: 2', note: '"두잔"이면 ValueError' },
+  { question: '메뉴 금액을 더하고 환불을 빼면 얼마인가요?', tools: ['*', '+=', '-='], result: 'total: 14000', note: '수량·환불을 바꾸면 합계도 바뀜' },
+  { question: '식비이면서 15,000원 이상인가요?', tools: ['==', '>=', 'and', 'in'], result: 'matches_rule: False', note: '두 질문의 답을 따로 출력' },
+  { question: '3명이 나누면 한 사람당 얼마, 남는 돈은?', tools: ['//', '%'], result: '4666 2', note: '0명이면 ZeroDivisionError' },
+] as const
+
+function PracticeGuide() {
+  const [pick, setPick] = useState(0)
+  const step = guideSteps[pick]
+  return <div className="operator-wide op-guide">
+    <p className="op-guide-data">누리 카페 영수증 · 아메리카노 4,500원 × 2 · 카페라테 5,000원 × 1 · 환불 0원 · 식비 · 3명</p>
+    <Choice label="실습 단계 고르기" value={pick} onChange={setPick} center
+      options={receiptStages.map((name, index) => ({ value: index, label: <>{index + 1} {name}</> }))} />
+    <div className="op-guide-panel" key={pick}>
+      <div className="op-guide-ask">
+        <span className="op-guide-tag">질문</span>
+        <p>{step.question}</p>
+        <span className="op-guide-tag">쓰는 연산자</span>
+        <ul aria-label="쓰는 연산자">{step.tools.map(tool => <li key={tool}><code>{tool}</code></li>)}</ul>
+      </div>
+      <div className="op-guide-result">
+        <span className="op-guide-tag">끝나면 보는 결과</span>
+        <PartPicture part={pick} beat={pick === 2 ? 3 : 1} lastBeat />
+        <code className="op-guide-out">{step.result}</code>
+        <small>{step.note}</small>
+      </div>
     </div>
   </div>
 }
@@ -389,7 +436,7 @@ export function Lecture03({ index, go }: { index: number; go: (index: number) =>
   </section> : undefined
   return <ChapterFrame lecture={3} lectureName="연산자" number={index + 1} title={thirdLecture[index].title}
     scenes={scenes} stageTitles={scenes.map(scene => scene.title)} opening={opening}
-    sceneIntros={chapterThreeIntro(index)} manualScene={(_, intro) => !intro}
+    sceneIntros={chapterThreeIntros(index, scenes)} manualScene={(_, intro) => !intro}
     nextChapter={index + 1 < thirdLecture.length ? () => go(index + 1) : undefined}
     help={step => {
       const exercise = scenes[step].exercise
@@ -410,7 +457,8 @@ export function Lecture03({ index, go }: { index: number; go: (index: number) =>
         case 'pizza': picture = <DivisionScene />; break
         case 'boundary': picture = <BoundaryScene />; break
         case 'membership': picture = <MembershipScene />; break
-        case 'receipt': picture = <ReceiptScene choose={step !== 0} />; break
+        case 'receipt': picture = <ReceiptScene choose={scene.label !== '예상하고 실행'} />; break
+        case 'guide': picture = <PracticeGuide />; break
         case 'prompt': return <FitScene key={step} min={0.68}><OperatorPromptScene /></FitScene>
         default: picture = scene.examples && <ExampleScene examples={scene.examples} picture={scene.picture} />
       }

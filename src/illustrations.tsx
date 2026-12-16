@@ -116,18 +116,18 @@ export function OrderTicket({ step }: { step: number }) {
 }
 
 /** 형변환 = pouring from a cup into a bottle: same content, a new container, the cup stays. */
-export function CupToBottle({ text, step }: { text: string; step: number }) {
+export function CupToBottle({ text, step, failed = false, names = ['amount_text', 'amount'] }: { text: string; step: number; failed?: boolean; names?: readonly [string, string] }) {
   return <svg className="illo illo-pour" viewBox="0 0 360 150" role="img" aria-label="컵의 내용을 병으로 옮겨 담는 그림. 컵도 그대로 남는다">
     <path d="M30 34 H130 L118 120 H42 z" fill="#fff7e6" stroke={step === 0 ? hot : ink} strokeWidth={step === 0 ? 3.2 : 2.4} strokeLinejoin="round" />
     <path d="M36 62 H124" stroke="#e3b873" strokeWidth={10} opacity={0.55} />
     <text x="80" y="96" textAnchor="middle" fontSize={16} fontWeight={800} fill={ink} fontFamily="ui-monospace, monospace">"{text}"</text>
-    <text x="80" y="140" textAnchor="middle" fontSize={12} fontWeight={800} fill="#4d607a">컵 · amount_text · str</text>
+    <text x="80" y="140" textAnchor="middle" fontSize={12} fontWeight={800} fill="#4d607a">컵 · {names[0]} · str</text>
     <path d="M140 52 Q180 18 220 52" stroke={step === 1 ? hot : ink} strokeWidth={step === 1 ? 3.2 : 2.4} strokeDasharray="6 5" fill="none" />
     <path d="M211 44 L222 55 L208 58" stroke={step === 1 ? hot : ink} strokeWidth={2.4} fill="none" strokeLinejoin="round" />
     <text x="180" y="22" textAnchor="middle" fontSize={13} fontWeight={800} fill={step === 1 ? hot : ink} fontFamily="ui-monospace, monospace">int()</text>
     <path d="M262 30 h20 v16 q22 10 22 30 v46 h-64 v-46 q0 -20 22 -30 z" fill="#e9f7f2" stroke={step >= 1 ? hot : ink} strokeWidth={step >= 1 ? 3.2 : 2.4} strokeLinejoin="round" />
-    <text x="272" y="100" textAnchor="middle" fontSize={16} fontWeight={800} fill={ink} fontFamily="ui-monospace, monospace">{step >= 1 ? text : ''}</text>
-    <text x="272" y="140" textAnchor="middle" fontSize={12} fontWeight={800} fill="#4d607a">병 · amount · int</text>
+    <text x="272" y="100" textAnchor="middle" fontSize={16} fontWeight={800} fill={failed ? '#8c2a19' : ink} fontFamily="ui-monospace, monospace">{step >= 1 ? (failed ? '✕' : text) : ''}</text>
+    <text x="272" y="140" textAnchor="middle" fontSize={12} fontWeight={800} fill="#4d607a">병 · {names[1]} · int</text>
   </svg>
 }
 

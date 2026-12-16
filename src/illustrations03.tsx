@@ -135,7 +135,7 @@ function Gate({ x, y, label, value, lit }: { x: number; y: number; label: string
 }
 
 /** and = two gatekeepers in a row, both must let you through. or = two doors side by side, one open door is enough. */
-export function Gatekeepers({ kind, on, first, second, result }: { kind: 'and' | 'or'; on: number; first?: boolean; second?: boolean; result?: boolean }) {
+export function Gatekeepers({ kind, on, first, second, result, labels = ['식비인가?', '15,000원 이상?'] }: { kind: 'and' | 'or'; on: number; first?: boolean; second?: boolean; result?: boolean; labels?: readonly [string, string] }) {
   const door = <g {...line(2, on)}>
     <rect x="236" y="62" width="40" height="66" rx="4" fill={result === undefined ? '#f4f8fd' : result ? '#dff4eb' : '#fdebe4'} />
     <text x="256" y="100" textAnchor="middle" fontSize={11} fontWeight={900} fill={result === undefined ? '#8799bb' : result ? good : stop} stroke="none">{result === undefined ? '?' : result ? 'True' : 'False'}</text>
@@ -144,8 +144,8 @@ export function Gatekeepers({ kind, on, first, second, result }: { kind: 'and' |
     {kind === 'and'
       ? <>
         <path d="M12 95 H236" stroke="#a5b6dd" strokeWidth={3} strokeDasharray="8 6" />
-        <Gate x={72} y={95} label="식비인가?" value={first} lit={on === 0} />
-        <Gate x={164} y={95} label="15,000원 이상?" value={second} lit={on === 1} />
+        <Gate x={72} y={95} label={labels[0]} value={first} lit={on === 0} />
+        <Gate x={164} y={95} label={labels[1]} value={second} lit={on === 1} />
         <text x="118" y="60" textAnchor="middle" fontSize={14} fontWeight={900} fill={on === 2 ? hot : ink} fontFamily="ui-monospace, Menlo, monospace">and</text>
         <Marker x={46} y={66} n={1} on={on === 0} />
         <Marker x={138} y={66} n={2} on={on === 1} />
@@ -154,8 +154,8 @@ export function Gatekeepers({ kind, on, first, second, result }: { kind: 'and' |
         <path d="M12 95 H40 M40 95 C60 95 60 52 84 52 H200 C222 52 222 95 236 95 M40 95 C60 95 60 138 84 138 H200 C222 138 222 95 236 95" stroke="#a5b6dd" strokeWidth={3} strokeDasharray="8 6" fill="none" />
         <Gate x={140} y={48} label="" value={first} lit={on === 0} />
         <Gate x={140} y={134} label="" value={second} lit={on === 1} />
-        <text x="140" y="22" textAnchor="middle" fontSize={10.5} fontWeight={800} fill={ink}>식비인가?</text>
-        <text x="140" y="176" textAnchor="middle" fontSize={10.5} fontWeight={800} fill={ink}>15,000원 이상?</text>
+        <text x="140" y="22" textAnchor="middle" fontSize={10.5} fontWeight={800} fill={ink}>{labels[0]}</text>
+        <text x="140" y="176" textAnchor="middle" fontSize={10.5} fontWeight={800} fill={ink}>{labels[1]}</text>
         <text x="40" y="84" textAnchor="middle" fontSize={14} fontWeight={900} fill={on === 2 ? hot : ink} fontFamily="ui-monospace, Menlo, monospace">or</text>
         <Marker x={96} y={30} n={1} on={on === 0} />
         <Marker x={96} y={116} n={2} on={on === 1} />
