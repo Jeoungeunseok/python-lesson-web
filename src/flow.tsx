@@ -236,7 +236,7 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
       // Lecture 13 blocks: a block whose own box is wider than the frame would scroll sideways in fullscreen.
       // Box widths only, so small decorations that stick out on purpose (stamps, labels) do not count.
       for (const block of content.querySelectorAll('.c13-scene > *, .c13-swap-item, .c13-swap-item > *')) if (block.getBoundingClientRect().width > frame.width + 1) return false
-      for (const row of content.querySelectorAll('.flow, .compare-rows')) if (row.scrollWidth > row.clientWidth + 1) return false
+      for (const row of content.querySelectorAll('.flow, .compare-rows, .c4-beside, .c4-run, .c4-rail-row, .c4-row')) if (row.scrollWidth > row.clientWidth + 1) return false
       for (const card of content.querySelectorAll('.flow-card')) if (card.scrollWidth > card.clientWidth + 1) return false
       for (const words of content.querySelectorAll<HTMLElement>('.flow-bubble p')) if (words.clientHeight > parseFloat(getComputedStyle(words).lineHeight) * 4.6) return false
       for (const part of content.querySelectorAll('.flow-card, .code-window, .nb-cell, .term, .receipt-paper, .file-doc, .flow-bubble, .timeline, .chapter-switches')) {

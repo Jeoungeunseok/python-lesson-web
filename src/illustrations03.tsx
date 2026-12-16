@@ -166,12 +166,12 @@ export function Gatekeepers({ kind, on, first, second, result, labels = ['식비
 }
 
 /** not = flipping a switch: ① the switch as it is, ② flipping it, ③ the new position. */
-export function FlipSwitch({ on, value, flipped }: { on: number; value: boolean; flipped: boolean }) {
+export function FlipSwitch({ on, value, flipped, name = 'is_refund' }: { on: number; value: boolean; flipped: boolean; name?: string }) {
   const shown = flipped ? !value : value
   return <svg className="illo illo-switch" viewBox="0 0 280 150" role="img" aria-label={`${value ? 'True' : 'False'} 스위치를 ${flipped ? '뒤집어 ' + (shown ? 'True' : 'False') + '가 된' : '뒤집기 전'} 그림`}>
     <g {...line(0, on)}><rect x="30" y="44" width="120" height="58" rx="29" fill={shown ? '#dff4eb' : '#fdebe4'} /></g>
     <circle className="illo-knob" cx={shown ? 121 : 59} cy="73" r="22" fill="#fff" stroke={ink} strokeWidth={2.4} />
-    <text x="90" y="124" textAnchor="middle" fontSize={11.5} fontWeight={800} fill={ink} fontFamily="ui-monospace, Menlo, monospace">is_refund</text>
+    <text x="90" y="124" textAnchor="middle" fontSize={11.5} fontWeight={800} fill={ink} fontFamily="ui-monospace, Menlo, monospace">{name}</text>
     <text x="40" y="34" fontSize={11} fontWeight={800} fill={stop}>False</text>
     <text x="140" y="34" textAnchor="end" fontSize={11} fontWeight={800} fill={good}>True</text>
     {/* ② the flip */}
