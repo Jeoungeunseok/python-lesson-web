@@ -4560,7 +4560,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c4-sign-val[data-state="drop"] { opacity: .38; border-style: dashed; }
 .c4-sign-val[data-state="missing"] { border-style: dashed; color: #8799bb; }
 .c4-sign-val[data-state="bad"] { border-style: dashed; border-color: #ba5a40; background: #fdebe4; color: #8c2a19; }
-.c4-sign-err { margin: 0; }
+.c4-sign-err { max-width: 100%; margin: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
 .c4-sign-err:not([data-on]) { border-color: #c8d3e3; color: #8799bb; animation: none; }
 .c4-sign-into { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1.5px dashed #9fb0ca; border-radius: 10px; color: #152441; font: 750 .92rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .c4-sign-into small { color: #5b6b82; font: 750 .72rem Pretendard, system-ui, sans-serif; }
@@ -4636,6 +4636,20 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .c4-blocks { min-width: 0; width: 100%; }
 }
 .c4-parcel-ghost { visibility: hidden; }
+@container scene (max-width: 360px) {
+  .c4-rail ol { grid-template-columns: max-content max-content; }
+  .c4-slot { grid-column: 1 / -1; justify-content: flex-start; min-height: 0; padding: 4px 0 0; border-right: 0; }
+  .c4-slot:not(:has(.c4-parcel:not(.c4-parcel-ghost))) { display: none; }
+  .c4-chute { grid-column: 1 / -1; }
+  .c4-clean { overflow-wrap: anywhere; }
+}
+/* Nine scenes in 4-5: on the narrowest phones only the numbered dots stay in the stepper. */
+@media (max-width: 360px) {
+  .lecture-04 .scene-stepper:has(li:nth-child(9)) li[aria-current] { flex: 0 0 auto; }
+  .lecture-04 .scene-stepper:has(li:nth-child(9)) .stepper-label { display: none; }
+  .lecture-04 .scene-stepper:has(li:nth-child(9)) { gap: 1px; }
+  .lecture-04 .scene-stepper:has(li:nth-child(9)) button { padding: 3px 1px; }
+}
 /* Long example choices wrap onto a second row instead of running out of a narrow stage. */
 .lecture-04 .fit-layer > .chapter-switches { flex-wrap: wrap; justify-content: center; width: fit-content; max-width: 100%; }
 .intro-paused :is(.c4-val, .c4-err, .c4-parcel, .c4-walker, .c4-page, .c4-blocks li, .c4-flow-steps li, .c4-list code, .c4-box .c4-lid, .c4-sign-into b) { animation-play-state: paused; }
