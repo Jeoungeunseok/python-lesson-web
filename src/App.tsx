@@ -41,6 +41,18 @@ const openedNumbers = new Set<number>(lectureGroups.map(group => group.number))
 const unopened = chapters.map((title, index) => ({ title, number: index + 1 })).filter(item => !openedNumbers.has(item.number))
 const pad = (number: number) => String(number).padStart(2, '0')
 
+type KeyboardLock = { lock?: (keys?: string[]) => Promise<void>; unlock?: () => void }
+const keyboardLock = () => (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard
+
+/* Keyboard Lock only works in native full screen; browsers without it ignore the call. */
+async function lockEscape() {
+  await keyboardLock()?.lock?.(['Escape']).catch(() => undefined)
+}
+
+function unlockEscape() {
+  keyboardLock()?.unlock?.()
+}
+
 export function App() {
   const [route, setRoute] = useState(() => getRoute(location.hash))
   const [openMenu, setOpenMenu] = useState(false)
@@ -65,41 +77,37 @@ export function App() {
     return () => window.removeEventListener('hashchange', handleHash)
   }, [])
 
+  /* Full screen closes only from the 전체 화면 닫기 button, so a stray Esc during class keeps the stage.
+     Chromium lets the page take Esc with the Keyboard Lock API (holding Esc still leaves browser full screen).
+     Where the browser drops native full screen anyway (Esc in Safari or Firefox, F11), the in-page full-screen
+     layout stays until the button is pressed. */
   useEffect(() => {
-    const syncFullscreen = () => setPresenting(Boolean(workspace.current && document.fullscreenElement === workspace.current))
+    const syncFullscreen = () => {
+      if (workspace.current && document.fullscreenElement === workspace.current) setPresenting(true)
+      else unlockEscape()
+    }
     document.addEventListener('fullscreenchange', syncFullscreen)
     return () => document.removeEventListener('fullscreenchange', syncFullscreen)
   }, [])
-
-  useEffect(() => {
-    if (!presenting) return
-    const exitOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented && !document.fullscreenElement) setPresenting(false)
-    }
-    window.addEventListener('keydown', exitOnEscape)
-    return () => window.removeEventListener('keydown', exitOnEscape)
-  }, [presenting])
 
   async function togglePresentation() {
     const target = workspace.current
     if (!target) return
     if (presenting) {
-      if (document.fullscreenElement === target) {
-        await document.exitFullscreen().catch(() => setPresenting(document.fullscreenElement === target))
-      } else {
-        setPresenting(false)
-      }
+      unlockEscape()
+      setPresenting(false)
+      if (document.fullscreenElement === target) await document.exitFullscreen().catch(() => undefined)
       return
     }
+    setPresenting(true)
     if (document.fullscreenEnabled && target.requestFullscreen) {
       try {
         await target.requestFullscreen()
-        return
+        await lockEscape()
       } catch {
-        // Keep the stage usable in previews and browsers that deny native fullscreen.
+        // Keep the in-page full-screen layout in previews and browsers that deny native fullscreen.
       }
     }
-    setPresenting(true)
   }
 
   function navigate(next: Route) { location.hash = routeHash(next) }
