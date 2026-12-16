@@ -74,6 +74,14 @@ export const thirdLecture = [
   { id: 'receipt-operators', title: '종합 실습 — 영수증에 계산과 판단 붙이기' },
 ] as const
 
+export const fourthLecture = [
+  { id: 'if', title: 'if — 조건이 맞을 때만 실행하기' },
+  { id: 'else', title: 'else — 아니면 이렇게' },
+  { id: 'elif', title: 'elif — 갈림길이 여러 개일 때' },
+  { id: 'condition-patterns', title: '조건 다듬기 — 실무 코드의 모양' },
+  { id: 'receipt-if', title: '종합 실습 — 영수증에 안내와 입력 검사 붙이기' },
+] as const
+
 /* Lecture 12 is split into parts (12-1 NumPy …); its chapters are numbered 12-n-m. */
 export const lectureParts = [
   { no: '12-1', name: 'NumPy' },
@@ -111,12 +119,13 @@ export const thirteenthLecture = [
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
-export type LectureNumber = 0 | 1 | 2 | 3 | 12 | 13
+export type LectureNumber = 0 | 1 | 2 | 3 | 4 | 12 | 13
 export const lectureGroups: readonly { number: LectureNumber; name: string; chapters: readonly ChapterItem[] }[] = [
   { number: 0, name: 'AI와 코딩', chapters: lessons },
   { number: 1, name: chapters[0], chapters: firstLecture },
   { number: 2, name: chapters[1], chapters: secondLecture },
   { number: 3, name: chapters[2], chapters: thirdLecture },
+  { number: 4, name: chapters[3], chapters: fourthLecture },
   { number: 12, name: chapters[11], chapters: twelfthLecture },
   { number: 13, name: chapters[12], chapters: thirteenthLecture },
 ]
@@ -141,6 +150,8 @@ export function getRoute(hash: string): Route {
     if (id === 'dataframe' && new URLSearchParams(query).get('scene') === 'loc-iloc') return { lecture: 12, index: twelfth, locIloc: 'practice' }
     return { lecture: 12, index: twelfth }
   }
+  const fourth = fourthLecture.findIndex(item => item.id === id)
+  if (fourth >= 0) return { lecture: 4, index: fourth }
   const third = thirdLecture.findIndex(item => item.id === id)
   if (third >= 0) return { lecture: 3, index: third }
   const second = secondLecture.findIndex(item => item.id === id)

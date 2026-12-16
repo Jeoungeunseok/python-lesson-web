@@ -126,7 +126,7 @@ export function ReceiptPromptScene() {
 /* 3-6 · Notion "AI와 함께 확인하기": describe your own data and rules first, and ask the AI to
    question you instead of handing over the code. Each rule removes one thing the AI decided alone. */
 const operatorRules: readonly PromptRule[] = [
-  { id: 'data', label: '자료', sentence: '아메리카노 4500원, 카페라테 5000원, 수량과 환불로 합계를 계산하고 3명이 나누려 합니다.', assumption: '가격·수량·인원을 몰라서 임의의 값으로 코드를 짰어요.' },
+  { id: 'data', label: '자료', sentence: '아메리카노 4500원, 카페라테 5000원, 수량과 환불로 합계를 계산하고 3명이 나누려 합니다.', assumption: '가격·수량·인원을 임의의 값으로 정했어요.' },
   { id: 'rule', label: '판단 규칙', sentence: '식비이고 합계가 15000원 이상인지도 확인합니다.', assumption: '확인할 조건을 몰라서 계산만 했어요.' },
   { id: 'coach', label: '정답 대신 질문', sentence: '정답 코드는 먼저 주지 말고, 수량 2·3과 환불 0·5000일 때 제가 결과를 예상하도록 질문해 주세요.', assumption: '완성 코드를 바로 줘서 예상해 볼 틈이 없어요.' },
   { id: 'edge', label: '경계값', sentence: '15000원 바로 아래·같은 값·바로 위도 물어봐 주세요.', assumption: '기준과 같은 값에서 >=와 >가 다른지는 묻지 않았어요.' },
@@ -202,4 +202,46 @@ function kobisAnswer(on: ReadonlySet<string>): PromptAnswer {
 export function KobisPromptScene() {
   return <PromptLab label="자료, 한 일, 실제 결과, 확인할 것, 지킬 것을 넣을 때마다 AI의 답이 바뀌는 실험" request="그래프가 이상해요. 고쳐 주세요." rules={kobisRules}
     answer={kobisAnswer} />
+}
+
+/* 4-5 · Notion "📌 AI와 함께 확인하기": explain the data, the rules and the values to try before
+   asking for code, and ask the AI to question you about which lines run. Each rule removes one
+   thing the AI decided alone. */
+const conditionRules: readonly PromptRule[] = [
+  { id: 'data', label: '자료', sentence: '아메리카노 4500원, 카페라테 5000원, 환불과 인원으로 영수증을 만듭니다.', assumption: '가격·수량·인원을 임의의 값으로 정했어요.' },
+  { id: 'rule', label: '규칙', sentence: '식비이고 합계가 15000원 이상이면 확인 대상으로 안내합니다. 수량은 양의 정수이고, 인원이 1명 이상일 때만 나눕니다.', assumption: '수량·인원 검사가 없어 0명이면 나눗셈에서 멈춰요.' },
+  { id: 'coach', label: '정답 대신 질문', sentence: '정답 코드는 먼저 주지 말고, 제가 어느 줄이 실행될지 예상하도록 질문해 주세요.', assumption: '완성 코드를 바로 줘서 예상할 틈이 없어요.' },
+  { id: 'cases', label: '바꿔 볼 값', sentence: '수량 2·3, 환불 0·5000, 인원 0·-2·3과 빈 입력·두잔도 비교해 주세요.', assumption: '기본값 하나로만 확인했어요.' },
+]
+
+function conditionAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const data = on.has('data'), rule = on.has('rule'), coach = on.has('coach'), cases = on.has('cases')
+  if (coach && !data) return { verdict: '되물음', tone: 'warn', text: <p>좋아요, 질문으로 도와 드릴게요. 먼저 가격·수량·환불·인원처럼 영수증에 쓸 자료를 알려 주세요.</p> }
+  if (coach) return {
+    verdict: rule && cases ? '질문으로 안내 · 바꿀 값까지' : '질문으로 안내', tone: rule && cases ? 'good' : 'info',
+    text: <><p>코드를 쓰기 전에 어느 줄이 실행될지 먼저 예상해 볼까요?</p><ol className="answer-questions">
+      <li>수량 2·환불 0이면 합계는 얼마이고, <code className="inline-code keep">if matches_rule:</code> 블록은 실행될까요?</li>
+      {rule && <li>인원이 0명이면 <code className="inline-code keep">if not can_split:</code>와 <code className="inline-code keep">else</code> 중 어느 블록이 실행되고, 나눗셈 줄은 어떻게 될까요?</li>}
+      {rule && <li>수량에 <code className="inline-code keep">두잔</code>을 넣으면 세 검사 중 어디에서 걸리고, 영수증 줄은 실행될까요?</li>}
+      {cases && <li>수량 3·환불 5000, 인원 -2일 때 각각 어떤 줄이 출력되고 어떤 줄이 건너뛰어질까요?</li>}
+    </ol><p>답을 적은 뒤 직접 실행해 비교해 보세요.</p></>,
+  }
+  if (data) return {
+    verdict: rule ? '완성 코드부터 줌' : '검사 없는 코드', tone: 'warn',
+    text: rule ? <p>요청하신 조건문 영수증 코드입니다. 수량·인원 검사와 확인 안내를 넣었습니다. 실행하면 결과가 바로 나옵니다.</p>
+      : <p>영수증 계산 코드입니다. 인원 수로 나누어 한 사람당 금액을 출력합니다. 인원이 0명이거나 수량이 글자일 때는 확인하지 않았어요.</p>,
+    detail: rule
+      ? <Cell n={1} lines={['qty_text = input("수량: ").strip()', 'if not qty_text.isdecimal() or int(qty_text) == 0:', '    print("수량을 확인해 주세요")', 'else:', '    total = 4500 * int(qty_text) + 5000', '    print(total // people if people > 0 else "인원 확인")']} />
+      : <Cell n={1} lines={['total = 4500 * 2 + 5000 - 0', 'print(total // people)']} out={['4666']} />,
+  }
+  return {
+    verdict: 'AI가 다 정함', tone: 'warn',
+    text: <p>가격과 수량을 정해서 영수증 코드를 만들었어요.</p>,
+    detail: <Cell n={1} lines={['price = 3000', 'qty = 2', 'print(price * qty)']} out={['6000']} />,
+  }
+}
+
+export function ConditionPromptScene() {
+  return <PromptLab label="자료, 규칙, 질문 방식, 바꿔 볼 값을 넣을 때마다 AI의 답이 바뀌는 실험" request="영수증 조건문 코드 짜 줘." rules={conditionRules}
+    answer={conditionAnswer} />
 }
