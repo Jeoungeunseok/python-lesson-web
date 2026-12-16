@@ -1,9 +1,9 @@
-import { useContext, useEffect, useState, type ReactNode } from 'react'
+import { useContext, useState } from 'react'
 import type { ChapterScene } from './IntroLesson'
-import { Cell, FitScene, Flow, Note, ProbeContext, useBeat } from './flow'
+import { Cell, FitScene, Flow, Note, ProbeContext } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { PlotFigure, type Axes, type Figure, type PlotLine } from './charts12'
-import { Rich } from './rich'
+import { ConceptDemo, type Concept } from './conceptDemo'
 
 /* Lecture 12 · 12-3-1 Matplotlib. Values and code are the Notion original's 12-10 (2026-11-27).
    Every example starts still and runs one line per button press, so only the lines already run are
@@ -37,25 +37,7 @@ export function foldSteps(steps: readonly { action: string; lines: readonly stri
 
 /* ---------- concept demos ---------- */
 
-export type Concept = { title: string; definition: string; guide: string; takeaway: string; captions: readonly string[]; picture: (beat: number) => ReactNode }
-
-/** Inside FitScene's probe mode every beat gets its own hidden copy, so the zoom is set once for
-    the biggest beat and the title and definition keep their size while the picture plays. */
-export function ConceptDemo({ concept }: { concept: Concept }) {
-  const count = concept.captions.length
-  const probe = useContext(ProbeContext)
-  const [played, stage] = useBeat(count, 1700, 'once')
-  const beat = probe?.ghost != null ? Math.min(probe.ghost, count - 1) : played
-  useEffect(() => { if (probe && probe.ghost == null) probe.report(count) }, [probe, count])
-  return <section className="numpy-concept-scene mpl-concept" aria-label={concept.title + ' 개념 시연'}>
-    <h2>{concept.title}</h2>
-    <p><Rich text={concept.definition} /></p>
-    <div className="numpy-concept-diagram" ref={stage}>
-      {concept.picture(beat)}
-      <p className="numpy-concept-caption" aria-live="polite">{concept.captions[beat]}</p>
-    </div>
-  </section>
-}
+export { ConceptDemo, type Concept } from './conceptDemo'
 
 const stepsBand = ['펼치기', '그리기', '꾸미기', '저장하기', '보여 주기'] as const
 const stepsCode = ['plt.figure()', 'plt.plot()', 'plt.title()', 'plt.savefig()', 'plt.show()'] as const
