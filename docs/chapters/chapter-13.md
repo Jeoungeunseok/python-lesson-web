@@ -246,7 +246,7 @@
 | 챕터 | 실습용 파일 | 웹 연결 key | 실습용 Drive id | 강사용 Drive id(웹 연결 금지) |
 |---|---|---|---|---|
 | (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` | — |
-| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1GGWdv4e-oeI-bLObYhj-2uTefrHtdxTM` | `1uWRSWHW9lBG1EErwhiOZUsP7uAKVTsem` |
+| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1uBriyMnUgRS2Yj3C8rTMOqkBIyjYs8Vw` | `1jfPQCWI2slB3bw3rZ-x1asEP5oFSlPqk` |
 | 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1hsvJmNBVFhCzguAodBp4cTyc2wgtqhuC` | `1eJzLDlBY4KaJa-q1PAAdYsZ1BeLMFj7r` |
 | 13-3 | 13-3_결측치.ipynb | `missing13` | `1GL4rNlJi5wFVal6EhBNUVpWtsrMpTJux` | `13rEILdEsljfb-1Iq2Wk3LCoKAxvjMHwR` |
 | 13-4 | 13-4_이상치.ipynb | `outliers13` | `1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj` | `1AXRHNrAQY9DP0jjdj3loRX8t21tkJzyx` |
@@ -257,6 +257,7 @@
 | 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1kmrFqfP2d8Am6KmehCEKVB6LLsKI-PW9` | `1O9PiCsdTCRwqg_n18YqHbQAXavn9tDFN` |
 
 - 웹 개념 보강에 맞춘 노트북 갱신(2026-12-15): 13-7 ④ 히트맵과 13-8 ⑦ 조건 맞추기(신입만 · 미국만, 실습 3번 추가)를 필수 절로 바꿔 실습용 두 개와 README를 다시 올렸다. 강사용은 13-2 ~ 13-8의 '웹 시연'을 새 버튼 순서로 고치고, 13-8 해설의 FastAPI 20년 이상 비율을 18%(18.48%)로 바로잡고, 13-4 ③ [강사 시연] 박스플롯을 log10 값으로 그리게 바꿔 다시 올렸다. 실습용 나머지는 바이트 단위로 같다.
+- 용어 정의 보강(2026-12-17, 강의 소유자: “완전한 용어 설명 뒤에 예시가 붙어야”): 개념 시연의 정의는 **용어의 뜻 전체(무엇이고, 무엇을 포함하고, 어디에 쓰는지) → 비유** 순서로 쓴다. 13-1 데이터 전처리(결측치 · 이상치 · 오류값 · 원자료 대조 · 보류 · 단위와 자료형, 비유는 그림 번호 ① ~ ⑥에 맞춤), 가설, read_csv(CSV · DataFrame · encoding), set_index(index), 13-2 표기 통일, 13-8 merge(병합)의 정의를 고쳤다. 13-1 노트북 ③ 셀도 같은 정의로 바꿔 실습용 · 강사용 13-1을 다시 올렸다.
 - 노트북을 다시 올리면 id가 바뀐다(이 커넥터는 직접 올리지 않은 파일을 고칠 수 없어 휴지통으로 옮기고 새로 만든다). 실습용 id가 바뀌면 `src/notebooks.tsx`와 이 표를 함께 고친다.
 - 웹 첫 장면 안내 문구: 13-1 ‘노트북과 data 폴더를 같은 폴더에 둡니다. Colab은 첫 준비 셀이 자료 두 개를 내려받습니다.’, 13-2 ‘첫 준비 셀이 앞 챕터의 처리를 다시 실행합니다. 이 노트북만 열어도 됩니다.’, 13-5 ‘이번에는 혼자서 합니다. 막히면 13-2~13-4 노트북을 다시 봅니다.’, 13-9 ‘앞의 결과를 모아 정리합니다. 막히면 13-6~13-8 노트북을 다시 봅니다.’ 나머지는 기본 문구.
 

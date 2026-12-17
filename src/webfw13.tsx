@@ -374,7 +374,7 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '세 개들이 묶음 상품을 뜯어 진열대에 낱개로 한 줄씩 놓는 것과 같습니다. 낱개마다 원래 묶음 번호표를 붙여 둡니다.',
     takeaway: '펼치면 **행이 늘어나고**, 같은 사람이 여러 줄이 됩니다.',
     captions: ['3번 사람의 묶음 1개', '묶음을 뜯음', '낱개마다 한 줄, 번호표는 그대로'], picture: beat => <Unpack beat={beat} /> },
-  { title: 'merge', definition: '`pd.merge(왼쪽, 오른쪽, left_index=True, right_index=True, how="inner")`는 두 표를 **같은 번호끼리** 맞춰 붙입니다. `how`는 짝이 없는 번호를 남길지 정합니다.',
+  { title: 'merge', definition: '**merge**(병합)는 두 표를 같은 기준 값(열이나 행 이름표)끼리 짝지어 옆으로 붙여 한 표로 만드는 일입니다. `pd.merge(왼쪽, 오른쪽, left_index=True, right_index=True, how="inner")`는 일련번호가 **같은 행끼리** 붙이고, `how`는 짝이 없는 번호를 남길지 정합니다.',
     guide: '학생 명부와 동아리 명단을 학생 번호로 맞춰 "누가 어느 동아리인지" 한 표로 만드는 것과 같습니다.',
     takeaway: '`inner`는 **두 표에 모두 있는 번호**만 남깁니다.',
     captions: ['명부와 명단, 번호가 공통', '같은 번호끼리 연결', 'inner: 짝이 있는 줄만 남음'], picture: beat => <MatchLists beat={beat} /> },

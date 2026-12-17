@@ -274,7 +274,7 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '결과는 **“응답자의 몇 %”**로 말합니다. 모든 개발자에 대한 말로 넓히지 않습니다.',
     captions: ['모집단 = 알고 싶은 전체', '표본 = 실제로 답한 사람', '답하는 사람은 한쪽에 몰려 있을 수 있음 = 응답자 편향', '“응답자의 33.6%가 25~34세”라고 말합니다'],
     picture: beat => <Sample beat={beat} /> },
-  { title: '같은 대상, 다른 이름', definition: '`replace({바꿀 값: 새 값})`은 열 안의 값을 사전대로 바꾼 새 Series를 돌려줍니다.',
+  { title: '같은 대상, 다른 이름', definition: '같은 대상을 여러 방식으로 적은 값을 하나로 맞추는 일을 **표기 통일**이라고 합니다. `replace({바꿀 값: 새 값})`은 열 안의 값을 사전에 적은 대로 바꾼 새 Series를 돌려줍니다.',
     guide: '설문에서 한국을 고르는 칸이 두 가지였습니다. 같은 나라를 다르게 적은 값은 세기 전에 하나로 맞춥니다. 같은 이름처럼 보여도 다른 대상(북한)은 합치지 않습니다.',
     takeaway: '세기 전에 같은 대상이 여러 이름으로 적혀 있지 않은지 봅니다.',
     captions: ['같은 나라, 두 이름', '한 봉투로 모읍니다', 'South Korea 86명'], picture: beat => <MergeDemo beat={beat} /> },

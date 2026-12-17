@@ -40,7 +40,7 @@ export const notebooks = {
   matplotlib: { file: '12-3-1_Matplotlib_그래프.ipynb', id: '1GkIKdj2v9iZoq84CaYtPSbDBg5oukQaa' },
   seaborn: { file: '12-3-2_Seaborn_그래프.ipynb', id: '1ucn5PJBHBKdtHkjKUpNY9XPPX8Z3UcrC' },
   kobis: { file: '12-3-3_종합실습_KOBIS_영화_자료_시각화.ipynb', id: '11NujWwg5SPnDJCyAVgvPz86ifJFUu0JY' },
-  realData13: { file: '13-1_실데이터_분석_시작.ipynb', id: '1GGWdv4e-oeI-bLObYhj-2uTefrHtdxTM' },
+  realData13: { file: '13-1_실데이터_분석_시작.ipynb', id: '1uBriyMnUgRS2Yj3C8rTMOqkBIyjYs8Vw' },
   inspect13: { file: '13-2_데이터_확인.ipynb', id: '1hsvJmNBVFhCzguAodBp4cTyc2wgtqhuC' },
   missing13: { file: '13-3_결측치.ipynb', id: '1GL4rNlJi5wFVal6EhBNUVpWtsrMpTJux' },
   outliers13: { file: '13-4_이상치.ipynb', id: '1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj' },
