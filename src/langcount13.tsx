@@ -3,7 +3,7 @@ import type { ChapterScene } from './IntroLesson'
 import { FitScene, Note } from './flow'
 import { useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
-import { CodeLine, Swap, fmt } from './data13'
+import { CodeLine, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
 import { langSample, salarySample } from './lang13data'
 
@@ -30,7 +30,7 @@ function Plot({ x, y, children, w = 300, h = 200 }: { x: string; y: string; chil
 
 /* ---------- 1. what a scatter plot is ---------- */
 
-const firstRows = [[1, 61256, 744], [2, 104413, 1269], [4, 36197, 440]] as const
+const firstRows = [[1, 61256, 744], [2, 104413, 1269], [3, 53061, 645]] as const
 const SAL_MAX = 300   // thousand dollars on the x axis
 
 /** Concept: three rows fly onto the plot as three dots, then 300 people make one straight line. */
@@ -75,11 +75,59 @@ function SalaryLine() {
   </div>
 }
 
-/* ---------- 2. language count and pay ---------- */
+/* ---------- 2. merge the pay table and the skills table ---------- */
+
+const roster = [[1, '민수'], [2, '지영'], [3, '서준'], [4, '하나']] as const
+const clubs = [[1, '축구'], [1, '코딩'], [3, '미술'], [5, '밴드']] as const
+
+/** Concept: a class roster and a club list are matched by number; only matched pairs stay (inner). */
+function MatchLists({ beat }: { beat: number }) {
+  return <div className="c13-wf-match" data-beat={beat}>
+    <div className="c13-wf-list-a"><span className="c13-tag">학생 명부</span>{roster.map(([no, name]) => <p key={no} data-hit={beat >= 1 && (no === 1 || no === 3) || undefined}><b>{no}</b>{name}</p>)}</div>
+    <div className="c13-wf-links" aria-hidden="true">{beat >= 1 && <svg viewBox="0 0 60 150"><path d="M0 39 60 39 M0 39 60 69 M0 99 60 99" /></svg>}</div>
+    <div className="c13-wf-list-b"><span className="c13-tag">동아리 명단</span>{clubs.map(([no, club], i) => <p key={i} data-hit={beat >= 1 && no !== 5 || undefined}><b>{no}</b>{club}</p>)}</div>
+    <span className="c13-wf-arrow">→</span>
+    <table className="out-table c13-table c13-wf-result" data-on={beat >= 2 || undefined}>
+      <thead><tr><th>번호</th><th>이름</th><th>동아리</th></tr></thead>
+      <tbody><tr><th>1</th><td>민수</td><td>축구</td></tr><tr><th>1</th><td>민수</td><td>코딩</td></tr><tr><th>3</th><td>서준</td><td>미술</td></tr></tbody>
+    </table>
+  </div>
+}
+
+const hows = [['inner', '19,024', '두 표에 모두 있는 번호만'], ['left', '19,024', 'clean의 번호는 모두 남김'], ['right', '49,191', '기술 표의 번호는 모두 남김'], ['outer', '49,191', '어느 한쪽에라도 있으면 남김']] as const
+
+const mergeSteps = ['번호 확인', 'merge(inner)', 'how 비교'] as const
+const mergeCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', '(~clean.index.isin(skills.index)).sum()',
+  'merged = pd.merge(clean, skills[["사용언어"]], left_index=True, right_index=True, how="inner")', 'pd.merge(…, how="right")  # left · outer도 바꿔 보기']
+const mergeNotes = ['월급은 clean(19,024명)에, 사용언어는 기술 표(49,191행)에 있습니다. 같은 일련번호끼리 두 표를 합칩니다.',
+  'clean의 일련번호가 기술 표에 모두 있는지 먼저 확인합니다. 없는 번호는 0개입니다.',
+  '같은 일련번호끼리 붙여 19,024행이 되었습니다. 월급과 사용언어가 한 행에 나란히 놓입니다.',
+  'clean의 번호가 모두 기술 표에 있어서 left는 inner와 같습니다. right · outer는 분석 대상이 아닌 사람까지 남아 월급이 NaN인 행이 30,167개 생깁니다.'] as const
+
+function MergeTables() {
+  const { beat, controls } = useExampleSteps(mergeSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <div className="c13-wf-merge">
+      <div className="c13-wf-pair">
+        <Stat label="clean" value="19,024명" sub="월급이 있는 표" />
+        <span className="c13-wf-plus">+</span>
+        <Stat label="skills" value="49,191행" sub="사용언어가 있는 표" />
+        <span className="c13-wf-plus">=</span>
+        <Stat label="merged" value={beat >= 2 ? '19,024행' : '?'} tone={beat >= 2 ? 'info' : undefined} sub={beat >= 1 ? '없는 번호 0개' : '일련번호로 맞춤'} />
+      </div>
+      <div className="c13-wf-hows" data-on={beat >= 3 || undefined}>{hows.map(([how, n, what]) => <div key={how} data-how={how}><code>how="{how}"</code><b>{n}</b><small>{what}</small></div>)}</div>
+    </div>
+    <CodeLine code={mergeCode[beat]} />
+    <Note tone="info">{mergeNotes[beat]}</Note>
+  </div>
+}
+
+/* ---------- 3. language count and pay ---------- */
 
 const langRows = [['Bash/Shell (all shells);Dart;SQL', 3], ['Java', 1], ['Dart;HTML/CSS;JavaScript;TypeScript', 4]] as const
 /** Mean monthly pay (만 원) by language count, counts with 30+ people. */
-const langMeans = [[1, 1114], [2, 1070], [3, 1112], [4, 1130], [5, 1111], [6, 1172], [7, 1183], [8, 1225], [9, 1241], [10, 1199], [11, 1177], [12, 1149], [13, 1181], [14, 1137], [15, 1058], [16, 1224], [17, 1137]] as const
+const langMeans = [[1, 1174], [2, 1106], [3, 1133], [4, 1154], [5, 1116], [6, 1212], [7, 1224], [8, 1238], [9, 1277], [10, 1269], [11, 1228], [12, 1235], [13, 1318], [14, 1307], [15, 1002], [16, 1107], [17, 1252]] as const
 const LX = 21, LY = 4000
 
 function SplitRows({ beat }: { beat: number }) {
@@ -101,18 +149,18 @@ function LangScatter({ mean }: { mean: boolean }) {
     {[1000, 2000, 3000, 4000].map(v => <text key={v} className="c13-lc-tick" x={-4} y={py(v) + 3} textAnchor="end">{fmt(v)}</text>)}
     {langSample.map(([n, pay], i) => <circle key={i} className="c13-lc-dot c13-lc-dot-cloud" cx={px(n) + ((i * 37) % 11 - 5) * 1.2} cy={py(pay)} r={1.9} />)}
     <polyline className="c13-lc-mean" data-on={mean || undefined} points={langMeans.map(([n, v]) => `${px(n)},${py(v)}`).join(' ')} />
-    {mean && <text className="c13-lc-mean-label" x={px(17) + 6} y={py(1137) - 6}>언어 수별 평균</text>}
+    {mean && <text className="c13-lc-mean-label" x={px(17) + 6} y={py(1252) - 6}>언어 수별 평균</text>}
   </Plot>
 }
 
 const langSteps = ['split(";")', 'str.len()', '산점도', '언어 수별 평균'] as const
-const langCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'skills["사용언어"].str.split(";")', 'clean["언어개수"] = skills["사용언어"].str.split(";").str.len()',
-  'plt.scatter(clean["언어개수"], clean["월급"] / 10000, s=3, alpha=0.3)', 'clean.groupby("언어개수")["월급"].mean()']
-const langNotes = ['기술 표의 사용언어는 언어 이름을 ; 로 이어 붙인 글자입니다.',
+const langCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'merged["사용언어"].str.split(";")', 'merged["언어개수"] = merged["사용언어"].str.split(";").str.len()',
+  'plt.scatter(merged["언어개수"], merged["월급"] / 10000, s=3, alpha=0.3)', 'merged.groupby("언어개수")["월급"].mean()']
+const langNotes = ['합친 표 merged의 사용언어는 언어 이름을 ; 로 이어 붙인 글자입니다.',
   'split(";")는 글자를 ; 자리에서 잘라 리스트로 만듭니다.',
-  'str.len()은 리스트의 길이, 곧 언어 개수입니다. 두 표는 일련번호로 맞춰 들어갑니다. 언어 답이 빈 1,656명은 NaN으로 남습니다.',
+  'str.len()은 리스트의 길이, 곧 언어 개수입니다. 언어 답이 빈 1,213명은 NaN으로 남습니다.',
   '1,500명 표본을 찍었습니다. 언어가 몇 개든 월급이 위아래로 넓게 퍼져 있습니다.',
-  '언어 수별 평균을 이으면 1,070만 ~ 1,241만 원 사이에서 거의 평평합니다. 언어가 많다고 월급이 뚜렷하게 오르지 않습니다.'] as const
+  '언어 수별 평균을 이으면 1,002만 ~ 1,318만 원 사이를 오르내리며 뚜렷한 오름이 없습니다. 언어가 많다고 월급이 뚜렷하게 오르지 않습니다.'] as const
 
 /** .str: each cell gets its own scissors (split) and its own count (len). Empty stays NaN. */
 const strRows = [['Python;SQL;Java', ['Python', 'SQL', 'Java']], ['Bash;Go', ['Bash', 'Go']], [null, null]] as const
@@ -208,14 +256,14 @@ function ThreeShapes({ beat }: { beat: number }) {
 }
 
 const corrSteps = ['언어 개수', '연차', '코딩기간', '순위로 바꾸면?'] as const
-const corrCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["언어개수"].corr(clean["월급"])', 'clean["연차"].corr(clean["월급"])', 'clean["코딩기간"].corr(clean["월급"])', 'clean["연차"].corr(clean["월급"], method="spearman")']
+const corrCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'merged["언어개수"].corr(merged["월급"])', 'merged["연차"].corr(merged["월급"])', 'merged["코딩기간"].corr(merged["월급"])', 'merged["연차"].corr(merged["월급"], method="spearman")']
 const corrNotes = ['세 열이 월급과 얼마나 함께 움직이는지 같은 눈금 위에 놓아 봅니다.',
-  '언어 개수와 월급은 0.03입니다. 0에 아주 가까워 관계가 거의 없습니다.',
+  '언어 개수와 월급은 0.05입니다. 0에 아주 가까워 관계가 거의 없습니다.',
   '연차와 월급은 0.30입니다. 오래 일할수록 월급이 약하게 함께 오릅니다.',
-  '코딩기간과 월급은 0.33입니다. 흔히 0.1은 약함, 0.3은 중간, 0.5는 강함으로 읽습니다. corr는 두 열 중 하나라도 빈 행은 빼고 계산합니다.',
-  '값을 순위로 바꿔 계산하는 순위 상관(스피어먼)에서는 언어 0.04 · 연차 0.44 · 코딩기간 0.46입니다. 아주 큰 월급에 덜 끌려가 연차는 더 강하게 나오지만, 결론은 같습니다.'] as const
-const corrMarks = [{ value: 0.03, label: '언어 0.03', tone: 'hot' as const }, { value: 0.30, label: '연차 0.30' }, { value: 0.33, label: '코딩기간 0.33' }]
-const rankMarks = [{ value: 0.04, label: '언어 0.04', tone: 'hot' as const }, { value: 0.44, label: '연차 0.44' }, { value: 0.46, label: '코딩기간 0.46' }]
+  '코딩기간과 월급은 0.32입니다. 흔히 0.1은 약함, 0.3은 중간, 0.5는 강함으로 읽습니다. corr는 두 열 중 하나라도 빈 행은 빼고 계산합니다.',
+  '값을 순위로 바꿔 계산하는 순위 상관(스피어먼)에서는 언어 0.05 · 연차 0.44 · 코딩기간 0.44입니다. 아주 큰 월급에 덜 끌려가 연차는 더 강하게 나오지만, 결론은 같습니다.'] as const
+const corrMarks = [{ value: 0.05, label: '언어 0.05', tone: 'hot' as const }, { value: 0.30, label: '연차 0.30' }, { value: 0.32, label: '코딩기간 0.32' }]
+const rankMarks = [{ value: 0.05, label: '언어 0.05', tone: 'hot' as const }, { value: 0.44, label: '연차 0.44' }, { value: 0.44, label: '코딩기간 0.44' }]
 
 function CorrRuler() {
   const { beat, controls } = useExampleSteps(corrSteps)
@@ -233,15 +281,15 @@ function CorrRuler() {
 /* ---------- 4. (optional) heatmap ---------- */
 
 const heatCols = ['월급', '언어개수', '연차', '코딩기간'] as const
-const heat = [[1, 0.03, 0.3, 0.33], [0.03, 1, -0.01, 0.03], [0.3, -0.01, 1, 0.86], [0.33, 0.03, 0.86, 1]] as const
+const heat = [[1, 0.05, 0.3, 0.32], [0.05, 1, 0, 0.03], [0.3, 0, 1, 0.89], [0.32, 0.03, 0.89, 1]] as const
 
 const heatSteps = ['상관 표', '색칠하기', '가장 높은 칸'] as const
-const heatCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'table = clean[["월급", "언어개수", "연차", "코딩기간"]].corr()',
+const heatCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'table = merged[["월급", "언어개수", "연차", "코딩기간"]].corr()',
   'sns.heatmap(table, annot=True, cmap="Blues", vmin=-1, vmax=1)', 'table.loc["연차", "코딩기간"]']
 const heatNotes = ['네 열을 골라 corr()를 하면 두 열씩 짝지은 상관계수가 모두 담긴 표가 나옵니다.',
   '같은 열끼리 만나는 대각선은 모두 1입니다. 표는 대각선을 기준으로 위아래가 같습니다.',
   '값이 클수록 진하게 칠하면 숫자를 하나씩 읽지 않아도 강한 짝이 눈에 들어옵니다.',
-  '가장 진한 칸은 연차–코딩기간 0.86입니다. 오래 코딩한 사람이 오래 일했기 때문에 두 열은 거의 같은 정보입니다. 이런 두 열은 둘 다 넣지 않고 하나만 써도 됩니다.'] as const
+  '가장 진한 칸은 연차–코딩기간 0.89입니다. 오래 코딩한 사람이 오래 일했기 때문에 두 열은 거의 같은 정보입니다. 이런 두 열은 둘 다 넣지 않고 하나만 써도 됩니다.'] as const
 
 function HeatLegend({ on }: { on: boolean }) {
   return <div className="c13-lc-legend" data-on={on || undefined}><span>0</span><i /><span>1</span><small>색이 진할수록 함께 움직임이 강함 (대각선 = 자기 자신)</small></div>
@@ -267,7 +315,7 @@ function Heatmap() {
     <table className="out-table c13-table c13-lc-heat" data-color={beat >= 2 || undefined}>
       <thead><tr><th />{heatCols.map(c => <th key={c}>{c}</th>)}</tr></thead>
       <tbody>{heatCols.map((r, i) => <tr key={r}><th>{r}</th>{heat[i].map((v, j) => {
-        const top = beat >= 3 && v === 0.86
+        const top = beat >= 3 && v === 0.89
         return <td key={j} data-top={top || undefined} data-dim={beat >= 3 && !top && v !== 1 || undefined} data-strong={beat >= 2 && v >= 0.6 || undefined}
           style={{ ['--a' as string]: String(Math.max(0, v)), transitionDelay: `${(i * 4 + j) * 0.04}s` }}>{beat >= 1 ? v.toFixed(2) : '?'}</td>
       })}</tr>)}</tbody>
@@ -281,7 +329,7 @@ function Heatmap() {
 /* ---------- 5. another cleaning, another conclusion ---------- */
 
 const bandsLabel = ['1년', '2-4년', '5-9년', '10-19년', '20년 이상'] as const
-const ours = [418, 580, 972, 1326, 1523] as const
+const ours = [475, 610, 998, 1347, 1553] as const
 const book = [1188, 1155, 1136, 1187, 1190] as const
 
 function Staircase({ flat }: { flat: boolean }) {
@@ -307,7 +355,7 @@ function SamePile({ on }: { on: boolean }) {
 
 function Readout({ flat }: { flat: boolean }) {
   return <div className="c13-lc-read">
-    <span><small>언어 수–월급</small><b>{flat ? '0.026' : '0.035'}</b></span>
+    <span><small>언어 수–월급</small><b>{flat ? '0.026' : '0.048'}</b></span>
     <span data-hot={flat || undefined}><small>연차–월급</small><b>{flat ? '0.068' : '0.299'}</b></span>
   </div>
 }
@@ -322,23 +370,24 @@ function Verdict() {
         {['지지', '반대', '보류'].map((label, v) => <button type="button" key={label} className="quiet" aria-pressed={pick === v}
           data-right={pick !== null && v === 1 || undefined} onClick={() => setPick(v)}>{label}</button>)}
       </span>
-      <span className="c13-jp-piece-why" data-tone="bad">✗ 반대 — 언어 수–월급 0.03, 언어 수별 평균도 거의 평평</span>
+      <span className="c13-jp-piece-why" data-tone="bad">✗ 반대 — 언어 수–월급 0.05, 언어 수별 평균도 뚜렷한 오름이 없음</span>
     </div>
     <div className="c13-jp-verdict" data-on={pick !== null || undefined}>
       <b className="c13-jp-verdict-stamp">반대</b>
       <ul>
-        <li><b>근거</b> 언어 수와 월급의 상관계수 0.03으로 관계가 거의 없습니다.</li>
+        <li><b>근거</b> 언어 수와 월급의 상관계수 0.05로 관계가 거의 없습니다.</li>
         <li><b>한계</b> 언어 개수는 숙련도가 아닙니다. 한 언어를 깊이 아는 사람도 1개로 셉니다.</li>
         <li><b>처리</b> 처리 방법에 따라 연차처럼 결론이 바뀌는 열도 있어 처리 방법을 함께 적습니다.</li>
+        <li><b>지우에게</b> 언어 개수를 늘리는 것만으로 월급이 오른다고 보기 어렵습니다. 연차(0.30)가 월급과 더 함께 움직입니다.</li>
       </ul>
     </div>
   </div>
 }
 
 const cleanSteps = ['우리 처리', '비교용 처리', '가설 판단하기'] as const
-const cleanCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["연차"].corr(clean["월급"])', 'book["연차"].corr(book["월급"])', 'clean["언어개수"].corr(clean["월급"])']
+const cleanCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["연차"].corr(clean["월급"])', 'book["연차"].corr(book["월급"])', 'merged["언어개수"].corr(merged["월급"])']
 const cleanNotes = ['같은 질문을 처리 방법만 바꿔 다시 계산해 봅니다. 우리 처리는 근거 없는 빈칸을 보류했습니다.',
-  '우리 처리에서는 연차가 늘수록 평균 월급이 418만 원에서 1,523만 원으로 계단처럼 오릅니다. 연차와 월급의 상관계수는 0.30입니다.',
+  '우리 처리에서는 연차가 늘수록 평균 월급이 475만 원에서 1,553만 원으로 계단처럼 오릅니다. 연차와 월급의 상관계수는 0.30입니다.',
   '빈칸을 평균으로 채우고 IQR 밖을 중앙값으로 바꾸면 73%가 같은 연봉이 됩니다. 계단이 무너지고 연차와 월급의 상관계수가 0.07로 떨어집니다. 언어 수는 두 처리 모두 0 근처라 결론이 같습니다.',
   '가설 2를 판단해 보세요. 고르면 근거가 나오고 판단 도장이 찍힙니다.'] as const
 
@@ -371,6 +420,10 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '반 학생들의 키와 몸무게를 모눈종이에 한 명씩 점으로 찍는 것과 같습니다.',
     takeaway: '점 **하나가 사람 하나**입니다. 점들의 모양으로 관계를 짐작합니다.',
     captions: ['표의 한 행 = 한 사람', '행마다 점 하나를 찍습니다', '사람이 많아지면 모양이 보입니다'], picture: beat => <RowsToDots beat={beat} /> },
+  { title: 'merge', definition: '**merge**(병합)는 두 표를 같은 기준 값(열이나 행 이름표)끼리 짝지어 옆으로 붙여 한 표로 만드는 일입니다. `pd.merge(왼쪽, 오른쪽, left_index=True, right_index=True, how="inner")`는 일련번호가 **같은 행끼리** 붙이고, `how`는 짝이 없는 번호를 남길지 정합니다.',
+    guide: '학생 명부와 동아리 명단을 학생 번호로 맞춰 "누가 어느 동아리인지" 한 표로 만드는 것과 같습니다.',
+    takeaway: '`inner`는 **두 표에 모두 있는 번호**만 남깁니다.',
+    captions: ['명부와 명단, 번호가 공통', '같은 번호끼리 연결', 'inner: 짝이 있는 줄만 남음'], picture: beat => <MatchLists beat={beat} /> },
   { title: '.str — 칸마다 글자 작업', definition: '`.str`을 붙이면 열의 **칸마다** 글자 작업을 합니다. `str.split(";")`은 `;` 자리에서 잘라 리스트로, `str.len()`은 그 리스트의 개수를 셉니다.',
     guide: '칸마다 가위로 자르고 조각 수를 세는 것과 같습니다. split 없이 `str.len()`만 쓰면 글자 수를 셉니다(“Java” → 4).',
     takeaway: '`.str.split(";")` → `.str.len()` 순서로 **언어 개수**를 셉니다. 빈칸은 NaN 그대로입니다.',
@@ -394,5 +447,5 @@ export function langIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function LangScene({ step }: { step: number }) {
-  return [<SalaryLine />, <LangCount />, <CorrRuler />, <Heatmap />, <CleaningChoice />][step]
+  return [<SalaryLine />, <MergeTables />, <LangCount />, <CorrRuler />, <Heatmap />, <CleaningChoice />][step]
 }

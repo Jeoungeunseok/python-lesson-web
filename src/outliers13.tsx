@@ -181,7 +181,7 @@ function BoxScene() {
 
 /* ---------- sensitivity: move the cut-off, watch the result (concept for the salary cut-off) ---------- */
 
-const sensRows = [[100, 1124], [1000, 1144], [5000, 1193], [10000, 1238]] as const
+const sensRows = [[100, 1166], [1000, 1181], [5000, 1220], [10000, 1260]] as const
 function Sensitivity({ beat }: { beat: number }) {
   const shown = beat === 0 ? 1 : beat === 1 ? 4 : 4
   return <div className="c13-sense" data-beat={beat}>
@@ -190,8 +190,8 @@ function Sensitivity({ beat }: { beat: number }) {
       <i style={{ width: `${(pay - 1000) / 260 * 100}%` }} />
       <b>{fmt(pay)}만</b>
     </div>)}
-    {beat >= 2 && <div className="c13-sense-band"><b>1,124만 ~ 1,238만</b> 약 10% 안에서 움직임</div>}
-    {beat >= 3 && <div className="c13-sense-say">결과를 말할 때: “기준에 따라 평균 월급은 1,124만 ~ 1,238만 원”</div>}
+    {beat >= 2 && <div className="c13-sense-band"><b>1,166만 ~ 1,260만</b> 약 8% 안에서 움직임</div>}
+    {beat >= 3 && <div className="c13-sense-say">결과를 말할 때: “기준에 따라 평균 월급은 1,166만 ~ 1,260만 원”</div>}
   </div>
 }
 
@@ -319,10 +319,50 @@ function CellHold() {
   </div>
 }
 
+/* ---------- whose salary do we analyse? (the persona's question decides) ---------- */
+
+/* Among the 23,964 people with a salary: not working now (students · not employed · retired · no answer),
+   working but not as a developer, and the target. Medians in dollars. pandas 2.2.3, values.py. */
+const groups = [
+  { key: 'off', name: '지금 일하지 않음', n: 1403, parts: '학생 703 · 무직 506 · 은퇴 133 · 답 안 함 61', median: 21000, what: '아르바이트 · 장학금 · 직전 연봉' },
+  { key: 'other', name: '일하지만 개발자가 아님', n: 3084, parts: '가끔 코딩하는 다른 직업 1,911 · 예전 개발자 425 · 개발자를 돕는 일 358 · 취미 210 · 학습 중 180', median: 69609, what: '개발이 아닌 일의 연봉' },
+  { key: 'target', name: '개발자로 일함 (대상)', n: 19477, parts: '고용 · 프리랜서이면서 직업 개발자', median: 79742, what: '개발 일의 연봉' },
+] as const
+
+/** People with a salary split by what their salary is: beat 0 everyone, 1 not working fades, 2 non-developers fade, 3 the target stays. */
+function TargetPeople({ beat }: { beat: number }) {
+  const total = 23964
+  return <div className="c13-target" data-beat={beat}>
+    <div className="c13-target-bar" aria-label="연봉을 적은 23,964명">{groups.map((g, i) =>
+      <span key={g.key} data-k={g.key} data-out={(beat >= 1 && i === 0) || (beat >= 2 && i === 1) || undefined} style={{ flexGrow: g.n / total }}>{beat >= 1 + Math.min(i, 1) || i === 2 ? fmt(g.n) : ''}</span>)}</div>
+    <ul className="c13-target-list">{groups.map((g, i) => <li key={g.key} data-k={g.key} data-on={beat >= (i === 2 ? 3 : i + 1) || undefined}>
+      <b>{g.name}</b><span>{g.parts}</span><em>연봉 중앙값 ${fmt(g.median)} · {g.what}</em></li>)}</ul>
+  </div>
+}
+
+const targetSteps = ['고용상태 보기', '개발자구분 보기', '대상 조건 만들기'] as const
+const targetCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data.loc[data["연봉"].notna(), "고용상태"].value_counts()',
+  'data.loc[data["연봉"].notna(), "개발자구분"].value_counts()',
+  'target = data["고용상태"].isin(work) & (data["개발자구분"] == "I am a developer by profession")']
+const targetNotes = ['연봉을 적은 23,964명이 모두 개발자로 일하는 사람일까요? 연봉 문항은 설문에 답한 모두에게 나갔습니다.',
+  '학생 · 무직 · 은퇴 1,403명은 지금 일하지 않습니다. 아르바이트 · 장학금이나 직전 직장 연봉을 적었습니다. 연봉 중앙값 21,000달러.',
+  '일하지만 개발자가 아닌 3,084명은 다른 일의 연봉을 적었습니다. 지우의 질문(개발자로 일하면 얼마)과 다른 답입니다.',
+  '고용 · 프리랜서이면서 직업 개발자인 19,477명이 분석 대상입니다. 값이 이상해서가 아니라 질문과 다른 답이라서 뺍니다.']
+
+function TargetScene() {
+  const { beat, controls } = useExampleSteps(targetSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <TargetPeople beat={beat} />
+    <CodeLine code={targetCode[beat]} />
+    <Note tone={beat >= 3 ? 'good' : beat >= 1 ? 'warn' : 'info'}>{targetNotes[beat]}</Note>
+  </div>
+}
+
 /* ---------- salary cut-off and its sensitivity ---------- */
 
 const topValues = ['5.6e+74', '8.0e+23', '9.2e+18', '1.0e+17', '1.0e+15', '6.1e+09', '1.8e+09', '1.0e+09', '1.4e+08', '5.0e+07', '3.4e+07', '1.8e+07']
-const sens = [[100, 304, 23597, 1124], [1000, 724, 23177, 1144], [5000, 1708, 22193, 1193], [10000, 2565, 21336, 1238]] as const
+const sens = [[100, 304, 19261, 1166], [1000, 724, 19024, 1181], [5000, 1708, 18388, 1220], [10000, 2565, 17765, 1260]] as const
 
 function SalaryCut() {
   const { beat, controls } = useExampleSteps(['위쪽 끝 보기', '보류 기준 적용', '아래 기준 바꿔 보기'] as const)
@@ -347,20 +387,20 @@ function SalaryCut() {
     </Swap>
     <CodeLine code={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]: …'][beat]} />
     <Note tone={beat === 3 ? 'info' : 'warn'}>{['대조할 자료가 없는 연봉은 말이 되는지로 판단합니다.', '맨 위는 10^74, 10^23처럼 아무 숫자나 넣은 흔적입니다. 확인할 수 없으니 보류합니다.',
-      '1,000달러는 월 약 12만 원이라 1년 직업 소득으로 보기 어렵습니다. 이 기준은 분석하는 사람이 정한 것이라 이유를 함께 적습니다.', '기준을 1,000에서 10,000달러로 바꾸면 평균 월급이 94만 원 오릅니다. 결론이 바뀌는지는 13-9에서 다시 확인합니다.'][beat]}</Note>
+      '1,000달러는 월 약 12만 원이라 1년 직업 소득으로 보기 어렵습니다. 이 기준은 분석하는 사람이 정한 것이라 이유를 함께 적습니다.', '기준을 1,000에서 10,000달러로 바꾸면 평균 월급이 79만 원 오릅니다. 결론이 바뀌는지는 13-9에서 다시 확인합니다.'][beat]}</Note>
   </div>
 }
 
 /* ---------- before and after ---------- */
 
 function BeforeAfter() {
-  const rows = [['count', '23964', '23177'], ['mean', '2.3e+70', '94155.3'], ['min', '1.0', '1000.0'], ['50%', '75410.0', '77000.0'], ['max', '5.6e+74', '988273.0']]
+  const rows = [['count', '23964', '19024'], ['mean', '2.3e+70', '97179.8'], ['min', '1.0', '1000.0'], ['50%', '75410.0', '81210.0'], ['max', '5.6e+74', '988273.0']]
   return <div className="flow-stack c13-scene">
     <table className="out-table c13-table c13-sens">
       <thead><tr><th /><th>처리 전</th><th>처리 후</th></tr></thead>
       <tbody>{rows.map(([name, a, b]) => <tr key={name}><th>{name}</th><td>{a}</td><td data-good>{b}</td></tr>)}</tbody>
     </table>
-    <div className="c13-row"><Stat label="연차 보류" value="53칸" /><Stat label="판단 못 함 · 기록" value="5명" /><Stat label="분석용" value="23,177행" tone="good" /></div>
+    <div className="c13-row"><Stat label="연차 보류" value="53칸" /><Stat label="판단 못 함 · 기록" value="5명" /><Stat label="분석용" value="19,024행" tone="good" /></div>
     <CodeLine code='pd.DataFrame({"처리 전": data["연봉"].describe(), "처리 후": clean["연봉"].describe()})' />
     <Note tone="good">최솟값 1 → 1,000, 최댓값 5.6 × 10^74 → 988,273. 평균이 다시 읽을 수 있는 값이 되었습니다.</Note>
   </div>
@@ -427,6 +467,11 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '틀린 것이 연차 한 칸이면 그 칸만 보류합니다. 행을 지우면 같은 사람의 멀쩡한 연봉·직무까지 사라집니다.',
     takeaway: '틀린 칸만 비우고, 나머지 답은 살립니다.',
     captions: ['연차 50년인 18~24세', '연차 칸만 NaN · 연봉은 살림'], picture: beat => <RowCell cell={beat >= 1} /> },
+  { title: '분석 대상 정하기', definition: '**분석 대상**은 질문에 답하는 데 쓸 사람(행)의 범위입니다. 설문은 모두에게 같은 질문을 했으므로, 질문과 다른 사람의 답이 섞여 있습니다. 질문에 맞는 조건(개발자로 일하는 사람)을 정하고 그 행만 남깁니다. 이상치처럼 값이 이상해서 빼는 것이 아니라, 값은 맞지만 **다른 질문의 답**이라서 뺍니다.',
+    guide: '학교 급식 만족도를 조사하는데 도시락을 싸 오는 학생의 답이 섞여 있으면, 그 답은 틀린 것이 아니라 급식에 대한 답이 아니라서 따로 둡니다. 연봉을 적은 학생 · 무직 · 다른 직업 사람의 답도 “개발자로 일하면 얼마인가”에 대한 답이 아닙니다.',
+    takeaway: '페르소나의 질문이 **누구의 자료를 볼지** 정합니다. 뺀 사람과 이유는 한계에 적습니다.',
+    captions: ['연봉을 적은 23,964명', '지금 일하지 않음 1,403명 · 아르바이트 · 직전 연봉', '일하지만 개발자가 아님 3,084명 · 다른 일의 연봉', '개발자로 일하는 19,477명이 분석 대상'],
+    picture: beat => <TargetPeople beat={beat} /> },
   { title: '민감도 확인', definition: '**민감도 확인**은 기준이나 처리 방법을 바꿔 결과가 얼마나 달라지는지 보는 일입니다. 많이 흔들리면 결론에 조심 표시를 붙입니다.',
     guide: '체중계 하나만 믿지 않고 다른 체중계에도 올라가 보는 것과 같습니다. 몇 개로 재도 비슷하면 그 숫자를 더 믿을 수 있습니다.',
     takeaway: '기준을 바꿔도 결론이 같으면 **더 믿을 수 있고**, 흔들리면 **그 폭을 함께** 말합니다.',
@@ -443,5 +488,5 @@ export function outlierIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function OutlierScene({ step }: { step: number }) {
-  return [<MeanMedian />, <IqrScene />, <BoxScene />, <BookRun />, <AgeCheck />, <Cutoff />, <CellHold />, <SalaryCut />, <BeforeAfter />, <AskAi />][step]
+  return [<MeanMedian />, <IqrScene />, <BoxScene />, <BookRun />, <AgeCheck />, <Cutoff />, <CellHold />, <TargetScene />, <SalaryCut />, <BeforeAfter />, <AskAi />][step]
 }

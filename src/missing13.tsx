@@ -25,7 +25,7 @@ function Ways({ on = 4, mark }: { on?: number; mark?: number }) {
   </li>)}</ul>
 }
 
-const missingRows = [['연봉', 25244], ['원래금액', 24325], ['AI사용', 15471], ['거주국', 13754], ['통화', 13754], ['연차', 6298], ['코딩기간', 6149], ['직무', 5511], ['학력', 1042]] as const
+const missingRows = [['연봉', 25244], ['원래금액', 24325], ['AI사용', 15471], ['거주국', 13754], ['통화', 13754], ['연차', 6298], ['코딩기간', 6149], ['직무', 5511], ['학력', 1042], ['고용상태', 852]] as const
 
 /** Salary histogram in 25,000-dollar bins (0 ~ 300,000). The spike is what filling with the mean adds. */
 const bins = ['0', '25k', '50k', '75k', '100k', '125k', '150k', '175k', '200k', '225k', '250k', '275k']
@@ -207,7 +207,7 @@ function FillEvidence() {
 const holdSteps = ['AI사용 빈칸을 무응답으로', '남은 연봉 빈칸은 보류', '통화·원래금액 빼기'] as const
 const holdCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["AI사용"] = data["AI사용"].fillna("무응답")', 'data["연봉"].isna().sum()', 'data = data.drop(columns=["통화", "원래금액"])']
 const holdNotes = ['남은 빈칸을 정리합니다.', '글자 열의 빈칸은 “답하지 않았다”는 뜻이 분명합니다. 지어낸 값이 아니라 사실을 적은 이름표 \'무응답\'을 붙입니다.',
-  '확인할 자료가 없는 연봉 빈칸 25,227칸은 보류합니다. 평균으로 채우면 이 사람들이 평균만큼 받는다고 지어내는 것입니다.', '원자료 확인에 쓴 두 열은 이제 쓰지 않으므로 뺍니다. 결과를 다시 담습니다. 10열 → 8열.']
+  '확인할 자료가 없는 연봉 빈칸 25,227칸은 보류합니다. 평균으로 채우면 이 사람들이 평균만큼 받는다고 지어내는 것입니다.', '원자료 확인에 쓴 두 열은 이제 쓰지 않으므로 뺍니다. 결과를 다시 담습니다. 12열 → 10열.']
 
 function HoldRest() {
   const { beat, controls } = useExampleSteps(holdSteps)
@@ -220,7 +220,7 @@ function HoldRest() {
           <span>{beat >= 1 && name === '빈칸' ? '무응답' : name}</span><b>{fmt(count as number)}</b></li>)}</ul>
       </div>
       <div className="c13-hold" data-on={beat >= 2 || undefined}><Icon name="lock" size={22} /><b>보류</b><span>연봉 빈칸 25,227</span></div>
-      <div className="c13-cols" data-on={beat >= 3 || undefined}>{['나이', '학력', '직무', '연차', '코딩기간', '거주국', '통화', '원래금액', '연봉', 'AI사용'].map(name =>
+      <div className="c13-cols" data-on={beat >= 3 || undefined}>{['나이', '학력', '직무', '연차', '코딩기간', '거주국', '통화', '원래금액', '연봉', 'AI사용', '개발자구분', '고용상태'].map(name =>
         <span key={name} data-out={beat >= 3 && (name === '통화' || name === '원래금액') || undefined}>{name}</span>)}</div>
     </div>
     <CodeLine code={holdCode[beat]} />

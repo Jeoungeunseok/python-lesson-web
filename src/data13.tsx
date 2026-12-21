@@ -8,11 +8,22 @@ export const sixParts13 = [
   { no: '②', name: '결측치', where: '13-3', code: 'fillna' },
   { no: '③', name: '이상치', where: '13-4', code: 'hold' },
   { no: '④', name: '계산', where: '13-5', code: '월급 열' },
-  { no: '⑤', name: '묶어 비교', where: '13-6', code: 'groupby' },
-  { no: '⑥', name: '관계·그림', where: '13-7', code: 'corr · plt' },
+  { no: '⑤', name: '묶어 비교', where: '13-6 · 13-8', code: 'groupby · pivot_table' },
+  { no: '⑥', name: '관계·그림', where: '13-7', code: 'merge · corr' },
 ] as const
 
-/** The finished program shown in 13-1 and again in 13-9. */
+/** The persona whose questions the lecture answers (13-1), answered again in 13-9. 지우 is invented. */
+export const persona13 = {
+  name: '지우', note: '가상 인물',
+  facts: [['상황', '부트캠프 수료 6개월 · 첫 직장을 찾는 중'], ['관심', '백엔드 개발 · Python과 SQL'], ['습관', 'AI 코딩 도구를 매일 사용'], ['목표', '어떤 직무로 가고, 무엇을 더 배울지 정하기']] as const,
+  questions: [
+    { ask: '어떤 직무가 많이 받을까? AI/ML 엔지니어로 가야 할까?', hypo: '직무에 따라 월급이 다르고, AI/ML 엔지니어가 가장 많이 받을 것이다.', where: '13-6' },
+    { ask: '언어를 더 많이 배우면 월급이 오를까?', hypo: '다룰 수 있는 언어가 많을수록 월급이 많을 것이다.', where: '13-7' },
+    { ask: 'AI 도구를 매일 쓰는 게 월급에 도움이 될까?', hypo: 'AI 도구를 매일 쓰는 개발자가 월급이 더 많을 것이다.', where: '13-8' },
+  ],
+} as const
+
+/** The finished program, shown in 13-9. */
 export const previewCode = [
   'data = pd.read_csv(salary_path, encoding="utf8").set_index("일련번호")',
   'skills = pd.read_csv(skills_path, encoding="euc-kr", index_col="일련번호")',
@@ -21,31 +32,30 @@ export const previewCode = [
   'data["연봉"] = data["연봉"].fillna(data.loc[usd, "원래금액"])',
   'data["AI사용"] = data["AI사용"].fillna("무응답")',
   'age_max = data["나이"].map(age_upper)',
-  'wrong = data["연차"] > age_max',
-  'data.loc[wrong, "연차"] = np.nan',
+  'data.loc[data["연차"] > age_max, "연차"] = np.nan',
+  'work = ["Employed", "Independent contractor, freelancer, or self-employed"]',
+  'prof = "I am a developer by profession"',
+  'target = data["고용상태"].isin(work) & (data["개발자구분"] == prof)',
   'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)',
-  'clean = data.loc[~hold].copy()',
+  'clean = data.loc[target & ~hold].copy()',
   'clean["월급"] = (clean["연봉"] / 12 * 1458).astype(int)',
   'job = clean.groupby("직무")["월급"].agg(["mean", "count"])',
   'job = job[job["count"] >= 150].sort_values("mean")',
-  'clean["언어개수"] = skills["사용언어"].str.split(";").str.len()',
-  'print(round(clean["언어개수"].corr(clean["월급"]), 2))',
-  'plt.barh(job.index, job["mean"] / 10000)',
+  'merged = pd.merge(clean, skills[["사용언어"]], left_index=True, right_index=True)',
+  'merged["언어개수"] = merged["사용언어"].str.split(";").str.len()',
+  'print(round(merged["언어개수"].corr(merged["월급"]), 2))',
+  'six.pivot_table(index="거주국", columns="AI사용", values="월급", aggfunc="mean")',
 ] as const
 /** Lines of previewCode in each of the six parts. */
-export const previewParts = [[0, 1, 2], [3, 4, 5], [6, 7, 8, 9, 10], [11], [12, 13], [14, 15, 16]] as const
+export const previewParts = [[0, 1, 2], [3, 4, 5], [6, 7, 8, 9, 10, 11, 12], [13], [14, 15, 19], [16, 17, 18]] as const
 
-/** Jobs with 150 or more people in the analysis table, mean monthly pay in 만 원, lowest first. */
+/** Jobs with 150 or more people in the analysis table (19,024 people who work as developers), mean monthly pay in 만 원, lowest first. */
 export const jobPay: readonly (readonly [string, number, number])[] = [
-  ['Student', 283, 331], ['Academic researcher', 664, 555], ['System administrator', 791, 232],
-  ['Data or business analyst', 820, 178], ['Developer, QA or test', 847, 187], ['Developer, front-end', 935, 1085],
-  ['Developer, game or graphics', 978, 194], ['Developer, full-stack', 1038, 7236], ['Developer, desktop or enterprise applications', 1061, 1103],
-  ['Developer, mobile', 1083, 738], ['Other (please specify):', 1094, 779], ['Project manager', 1121, 153],
-  ['Developer, embedded applications or devices', 1167, 755], ['Data scientist', 1177, 336], ['Data engineer', 1194, 477],
-  ['Developer, back-end', 1209, 3847], ['DevOps engineer or professional', 1247, 683], ['AI/ML engineer', 1399, 335],
-  ['Architect, software or solutions', 1427, 1601], ['Cybersecurity or InfoSec professional', 1469, 181], ['Founder, technology or otherwise', 1475, 183],
-  ['Applied scientist', 1476, 158], ['Cloud infrastructure engineer', 1597, 255], ['Engineering manager', 1819, 705],
-  ['Senior executive (C-suite, VP, etc.)', 1989, 304],
+  ['Developer, front-end', 971, 989], ['Developer, game or graphics', 992, 175], ['Developer, full-stack', 1056, 6905],
+  ['Developer, desktop or enterprise applications', 1078, 1037], ['Developer, mobile', 1096, 705], ['Developer, embedded applications or devices', 1202, 699],
+  ['Developer, back-end', 1218, 3687], ['Data engineer', 1228, 412], ['Data scientist', 1270, 212], ['DevOps engineer or professional', 1330, 480],
+  ['Architect, software or solutions', 1428, 1338], ['AI/ML engineer', 1430, 294], ['Other (please specify):', 1456, 302],
+  ['Cloud infrastructure engineer', 1649, 191], ['Engineering manager', 1839, 495], ['Senior executive (C-suite, VP, etc.)', 1917, 191],
 ]
 
 /** Short Korean names for the job list (the full table is in chapter-13.md). */

@@ -4,7 +4,7 @@ import { CodeWindow, FitScene, Note } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
 import { Icon } from './icons'
-import { CodeLine, Stat, Swap, fmt, jobKo, jobPay, previewCode, previewParts, sixParts13 } from './data13'
+import { CodeLine, Stat, Swap, fmt, persona13, sixParts13 } from './data13'
 
 /* Lecture 13 · chapter 13-1: what data analysis is (question → check → clean → judge), the opening
    question, what preprocessing is, the finished program, the six-part practice guide, hypotheses first, reading the two files and
@@ -34,26 +34,26 @@ export function FileTile({ name, sub, on = true, tone }: { name: string; sub?: R
 
 /* ---------- 1. the lowest-paid developer ---------- */
 
-const firstRows = [[1, 'Ukraine', 61256, '744만 원'], [2, 'Netherlands', 104413, '1,269만 원'], [3, 'Ukraine', 53061, '645만 원'], [4, 'Ukraine', 36197, '440만 원'], [5, 'Ukraine', 60000, '729만 원']] as const
+const firstRows = [[1, 'Ukraine', 61256], [2, 'Netherlands', 104413], [3, 'Ukraine', 53061], [4, 'Ukraine', 36197], [5, 'Ukraine', 60000]] as const
 const lowRows = [[13305, 'India'], [14469, 'Singapore'], [9013, 'Turkey']] as const
 
-function PersonCard({ no, country, pay, month, tone }: { no: number; country: string; pay: string; month?: string; tone?: 'bad' }) {
+/** One respondent. `no` is the 일련번호 (row id), not a rank. */
+function PersonCard({ no, country, pay, rank, tone }: { no: number; country: string; pay: string; rank?: number; tone?: 'bad' }) {
   return <div className="c13-person" data-tone={tone}>
     <span className="c13-person-face"><Icon name="user" size={20} /></span>
-    <span className="c13-person-no">#{no}</span>
+    <span className="c13-person-no">일련번호 {no}</span>
     <span className="c13-person-country">{country}</span>
     <span className="c13-person-pay">연봉 <b>{pay}</b></span>
-    <span className="c13-person-month" data-on={Boolean(month)}>월급 <b>{month ?? '—'}</b></span>
+    {rank && <span className="c13-person-rank">적은 순 {rank}위</span>}
   </div>
 }
 
-const lowSteps = ['월급 열 만들기', '적은 순으로 줄 세우기', '언어 많은 순으로'] as const
-const lowCode = ['data = pd.read_csv(salary_path, encoding="utf8")', 'data["월급"] = data["연봉"] / 12 * 1458',
-  'data.sort_values("월급").head(3)', 'skills.sort_values("언어개수", ascending=False).head(3)']
+const lowSteps = ['적은 순으로 줄 세우기', '언어 많은 순으로'] as const
+const lowCode = ['data = pd.read_csv(salary_path, encoding="utf8")', 'data.sort_values("연봉").head(3)',
+  'skills.sort_values("언어개수", ascending=False).head(3)']
 const lowNotes = [
-  '개발자 49,191명이 나이·학력·직무·연차·연봉 등을 답한 설문입니다. 연봉(달러)을 월급(원)으로 바꿔 봅니다.',
-  '연봉 ÷ 12 × 1,458원. 가장 적게 받는 개발자의 월급은 얼마쯤일까요? 예상한 뒤 줄을 세워 보세요.',
-  '월급 121.5원 · 연봉이 1달러입니다. 같은 값을 적은 사람이 28명입니다.',
+  '개발자 49,191명이 나이·학력·직무·연차·연봉(달러) 등을 답한 설문입니다. 가장 적게 받는 개발자의 연봉은 얼마쯤일까요? 예상한 뒤 줄을 세워 보세요.',
+  '연봉 1달러입니다. 같은 값을 적은 사람이 28명입니다.',
   '25~34세인데 연차 100년, 연봉 100달러, 언어 42개를 적은 사람도 있습니다.',
 ]
 
@@ -62,11 +62,10 @@ function LowestPay() {
   const [vote, setVote] = useState<'' | 'trust' | 'doubt'>('')
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={Math.min(beat, 3)} className="c13-people-stage">
+    <Swap show={Math.min(beat, 2)} className="c13-people-stage">
       {[
-        <div className="c13-people" key="a">{firstRows.map(([no, country, pay]) => <PersonCard key={no} no={no} country={country} pay={'$' + fmt(pay)} />)}</div>,
-        <div className="c13-people" key="b">{firstRows.map(([no, country, pay, month]) => <PersonCard key={no} no={no} country={country} pay={'$' + fmt(pay)} month={month} />)}<span className="c13-stamp">÷ 12 × 1,458</span></div>,
-        <div className="c13-people" key="c">{lowRows.map(([no, country]) => <PersonCard key={no} no={no} country={country} pay="$1" month="121.5원" tone="bad" />)}<span className="c13-badge" data-tone="bad">연봉 1달러 · <b>28명</b></span></div>,
+        <div className="c13-people" key="a">{firstRows.map(([no, country, pay]) => <PersonCard key={no} no={no} country={country} pay={'$' + fmt(pay)} />)}<span className="c13-people-cap">파일의 앞 다섯 줄 · 아직 줄을 세우기 전</span></div>,
+        <div className="c13-people" key="c">{lowRows.map(([no, country], i) => <PersonCard key={no} no={no} country={country} pay="$1" rank={i + 1} tone="bad" />)}<span className="c13-badge" data-tone="bad">연봉 1달러 · <b>28명</b></span></div>,
         <div className="c13-odd" key="d">
           <PersonCard no={11065} country="United States" pay="$100" tone="bad" />
           <ul className="c13-odd-facts">
@@ -79,7 +78,7 @@ function LowestPay() {
       ]}
     </Swap>
     <CodeLine code={lowCode[beat]} />
-    {beat < 3 ? <Note tone={beat >= 2 ? 'warn' : 'info'}>{lowNotes[beat]}</Note>
+    {beat < 2 ? <Note tone={beat >= 1 ? 'warn' : 'info'}>{lowNotes[beat]}</Note>
       : <div className="c13-vote">
         <b>{vote ? '코드는 틀리지 않았습니다. 자료에 확인이 필요한 값이 섞여 있습니다.' : '이 자료로 ‘개발자 평균 월급’을 말해도 될까요?'}</b>
         <Choice label="손 들기" value={vote} onChange={setVote} center options={[{ value: 'trust', label: '믿는다' }, { value: 'doubt', label: '못 믿는다' }]} />
@@ -93,7 +92,7 @@ const flowSteps = [
   { name: '질문', what: '무엇을 알고 싶은지 정합니다.', here: '직무에 따라 월급이 다를까? 언어를 많이 알면 더 받을까?', chapter: '13-1 가설' },
   { name: '확인', what: '자료가 그 질문에 답할 수 있는지 생김새부터 봅니다.', here: '49,191명 · 연봉 칸 절반이 빈칸 · 1달러와 5,000만 달러가 섞여 있음', chapter: '13-2' },
   { name: '정리', what: '계산하기 전에 믿을 수 있는 상태로 손질합니다. 이것이 전처리입니다.', here: '근거가 있는 빈칸만 채우고, 말이 안 되는 값은 보류', chapter: '13-3 · 13-4' },
-  { name: '판단', what: '계산하고 비교해서, 결과에 근거와 한계를 붙입니다.', here: '직무별·언어 수별·프레임워크별 월급을 비교하고 가설을 판단', chapter: '13-5 ~ 13-9' },
+  { name: '판단', what: '계산하고 비교해서, 결과에 근거와 한계를 붙입니다.', here: '직무별·언어 수별·AI 사용별 월급을 비교하고 가설을 판단', chapter: '13-5 ~ 13-9' },
 ] as const
 
 /* Four stations with one small table travelling through them: a question bubble, a magnifier over
@@ -253,7 +252,7 @@ const termRows: Readonly<Record<Part, readonly [string, string]>> = {
   error: ['말이 안 되는 값', '연봉 1달러 28명 · 25~34세인데 연차 100년'],
   check: ['같은 사람의 다른 열과 비교', '통화·원래금액, 나이 구간'],
   hold: ['hold', '연봉을 믿을 수 없는 26,014행'],
-  clean: ['clean', '분석에 쓰는 23,177행'],
+  clean: ['clean', '분석에 쓰는 19,024행'],
 }
 
 function Terms() {
@@ -274,64 +273,66 @@ function Terms() {
   </div>
 }
 
-/* ---------- 3. the finished program ---------- */
+/* ---------- 4. six parts: the practice guide ---------- */
 
-const partTags = previewCode.map((_, line) => {
-  const part = previewParts.findIndex(lines => (lines as readonly number[])[0] === line)
-  return part >= 0 ? sixParts13[part].no + ' ' + sixParts13[part].name : undefined
-})
-
-function ResultCard({ part, children }: { part: number; children: ReactNode }) {
-  return <div className="c13-result"><span className="c13-result-tag">{sixParts13[part].no} {sixParts13[part].name}</span>{children}</div>
+/** A hypothesis result stays locked in 13-1: the map says what will come out, not the number. */
+function LockedResult({ text }: { text: string }) {
+  return <div className="c13-locked"><Icon name="lock" size={18} /><b>결과는 분석한 뒤에 엽니다</b><span>{text}</span></div>
 }
 
-const pickJobs = ['Developer, front-end', 'Developer, full-stack', 'Developer, back-end', 'AI/ML engineer', 'Cloud infrastructure engineer', 'Senior executive (C-suite, VP, etc.)']
-const someJobs = jobPay.filter(([name]) => pickJobs.includes(name)).map(([name, value]) => ({ label: jobKo[name] ?? name, value }))
-const aiRow = { label: 'AI/ML 엔지니어', value: 1399 }
+/* ---------- persona: whose question do we answer? ---------- */
 
-function Preview() {
-  const [pick, setPick] = useState(0)
-  return <div className="flow-stack c13-scene">
-    <Choice label="미리 보기" value={pick} onChange={setPick} center options={[{ value: 0, label: '실행 전 · 코드와 예상' }, { value: 1, label: '실행 결과 · 칸별로 보기' }]} />
-    <Swap show={pick}>
-      {[
-        <div className="c13-row" key="code">
-          <div className="dense-code"><CodeWindow file="13-1 완성품 · 개발자 49,191명" lines={previewCode} tags={partTags} compact on /></div>
-          <ul className="c13-questions">
-            <li>빈칸과 이상한 값을 정리하면 몇 행이 남을까요?</li>
-            <li>AI/ML 엔지니어가 가장 많이 받을까요?</li>
-            <li>다룰 수 있는 언어가 많으면 월급도 많을까요?</li>
-          </ul>
-        </div>,
-        <div className="c13-results" key="out">
-          <ResultCard part={0}><Stat label="두 표" value="49,191행" sub="한국 이름 두 개 → 86명" /></ResultCard>
-          <ResultCard part={1}><Stat label="채운 칸" value="17" sub="USD 원래금액으로" tone="good" /></ResultCard>
-          <ResultCard part={2}><Stat label="보류" value="연차 53 · 연봉 26,014" tone="warn" sub="분석용 23,177행" /></ResultCard>
-          <ResultCard part={3}><Stat label="월급 평균" value="1,144만 원" sub="연봉 ÷ 12 × 1,458" /></ResultCard>
-          <ResultCard part={4}><HBars rows={someJobs} unit="만" mark={[3]} small /></ResultCard>
-          <ResultCard part={5}><Stat label="언어 수–월급 상관계수" value="0.03" sub="거의 관계 없음" tone="info" /></ResultCard>
-        </div>,
-      ]}
-    </Swap>
-    <Note tone={pick ? 'good' : 'info'}>{pick ? '연봉 빈칸 25,244칸 중 근거 있는 17칸만 채우고, 연봉이 비었거나 믿기 어려운 26,014행을 보류해 23,177행이 남았습니다.' : '17줄입니다. 지금은 문법을 몰라도 됩니다. 실행하면 무엇이 나올지 먼저 예상해 보세요.'}</Note>
+/** beat 0: one person, not "everyone". 1: profile. 2: the person's three questions. 3: each question → a hypothesis. */
+function PersonaBoard({ beat, target = false }: { beat: number; target?: boolean }) {
+  return <div className="c13-persona" data-beat={beat}>
+    <div className="c13-persona-card">
+      <span className="c13-persona-face"><Icon name="user" size={30} /></span>
+      <b>{beat >= 1 ? persona13.name : '누구?'}</b>{beat >= 1 && <small>{persona13.note}</small>}
+      <dl data-on={beat >= 1 || undefined}>{persona13.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+    <ol className="c13-persona-qs" data-on={beat >= 2 || undefined}>
+      {persona13.questions.map((q, i) => <li key={i}>
+        <p className="c13-persona-ask">“{q.ask}”</p>
+        {beat >= 3 && <p className="c13-persona-hypo"><b>가설 {i + 1}</b>{q.hypo}<span>{q.where}</span></p>}
+      </li>)}
+    </ol>
+    {target && <p className="c13-persona-target"><Icon name="search" size={16} /><span>한국 응답자가 적어, 세계에서 <b>개발자로 일하는 사람</b>의 자료로 답하고 한국은 참고로 봅니다(13-4 분석 대상 정하기).</span></p>}
   </div>
 }
 
-/* ---------- 4. six parts: the practice guide ---------- */
+const personaSteps = ['지우 만나기', '지우의 질문', '질문 → 가설', '누구의 자료로 답할까'] as const
+const personaCode = ['# 위 버튼을 눌러 한 단계씩 보세요', 'persona = {"이름": "지우", "상황": "부트캠프 수료 6개월", "목표": "직무와 공부 방향 정하기"}',
+  'questions = ["어떤 직무가 많이 받을까?", "언어를 더 배우면 오를까?", "AI를 매일 쓰면 도움이 될까?"]',
+  'hypotheses = ["직무 → 월급", "언어 수 → 월급", "AI 사용 → 월급"]', '# 분석 대상: 개발자로 일하는 사람 (13-4)']
+const personaNotes = ['이번 분석은 “모든 사람”이 아니라 한 사람의 질문에 답합니다. 그 사람을 먼저 정합니다.',
+  '지우는 부트캠프를 마치고 첫 직장을 찾는 가상 인물입니다. 상황 · 관심 · 습관 · 목표를 적어 둡니다.',
+  '지우의 고민을 질문 세 개로 적습니다. 질문이 분명해야 무엇을 비교할지 정해집니다.',
+  '질문마다 데이터로 맞는지 틀린지 확인할 수 있는 문장, 가설로 바꿉니다. 13-6 · 13-7 · 13-8에서 하나씩 답합니다.',
+  '지우의 질문은 “개발자로 일하면 월급이 얼마인가”입니다. 그래서 학생 · 무직 · 취미로 코딩하는 사람은 13-4에서 분석 대상에서 뺍니다.']
+
+function Persona() {
+  const { beat, controls } = useExampleSteps(personaSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <PersonaBoard beat={Math.min(beat, 3)} target={beat >= 4} />
+    <CodeLine code={personaCode[beat]} />
+    <Note tone={beat >= 4 ? 'warn' : 'info'}>{personaNotes[beat]}</Note>
+  </div>
+}
 
 const mapSteps: readonly { question: string; tools: readonly string[]; chapter: string; result: () => ReactNode }[] = [
   { question: '자료는 몇 행 몇 열이고, 빈칸은 어디에 있을까요?', tools: ['read_csv', 'set_index', 'info', 'value_counts'], chapter: '13-1 · 13-2',
-    result: () => <div className="c13-col"><Stat label="연봉 표" value="(49191, 11)" /><Stat label="연봉이 있는 행" value="23,947" sub="절반은 빈칸" tone="warn" /></div> },
+    result: () => <div className="c13-col"><Stat label="연봉 표" value="(49191, 13)" /><Stat label="연봉이 있는 행" value="23,947" sub="절반은 빈칸" tone="warn" /></div> },
   { question: '빈칸을 무엇으로 채울 수 있고, 무엇은 남겨 둘까요?', tools: ['isna', 'fillna', '원자료 확인'], chapter: '13-3',
     result: () => <div className="c13-col"><Stat label="연봉 빈칸" value="25,244" /><Stat label="근거 있게 채운 칸" value="17" tone="good" /><Stat label="보류" value="25,227" tone="warn" /></div> },
   { question: '튀는 값은 오류일까요, 실제 값일까요?', tools: ['describe', 'IQR', '박스플롯', 'map'], chapter: '13-4',
-    result: () => <div className="c13-col"><Stat label="연차가 나이보다 긴 사람" value="53" tone="bad" /><Stat label="분석용" value="23,177행" tone="good" /></div> },
+    result: () => <div className="c13-col"><Stat label="연차가 나이보다 긴 사람" value="53" tone="bad" /><Stat label="분석 대상" value="19,024행" sub="개발자로 일하는 사람" tone="good" /></div> },
   { question: '연봉을 월급(원)으로 바꾸면 얼마일까요?', tools: ['월급 열', 'astype', 'groupby'], chapter: '13-5',
-    result: () => <HBars rows={[{ label: '인도', value: 380 }, { label: '독일', value: 1050 }, { label: '미국', value: 2018 }]} unit="만" small /> },
-  { question: '직무에 따라 월급이 다를까요?', tools: ['groupby', 'pivot_table', 'crosstab'], chapter: '13-6',
-    result: () => <HBars rows={[{ label: '프론트엔드', value: 935 }, { label: '백엔드', value: 1209 }, aiRow]} unit="만" mark={[2]} small /> },
-  { question: '언어가 많을수록, 어떤 웹 프레임워크를 쓰면 월급이 많을까요?', tools: ['corr', 'split', 'explode', 'merge'], chapter: '13-7 · 13-8',
-    result: () => <div className="c13-col"><Stat label="언어 수–월급" value="0.03" /><Stat label="FastAPI" value="29종 중 13위" sub="1,122만 원" /></div> },
+    result: () => <HBars rows={[{ label: '인도', value: 399 }, { label: '독일', value: 1086 }, { label: '미국', value: 2110 }]} unit="만" small /> },
+  { question: '가설 1 · 직무에 따라 월급이 다를까요? AI/ML이 1위일까요?', tools: ['groupby', 'pivot_table'], chapter: '13-6',
+    result: () => <LockedResult text="직무별 평균 월급 막대 · 가설 1 판단" /> },
+  { question: '가설 2 · 3 · 언어 수와 AI 사용은 월급과 함께 움직일까요?', tools: ['merge', 'corr', 'crosstab'], chapter: '13-7 · 13-8',
+    result: () => <LockedResult text="언어 수–월급 상관계수 · AI 사용별 평균 · 가설 2 · 3 판단" /> },
 ]
 
 function SixMap() {
@@ -339,7 +340,7 @@ function SixMap() {
   const step = mapSteps[pick]
   return <div className="flow-stack c13-scene">
     <div className="c13-files">
-      <FileTile name="SO2025_Salary.csv" sub="연봉 표 · 49,191행 × 11열" />
+      <FileTile name="SO2025_Salary.csv" sub="연봉 표 · 49,191행 × 13열" />
       <FileTile name="SO2025_Skills.csv" sub="기술 표 · 49,191행 × 3열" />
       <span className="c13-source">Stack Overflow Developer Survey 2025 · ODbL</span>
     </div>
@@ -361,11 +362,11 @@ function SixMap() {
 /* ---------- 5. hypotheses first ---------- */
 
 const hypotheses = [
-  { text: '직무에 따라 월급이 다르고, AI/ML 엔지니어가 가장 많이 받을 것이다.', where: '13-6', cols: ['직무', '연봉'], tool: 'groupby' },
-  { text: '다룰 수 있는 언어가 많을수록 월급이 많을 것이다.', where: '13-7', cols: ['사용언어', '연봉'], tool: 'corr' },
-  { text: '월급이 높은 웹 프레임워크가 있을 것이다. FastAPI는 몇 위일까?', where: '13-8', cols: ['웹프레임워크', '연봉'], tool: 'explode · merge' },
+  { text: persona13.questions[0].hypo, ask: persona13.questions[0].ask, where: '13-6', cols: ['직무', '연봉'], tool: 'groupby · pivot_table' },
+  { text: persona13.questions[1].hypo, ask: persona13.questions[1].ask, where: '13-7', cols: ['사용언어', '연봉'], tool: 'merge · corr' },
+  { text: persona13.questions[2].hypo, ask: persona13.questions[2].ask, where: '13-8', cols: ['AI사용', '연봉'], tool: 'groupby · crosstab' },
 ] as const
-const salaryCols = ['일련번호', '나이', '학력', '직무', '연차', '코딩기간', '거주국', '연봉', 'AI사용']
+const salaryCols = ['일련번호', '나이', '학력', '직무', '연차', '코딩기간', '거주국', '연봉', 'AI사용', '개발자구분', '고용상태']
 const skillCols = ['일련번호', '사용언어', '웹프레임워크']
 const course = ['13-1', '13-2', '13-3', '13-4', '13-5', '13-6', '13-7', '13-8', '13-9']
 
@@ -389,7 +390,7 @@ function HypoMap({ pick }: { pick: number }) {
 
 function HypoBox({ beat }: { beat: number }) {
   return <div className="c13-hypo">
-    <div className="c13-scenario"><Icon name="user" size={22} /><p><b>시나리오</b> 부트캠프를 마친 신입 개발자가 묻습니다. “월급과 함께 움직이는 것은 무엇일까?”</p></div>
+    <div className="c13-scenario"><Icon name="user" size={22} /><p><b>{persona13.name}의 질문</b> {beat === 0 ? '“어떤 직무로 가고, 무엇을 더 배워야 월급에 도움이 될까?”' : '질문 세 개 → 데이터로 확인할 문장 세 개'}</p></div>
     <div className="c13-locker" data-closed={beat >= 2 || undefined}>
       <span className="c13-lock"><Icon name="lock" size={18} />{beat >= 2 ? '결과를 보기 전에 잠금' : '가설 적기'}</span>
       {hypotheses.map((item, i) => <p key={i} className="c13-hypo-card" data-on={beat >= 1}><b>가설 {i + 1}</b>{item.text}</p>)}
@@ -402,7 +403,7 @@ function Hypotheses() {
   const item = hypotheses[pick]
   return <div className="flow-stack c13-scene">
     <Choice label="가설 고르기" value={pick} onChange={setPick} center options={hypotheses.map((_, i) => ({ value: i, label: `가설 ${i + 1}` }))} />
-    <p className="c13-hypo-card c13-hypo-big" data-on><b>가설 {pick + 1}</b>{item.text}</p>
+    <p className="c13-hypo-card c13-hypo-big" data-on><small>{persona13.name}: {item.ask}</small><b>가설 {pick + 1}</b>{item.text}</p>
     <HypoMap pick={pick} />
     <CodeLine code={`hypotheses[${pick}]  # 결과를 보기 전에 적어 둔 문장`} />
   </div>
@@ -427,7 +428,7 @@ function ReadDemo({ beat }: { beat: number }) {
     <span className="c13-arrow" data-on={beat >= 1}><code>read_csv</code>→</span>
     <div className="c13-col" data-on={beat >= 1}>
       <MiniTable head={salaryHead} rows={salaryRows} />
-      <span className="c13-shape" data-on={beat >= 2}>(49191, 11)</span>
+      <span className="c13-shape" data-on={beat >= 2}>(49191, 13)</span>
     </div>
   </div>
 }
@@ -435,7 +436,7 @@ function ReadDemo({ beat }: { beat: number }) {
 const readSteps = ['연봉 표 읽기', '모양 보기', '기술 표를 utf8로 읽기', 'euc-kr로 읽기'] as const
 const readCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data = pd.read_csv(salary_path, encoding="utf8")', 'print(data.shape)',
   'skills = pd.read_csv(skills_path, encoding="utf8")', 'skills = pd.read_csv(skills_path, encoding="euc-kr")']
-const readNotes = ['연봉 표와 기술 표, 두 파일을 읽습니다.', '연봉 표를 읽었습니다. 글자로 적힌 CSV가 표가 됩니다.', '49,191행 × 11열입니다. 일련번호도 아직 열 하나입니다.',
+const readNotes = ['연봉 표와 기술 표, 두 파일을 읽습니다.', '연봉 표를 읽었습니다. 글자로 적힌 CSV가 표가 됩니다.', '49,191행 × 13열입니다. 일련번호도 아직 열 하나입니다.',
   '기술 표는 euc-kr로 저장되어 있습니다. utf8로 읽으면 첫 줄의 한글 열 이름부터 읽지 못합니다.', '저장한 방식(euc-kr)에 맞춰 읽으면 됩니다. 49,191행 × 3열입니다.']
 
 function ReadFiles() {
@@ -523,16 +524,20 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '빈칸·이상한 값은 **근거가 있으면 고치고, 근거가 없으면 보류**합니다.',
     captions: ['장 봐 온 재료 = 읽은 그대로의 원본 데이터', '① 빠진 재료 = 결측치 · ② 큰 감자 = 이상치 · ③ 상한 양파 = 오류값', '④ 영수증 = 원자료 대조 · ⑤ 확인 중 = 보류 · ⑥ 손질 끝 = 분석용'],
     picture: beat => <Kitchen labels={beat >= 1} /> },
-  undefined,
-  undefined,
+  { title: '페르소나', definition: '**페르소나**(Persona)는 분석 결과를 쓸 사람을 한 명의 가상 인물로 구체적으로 그린 것입니다. 이름 · 상황 · 목표 · 고민을 적어 두면 그 사람이 실제로 묻는 질문이 분명해지고, 그 질문을 데이터로 확인할 가설로 바꿀 수 있습니다. 누구의 자료로 답할지(분석 대상)도 이때 정해집니다.',
+    guide: '선물을 고를 때 “누군가에게 줄 선물”보다 “등산을 좋아하는 아버지께 드릴 선물”로 정해야 고를 것이 분명해지는 것과 같습니다. 이번 분석은 신입 개발자 지우의 질문에 답합니다.',
+    takeaway: '누구의 **어떤 질문**에 답하는지 먼저 정하면, 가설과 분석 대상이 정해집니다.',
+    captions: ['“모든 사람”이 아니라 한 사람을 정합니다', '이름 · 상황 · 목표 · 습관', '그 사람의 고민 → 질문 세 개', '질문 → 데이터로 확인할 가설'],
+    picture: beat => <PersonaBoard beat={beat} /> },
   { title: '가설', definition: '**가설**(Hypothesis)은 데이터로 맞는지 틀린지 확인할 수 있게 적은 예상 문장입니다. 무엇을 비교해(직무별 월급) 어떤 결과가 나올지(AI/ML이 가장 많다)를 숫자로 확인할 수 있게 구체적으로 적고, 결과를 보기 **전에** 적어 둡니다.',
-    guide: '결과를 본 뒤에 가설을 정하면 결과에 맞춰 질문을 바꾸게 됩니다. 그래서 시나리오를 읽고 가설 세 개를 먼저 적습니다. 13-6·13-7·13-8에서 하나씩 답합니다.',
+    guide: '결과를 본 뒤에 가설을 정하면 결과에 맞춰 질문을 바꾸게 됩니다. 그래서 지우의 질문 세 개를 가설 세 개로 먼저 적습니다. 13-6·13-7·13-8에서 하나씩 답합니다.',
     takeaway: '질문을 먼저 정하고, 결과를 본 뒤 기준을 바꾸지 않습니다.',
-    captions: ['시나리오 · 신입 개발자의 질문', '데이터로 확인할 수 있는 문장 세 개', '결과를 보기 전에 잠가 둡니다'], picture: beat => <HypoBox beat={beat} /> },
+    captions: ['지우의 고민', '질문마다 데이터로 확인할 수 있는 문장 하나', '결과를 보기 전에 잠가 둡니다'], picture: beat => <HypoBox beat={beat} /> },
+  undefined,
   { title: 'read_csv', definition: '**CSV**(Comma-Separated Values)는 표의 값을 쉼표로 나눠 글자로 적은 파일입니다. `pd.read_csv(경로, encoding=…)`는 이 파일을 행과 열이 있는 표(**DataFrame**)로 읽습니다. **encoding**은 글자를 파일에 저장한 방식(utf8, euc-kr)이라, 저장한 방식과 다르게 읽으면 한글이 깨지거나 에러가 납니다.',
     guide: '이번 자료는 파일 두 개입니다. 연봉 표(utf8)와, 같은 사람의 사용 언어·웹 프레임워크가 든 기술 표(euc-kr)입니다. 읽은 뒤에는 모양부터 봅니다.',
     takeaway: '파일마다 저장한 방식(encoding)에 맞춰 읽습니다.',
-    captions: ['CSV 파일 · 쉼표로 나눈 글자', 'read_csv → 표', '모양부터 확인 · 49,191행 × 11열'], picture: beat => <ReadDemo beat={beat} /> },
+    captions: ['CSV 파일 · 쉼표로 나눈 글자', 'read_csv → 표', '모양부터 확인 · 49,191행 × 13열'], picture: beat => <ReadDemo beat={beat} /> },
   { title: 'set_index', definition: '**index**(인덱스)는 표의 행마다 붙은 이름표입니다. 처음에는 0, 1, 2… 번호가 붙습니다. `set_index("열 이름")`은 그 열의 값을 행 이름표로 옮긴 **새 표**를 돌려줍니다. 원래 표는 그대로라 다시 담아야 합니다.',
     guide: '0, 1, 2… 번호 대신 일련번호로 사람을 찾을 수 있게 됩니다. 결과는 새 표라서 다시 담아야 data가 바뀝니다.',
     takeaway: '`data = data.set_index("일련번호")` · 다시 담기',
@@ -547,5 +552,5 @@ export function startIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function StartScene({ step }: { step: number }) {
-  return [<AnalysisSteps />, <KnowledgeSteps />, <LowestPay />, <Terms />, <Preview />, <SixMap />, <Hypotheses />, <ReadFiles />, <SetIndex />][step]
+  return [<AnalysisSteps />, <KnowledgeSteps />, <LowestPay />, <Terms />, <Persona />, <Hypotheses />, <SixMap />, <ReadFiles />, <SetIndex />][step]
 }

@@ -22,6 +22,8 @@ const columns = [
   { name: '원래금액', means: '그 통화로 적은 연봉', unit: '통화 단위', example: '52800.0' },
   { name: '연봉', means: '달러로 바꾼 1년 급여', unit: '달러', example: '61256.0' },
   { name: 'AI사용', means: 'AI 도구 사용 빈도', unit: '5종', example: 'Yes, I use AI tools daily' },
+  { name: '개발자구분', means: '코딩과의 관계(직업 개발자인지)', unit: '6종', example: 'I am a developer by profession' },
+  { name: '고용상태', means: '지금 일하는 상태', unit: '6종', example: 'Employed' },
 ] as const
 
 const headRows = [
@@ -60,13 +62,13 @@ function HeadTail() {
         {item.name === '직무' && <ul className="c13-ko">{jobSample.map(name => <li key={name}><code>{name}</code><span>{jobKo[name]}</span></li>)}<li className="c13-more">… 32종 대응표</li></ul>}
       </div>)}
     </Swap>
-    <Note tone={end === 'tail' ? 'warn' : 'info'}>{end === 'tail' ? '뒤쪽 세 사람은 연봉이 NaN입니다. 49190번은 나이·학력·코딩기간만 적었습니다.' : '열이 10개라 화면에는 다섯 열만 골라 보여 줍니다. 열을 누르면 뜻과 단위가 나옵니다.'}</Note>
+    <Note tone={end === 'tail' ? 'warn' : 'info'}>{end === 'tail' ? '뒤쪽 세 사람은 연봉이 NaN입니다. 49190번은 나이·학력·코딩기간만 적었습니다.' : '열이 12개라 화면에는 다섯 열만 골라 보여 줍니다. 열을 누르면 뜻과 단위가 나옵니다.'}</Note>
   </div>
 }
 
 /* ---------- info: how many values each column has ---------- */
 
-const infoRows = [['나이', 49191], ['학력', 48149], ['직무', 43680], ['연차', 42893], ['코딩기간', 43042], ['거주국', 35437], ['통화', 35437], ['원래금액', 24866], ['연봉', 23947], ['AI사용', 33720]] as const
+const infoRows = [['나이', 49191], ['학력', 48149], ['직무', 43680], ['연차', 42893], ['코딩기간', 43042], ['거주국', 35437], ['통화', 35437], ['원래금액', 24866], ['연봉', 23947], ['AI사용', 33720], ['개발자구분', 49191], ['고용상태', 48339]] as const
 const total = 49191
 
 function FillBars({ sorted = false, show = true }: { sorted?: boolean; show?: boolean }) {
@@ -82,8 +84,8 @@ const infoSteps = ['행 수 보기', 'info() 실행', '빈칸 많은 순으로']
 const infoCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'print(data.shape)', 'data.info()', 'data.isna().sum().sort_values(ascending=False)']
 const infoNotes = [
   '열마다 값이 몇 개 들었는지 봅니다. 행은 49,191개입니다.',
-  '49,191행 × 10열 · 일련번호는 이제 행 이름표라 열 수에서 빠졌습니다.',
-  '나이만 49,191개가 꽉 찼습니다. 연봉은 23,947개 · 절반 넘게 비었습니다(13-3).',
+  '49,191행 × 12열 · 일련번호는 이제 행 이름표라 열 수에서 빠졌습니다.',
+  '나이와 개발자구분만 49,191개가 꽉 찼습니다. 연봉은 23,947개 · 절반 넘게 비었습니다(13-3).',
   '빈칸이 많은 열부터 봅니다. 연봉·원래금액·거주국·통화가 함께 비어 있습니다.',
 ]
 
@@ -93,7 +95,7 @@ function InfoScene() {
     {controls}
     <div className="c13-row">
       <Stat label="행" value={beat >= 1 ? '49,191' : '?'} />
-      <Stat label="열" value={beat >= 1 ? '10' : '?'} />
+      <Stat label="열" value={beat >= 1 ? '12' : '?'} />
     </div>
     <FillBars show={beat >= 2} sorted={beat >= 3} />
     <CodeLine code={infoCode[beat]} />

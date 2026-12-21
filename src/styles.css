@@ -4658,3 +4658,81 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   :is(.c4-val, .c4-err, .c4-parcel, .c4-walker, .c4-page, .c4-blocks li, .c4-flow-steps li, .c4-list code, .c4-box .c4-lid, .c4-sign-into b) { animation: none; }
   .c4-person, .c4-blocks li, .c4-toc li { transition: none; }
 }
+/* 13-1 persona · locked result · lowest-pay labels (2026-12-18) */
+.c13-person { grid-template-areas: "face no" "face country" "pay pay" "rank rank"; }
+.c13-person-rank { grid-area: rank; justify-self: start; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: #fbe9e9; color: #a12b2b; font-size: .74rem; font-weight: 800; }
+.c13-people-cap { flex-basis: 100%; color: #5b6b82; font-size: .82rem; font-weight: 700; text-align: center; }
+.c13-hypo-card small { color: #5b6b82; font-size: .78em; font-weight: 700; }
+.c13-locked { display: grid; justify-items: center; gap: 6px; padding: 16px 14px; border: 1.5px dashed #9aa8c4; border-radius: 12px; background: #f6f8fc; color: #33465f; text-align: center; }
+.c13-locked b { color: #152441; font-size: .95rem; }
+.c13-locked span { color: #5b6b82; font-size: .82rem; font-weight: 700; }
+.c13-persona { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: start; gap: 18px; width: min(100%, 760px); }
+.c13-persona-card { display: grid; justify-items: center; gap: 6px; padding: 16px 14px; border: 1.5px solid #c7d2e5; border-radius: 14px; background: #fff; box-shadow: 0 2px 0 #dde5f2; }
+.c13-persona-face { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: #e4e8fb; color: #2c3fa8; }
+.c13-persona-card > b { color: #152441; font-size: 1.3rem; }
+.c13-persona-card > small { margin-top: -4px; color: #7d8fab; font-size: .74rem; font-weight: 700; }
+.c13-persona-card dl { display: grid; gap: 6px; width: 100%; margin: 4px 0 0; opacity: 0; transition: opacity .5s; }
+.c13-persona-card dl[data-on] { opacity: 1; }
+.c13-persona-card dl div { display: grid; grid-template-columns: 38px 1fr; gap: 6px; align-items: baseline; }
+.c13-persona-card dt { color: #7d8fab; font-size: .74rem; font-weight: 800; }
+.c13-persona-card dd { margin: 0; color: #152441; font-size: .86rem; font-weight: 700; word-break: keep-all; }
+.c13-persona-qs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; opacity: .12; transition: opacity .5s; }
+.c13-persona-qs[data-on] { opacity: 1; }
+.c13-persona-qs li { display: grid; gap: 6px; }
+.c13-persona-ask { position: relative; margin: 0; padding: 9px 14px; border-radius: 14px 14px 14px 4px; background: #e3e9ff; color: #23358f; font-size: .95rem; font-weight: 750; word-break: keep-all; }
+.c13-persona-hypo { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 8px; margin: 0 0 0 18px; padding: 7px 12px; border-left: 4px solid #4156cc; border-radius: 6px; background: #fff; color: #152441; font-size: .88rem; font-weight: 650; word-break: keep-all; animation: c13-lc-pop .4s ease both; }
+.c13-persona-hypo b { color: #2c3fa8; white-space: nowrap; }
+.c13-persona-hypo span { padding: 1px 7px; border-radius: 999px; background: #e4e8fb; color: #2c3fa8; font-size: .74rem; font-weight: 800; white-space: nowrap; }
+.c13-persona-target { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 14px; border-radius: 10px; background: #fff4e5; color: #7a4a0e; font-size: .88rem; font-weight: 700; word-break: keep-all; animation: c13-lc-pop .4s ease both; }
+@container scene (max-width: 560px) {
+  .c13-persona { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .c13-persona-card { grid-template-columns: auto 1fr; justify-items: start; column-gap: 10px; }
+  .c13-persona-card dl { grid-column: 1 / -1; }
+  .c13-persona-face { width: 42px; height: 42px; grid-row: span 2; }
+  .c13-persona-hypo { grid-template-columns: minmax(0, 1fr); margin-left: 8px; }
+  .c13-persona-hypo span { justify-self: start; }
+}
+/* 13-4 분석 대상 */
+.c13-target { display: grid; gap: 14px; width: min(100%, 640px); }
+.c13-target-bar { display: flex; height: 40px; overflow: hidden; border-radius: 10px; box-shadow: inset 0 0 0 1.5px #c7d2e5; }
+.c13-target-bar span { display: grid; place-items: center; min-width: 0; color: #fff; font-size: .82rem; font-weight: 800; white-space: nowrap; transition: opacity .6s, filter .6s; }
+.c13-target-bar span[data-k="off"] { background: #c2410c; }
+.c13-target-bar span[data-k="other"] { background: #b7791f; }
+.c13-target-bar span[data-k="target"] { background: #2f8a57; }
+.c13-target-bar span[data-out] { opacity: .22; filter: grayscale(1); }
+.c13-target-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.c13-target-list li { display: grid; gap: 2px; padding: 9px 12px 9px 14px; border-left: 5px solid #c7d2e5; border-radius: 8px; background: #fff; opacity: .2; transition: opacity .5s; }
+.c13-target-list li[data-on] { opacity: 1; }
+.c13-target-list li[data-k="off"] { border-color: #c2410c; }
+.c13-target-list li[data-k="other"] { border-color: #b7791f; }
+.c13-target-list li[data-k="target"] { border-color: #2f8a57; background: #eef8f2; }
+.c13-target-list b { color: #152441; font-size: .95rem; }
+.c13-target-list span { color: #33465f; font-size: .82rem; font-weight: 600; word-break: keep-all; }
+.c13-target-list em { color: #5b6b82; font-size: .8rem; font-style: normal; font-weight: 700; }
+@container scene (max-width: 560px) {
+  .c13-target-bar { height: 30px; }
+  .c13-target-bar span { font-size: .66rem; }
+}
+
+/* Lecture 13 · 13-8 hypothesis 3 (ai13.tsx): the two-group table and the overall/US pairs. */
+.c13-ai-two { width: auto; margin-inline: auto; min-width: min(100%, 440px); }
+.c13-ai-two th, .c13-ai-two td { padding-inline: 16px; text-align: right; }
+.c13-ai-two thead th, .c13-ai-two tbody th { text-align: left; }
+.c13-ai-low { color: var(--muted, #6b7280); }
+.c13-ai-pairs .c13-jp-pair[data-off] { opacity: .35; }
+
+/* Lecture 13 · 13-9: 지우's three answers and the whole code in large type. */
+.c13-in-answers { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.c13-in-answers li { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 10px; row-gap: 1px; padding: 8px 12px; border: 1.5px solid #d3dcec; border-radius: 12px; background: #fff; }
+.c13-in-answers small { grid-column: 1 / -1; color: #7d8fab; font-size: .68rem; font-weight: 800; }
+.c13-in-answers b { color: #152441; font-size: .88rem; }
+.c13-in-answers em { grid-row: 2 / 4; grid-column: 2; align-self: center; font-style: normal; }
+.c13-in-answers span { color: #4a5b78; font-size: .8rem; }
+.c13-in-fullcode { min-width: 0; max-width: 100%; }
+.c13-in-fullcode .code-window pre { font-size: .95rem; line-height: 1.45; }
+.c13-in-fullcode .code-tag { font-size: .9rem; }
+
+/* Lecture 13: a chapter with 11+ scenes (13-4) wraps its stepper on phones instead of overflowing. */
+@media (max-width: 560px) {
+  .lecture-13 .scene-stepper:has(li:nth-child(11)) { flex-wrap: wrap; row-gap: 4px; }
+}

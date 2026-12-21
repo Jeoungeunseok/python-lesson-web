@@ -40,15 +40,15 @@ export const notebooks = {
   matplotlib: { file: '12-3-1_Matplotlib_그래프.ipynb', id: '1GkIKdj2v9iZoq84CaYtPSbDBg5oukQaa' },
   seaborn: { file: '12-3-2_Seaborn_그래프.ipynb', id: '1ucn5PJBHBKdtHkjKUpNY9XPPX8Z3UcrC' },
   kobis: { file: '12-3-3_종합실습_KOBIS_영화_자료_시각화.ipynb', id: '11NujWwg5SPnDJCyAVgvPz86ifJFUu0JY' },
-  realData13: { file: '13-1_실데이터_분석_시작.ipynb', id: '1uBriyMnUgRS2Yj3C8rTMOqkBIyjYs8Vw' },
-  inspect13: { file: '13-2_데이터_확인.ipynb', id: '1hsvJmNBVFhCzguAodBp4cTyc2wgtqhuC' },
+  realData13: { file: '13-1_실데이터_분석_시작.ipynb', id: '1c28OH8ZgW1KWz5a46NrNUTRBsk5-nPg9' },
+  inspect13: { file: '13-2_데이터_확인.ipynb', id: '1sJZt_hoJ9UXfkUBNvuQq87J78HHr62O-' },
   missing13: { file: '13-3_결측치.ipynb', id: '1GL4rNlJi5wFVal6EhBNUVpWtsrMpTJux' },
-  outliers13: { file: '13-4_이상치.ipynb', id: '1T-uISTOuD3AiV0WqE5H8OIhUhLPs4PRj' },
-  monthlyPay13: { file: '13-5_실습_월급과_그룹_평균.ipynb', id: '1HSdlxt71PGKpcnRPyX1JVY637t3qDyao' },
-  jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '1LBuGzawdYwnTU8-1PlcNf5kN-odIitGq' },
-  langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '1SD_thBAtBXItVkkcLE_DjlfthdPrDLaZ' },
-  webFramework13: { file: '13-8_가설3_웹_프레임워크.ipynb', id: '1RPKqu8GpRtupFxYlrhNbIYwSPLT6LqHp' },
-  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '1kmrFqfP2d8Am6KmehCEKVB6LLsKI-PW9' },
+  outliers13: { file: '13-4_이상치.ipynb', id: '1kjqM9slo6fNFfNjIl2p6yRbuGMmgR4Zm' },
+  monthlyPay13: { file: '13-5_실습_월급과_그룹_평균.ipynb', id: '1Cp0vcM3ltlWWS6ztrLr8toYL-xn7Hwys' },
+  jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '17HqFZTEbmadP67f3O9HAl44A9Y_DyURF' },
+  langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '1OJMfbyg3ZYGBo6TskcHc1ookih83urzG' },
+  aiUse13: { file: '13-8_가설3_AI_사용과_월급.ipynb', id: '1O0hQafpsLZIn2ZaB6ElEtGPF6Cjo4nO1' },
+  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '18-S-djN0mGt91F2RFg8cfPsQR56W46Yz' },
 } as const
 
 export type NotebookKey = keyof typeof notebooks
