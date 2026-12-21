@@ -48,7 +48,7 @@ export const notebooks = {
   jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '17HqFZTEbmadP67f3O9HAl44A9Y_DyURF' },
   langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '1OJMfbyg3ZYGBo6TskcHc1ookih83urzG' },
   aiUse13: { file: '13-8_가설3_AI_사용과_월급.ipynb', id: '1O0hQafpsLZIn2ZaB6ElEtGPF6Cjo4nO1' },
-  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '18-S-djN0mGt91F2RFg8cfPsQR56W46Yz' },
+  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '1Y4xtNn4Tcy3mxO_sFb4fx_eXrEACM_3R' },
 } as const
 
 export type NotebookKey = keyof typeof notebooks

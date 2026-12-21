@@ -4736,3 +4736,12 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 @media (max-width: 560px) {
   .lecture-13 .scene-stepper:has(li:nth-child(11)) { flex-wrap: wrap; row-gap: 4px; }
 }
+
+/* Lecture 13 · 13-9: 지우's next actions — action, the number behind it, and what the data cannot say. */
+.c13-in-actions { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.c13-in-actions li { display: grid; gap: 2px; padding: 8px 12px; border: 1.5px solid #d3dcec; border-radius: 12px; background: #fff; }
+.c13-in-actions .c13-tag { justify-self: start; }
+.c13-in-actions b { color: #152441; font-size: .86rem; line-height: 1.35; }
+.c13-in-actions small { color: #4a5b78; font-size: .74rem; line-height: 1.35; }
+.c13-in-actions small[data-k="warn"] { color: #9a4a1c; }
+.c13-in-actions em { margin-right: 6px; font-style: normal; font-weight: 800; }

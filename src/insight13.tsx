@@ -244,7 +244,7 @@ function Answers() {
   </li>)}</ol>
 }
 
-const journey = [['질문', '"AI/ML로 가야 할까? 언어를 더 배울까?"', 40], ['확인', 'AI/ML 5위 · 언어 수 0.05 · AI 사용은 보류', 30], ['깨달음', '직무 · 언어 수보다 나라 · 경험의 차이가 더 크다', 70], ['계획', '관심 있는 백엔드로 경험을 쌓고, 숫자는 근거와 한계를 함께 본다', 88]] as const
+const journey = [['질문', '"AI/ML로 가야 할까? 언어를 더 배울까?"', 40], ['확인', 'AI/ML 5위 · 언어 수 0.05 · AI 사용은 보류', 30], ['깨달음', '직무 · 언어 수보다 나라 · 경험의 차이가 더 크다', 70], ['계획', '백엔드로 경험을 쌓고, 한국 자료로 한 번 더 확인한다', 88]] as const
 
 function Journey() {
   const W = 440, pts = journey.map(([, , mood], i) => [40 + i * 120, 90 - mood * 0.8])
@@ -257,11 +257,28 @@ function Journey() {
   </div>
 }
 
-const personaSteps = ['세 질문에 답하기', '고객 여정'] as const
-const personaCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'summary[["판단", "근거"]]', '# ✍️ 질문 → 확인 → 깨달음 → 계획']
+/** [area, what 지우 does, the number behind it, what the data cannot say]. */
+const actions = [
+  ['직무', '관심 있는 백엔드로 시작하고, AI/ML만 바라보지 않는다', 'AI/ML 5위 1,430만 · 백엔드 10위 1,218만, 같은 직무도 나라에 따라 약 9배', '직무를 바꾼다고 월급이 오른다는 뜻은 아님'],
+  ['배우기', '언어 수를 늘리기보다 한 언어로 프로젝트 경험을 쌓는다', '언어 수–월급 0.05 · 연차–월급 0.30', '연차도 함께 움직일 뿐, 원인은 아님'],
+  ['AI 도구', '지금처럼 쓰되, 월급을 올려 줄 거라고 기대하지 않는다', '전체로는 낮고 나라 안에서는 높음 → 보류', '쓰지 말아야 할 근거도 없음'],
+  ['다시 확인', '한국 채용 공고나 국내 조사로 같은 질문을 한 번 더 본다', '이 설문의 한국 응답자는 28명', '설문 응답자는 한국 개발자 전체가 아님'],
+] as const
+
+function ActionPlan() {
+  return <ol className="c13-in-actions">{actions.map(([area, act, why, caution], i) => <li key={area} style={{ transitionDelay: `${i * 0.12}s` }}>
+    <span className="c13-tag">{area}</span><b>{act}</b>
+    <small><em>근거</em>{why}</small>
+    <small data-k="warn"><em>주의</em>{caution}</small>
+  </li>)}</ol>
+}
+
+const personaSteps = ['세 질문에 답하기', '고객 여정', '그래서 어떻게?'] as const
+const personaCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'summary[["판단", "근거"]]', '# ✍️ 질문 → 확인 → 깨달음 → 계획', '# ✍️ 행동 · 근거 · 주의']
 const personaNotes = ['13-1에서 만난 지우를 다시 불러옵니다. 지우의 질문 세 개가 세 가설이 되었습니다.',
   '종합 표의 판단과 근거로 지우의 질문에 하나씩 답합니다. 답마다 판단 도장과 근거 숫자를 붙입니다.',
-  '지우가 질문에서 계획까지 가는 단계와 그때의 생각을 그립니다. 선이 위로 갈수록 마음이 놓이는 단계입니다.'] as const
+  '지우가 질문에서 계획까지 가는 단계와 그때의 생각을 그립니다. 선이 위로 갈수록 마음이 놓이는 단계입니다.',
+  '분석은 행동으로 끝납니다. 결과마다 지우가 할 수 있는 행동 하나를 붙이고, 근거 숫자와 주의(데이터가 말해 주지 못하는 것)를 함께 적습니다.'] as const
 
 function PersonaJourney() {
   const { beat, controls } = useExampleSteps(personaSteps)
@@ -269,8 +286,8 @@ function PersonaJourney() {
     {controls}
     <div className="c13-in-persona">
       <PersonaCard />
-      <Swap show={beat >= 2 ? 1 : 0}>
-        {[<div key="0" className="c13-in-wait" data-on={beat >= 1 || undefined}><Answers /></div>, <Journey key="1" />]}
+      <Swap show={beat >= 3 ? 2 : beat >= 2 ? 1 : 0}>
+        {[<div key="0" className="c13-in-wait" data-on={beat >= 1 || undefined}><Answers /></div>, <Journey key="1" />, <ActionPlan key="2" />]}
       </Swap>
     </div>
     <CodeLine code={personaCode[beat]} />
@@ -346,9 +363,9 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '일기예보가 "내일 서울 비 올 확률 70%"처럼 숫자와 지역을 함께 말하는 것과 같습니다.',
     takeaway: '인사이트 = **결과 + 근거 + 한계**',
     captions: ['결과 · 근거 · 한계 세 조각', '조각을 이어 붙이면', '말할 수 있는 한 문장'], picture: beat => <Puzzle beat={beat} /> },
-  { title: '고객 여정', definition: '**고객 여정**은 페르소나가 목표에 닿기까지 거치는 단계(질문 → 확인 → 깨달음 → 계획)와 그때의 생각을 차례로 그린 것입니다. 분석 결과를 그 사람의 이야기로 바꿔 전달할 때 씁니다.',
+  { title: '고객 여정', definition: '**고객 여정**은 페르소나가 목표에 닿기까지 거치는 단계(질문 → 확인 → 깨달음 → 계획)와 그때의 생각을 차례로 그린 것입니다. 분석 결과를 그 사람의 이야기로 바꿔 전달할 때 쓰고, 마지막 계획 단계는 그 사람이 **실제로 할 행동**으로 적습니다.',
     guide: '숫자 표를 그대로 보여 주기보다 "지우가 이 질문을 하고, 이 숫자를 보고, 이렇게 정했다"로 바꾸면 기획 회의에서 이야기하기 쉽습니다.',
-    takeaway: '고객 여정에도 **근거 숫자와 한계**를 함께 적습니다.',
+    takeaway: '행동 제안에도 **근거 숫자와 주의(한계)**를 함께 적습니다.',
     captions: ['19,024명의 점', '지우처럼 백엔드에 관심 있는 사람들', '한 사람의 이야기로 — 지우(가상 인물)'], picture: beat => <Crowd beat={beat} /> },
   undefined,
 ]
