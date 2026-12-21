@@ -237,7 +237,7 @@
 - 위치: Google Drive `chapter13/절별_실습_1210/`(폴더 id `1knz_GO-CIxzIox9ZjXWm3deNrVfevYkK`, 링크가 있는 모든 사용자 보기)에 실습용과 README(`1yqkhq39lhKu_9Fytw1Q1IYsf53gHis4i`), `강사용/`(`1GvjCg-MK2MnMcEcQB6Cn1eWdzNPuRfCt`, 상속 공유 끊음 · 소유자만)에 강사용과 README(`1CSuw6BoHqO4SDPHC-jW6AWD_npgPfZ6N`), `data/`(`1T0nnaeR7w37xo7WfjkH39Gko7mpc_zX9`)에 `SO2025_Salary.csv`(`1rs9YNVQW8u_j-nMLo8G-BE8J2s_SHt1k`, 머리글 `거주국`), `SO2025_Skills.csv`(`1cqTJeodTCXwAjUSP5GwGVfJgCyvJl9aO`), 출처·라이선스 README(`1KJ_k2CEVSX4nvx3E7h4yM1417zdKmwfQ`). 두 CSV는 링크가 있는 모든 사용자 보기다.
 - 생성 스크립트: `python 공통교안/notebooks-src/lecture13/`(`build.py` 노트북 생성, `readme.py` README 세 개, `verify.py` 강사용 실행 확인, `values.py` 장면 값 107개 대조, `make_data.py` 원자료 → 두 CSV).
 - 노트북: `13-1_실데이터_분석_시작.ipynb` ~ `13-9_분석_결과_종합.ipynb` 아홉 쌍. 설치 확인은 강의 12의 `12-0_설치_확인`을 쓴다(13-0을 새로 만들지 않음). 웹 13-1 첫 장면에 12-0과 13-1 노트북을 함께 연결했다.
-- 준비 셀: 한글 글꼴, `data/` 확인. 노트북 옆에 `data/`가 없으면(Colab) 두 CSV를 위 id로 내려받는다. 13-2부터는 첫 `[준비 셀]`이 앞 챕터의 처리를 다시 실행하므로 노트북 하나만 열어도 된다.
+- 준비 셀: 한글 글꼴, 경로 두 개, `data/`의 두 CSV가 있는지 `있음` / `없음` 출력. Drive에서 두 CSV를 위 id로 내려받는 다섯 줄은 `[코랩 전용]` 주석으로 막아 두고, Colab에서 열 때만 `#`을 지운다(2026-12-21 강의 소유자 결정). 13-2부터는 첫 `[준비 셀]`이 앞 챕터의 처리를 다시 실행하므로 노트북 하나만 열어도 된다.
 - 실행만 하는 셀: `[준비 셀]`, `[비교용 처리]`(13-3·13-4·13-7), `[전체 코드]`(13-9), `[틀린 예]`. 에러 셀은 `raises-exception` 태그.
 - 강사용: 같은 순서에 설명과 주석 달린 완성 코드, 절마다 '웹 시연'(웹에서 누를 버튼 순서). 확인 값은 `강사용/README.md` 표에 있다.
 - 강사용 실무(2026-12-15 강의 소유자 요청): 65절 모두 '웹 시연' 다음에 `### 강사용 실무` 칸을 둔다. 설명만 적고 코드와 FastAPI는 넣지 않는다. 항목은 **실무에서는**(현업에서 보통 어떻게 하는지) · **왜 이렇게 되나요?** · **이렇게 하면 안 되는 이유** · **물어보기**(학생에게 던질 질문과 예상 답)다. 내용은 `build.py` 안의 `PRACTICE` 사전에 절 번호(①~⑪)별로 있고, `add_practice`가 각 절의 첫 강사용 칸 뒤에 넣는다. 실습용 노트북은 바뀌지 않는다(다시 만들어 바이트 단위로 같음을 확인).
@@ -249,24 +249,25 @@
 | 챕터 | 실습용 파일 | 웹 연결 key | 실습용 Drive id | 강사용 Drive id(웹 연결 금지) |
 |---|---|---|---|---|
 | (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` | — |
-| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1c28OH8ZgW1KWz5a46NrNUTRBsk5-nPg9` | `1PhsjmLox_4nXDFpasU6QVaqKz3X-lzwb` |
-| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1sJZt_hoJ9UXfkUBNvuQq87J78HHr62O-` | `1cDDYYKwJ7YfKPAtkpVJXlUBKfsE5WWGa` |
-| 13-3 | 13-3_결측치.ipynb | `missing13` | `1GL4rNlJi5wFVal6EhBNUVpWtsrMpTJux` | `1oPMBv_iZiWkW4Xw40_YZJ_dryUlQdzNT` |
-| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1kjqM9slo6fNFfNjIl2p6yRbuGMmgR4Zm` | `17IvshYNRNLRiogZQ8z53FA3TuLzh2WTa` |
-| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `1Cp0vcM3ltlWWS6ztrLr8toYL-xn7Hwys` | `1E-6O0diwzyUqV3hXEDLNUL2aQLHrV2eB` |
-| 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `17HqFZTEbmadP67f3O9HAl44A9Y_DyURF` | `11MylQQvwBu2pkpf8TiSN_5cqGxaR_JYs` |
-| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1OJMfbyg3ZYGBo6TskcHc1ookih83urzG` | `1IV9DpF1tqIMlwHLpzED6Up2at28N8c0z` |
-| 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `1O0hQafpsLZIn2ZaB6ElEtGPF6Cjo4nO1` | `1gUGp2LpJw6WVNmnLN2mZF7JmWFZD90ny` |
-| 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1Y4xtNn4Tcy3mxO_sFb4fx_eXrEACM_3R` | `1W32QfFEugQbjPrhPHYNBti3BnBxid-9M` |
+| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1iUbo1vNvb9ggC9nnkXevZ_ZElnX4d1O2` | `1nEDfGcBtnLfLW-GvW2BXModtFAkpiLuc` |
+| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1jfh8BUasFVfycNjIbuqrtXwrTKK-_-eF` | `1HbV_4K14Uc9jtIiZON3uLqJ0uRGsRsOE` |
+| 13-3 | 13-3_결측치.ipynb | `missing13` | `1_5j0xc67bLyIDLKQIMR7gahyikQZwFN3` | `1L-Eb5pzipBmX0fTLeTE4OSEj6M7yYuWo` |
+| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1qymE7tKBHeNRCzfYd8YunWQFaSzoQgXp` | `1FVnQDWoThlo81tC2W9r-pwmweLEcg0b4` |
+| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `1KqwerkdnHh0wDgG3G1gmiDzGgJrsAX8o` | `1_hwifRHYN06FNUhoeis55VtNENvbm8YK` |
+| 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `13WyzJmTDLefcxbu9nJOuxn5st465Qo13` | `1z1lhJkbCSKF0U6hzlZ4wcHXuxChbInFw` |
+| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1FcmBNJ_JP3sPtYxj-XDuySktKeuXdwhh` | `1c66T64YAePGeN_ElMzERzN--CxvH1fEa` |
+| 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `1APyTlHXitSjIlnUXdi7tGYMkF8SGY_uj` | `1658X94tmJLKsNkFpIDRF-nl4d6uAhmgB` |
+| 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1BoZNv7Ms6JfQsn2w9aGLvF5BMGNlPuko` | `153HO9BwaDLWYgeQS7HzohxvVIKyw0F4a` |
 
 - 2026-12-21 오후: 13-9 '지우에게'에 '그래서 어떻게?' 단계(행동 · 근거 · 주의)를 더하고(강의 소유자 요청 “행동 영향을 끼치는 것까지”), 13-9 노트북 ④에 3번(행동 표)을 넣어 13-9 한 쌍만 다시 올렸다.
-- README: 실습용 `16MUc39FOuIrA63njhx080HcsOJhaYPVj`, 강사용 `1ttzkHFPxX8qQOpsbMVzHR35xH31DIKA8`, `data/` `1w8XvT2v6jXEAivcRwJzmJpkRbMfvjrXO`(2026-12-21).
+- 2026-12-21 저녁: 준비 셀의 Drive 내려받기 다섯 줄을 주석으로 바꾸고 `[코랩 전용]`이라고 적었다(강의 소유자 요청 “주석처리 해놓고 코랩전용이라고 써놓자”). 내 컴퓨터에서는 data 폴더의 두 파일이 있는지만 보여 주고, Colab에서는 다섯 줄을 고르고 Ctrl + /로 주석을 풀어 실행한다. 실습용 · 강사용 아홉 개씩과 실습용 README를 다시 올려 위 표의 id가 바뀌었다. `verify.py` 통과(13-1 의도한 에러 셀만).
+- README: 실습용 `1ZaPOr1NbmBKAjIEbgAFvUYA2-YhcogPY`, 강사용 `1ttzkHFPxX8qQOpsbMVzHR35xH31DIKA8`, `data/` `1w8XvT2v6jXEAivcRwJzmJpkRbMfvjrXO`(2026-12-21).
 - 재구성 노트북(2026-12-21): 실습용 여덟 개(13-3은 바이트 단위로 같아 그대로)와 강사용 아홉 개, README 세 개를 다시 올리고 예전 파일은 휴지통으로 옮겼다. 강사용 13-1에 강의 소유자가 Colab에서 더한 인코딩 메모(바이트로 저장, 영문 · 숫자는 1바이트, 암호표 비유)는 `build.py`에 합쳤다(한글 한 글자 utf-8 3바이트 · euc-kr 2바이트로 바로잡음). `verify.py`(pandas 2.2.3)로 아홉 개 모두 에러 셀 외 오류 없음, `values.py` 107/107.
 - `SO2025_Salary.csv`는 13열(10,461,002바이트)로 커져 커넥터 한도(10MB)를 넘는다. 강의 소유자가 Drive에서 기존 파일(`1rs9YNVQW8u_j-nMLo8G-BE8J2s_SHt1k`)에 '새 버전 업로드'로 올렸다(2026-12-21, 10,461,002바이트 확인). 파일은 장치 `Claude outputs/lecture13_wip/data_new/`와 `notebooks-src/lecture13/data/`에 있다.
 - 웹 개념 보강에 맞춘 노트북 갱신(2026-12-15): 13-7 ④ 히트맵과 13-8 ⑦ 조건 맞추기(신입만 · 미국만, 실습 3번 추가)를 필수 절로 바꿔 실습용 두 개와 README를 다시 올렸다. 강사용은 13-2 ~ 13-8의 '웹 시연'을 새 버튼 순서로 고치고, 13-8 해설의 FastAPI 20년 이상 비율을 18%(18.48%)로 바로잡고, 13-4 ③ [강사 시연] 박스플롯을 log10 값으로 그리게 바꿔 다시 올렸다. 실습용 나머지는 바이트 단위로 같다.
 - 용어 정의 보강(2026-12-17, 강의 소유자: “완전한 용어 설명 뒤에 예시가 붙어야”): 개념 시연의 정의는 **용어의 뜻 전체(무엇이고, 무엇을 포함하고, 어디에 쓰는지) → 비유** 순서로 쓴다. 13-1 데이터 전처리(결측치 · 이상치 · 오류값 · 원자료 대조 · 보류 · 단위와 자료형, 비유는 그림 번호 ① ~ ⑥에 맞춤), 가설, read_csv(CSV · DataFrame · encoding), set_index(index), 13-2 표기 통일, 13-8 merge(병합)의 정의를 고쳤다. 13-1 노트북 ③ 셀도 같은 정의로 바꿔 실습용 · 강사용 13-1을 다시 올렸다.
 - 노트북을 다시 올리면 id가 바뀐다(이 커넥터는 직접 올리지 않은 파일을 고칠 수 없어 휴지통으로 옮기고 새로 만든다). 실습용 id가 바뀌면 `src/notebooks.tsx`와 이 표를 함께 고친다.
-- 웹 첫 장면 안내 문구: 13-1 ‘노트북과 data 폴더를 같은 폴더에 둡니다. Colab은 첫 준비 셀이 자료 두 개를 내려받습니다.’, 13-2 ‘첫 준비 셀이 앞 챕터의 처리를 다시 실행합니다. 이 노트북만 열어도 됩니다.’, 13-5 ‘이번에는 혼자서 합니다. 막히면 13-2~13-4 노트북을 다시 봅니다.’, 13-9 ‘앞의 결과를 모아 정리합니다. 막히면 13-6~13-8 노트북을 다시 봅니다.’ 나머지는 기본 문구.
+- 웹 첫 장면 안내 문구: 13-1 ‘노트북과 data 폴더를 같은 폴더에 둡니다. Colab에서 열 때만 첫 준비 셀의 [코랩 전용] 주석을 풀어 자료 두 개를 내려받습니다.’(2026-12-21 바꿈), 13-2 ‘첫 준비 셀이 앞 챕터의 처리를 다시 실행합니다. 이 노트북만 열어도 됩니다.’, 13-5 ‘이번에는 혼자서 합니다. 막히면 13-2~13-4 노트북을 다시 봅니다.’, 13-9 ‘앞의 결과를 모아 정리합니다. 막히면 13-6~13-8 노트북을 다시 봅니다.’ 나머지는 기본 문구.
 
 ## 구현 메모
 

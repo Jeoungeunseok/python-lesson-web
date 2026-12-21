@@ -468,7 +468,7 @@ const previewLines = [undefined, 'data.info()', 'data["연봉"].fillna(…)', 'h
    (the 강사용 copies are never linked). 13-1 also offers lecture 12's install check. */
 const chapterNotebooks: readonly NotebookKey[] = ['realData13', 'inspect13', 'missing13', 'outliers13', 'monthlyPay13', 'jobPay13', 'langCount13', 'aiUse13', 'insight13']
 const notebookNotes: readonly (string | undefined)[] = [
-  '노트북과 data 폴더를 같은 폴더에 둡니다. Colab은 첫 준비 셀이 자료 두 개를 내려받습니다.',
+  '노트북과 data 폴더를 같은 폴더에 둡니다. Colab에서 열 때만 첫 준비 셀의 [코랩 전용] 주석을 풀어 자료 두 개를 내려받습니다.',
   '첫 준비 셀이 앞 챕터의 처리를 다시 실행합니다. 이 노트북만 열어도 됩니다.',
   undefined,
   undefined,
