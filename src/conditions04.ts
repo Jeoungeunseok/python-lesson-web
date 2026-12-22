@@ -1,5 +1,6 @@
 import type { ChapterScene } from './IntroLesson'
 import type { HelpItem } from './help'
+import type { Why } from './whyCard'
 import type { Block, Run, RunBeat } from './pictures04'
 
 /* Lecture 04 · 조건문. Scene texts give the IT definition first and the comparison after it
@@ -8,8 +9,6 @@ import type { Block, Run, RunBeat } from './pictures04'
 
 export type ScenePicture = 'runs' | 'rail' | 'sign' | 'truth' | 'boolread' | 'receipt' | 'guide' | 'prompt' | 'flow'
 export type Side = 'last' | 'umbrella' | 'height' | 'toc' | 'pages' | 'fork' | 'share' | 'order' | 'policy' | 'vars' | 'doors' | 'gates' | 'box' | 'gate' | 'food'
-
-export type Why = { title: string; items: readonly { head: string; text: string }[] }
 
 export type ConditionScene = ChapterScene & {
   picture?: ScenePicture

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { WhyCard, type Why } from './whyCard'
 import { ChapterFrame } from './IntroLesson'
 import { FitScene } from './flow'
 import { forScene, HelpList } from './help'
@@ -12,7 +13,7 @@ import { FlipSwitch, Gatekeepers, HeightBar, PiggyBank } from './illustrations03
 import { CalcTree, InputPour, ShareOut } from './pictures03'
 import { PickStage, Printout, StepStage, step } from './pictures02'
 import { Beside, ChapterFlow, DetourRoad, ForkRoad, NestedDoors, PagesPicture, PolicyTable, RunBlocks, Signpost, SortRail, Stations, TicketGate, TocPicture, TruthShelf, ValueBox, runState, truthValues, type Run } from './pictures04'
-import { conditionScenes, deeper, qty, rails, stuck, type RailCase, type Side, type Why } from './conditions04'
+import { conditionScenes, deeper, qty, rails, stuck, type RailCase, type Side } from './conditions04'
 
 /* Lecture 04 · 조건문 (docs/chapters/chapter-04.md). Same frame as lecture 03: every scene opens
    with a concept demo, the example shows which blocks run (lit) and which are skipped (faded),
@@ -20,16 +21,6 @@ import { conditionScenes, deeper, qty, rails, stuck, type RailCase, type Side, t
 
 const py = (value: boolean) => value ? 'True' : 'False'
 const numberIn = (code?: string) => Number(code?.split('= ')[1])
-
-/** A question such as 들여쓰기는 왜 문법일까? opened under the stage (lecture 02 슬라이싱 style). */
-function WhyCard({ why }: { why: Why }) {
-  const [open, setOpen] = useState(false)
-  /* The answer opens over the picture (not below it), so the stage keeps its size. */
-  return <div className="c4-why">
-    <div className="chapter-switches center"><button type="button" className="quiet" aria-pressed={open} onClick={() => setOpen(value => !value)}>{why.title}</button></div>
-    {open && <ol className="why-cut c4-why-card" aria-label={why.title}>{why.items.map(item => <li key={item.head}><b>{item.head}</b><span><Rich text={item.text} /></span></li>)}</ol>}
-  </div>
-}
 
 /* ---------------------------------------------------------------- side pictures */
 
