@@ -11,26 +11,38 @@ import { CupToBottle, TypePicture } from './illustrations'
 
 /* ---------------------------------------------------------------- stage frame */
 
+/** The live part on top of hidden copies of every beat: the biggest one sets the size. */
+function Hold({ count, now, at }: { count: number; now: ReactNode; at: (beat: number) => ReactNode }) {
+  return <div className="stage-hold">
+    <div>{now}</div>
+    {Array.from({ length: count + 1 }, (_, beat) => <div key={beat} className="stage-held" aria-hidden="true" inert>{at(beat)}</div>)}
+  </div>
+}
+
 /** Step buttons, the picture for this beat, and the one-line caption under it. */
-export function StepStage({ steps, picture, after }: { steps: readonly Step[]; picture: (beat: number) => ReactNode; after?: (beat: number) => ReactNode }) {
+export function StepStage({ steps, picture, after, hold = false }: {
+  steps: readonly Step[]; picture: (beat: number) => ReactNode; after?: (beat: number) => ReactNode
+  /** Keep the room of every beat, so the picture and the caption never move while pressing (lecture 05). */
+  hold?: boolean
+}) {
   const { beat, controls } = useExampleSteps(steps.map(step => step.act))
   return <div className="operator-wide">
     {controls}
-    <div className="op-picture">{picture(beat)}</div>
-    <div className="op-caption"><FoldLine steps={steps} beat={beat} /></div>
+    <div className="op-picture">{hold ? <Hold count={steps.length} now={picture(beat)} at={picture} /> : picture(beat)}</div>
+    <div className="op-caption">{hold ? <Hold count={steps.length} now={<FoldLine steps={steps} beat={beat} />} at={item => <FoldLine steps={steps} beat={item} />} /> : <FoldLine steps={steps} beat={beat} />}</div>
     {after?.(beat)}
   </div>
 }
 
 /** Choices above the stage; each choice starts its own steps from the beginning. */
-export function PickStage<T extends string | number>({ label, options, initial, steps, picture, after }: {
+export function PickStage<T extends string | number>({ label, options, initial, steps, picture, after, hold }: {
   label: string; options: readonly { value: T; label: ReactNode }[]; initial: T
-  steps: (pick: T) => readonly Step[]; picture: (pick: T, beat: number) => ReactNode; after?: (pick: T, beat: number) => ReactNode
+  steps: (pick: T) => readonly Step[]; picture: (pick: T, beat: number) => ReactNode; after?: (pick: T, beat: number) => ReactNode; hold?: boolean
 }) {
   const [pick, setPick] = useState<T>(initial)
   return <>
     <Choice label={label} center value={pick} onChange={setPick} options={options} />
-    <StepStage key={String(pick)} steps={steps(pick)} picture={beat => picture(pick, beat)} after={after && (beat => after(pick, beat))} />
+    <StepStage key={String(pick)} steps={steps(pick)} picture={beat => picture(pick, beat)} after={after && (beat => after(pick, beat))} hold={hold} />
   </>
 }
 
