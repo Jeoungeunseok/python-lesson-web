@@ -9,6 +9,7 @@ const Lecture02 = lazy(() => import('./Lecture02').then(({ Lecture02 }) => ({ de
 const Lecture03 = lazy(() => import('./Lecture03').then(({ Lecture03 }) => ({ default: Lecture03 })))
 const Lecture04 = lazy(() => import('./Lecture04').then(({ Lecture04 }) => ({ default: Lecture04 })))
 const Lecture05 = lazy(() => import('./Lecture05').then(({ Lecture05 }) => ({ default: Lecture05 })))
+const Lecture06 = lazy(() => import('./Lecture06').then(({ Lecture06 }) => ({ default: Lecture06 })))
 const Lecture12 = lazy(() => import('./Lecture12').then(({ Lecture12 }) => ({ default: Lecture12 })))
 const Lecture13 = lazy(() => import('./Lecture13').then(({ Lecture13 }) => ({ default: Lecture13 })))
 
@@ -163,7 +164,7 @@ export function App() {
           <Icon name="panelLeft" size={16} /> {outlineCollapsed ? '목차 펼치기' : '목차 접기'}
         </button>
       </header>
-      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : route.lecture === 2 ? ' lecture-02' : '') + (route.lecture === 12 ? ' lecture-12' : route.lecture === 13 ? ' lecture-12 lecture-13' : '') + (route.lecture === 3 ? ' lecture-03' : route.lecture === 4 ? ' lecture-03 lecture-04' : route.lecture === 5 ? ' lecture-03 lecture-04 lecture-05' : '')}
+      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : route.lecture === 2 ? ' lecture-02' : '') + (route.lecture === 12 ? ' lecture-12' : route.lecture === 13 ? ' lecture-12 lecture-13' : '') + (route.lecture === 3 ? ' lecture-03' : route.lecture === 4 ? ' lecture-03 lecture-04' : route.lecture === 5 ? ' lecture-03 lecture-04 lecture-05' : route.lecture === 6 ? ' lecture-03 lecture-04 lecture-05 lecture-06' : '')}
         ref={workspace} data-outline-collapsed={outlineCollapsed || undefined} data-presenting={presenting || undefined}>
         <aside ref={rail} className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
@@ -185,6 +186,8 @@ export function App() {
                 ? <Lecture13 key={route.index} index={route.index} go={index => navigate({ lecture: 13, index })} />
                 : route.lecture === 12
                 ? <Lecture12 key={route.index + '-' + (route.locIloc ?? '')} index={route.index} locIloc={route.locIloc} go={index => navigate({ lecture: 12, index })} />
+                : route.lecture === 6
+                ? <Lecture06 key={route.index} index={route.index} go={index => navigate({ lecture: 6, index })} />
                 : route.lecture === 5
                 ? <Lecture05 key={route.index} index={route.index} go={index => navigate({ lecture: 5, index })} />
                 : route.lecture === 4

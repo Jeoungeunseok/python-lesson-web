@@ -283,3 +283,40 @@ function listAnswer(on: ReadonlySet<string>): PromptAnswer {
 export function ListPromptScene() {
   return <PromptLab label="자료의 모양, 할 일, 질문 방식, 바꿔 볼 상황을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출 목록 코드 짜 줘." rules={listRules} answer={listAnswer} />
 }
+
+/* 6-5 · the prompt lab for the expense loop: which records, which two totals, a lap table instead
+   of the answer, and the cases to try. */
+const loopRules: readonly PromptRule[] = [
+  { id: 'shape', label: '자료의 모양', sentence: 'expenses는 (분류, 항목, 금액) 튜플 세 개입니다. 식비 14000, 교통비 1500, 식비 9000입니다.', assumption: '칸 순서와 금액을 마음대로 정했어요.' },
+  { id: 'task', label: '처리 규칙', sentence: '전체와 식비 합계를 따로 구합니다. 15000원 조건과 한 줄 반복문은 쓰지 않습니다.', assumption: '조건을 붙이고 한 줄 반복문을 썼어요.' },
+  { id: 'coach', label: '바퀴 표로 질문', sentence: '정답 코드 대신 바퀴 / category / amount / 합계 표의 빈칸을 채우게 질문해 주세요.', assumption: '완성 코드를 바로 줬어요.' },
+  { id: 'cases', label: '바꿔 볼 상황', sentence: '빈 목록, 교통비만 있을 때, 환불 -5000원 한 건도 예상하게 해 주세요.', assumption: '잘 되는 경우만 확인했어요.' },
+]
+
+function loopAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const shape = on.has('shape'), task = on.has('task'), coach = on.has('coach'), cases = on.has('cases')
+  if (coach && !shape) return { verdict: '되물음', tone: 'warn', text: <p>좋아요, 바퀴 표로 도와 드릴게요. 먼저 지출 한 건이 어떤 순서로 묶여 있는지, 지금 몇 건이 있는지 알려 주세요.</p> }
+  if (coach) return {
+    verdict: task && cases ? '질문으로 안내 · 바꿀 상황까지' : '질문으로 안내', tone: task && cases ? 'good' : 'info',
+    text: <><p>실행하기 전에 바퀴마다 값을 적어 볼까요?</p><ol className="answer-questions">
+      <li>2바퀴째 <code className="inline-code keep">category</code>와 <code className="inline-code keep">amount</code>는 무엇일까요?</li>
+      {task && <li>2바퀴가 끝나면 전체 합계와 식비 합계는 각각 얼마일까요?</li>}
+      {cases && <li>빈 목록이면 몇 바퀴 돌까요? 환불 한 건을 더하면 식비는 얼마일까요?</li>}
+    </ol><p>표를 채운 뒤 직접 실행해 비교해 보세요.</p></>,
+  }
+  if (shape) return {
+    verdict: task ? '완성 코드부터 줌' : '규칙을 AI가 정함', tone: 'warn',
+    text: task ? <p>식비 합계를 구하는 완성 코드입니다.</p> : <p>만 원이 넘는 지출만 한 줄로 더했어요.</p>,
+    detail: task
+      ? <Cell n={1} lines={['for category, item, amount in expenses:', '    if category == "식비":', '        food_total += amount']} out={['23000']} />
+      : <Cell n={1} lines={['sum(e[2] for e in expenses', '    if e[2] >= 10000)']} out={['14000']} />,
+  }
+  return {
+    verdict: 'AI가 다 정함', tone: 'warn', text: <p>금액 목록을 만들어 모두 더했어요.</p>,
+    detail: <Cell n={1} lines={['amounts = [5000, 12000]', 'print(sum(amounts))']} out={['17000']} />,
+  }
+}
+
+export function LoopPromptScene() {
+  return <PromptLab label="자료의 모양, 처리 규칙, 바퀴 표로 질문, 바꿔 볼 상황을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출 합계 구하는 코드 짜 줘." rules={loopRules} answer={loopAnswer} />
+}

@@ -91,6 +91,14 @@ export const fifthLecture = [
   { id: 'expense-list', title: '종합 실습 — 여러 지출 내역을 한데 묶기' },
 ] as const
 
+export const sixthLecture = [
+  { id: 'while', title: 'while — 조건이 참인 동안 반복하기' },
+  { id: 'break-continue', title: 'break와 continue — 끝내기와 건너뛰기' },
+  { id: 'for', title: 'for와 range — 값을 하나씩 처리하기' },
+  { id: 'loop-patterns', title: '세 가지 패턴 — 모으기, 거르기, 바꾸기' },
+  { id: 'expense-total', title: '종합 실습 — 지출 내역에서 식비 합계 구하기' },
+] as const
+
 /* Lecture 12 is split into parts (12-1 NumPy …); its chapters are numbered 12-n-m. */
 export const lectureParts = [
   { no: '12-1', name: 'NumPy' },
@@ -128,7 +136,7 @@ export const thirteenthLecture = [
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
-export type LectureNumber = 0 | 1 | 2 | 3 | 4 | 5 | 12 | 13
+export type LectureNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 12 | 13
 export const lectureGroups: readonly { number: LectureNumber; name: string; chapters: readonly ChapterItem[] }[] = [
   { number: 0, name: 'AI와 코딩', chapters: lessons },
   { number: 1, name: chapters[0], chapters: firstLecture },
@@ -136,6 +144,7 @@ export const lectureGroups: readonly { number: LectureNumber; name: string; chap
   { number: 3, name: chapters[2], chapters: thirdLecture },
   { number: 4, name: chapters[3], chapters: fourthLecture },
   { number: 5, name: chapters[4], chapters: fifthLecture },
+  { number: 6, name: chapters[5], chapters: sixthLecture },
   { number: 12, name: chapters[11], chapters: twelfthLecture },
   { number: 13, name: chapters[12], chapters: thirteenthLecture },
 ]
@@ -160,6 +169,8 @@ export function getRoute(hash: string): Route {
     if (id === 'dataframe' && new URLSearchParams(query).get('scene') === 'loc-iloc') return { lecture: 12, index: twelfth, locIloc: 'practice' }
     return { lecture: 12, index: twelfth }
   }
+  const sixth = sixthLecture.findIndex(item => item.id === id)
+  if (sixth >= 0) return { lecture: 6, index: sixth }
   const fifth = fifthLecture.findIndex(item => item.id === id)
   if (fifth >= 0) return { lecture: 5, index: fifth }
   const fourth = fourthLecture.findIndex(item => item.id === id)
