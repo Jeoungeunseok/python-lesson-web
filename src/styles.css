@@ -3704,7 +3704,9 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 /* Readability (2026-12-10): no single word left alone on the last line of a sentence, and code in a
    sentence breaks at spaces before it breaks inside a name. */
 .main-content :is(p, li, figcaption), .intro-guide :is(p, li) { text-wrap: pretty; }
-.flow-note, .numpy-concept-caption { text-wrap: balance; }
+/* .main-content p (above) is more specific than .flow-note, so name it here too: a two-line note splits evenly. */
+.flow-note, .numpy-concept-caption, .main-content :is(.flow-note, .numpy-concept-caption) { text-wrap: balance; }
+.main-content :is(.compare-row, .why-side, .why-stack, .why-body) .flow-note, .lecture-12 .flow-stack:not(.meaning) .flow-col.wide > .flow-note { text-wrap: pretty; }
 .inline-code { word-break: keep-all; }
 
 /* Lecture 13 · 13-6 hypothesis 1 (jobpay13.tsx). Blue = AI used daily, orange = never, grey-blue = other answers. */
