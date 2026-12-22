@@ -4745,3 +4745,22 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c13-in-actions small { color: #4a5b78; font-size: .74rem; line-height: 1.35; }
 .c13-in-actions small[data-k="warn"] { color: #9a4a1c; }
 .c13-in-actions em { margin-right: 6px; font-style: normal; font-weight: 800; }
+
+/* 13-4 scene 1, step 4: which number answers which question */
+.c13-measure { display: grid; gap: 0; width: 100%; max-width: 860px; margin-inline: auto; border: 1.5px solid #d3dcec; border-radius: 10px; overflow: hidden; background: #fff; font-size: .95rem; }
+.c13-measure-row { display: grid; grid-template-columns: 1.15fr .9fr 1.6fr 1.1fr; align-items: center; border-top: 1px solid #e3e9f3; }
+.c13-measure-row:first-child { border-top: 0; }
+.c13-measure-row > span { padding: 8px 12px; color: #26344d; line-height: 1.4; }
+.c13-measure-head > span { padding-block: 6px; background: #f3f6fb; color: #5b6b82; font-size: .82em; font-weight: 800; }
+.c13-measure-row b { display: block; color: #152441; font-weight: 850; }
+.c13-measure-row small { color: #5b6b82; font-size: .82em; }
+.c13-measure-row em { color: #2c3fa8; font-style: normal; font-weight: 850; }
+.c13-measure-row:not(.c13-measure-head) > span:last-child { color: #7a420f; font-weight: 750; }
+.c13-measure-row > span[data-ok]:last-child { color: #0b5e55; }
+@media (max-width: 640px) {
+  .c13-measure-head { display: none; }
+  .c13-measure-row { grid-template-columns: 1fr auto; row-gap: 0; padding-block: 4px; }
+  .c13-measure-row > span { padding: 3px 12px; }
+  .c13-measure-row > span:nth-child(3) { grid-column: 1 / -1; font-size: .9em; color: #42526b; }
+  .c13-measure-row > span:last-child { grid-column: 1 / -1; }
+}

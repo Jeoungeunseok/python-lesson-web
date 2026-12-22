@@ -30,13 +30,33 @@ function DotLine({ far }: { far: boolean }) {
   </div>
 }
 
-const mmSteps = ['평균 · 중앙값', '큰 값 하나 빼면?', '위아래 5% 떼면?'] as const
-const mmCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'print(data["연봉"].mean(), data["연봉"].median())', 's.sort_values().iloc[:-1].mean()    # 가장 큰 값 하나만 빼고', 's.sort_values().iloc[k:-k].mean()   # 위아래 5%씩 떼고 (절사평균)']
+const mmSteps = ['평균 · 중앙값', '큰 값 하나 빼면?', '위아래 5% 떼면?', '무엇을 쓸까?'] as const
+const mmCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'print(data["연봉"].mean(), data["연봉"].median())', 's.sort_values().iloc[:-1].mean()    # 가장 큰 값 하나만 빼고', 's.sort_values().iloc[k:-k].mean()   # 위아래 5%씩 떼고 (절사평균)',
+  's.median()    # 보통 얼마? → 중앙값 · 합계는 정리한 뒤 평균 × 개수']
 const mmNotes = ['연봉의 평균과 중앙값을 나란히 놓고 봅니다.',
   '13-3에서 채운 5.6 × 10^74 하나가 평균을 70자리 숫자로 끌고 갔습니다. 중앙값은 가운데 값이라 거의 흔들리지 않습니다.',
-  '가장 큰 값 하나를 빼도 평균은 3.3 × 10^19입니다. 큰 값이 여러 개라서입니다. 중앙값은 값의 절반 가까이가 망가져야 움직입니다.',
-  '위아래 5%씩 떼고 낸 평균(절사평균)은 83,032로 중앙값 75,410에 가까워집니다. 심사에서 최고·최저 점수를 빼고 평균을 내는 것과 같은 생각입니다.'] as const
-const mmThird = [undefined, undefined, { label: '큰 값 하나 뺀 평균', value: '3.3 × 10^19' }, { label: '절사평균 (5%)', value: '83,032' }] as const
+  '가장 큰 값 하나를 빼도 평균은 3.3 × 10^19, 중앙값의 약 440조 배입니다. 8 × 10^23이 하나 더 있기 때문입니다. 위의 6개를 빼야 226,033이 되고, 그래도 중앙값의 3배입니다. “큰 값 하나만 빼면 되겠지”는 이 자료에서 통하지 않습니다.',
+  '위아래 5%씩 떼고 낸 평균(절사평균)은 83,032로 중앙값 75,410에 가까워집니다. 심사에서 최고·최저 점수를 빼고 평균을 내는 것과 같은 생각입니다.',
+  '신입이 “이 회사 보통 연봉이 얼마예요?”라고 물으면 중앙값으로 답합니다. 경리팀이 “이번 달 통장에 월급을 얼마 넣어 둘까?”를 계산할 때는 평균 × 직원 수가 맞습니다. 중앙값 × 직원 수로 넣으면 많이 받는 사람의 몫이 모자랍니다.'] as const
+const mmThird = [undefined, undefined, { label: '큰 값 하나 뺀 평균', value: '3.3 × 10^19' }, { label: '절사평균 (5%)', value: '83,032' }, { label: '절사평균 (5%)', value: '83,032' }] as const
+
+/** Which number answers which question: the typical value, the total, or size without the few far values. */
+const measures = [
+  { ask: '보통 얼마 받나?', who: '지우의 질문', use: '중앙값', why: '튀는 값이 절반 아래면 흔들리지 않습니다', here: '75,410', ok: true },
+  { ask: '모두 합치면 얼마?', who: '예산 · 총 매출', use: '평균 (정리한 뒤)', why: '평균 × 개수 = 합계. 중앙값으로는 합계를 못 구합니다', here: '지금 2.3 × 10^70 → 정리 뒤 97,180', ok: false },
+  { ask: '크기도 살리고 싶다', who: '튀는 값만 덜기', use: '절사평균', why: '위아래 같은 비율만 떼고 나머지 크기는 반영합니다', here: '83,032', ok: true },
+] as const
+function MeasureTable() {
+  return <div className="c13-measure" role="table" aria-label="목적별로 고르는 값">
+    <div className="c13-measure-row c13-measure-head" role="row"><span role="columnheader">알고 싶은 것</span><span role="columnheader">쓸 값</span><span role="columnheader">이유</span><span role="columnheader">이 자료에서</span></div>
+    {measures.map(m => <div key={m.ask} className="c13-measure-row" role="row">
+      <span role="cell"><b>{m.ask}</b><small>{m.who}</small></span>
+      <span role="cell"><em>{m.use}</em></span>
+      <span role="cell">{m.why}</span>
+      <span role="cell" data-ok={m.ok || undefined}>{m.here}</span>
+    </div>)}
+  </div>
+}
 
 function MeanMedian() {
   const { beat, controls } = useExampleSteps(mmSteps)
@@ -46,9 +66,9 @@ function MeanMedian() {
     <div className="c13-row">
       <Stat label="평균" value={beat >= 1 ? '2.3 × 10^70' : '?'} tone="bad" />
       <Stat label="중앙값" value={beat >= 1 ? '75,410' : '?'} tone="good" />
-      <Stat label={third?.label ?? '다음 단계'} value={third?.value ?? '?'} tone={beat === 3 ? 'good' : 'bad'} />
+      <Stat label={third?.label ?? '다음 단계'} value={third?.value ?? '?'} tone={beat >= 3 ? 'good' : 'bad'} />
     </div>
-    <DotLine far={beat >= 1} />
+    {beat === 4 ? <MeasureTable /> : <DotLine far={beat >= 1} />}
     <CodeLine code={mmCode[beat]} />
     <Note tone={beat === 1 ? 'warn' : 'info'}>{mmNotes[beat]}</Note>
   </div>
