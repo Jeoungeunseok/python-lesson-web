@@ -43,12 +43,12 @@ export const notebooks = {
   realData13: { file: '13-1_실데이터_분석_시작.ipynb', id: '1iUbo1vNvb9ggC9nnkXevZ_ZElnX4d1O2' },
   inspect13: { file: '13-2_데이터_확인.ipynb', id: '1jfh8BUasFVfycNjIbuqrtXwrTKK-_-eF' },
   missing13: { file: '13-3_결측치.ipynb', id: '1_5j0xc67bLyIDLKQIMR7gahyikQZwFN3' },
-  outliers13: { file: '13-4_이상치.ipynb', id: '1qymE7tKBHeNRCzfYd8YunWQFaSzoQgXp' },
+  outliers13: { file: '13-4_이상치.ipynb', id: '1fZlyMkDT5ZllQDLx0ypgHnj_tU5rSX7R' },
   monthlyPay13: { file: '13-5_실습_월급과_그룹_평균.ipynb', id: '1KqwerkdnHh0wDgG3G1gmiDzGgJrsAX8o' },
   jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '13WyzJmTDLefcxbu9nJOuxn5st465Qo13' },
   langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '1FcmBNJ_JP3sPtYxj-XDuySktKeuXdwhh' },
   aiUse13: { file: '13-8_가설3_AI_사용과_월급.ipynb', id: '1APyTlHXitSjIlnUXdi7tGYMkF8SGY_uj' },
-  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '1BoZNv7Ms6JfQsn2w9aGLvF5BMGNlPuko' },
+  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '1I08Npb20W1ICZXyJHIzhd20Dogte5WW0' },
 } as const
 
 export type NotebookKey = keyof typeof notebooks

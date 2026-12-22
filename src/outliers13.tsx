@@ -84,74 +84,82 @@ const toyQ = [23, 38.5, 54] as const
 const toyUp = toyQ[2] + 1.5 * (toyQ[2] - toyQ[0])
 const tx = (v: number) => `${v / 120 * 100}%`
 
-/** mode 'iqr': line up → four groups with Q1 · Q2 · Q3 → IQR bracket → 1.5× fences.
-    mode 'box': the same line folds into a box plot: box → median → whiskers → only the outside point stays. */
-function Quartiles({ beat, mode }: { beat: number; mode: 'iqr' | 'box' }) {
-  const box = mode === 'box'
-  const cut = !box && beat >= 1
-  const fence = box ? beat >= 3 : beat >= 3
-  return <div className="c13-q" data-mode={mode} data-beat={beat}>
+/** One picture from the line to the box plot (beats 0 ~ 7):
+    line up → four groups with Q1 · Q2 · Q3 → IQR bracket → 1.5× fence → the Q1 ~ Q3 cut lines become a box →
+    the Q2 cut becomes the median line → whiskers to the farthest value inside the fence → only the outside point stays. */
+function Quartiles({ beat }: { beat: number }) {
+  const cut = beat >= 1 && beat <= 4
+  const fence = beat >= 3
+  const box = beat >= 4
+  return <div className="c13-q" data-mode="iqr" data-beat={beat}>
     <div className="c13-q-axis">
-      {!box && [0, 1, 2, 3].map(g => <span key={g} className="c13-q-group" data-on={cut || undefined}
+      {[0, 1, 2, 3].map(g => <span key={g} className="c13-q-group" data-on={(beat >= 1 && beat <= 3) || undefined}
         style={{ left: tx(g === 0 ? 0 : toyQ[g - 1]), width: `calc(${tx(g === 3 ? 120 : toyQ[g])} - ${tx(g === 0 ? 0 : toyQ[g - 1])})` }}>4분의 1</span>)}
-      {!box && toyQ.map((q, i) => <span key={q} className="c13-q-cut" data-on={cut || undefined} style={{ left: tx(q) }}><b>{['Q1', 'Q2', 'Q3'][i]}</b><small>{i === 1 ? '중앙값' : i === 0 ? '25%' : '75%'}</small></span>)}
-      <span className="c13-q-iqr" data-on={(!box && beat >= 2) || (box && beat >= 1) || undefined} style={{ left: tx(toyQ[0]), width: `calc(${tx(toyQ[2])} - ${tx(toyQ[0])})` }}>
-        {box ? <i className="c13-q-med" data-on={beat >= 2 || undefined} style={{ left: `${(toyQ[1] - toyQ[0]) / (toyQ[2] - toyQ[0]) * 100}%` }} /> : <em>IQR = Q3 − Q1</em>}</span>
-      {box && <span className="c13-q-whisker" data-on={beat >= 3 || undefined} style={{ left: tx(10), width: `calc(${tx(62)} - ${tx(10)})` }} />}
+      {toyQ.map((q, i) => <span key={q} className="c13-q-cut" data-on={cut || undefined} style={{ left: tx(q) }}><b>{['Q1', 'Q2', 'Q3'][i]}</b><small>{i === 1 ? '중앙값' : i === 0 ? '25%' : '75%'}</small></span>)}
+      <span className="c13-q-iqr" data-on={(beat >= 2 && beat <= 4) || undefined} style={{ left: tx(toyQ[0]), width: `calc(${tx(toyQ[2])} - ${tx(toyQ[0])})` }}><em>IQR = Q3 − Q1</em></span>
+      <span className="c13-q-whisker" data-on={beat >= 6 || undefined} style={{ left: tx(10), width: `calc(${tx(62)} - ${tx(10)})` }} />
+      <span className="c13-q-body" data-on={box || undefined} style={{ left: tx(toyQ[0]), width: `calc(${tx(toyQ[2])} - ${tx(toyQ[0])})` }}>
+        <i className="c13-q-med" data-on={beat >= 5 || undefined} style={{ left: `${(toyQ[1] - toyQ[0]) / (toyQ[2] - toyQ[0]) * 100}%` }} /></span>
       <span className="c13-q-fence" data-on={fence || undefined} style={{ left: tx(toyUp) }}><b>{box ? '울타리' : '위 경계'}</b>Q3 + 1.5×IQR</span>
-      {!box && <span className="c13-q-low" data-on={fence || undefined}>← 아래 경계 Q1 − 1.5×IQR은 0보다 아래</span>}
+      <span className="c13-q-low" data-on={(fence && !box) || undefined}>← 아래 경계 Q1 − 1.5×IQR은 0보다 아래</span>
       {toyVals.map((v, i) => {
         const out = v > toyUp
-        const hide = box && beat >= 4 && !out
-        return <span key={i} className="c13-q-dot" data-out={(out && fence) || undefined} data-hide={hide || undefined} style={{ left: tx(v) }} />
+        return <span key={i} className="c13-q-dot" data-out={(out && fence) || undefined} data-hide={(beat >= 7 && !out) || undefined} style={{ left: tx(v) }} />
       })}
     </div>
-    {fence && <small className="c13-q-note">{box ? '상자 = 가운데 절반 · 선 = 중앙값 · 수염 = 울타리 안 가장 먼 값 · 점 = 울타리 밖' : '울타리 밖의 점 = 확인할 후보'}</small>}
+    {fence && <small className="c13-q-note">{beat >= 7 ? '상자 = 가운데 절반 · 선 = 중앙값 · 수염 = 울타리 안 가장 먼 값 · 점 = 울타리 밖' : box ? 'Q1 ~ Q3 사이가 상자가 됩니다' : '울타리 밖의 점 = 확인할 후보'}</small>}
   </div>
 }
 
-/* ---------- IQR on a number line ---------- */
+/* ---------- IQR on a number line, then the same line drawn as a box plot ---------- */
 
 const span = [-100000, 400000]
 const pos = (v: number) => `${(v - span[0]) / (span[1] - span[0]) * 100}%`
+/* A few salaries at real percentiles (2% · 10% · 20% … 95%) and four above the fence. 262,000 · 300,000 ·
+   345,000 fall inside the 3× fence (368,523); 385,000 stays outside. */
+const iqrDots = [323, 8644, 29004, 46406, 60328, 91013, 110000, 139218, 185000, 232029] as const
+const iqrOuts = [262000, 300000, 345000, 385000] as const
 function IqrLine({ beat }: { beat: number }) {
-  return <div className="c13-iqr" data-beat={beat}>
+  const plot = beat >= 4
+  const wide = beat >= 6
+  const upper = wide ? 368523 : 244641
+  return <div className="c13-iqr" data-beat={beat} data-plot={plot || undefined}>
     <div className="c13-iqr-axis">
       <span className="c13-iqr-neg" style={{ left: 0, width: pos(0) }}>음수</span>
-      <span className="c13-iqr-box" data-on={beat >= 1 || undefined} style={{ left: pos(38171), width: `calc(${pos(120759)} - ${pos(38171)})` }}><i>IQR 82,588</i></span>
+      <span className="c13-iqr-whisk" data-on={plot || undefined} data-hot={beat === 5 || undefined} style={{ left: pos(1), width: `calc(${pos(wide ? 367582 : 244510)} - ${pos(1)})` }} />
+      <span className="c13-iqr-box" data-on={beat >= 1 || undefined} style={{ left: pos(38171), width: `calc(${pos(120759)} - ${pos(38171)})` }}>
+        <i>IQR 82,588</i><b className="c13-iqr-med" data-on={plot || undefined} style={{ left: `${(75410 - 38171) / (120759 - 38171) * 100}%` }} /></span>
+      {iqrDots.map(v => <span key={v} className="c13-iqr-dot" data-hide={plot || undefined} style={{ left: pos(v) }} />)}
+      {iqrOuts.map(v => <span key={v} className="c13-iqr-dot" data-out={(beat >= 3 && v > upper) || undefined} data-hide={(plot && v <= upper) || undefined} style={{ left: pos(v) }} />)}
+      <span className="c13-iqr-far" data-on={beat >= 3 || undefined}>→ 10^74</span>
       <span className="c13-iqr-tick" style={{ left: pos(38171) }}><b>Q1</b>38,171</span>
       <span className="c13-iqr-tick" style={{ left: pos(120759) }}><b>Q3</b>120,759</span>
-      <span className="c13-iqr-fence" data-on={beat >= 2 || undefined} style={{ left: pos(-85711) }}><b>아래 경계</b>−85,711</span>
-      <span className="c13-iqr-fence" data-on={beat >= 2 || undefined} data-old={beat >= 5 || undefined} style={{ left: pos(244641) }}><b>{beat >= 5 ? '1.5배' : '위 경계'}</b>244,641</span>
-      <span className="c13-iqr-fence" data-wide data-on={beat >= 5 || undefined} style={{ left: pos(368523) }}><b>3배</b>368,523</span>
-      <span className="c13-iqr-one" data-on={beat >= 3 || undefined} style={{ left: pos(1) }}>1달러</span>
+      <span className="c13-iqr-fence" data-on={beat >= 3 || undefined} style={{ left: pos(-85711) }}><b>아래 경계</b>−85,711</span>
+      <span className="c13-iqr-fence" data-on={beat >= 3 || undefined} data-old={wide || undefined} style={{ left: pos(244641) }}><b>{wide ? '1.5배' : '위 경계'}</b>244,641</span>
+      <span className="c13-iqr-fence" data-wide data-on={wide || undefined} style={{ left: pos(368523) }}><b>3배</b>368,523</span>
+      <span className="c13-iqr-one" data-on={beat >= 5 || undefined} style={{ left: pos(1) }}>{beat >= 5 ? '1달러 = 수염 안' : '1달러'}</span>
     </div>
   </div>
 }
 
-const iqrSteps = ['Q1·Q3 구하기', 'IQR = Q3 − Q1', '1.5배 경계', '1달러는?', '3배로 넓히면?'] as const
-const iqrCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'q1, q3 = data["연봉"].quantile(0.25), data["연봉"].quantile(0.75)', 'iqr = q3 - q1', 'lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr', '(data["연봉"] < lower).sum()', 'upper3 = q3 + 3 * iqr    # 1.5 대신 3']
+const iqrSteps = ['Q1·Q3 구하기', 'IQR = Q3 − Q1', '1.5배 경계', '박스플롯으로 그리면', '1달러는?', '3배로 넓히면?', '로그 축으로'] as const
+const iqrCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'q1, q3 = data["연봉"].quantile(0.25), data["연봉"].quantile(0.75)', 'iqr = q3 - q1', 'lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr',
+  'plt.boxplot(data["연봉"].dropna(), orientation="horizontal"); plt.xlim(-100000, 400000)', '(data["연봉"] < lower).sum()    # → 0', 'plt.boxplot(data["연봉"].dropna(), orientation="horizontal", whis=3)',
+  'plt.boxplot(np.log10(data.loc[data["연봉"] > 0, "연봉"]), orientation="horizontal")']
 const iqrNotes = ['줄을 세웠을 때 25% 지점이 Q1, 75% 지점이 Q3입니다.', 'Q1 38,171 · Q3 120,759', '가운데 50%가 퍼진 폭 IQR = 82,588', '그 1.5배 밖이 확인할 후보입니다. 아래 경계는 −85,711, 위 경계는 244,641입니다.',
-  '0개 · 아래 경계가 음수라 1달러도 ‘정상 범위’입니다. IQR은 만능 판정기가 아닙니다.',
-  '위 경계가 368,523으로 넓어져 후보가 1,069개 → 362개로 줄어듭니다. 1.5배는 박스플롯을 만든 통계학자 튜키가 정한 관례이고, 3배는 확실히 튀는 값만 볼 때 씁니다.']
+  '방금 구한 숫자가 그대로 박스플롯이 됩니다. 상자 = Q1 ~ Q3, 선 = 중앙값 75,410, 수염 = 경계 안에서 가장 먼 값(1 ~ 244,510), 점 = 경계 밖 1,069개. 연봉 전체로 그리면 10^74 때문에 상자가 0 근처에 눌리므로 경계 근처만 확대합니다(xlim).',
+  '0개 · 아래 경계가 음수라 수염이 1달러까지 내려옵니다. 박스플롯에서도 1달러는 ‘정상 범위’로 그려집니다. IQR은 만능 판정기가 아닙니다.',
+  '위 경계가 368,523으로 넓어져 점이 1,069개 → 362개로 줄어듭니다. 박스플롯의 whis가 이 배수입니다. 1.5배는 박스플롯을 만든 통계학자 튜키가 정한 관례이고, 3배는 확실히 튀는 값만 볼 때 씁니다.',
+  '연봉처럼 큰 쪽 꼬리가 긴 값은 로그 축(1 · 100 · 1만이 같은 간격)으로 봅니다. 로그 값으로 경계를 잡으면 6,784 ~ 679,514달러가 되어, 1,000달러 미만 724개가 아래 점으로 모두 걸립니다.']
 
 function IqrScene() {
   const { beat, controls } = useExampleSteps(iqrSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <IqrLine beat={beat} />
+    <Swap show={beat >= 7 ? 1 : 0}>{[<IqrLine key="line" beat={Math.min(beat, 6)} />, <LogBox key="log" />]}</Swap>
     <CodeLine code={iqrCode[beat]} />
-    <Note tone={beat === 4 ? 'warn' : 'info'}>{iqrNotes[beat]}</Note>
+    <Note tone={beat === 5 ? 'warn' : 'info'}>{iqrNotes[beat]}</Note>
   </div>
-}
-
-/* ---------- box plots ---------- */
-
-type Five = { lo: number; q1: number; med: number; q3: number; hi: number; outs: readonly number[]; max: number; unit: string; scale: readonly number[] }
-const boxes: Readonly<Record<string, Five>> = {
-  all: { lo: 1, q1: 38171, med: 75410, q3: 120759, hi: 244510, outs: [], max: 5.6e74, unit: '연봉', scale: [] },
-  under: { lo: 1, q1: 38000, med: 75000, q3: 120000, hi: 242951, outs: [260000, 300000, 350000, 420000, 500000, 640000, 760000, 988273], max: 1000000, unit: '연봉 (100만 달러 미만)', scale: [0, 250000, 500000, 750000, 1000000] },
-  years: { lo: 1, q1: 5, med: 10, q3: 20, hi: 42, outs: [45, 50, 55, 60, 70, 82, 99, 100], max: 100, unit: '연차 (년)', scale: [0, 25, 50, 75, 100] },
 }
 
 /* Salary on a log axis: the box plot of log10(salary). Fences 6,784 ~ 679,514 dollars; every value under
@@ -172,33 +180,6 @@ function LogBox() {
   </div>
 }
 
-function BoxPlot({ kind }: { kind: keyof typeof boxes }) {
-  const b = boxes[kind]
-  if (kind === 'all') return <div className="c13-box c13-box-flat"><div className="c13-box-line"><span className="c13-box-squash" /><span className="c13-far">··· 5.6 × 10^74</span></div>
-    <small className="c13-chapter">값 하나가 축을 10^74까지 늘려 상자가 0 근처 한 점으로 눌립니다</small></div>
-  const x = (v: number) => `${v / b.max * 100}%`
-  return <div className="c13-box">
-    <div className="c13-box-line">
-      <span className="c13-whisker" style={{ left: x(b.lo), width: `calc(${x(b.hi)} - ${x(b.lo)})` }} />
-      <span className="c13-box-body" style={{ left: x(b.q1), width: `calc(${x(b.q3)} - ${x(b.q1)})` }}><i style={{ left: `${(b.med - b.q1) / (b.q3 - b.q1) * 100}%` }} /></span>
-      {b.outs.map(v => <span key={v} className="c13-out" style={{ left: x(v) }} />)}
-    </div>
-    <div className="c13-box-scale">{b.scale.map(v => <span key={v} style={{ left: x(v) }}>{fmt(v)}</span>)}</div>
-    <small className="c13-chapter">{b.unit} · 상자 = 가운데 50%, 선 = 중앙값, 점 = 확인할 후보(일부만 표시)</small>
-  </div>
-}
-
-function BoxScene() {
-  const [kind, setKind] = useState<keyof typeof boxes | 'log'>('all')
-  const notes: Record<string, string> = { all: '연봉 전체로 그리면 가장 큰 값 때문에 상자가 보이지 않습니다.', under: '100만 달러 미만만 그리면 상자가 보입니다. 위쪽에 점이 많지만 점이 찍혔다고 모두 틀린 값은 아닙니다.', years: '연차는 42.5년을 넘는 608명이 점으로 찍힙니다. 이 608명이 정말 다 틀렸을까요?', log: '연봉처럼 큰 쪽 꼬리가 긴 값은 로그 축으로 봅니다. 로그 값으로 경계를 잡으면 6,784 ~ 679,514달러가 되어, 1,000달러 미만 724개가 아래 점으로 모두 걸립니다.' }
-  return <div className="flow-stack c13-scene">
-    <Choice label="무엇을 그릴까" value={kind} onChange={setKind} center options={[{ value: 'all', label: '연봉 전체' }, { value: 'under', label: '연봉 100만 미만' }, { value: 'years', label: '연차' }, { value: 'log', label: '로그 축' }]} />
-    <Swap show={['all', 'under', 'years', 'log'].indexOf(kind)}>{[...(['all', 'under', 'years'] as const).map(k => <BoxPlot key={k} kind={k} />), <LogBox key="log" />]}</Swap>
-    <CodeLine code={kind === 'log' ? 'plt.boxplot(np.log10(data.loc[data["연봉"] > 0, "연봉"]), orientation="horizontal")' : kind === 'years' ? 'plt.boxplot(data["연차"].dropna(), orientation="horizontal")' : kind === 'under' ? 'plt.boxplot(data.loc[data["연봉"] < 1000000, "연봉"], orientation="horizontal")' : 'plt.boxplot(data["연봉"].dropna(), orientation="horizontal")'} />
-    <Note tone={kind === 'all' ? 'warn' : 'info'}>{notes[kind]}</Note>
-  </div>
-}
-
 /* ---------- sensitivity: move the cut-off, watch the result (concept for the salary cut-off) ---------- */
 
 const sensRows = [[100, 1166], [1000, 1181], [5000, 1220], [10000, 1260]] as const
@@ -212,6 +193,7 @@ function Sensitivity({ beat }: { beat: number }) {
     </div>)}
     {beat >= 2 && <div className="c13-sense-band"><b>1,166만 ~ 1,260만</b> 약 8% 안에서 움직임</div>}
     {beat >= 3 && <div className="c13-sense-say">결과를 말할 때: “기준에 따라 평균 월급은 1,166만 ~ 1,260만 원”</div>}
+    {beat >= 4 && <div className="c13-sense-pick"><b>판단이 같음 → 1,000달러 그대로</b>판단이 뒤집혔다면 → 보류 · 조심 표시</div>}
   </div>
 }
 
@@ -219,7 +201,7 @@ function Sensitivity({ beat }: { beat: number }) {
 
 const bookSteps = ['중앙값으로 바꾸기 실행', '1,000달러 미만 남았나?', '이상한 점 두 가지'] as const
 const bookCode = ['# 따라 치지 않고 실행만 합니다', 'for col in ["연봉", "연차"]: … book.loc[outside, col] = book[col].median()', '(book["연봉"] < 1000).sum()', '# 1,000달러 미만은 남고, 연차 608명은 모두 10년이 됨']
-const bookNotes = ['IQR 경계 밖의 값을 모두 중앙값으로 바꾸는 방법도 많이 쓰입니다. 복사본에서 그대로 실행합니다.', '연봉 1,069개, 연차 608개가 중앙값으로 바뀌었습니다.',
+const bookNotes = ['IQR 경계 밖의 값(박스플롯의 점)을 모두 중앙값으로 바꾸는 방법도 많이 쓰입니다. 연차도 같은 방법으로 위 경계 42.5년 밖 608명이 점입니다. 복사본에서 그대로 실행합니다.', '연봉 1,069개, 연차 608개가 중앙값으로 바뀌었습니다.',
   '1,000달러 미만 724행은 그대로 남았습니다. 아래 경계가 음수였기 때문입니다.', '① 말이 안 되는 1달러는 남고 ② 연차 608명은 모두 10년이 되었습니다. 이 608명이 정말 다 틀린 값일까요? 확인할 방법이 있을까요?']
 
 type Dot = { at: number; out?: boolean; low?: boolean }
@@ -385,10 +367,10 @@ const topValues = ['5.6e+74', '8.0e+23', '9.2e+18', '1.0e+17', '1.0e+15', '6.1e+
 const sens = [[100, 304, 19261, 1166], [1000, 724, 19024, 1181], [5000, 1708, 18388, 1220], [10000, 2565, 17765, 1260]] as const
 
 function SalaryCut() {
-  const { beat, controls } = useExampleSteps(['위쪽 끝 보기', '보류 기준 적용', '아래 기준 바꿔 보기'] as const)
+  const { beat, controls } = useExampleSteps(['위쪽 끝 보기', '보류 기준 적용', '아래 기준 바꿔 보기', '그래서 어떤 기준?'] as const)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat >= 3 ? 1 : 0}>
+    <Swap show={beat >= 4 ? 2 : beat >= 3 ? 1 : 0}>
       {[
         <div className="c13-row" key="0">
           <ol className="c13-topvals" data-on={beat >= 1 || undefined}>{topValues.map((v, i) => <li key={v}><span>{i + 1}.</span>{v}</li>)}</ol>
@@ -403,11 +385,28 @@ function SalaryCut() {
           <thead><tr><th>아래 기준</th><th>보류(아래)</th><th>분석용 행</th><th>평균 월급</th></tr></thead>
           <tbody>{sens.map(([lo, held, rows, pay]) => <tr key={lo} data-mark={lo === 1000 || undefined}><th>{fmt(lo)}달러</th><td>{fmt(held)}</td><td>{fmt(rows)}</td><td>{fmt(pay)}만 원</td></tr>)}</tbody>
         </table>,
+        <CutRule key="2" />,
       ]}
     </Swap>
-    <CodeLine code={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]: …'][beat]} />
+    <CodeLine code={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]: …', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)   # 그대로'][beat]} />
     <Note tone={beat === 3 ? 'info' : 'warn'}>{['대조할 자료가 없는 연봉은 말이 되는지로 판단합니다.', '맨 위는 10^74, 10^23처럼 아무 숫자나 넣은 흔적입니다. 확인할 수 없으니 보류합니다.',
-      '1,000달러는 월 약 12만 원이라 1년 직업 소득으로 보기 어렵습니다. 이 기준은 분석하는 사람이 정한 것이라 이유를 함께 적습니다.', '기준을 1,000에서 10,000달러로 바꾸면 평균 월급이 79만 원 오릅니다. 결론이 바뀌는지는 13-9에서 다시 확인합니다.'][beat]}</Note>
+      '1,000달러는 월 약 12만 원이라 1년 직업 소득으로 보기 어렵습니다. 이 기준은 분석하는 사람이 정한 것이라 이유를 함께 적습니다.', '기준을 1,000에서 10,000달러로 바꾸면 평균 월급이 79만 원 오르고, 중앙값도 972만 ~ 1,028만 원으로 움직입니다. 그럼 어떤 기준을 써야 할까요?',
+      '결과가 마음에 드는 기준을 고르면 안 됩니다. 결과를 보기 전에 이유로 정하고, 바꿔 봐도 판단이 같은지로 믿을 만한지 봅니다. 세 가설의 판단은 네 기준 모두 같았습니다(13-9 종합 표에서 확인).'][beat]}</Note>
+  </div>
+}
+
+/** The rule that answers “so which cut-off?”: decide by a reason first, vary it, keep it when the judgment holds. */
+const cutRule = [
+  ['①', '이유로 먼저 정한다', '결과를 보기 전에 정합니다', '1,000달러 = 월 약 12만 원 → 1년 직업 소득으로 보기 어려움'],
+  ['②', '바꿔 본다', '기준을 몇 개 더 넣어 다시 냅니다', '100 ~ 10,000달러 → 평균 월급 1,166만 ~ 1,260만 원 (약 8%)'],
+  ['③', '판단을 본다', '판단이 같으면 그 기준 그대로, 뒤집히면 보류 · 조심 표시', '세 가설의 판단이 네 기준 모두 같음'],
+] as const
+function CutRule() {
+  return <div className="c13-rule">
+    {cutRule.map(([no, head, how, here]) => <div key={no} className="c13-rule-step">
+      <b>{no}</b><span><strong>{head}</strong><small>{how}</small></span><em>{here}</em>
+    </div>)}
+    <p className="c13-rule-verdict"><b>1,000달러를 그대로 씁니다</b>금액은 “1,166만 ~ 1,260만 원”처럼 범위와 함께, 판단은 “기준을 바꿔도 같다”는 근거와 함께 말합니다.</p>
   </div>
 }
 
@@ -465,14 +464,10 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '대부분 수입이 없는 초등학생 사이에 아역 배우 몇 명이 섞이면 평균 수입이 크게 오릅니다. 평균은 튀는 값에 끌려가고 중앙값은 거의 흔들리지 않습니다.',
     takeaway: '평균과 중앙값 차이가 크면 이상치가 있을 가능성이 큽니다.',
     captions: ['아홉 사람을 연봉 순으로 줄 세움', '맨 끝 한 사람의 값이 아주 커지면 평균만 끌려감'], picture: beat => <DotLine far={beat >= 1} /> },
-  { title: '사분위수와 IQR', definition: '**사분위수**는 값을 작은 순으로 줄 세워 **네 묶음으로 똑같이 나누는 경계 세 개**(Q1 · Q2 · Q3)입니다. **IQR**은 Q3 − Q1, 가운데 절반이 퍼진 폭입니다. Q1 − 1.5×IQR보다 작거나 Q3 + 1.5×IQR보다 크면 확인할 후보로 봅니다.',
-    guide: '반 학생 40명을 키 순서로 세우고 10명씩 네 모둠으로 나누면, 모둠 사이 경계 세 곳이 Q1 · Q2 · Q3입니다. 가운데 두 모둠의 폭이 IQR이라 맨 끝 학생이 아무리 커도 거의 그대로입니다. 경계 밖은 오류 판정이 아니라 확인할 후보입니다.',
-    takeaway: 'IQR 경계는 오류 판정선이 아니라 **확인할 후보**를 고르는 선입니다.',
-    captions: ['값을 작은 순으로 줄 세웁니다', '똑같이 네 묶음 · 나누는 선 세 개가 Q1 · Q2(중앙값) · Q3', '가운데 두 묶음의 폭 = IQR', 'IQR의 1.5배 울타리 밖 = 확인할 후보'], picture: beat => <Quartiles beat={beat} mode="iqr" /> },
-  { title: '박스플롯', definition: '**박스플롯**은 사분위수로 그린 그림입니다. 상자는 Q1 ~ Q3, 상자 안 선은 중앙값, 수염은 울타리 안의 가장 먼 값, 수염 밖의 점은 울타리 밖 값입니다.',
-    guide: '줄 세운 점들을 상자 하나로 접은 것입니다. 점 수천 개를 다 찍지 않아도 가운데가 어디인지, 얼마나 퍼졌는지, 튀는 값이 있는지 한눈에 봅니다.',
-    takeaway: '상자 = **가운데 절반**, 점 = **확인할 후보**. 분포의 모양까지 보려면 히스토그램과 함께 봅니다.',
-    captions: ['IQR 장면의 줄 세운 점', 'Q1 ~ Q3를 상자로', '상자 안의 선 = 중앙값', '수염 = 울타리 안에서 가장 먼 값까지', '울타리 밖 점만 남기면 박스플롯'], picture: beat => <Quartiles beat={beat} mode="box" /> },
+  { title: '사분위수 · IQR · 박스플롯', definition: '**사분위수**는 값을 작은 순으로 줄 세워 **네 묶음으로 똑같이 나누는 경계 세 개**(Q1 · Q2 · Q3)입니다. **IQR**은 Q3 − Q1, 가운데 절반이 퍼진 폭입니다. Q1 − 1.5×IQR보다 작거나 Q3 + 1.5×IQR보다 크면 확인할 후보로 봅니다. **박스플롯**은 이 숫자들을 그대로 그린 그림입니다. 상자는 Q1 ~ Q3, 상자 안 선은 중앙값, 수염은 울타리 안의 가장 먼 값, 수염 밖의 점은 울타리 밖 값입니다.',
+    guide: '반 학생 40명을 키 순서로 세우고 10명씩 네 모둠으로 나누면, 모둠 사이 경계 세 곳이 Q1 · Q2 · Q3입니다. 가운데 두 모둠의 폭이 IQR이라 맨 끝 학생이 아무리 커도 거의 그대로입니다. 줄 선 학생들을 가운데 두 모둠은 상자로, 양쪽은 선으로 접어 그리면 박스플롯이 됩니다.',
+    takeaway: '박스플롯은 **IQR을 그림으로 그린 것**이고, 점은 오류가 아니라 **확인할 후보**입니다.',
+    captions: ['값을 작은 순으로 줄 세웁니다', '똑같이 네 묶음 · 나누는 선 세 개가 Q1 · Q2(중앙값) · Q3', '가운데 두 묶음의 폭 = IQR', 'IQR의 1.5배 울타리 밖 = 확인할 후보', 'Q1 ~ Q3 사이를 상자로 접습니다', 'Q2 선이 상자 안의 중앙값 선이 됩니다', '수염 = 울타리 안에서 가장 먼 값까지', '울타리 밖 점만 남기면 박스플롯'], picture: beat => <Quartiles beat={beat} /> },
   undefined,
   { title: '구간과 모순', definition: '나이는 `25-34 years old` 같은 **구간**입니다. 구간의 최대 나이(상한)로 쳐도 연차가 더 길면 **논리적 모순**입니다.',
     guide: '25~34세라면 가장 많아도 34세입니다. 34세에서 연차만큼 거슬러 올라가 0세보다 앞이면 태어나기 전부터 일한 셈이라 어떤 가정도 필요 없이 불가능합니다.',
@@ -493,9 +488,9 @@ const concepts: readonly (Concept | undefined)[] = [
     captions: ['연봉을 적은 23,964명', '지금 일하지 않음 1,403명 · 아르바이트 · 직전 연봉', '일하지만 개발자가 아님 3,084명 · 다른 일의 연봉', '개발자로 일하는 19,477명이 분석 대상'],
     picture: beat => <TargetPeople beat={beat} /> },
   { title: '민감도 확인', definition: '**민감도 확인**은 기준이나 처리 방법을 바꿔 결과가 얼마나 달라지는지 보는 일입니다. 많이 흔들리면 결론에 조심 표시를 붙입니다.',
-    guide: '체중계 하나만 믿지 않고 다른 체중계에도 올라가 보는 것과 같습니다. 몇 개로 재도 비슷하면 그 숫자를 더 믿을 수 있습니다.',
-    takeaway: '기준을 바꿔도 결론이 같으면 **더 믿을 수 있고**, 흔들리면 **그 폭을 함께** 말합니다.',
-    captions: ['기준 하나로 결과를 냅니다 (1,000달러)', '기준을 바꿔 다시 냅니다', '결과가 움직인 폭을 봅니다', '그 폭을 결론과 함께 말합니다'], picture: beat => <Sensitivity beat={beat} /> },
+    guide: '체중계 하나만 믿지 않고 다른 체중계에도 올라가 보는 것과 같습니다. 몇 개로 재도 비슷하면 그 숫자를 더 믿을 수 있습니다. 그래도 가장 마음에 드는 체중계를 고르지 않고, 처음 정한 체중계 숫자를 범위와 함께 말합니다.',
+    takeaway: '기준은 **결과를 보기 전에 이유로** 정하고, 바꿔 봐도 **판단이 같으면 그대로** 씁니다. 흔들린 폭은 함께 말합니다.',
+    captions: ['기준 하나로 결과를 냅니다 (1,000달러)', '기준을 바꿔 다시 냅니다', '결과가 움직인 폭을 봅니다', '그 폭을 결론과 함께 말합니다', '판단이 같으면 처음 기준 그대로, 뒤집히면 보류'], picture: beat => <Sensitivity beat={beat} /> },
   undefined,
   undefined,
 ]
@@ -508,5 +503,5 @@ export function outlierIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function OutlierScene({ step }: { step: number }) {
-  return [<MeanMedian />, <IqrScene />, <BoxScene />, <BookRun />, <AgeCheck />, <Cutoff />, <CellHold />, <TargetScene />, <SalaryCut />, <BeforeAfter />, <AskAi />][step]
+  return [<MeanMedian />, <IqrScene />, <BookRun />, <AgeCheck />, <Cutoff />, <CellHold />, <TargetScene />, <SalaryCut />, <BeforeAfter />, <AskAi />][step]
 }

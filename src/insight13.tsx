@@ -121,9 +121,12 @@ function SummaryRows({ beat }: { beat: number }) {
 }
 
 function Pipeline() {
-  return <ol className="c13-in-pipe">{decisions.map(([chapter, what, n, how], i) => <li key={what} style={{ animationDelay: `${i * 0.12}s` }}>
-    <small>{chapter}</small><b>{what}</b><em>{n}</em><code>{how}</code>
-  </li>)}</ol>
+  return <div className="c13-in-pipewrap">
+    <ol className="c13-in-pipe">{decisions.map(([chapter, what, n, how], i) => <li key={what} style={{ animationDelay: `${i * 0.12}s` }}>
+      <small>{chapter}</small><b>{what}</b><em>{n}</em><code>{how}</code>
+    </li>)}</ol>
+    <p className="c13-in-common" data-on><b>민감도</b> 연봉 아래 기준을 100 · 5,000 · 10,000달러로 바꿔도 세 판단이 같습니다(AI/ML 4 ~ 6위 · 언어 수 0.04 ~ 0.05 · AI 사용 전체는 매일이 낮음). 그래서 1,000달러를 그대로 씁니다.</p>
+  </div>
 }
 
 const sumSteps = ['판단 찍기', '근거 · 한계', '전처리 판단'] as const
@@ -131,7 +134,7 @@ const sumCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'summar
 const sumNotes = ['세 가설의 판단 · 근거 · 한계를 한 표로 모읍니다.',
   '가설 1은 일부 지지, 가설 2는 반대, 가설 3은 보류입니다.',
   '판단마다 근거와 한계를 붙입니다. 모든 판단에는 응답자 편향이라는 공통 한계가 있습니다.',
-  '어떤 전처리를 했는지도 표로 남깁니다. 다른 사람이 같은 자료로 같은 결과를 다시 낼 수 있게 하는 기록입니다. 13-1에서 적은 내 예상과도 비교해 보세요.'] as const
+  '어떤 전처리를 했는지도 표로 남깁니다. 다른 사람이 같은 자료로 같은 결과를 다시 낼 수 있게 하는 기록입니다. 13-4에서 바꿔 본 연봉 기준도 판단이 같았다는 근거와 함께 적습니다. 13-1에서 적은 내 예상과도 비교해 보세요.'] as const
 
 function SummaryTable() {
   const { beat, controls } = useExampleSteps(sumSteps)
