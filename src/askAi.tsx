@@ -245,3 +245,41 @@ export function ConditionPromptScene() {
   return <PromptLab label="자료, 규칙, 질문 방식, 바꿔 볼 값을 넣을 때마다 AI의 답이 바뀌는 실험" request="영수증 조건문 코드 짜 줘." rules={conditionRules}
     answer={conditionAnswer} />
 }
+
+/* 5-6 · the same prompt lab for the expense list: the shape of one record comes first. The course
+   has not taught loops yet, so an answer without rules brings a loop the learner cannot read. */
+const listRules: readonly PromptRule[] = [
+  { id: 'shape', label: '자료의 모양', sentence: '한 건은 (분류, 항목, 금액) 튜플이고, expenses 리스트에 누리 카페 14000·버스 1500·점심 9000원이 있습니다.', assumption: '칸 순서와 금액을 마음대로 정했어요.' },
+  { id: 'task', label: '할 일', sentence: '추가·교체·꺼내기를 연습합니다. 반복문은 아직 배우지 않았습니다.', assumption: '배우지 않은 반복문을 썼어요.' },
+  { id: 'coach', label: '정답 대신 질문', sentence: '정답 코드는 먼저 주지 말고, 실행한 뒤 목록이 어떻게 바뀔지 예상하도록 질문해 주세요.', assumption: '완성 코드를 바로 줘서 예상할 틈이 없어요.' },
+  { id: 'cases', label: '바꿔 볼 상황', sentence: '추가 셀을 두 번 실행할 때와 튜플의 금액 칸만 바꾸려 할 때도 비교해 주세요.', assumption: '잘 실행되는 경우만 확인했어요.' },
+]
+
+function listAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const shape = on.has('shape'), task = on.has('task'), coach = on.has('coach'), cases = on.has('cases')
+  if (coach && !shape) return { verdict: '되물음', tone: 'warn', text: <p>좋아요, 질문으로 도와 드릴게요. 먼저 지출 한 건을 어떤 순서로 묶었는지, 지금 몇 건이 있는지 알려 주세요.</p> }
+  if (coach) return {
+    verdict: task && cases ? '질문으로 안내 · 바꿀 상황까지' : '질문으로 안내', tone: task && cases ? 'good' : 'info',
+    text: <><p>실행하기 전에 목록의 모습을 먼저 예상해 볼까요?</p><ol className="answer-questions">
+      <li><code className="inline-code keep">expenses[0]</code>과 <code className="inline-code keep">expenses[0][2]</code>는 각각 무엇을 돌려줄까요?</li>
+      {task && <li>간식 3000원을 <code className="inline-code keep">append</code>할 때 괄호는 왜 두 겹일까요?</li>}
+      {task && <li><code className="inline-code keep">pop()</code> 뒤에 꺼낸 값과 남은 건수는 무엇일까요?</li>}
+      {cases && <li>추가 셀을 두 번 실행하면 몇 건일까요? <code className="inline-code keep">expenses[1][2] = 1700</code>은 왜 에러일까요?</li>}
+    </ol><p>답을 적은 뒤 직접 실행해 비교해 보세요.</p></>,
+  }
+  if (shape) return {
+    verdict: task ? '완성 코드부터 줌' : '배우지 않은 문법', tone: 'warn',
+    text: task ? <p>요청하신 지출 목록 코드입니다. 추가와 꺼내기를 넣었습니다.</p> : <p>반복문으로 식비 건수를 셌어요.</p>,
+    detail: task
+      ? <Cell n={1} lines={['expenses.append(("식비", "간식", 3000))', 'removed = expenses.pop()', 'print(removed, len(expenses))']} out={["('식비', '간식', 3000) 3"]} />
+      : <Cell n={1} lines={['foods = [row for row in expenses if row[0] == "식비"]', 'print(len(foods))']} out={['2']} />,
+  }
+  return {
+    verdict: 'AI가 다 정함', tone: 'warn', text: <p>날짜와 금액을 정해서 지출 목록을 만들었어요.</p>,
+    detail: <Cell n={1} lines={['expenses = [["1일", 5000]]', 'print(expenses)']} out={["[['1일', 5000]]"]} />,
+  }
+}
+
+export function ListPromptScene() {
+  return <PromptLab label="자료의 모양, 할 일, 질문 방식, 바꿔 볼 상황을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출 목록 코드 짜 줘." rules={listRules} answer={listAnswer} />
+}

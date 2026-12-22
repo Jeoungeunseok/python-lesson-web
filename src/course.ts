@@ -82,6 +82,15 @@ export const fourthLecture = [
   { id: 'receipt-if', title: '종합 실습 — 영수증에 안내와 입력 검사 붙이기' },
 ] as const
 
+export const fifthLecture = [
+  { id: 'list', title: '리스트 만들기 — 여러 값을 한 꾸러미로' },
+  { id: 'list-pick', title: '꺼내기 — 번호로 꺼내고 잘라내기' },
+  { id: 'list-edit', title: '바꾸고 늘리고 빼기 — 리스트는 고칠 수 있어요' },
+  { id: 'list-tools', title: '찾고 세고 정리하기 — 목록에 묻고 계산하기' },
+  { id: 'tuple', title: '튜플 — 고칠 수 없는 꾸러미' },
+  { id: 'expense-list', title: '종합 실습 — 여러 지출 내역을 한데 묶기' },
+] as const
+
 /* Lecture 12 is split into parts (12-1 NumPy …); its chapters are numbered 12-n-m. */
 export const lectureParts = [
   { no: '12-1', name: 'NumPy' },
@@ -119,13 +128,14 @@ export const thirteenthLecture = [
 ] as const
 
 type ChapterItem = { readonly id: string; readonly title: string; readonly no?: string; readonly part?: number }
-export type LectureNumber = 0 | 1 | 2 | 3 | 4 | 12 | 13
+export type LectureNumber = 0 | 1 | 2 | 3 | 4 | 5 | 12 | 13
 export const lectureGroups: readonly { number: LectureNumber; name: string; chapters: readonly ChapterItem[] }[] = [
   { number: 0, name: 'AI와 코딩', chapters: lessons },
   { number: 1, name: chapters[0], chapters: firstLecture },
   { number: 2, name: chapters[1], chapters: secondLecture },
   { number: 3, name: chapters[2], chapters: thirdLecture },
   { number: 4, name: chapters[3], chapters: fourthLecture },
+  { number: 5, name: chapters[4], chapters: fifthLecture },
   { number: 12, name: chapters[11], chapters: twelfthLecture },
   { number: 13, name: chapters[12], chapters: thirteenthLecture },
 ]
@@ -150,6 +160,8 @@ export function getRoute(hash: string): Route {
     if (id === 'dataframe' && new URLSearchParams(query).get('scene') === 'loc-iloc') return { lecture: 12, index: twelfth, locIloc: 'practice' }
     return { lecture: 12, index: twelfth }
   }
+  const fifth = fifthLecture.findIndex(item => item.id === id)
+  if (fifth >= 0) return { lecture: 5, index: fifth }
   const fourth = fourthLecture.findIndex(item => item.id === id)
   if (fourth >= 0) return { lecture: 4, index: fourth }
   const third = thirdLecture.findIndex(item => item.id === id)
