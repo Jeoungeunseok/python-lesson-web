@@ -2,7 +2,7 @@ import { brandUrl } from './flow'
 import { Icon } from './icons'
 
 /* Student practice notebooks kept in the course Google Drive (chapter1, chapter2 and
-   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; chapter4 in 절별_실습_1216; chapter5 in 절별_실습_1222; lecture 12 also keeps its data/ there;
+   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; chapter4 in 절별_실습_1216; chapter5 in 절별_실습_1222; chapter6 in 절별_실습_1222; lecture 12 also keeps its data/ there;
    lecture 13 in its own 절별_실습_1210 with data/). Only the student
    copies are linked here; the 강사용 folder is never linked from the public site.
    Replacing a file in Drive gives it a new id, so update the id here when a
@@ -34,6 +34,13 @@ export const notebooks = {
   tuple: { file: '5-5_튜플.ipynb', id: '1FLvCIyqD_DF8kOslVCqHhKLCkTvA_ehF' },
   expenseList: { file: '5-6_종합_실습.ipynb', id: '1_yls02du-pxITjPM1jPnEdmxBYRjN8CJ' },
   listCafe: { file: '선택_카페_메뉴판과_장바구니.ipynb', id: '1ahapta4YACMkjGl0DFYG1Com_QYqi6Ab' },
+  whileLoop: { file: '6-1_while.ipynb', id: '1XQsA8nw3Q0TVOVjkXEFGlM5DwvOEKBT3' },
+  breakContinue: { file: '6-2_break_continue.ipynb', id: '1IpQnnUNaKK6nLuTn_UVpfdrfR44QafJZ' },
+  forLoop: { file: '6-3_for_range_enumerate.ipynb', id: '1KEen4mr2FRt8AploHdx2XL9UolzZuowL' },
+  loopPatterns: { file: '6-4_반복의_세_가지_패턴.ipynb', id: '1lbNL5Cf0cmOwB9-WUF3zxUgLqDBnberq' },
+  expenseTotal: { file: '6-5_종합_실습.ipynb', id: '13GbG1M-vtGnp5EOymHI1oz_Cq0A10ptY' },
+  loopStop: { file: '선택_무한_반복_중단.ipynb', id: '1gEKPEdpL-RfBsyGTfyfqCpWrY7sfJXDu' },
+  loopCafe: { file: '선택_카페_메뉴판과_영수증.ipynb', id: '181MWNnaMd-Ooj4TlkbR8RKTeqpsz1MCi' },
   install12: { file: '12-0_설치_확인.ipynb', id: '1B-f45snAOJm14NPGUekY2UpxeGOTjZTX' },
   library: { file: '12-1-1_라이브러리_가져오기.ipynb', id: '1_K5oZDVW0rx2MmUni5R8WG5BiBBw36zY' },
   array: { file: '12-1-2_배열_만들고_확인하기.ipynb', id: '12qbltoAIlXqkY2Lh6OL_WQaJFHwjPL46' },
