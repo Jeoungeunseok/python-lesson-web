@@ -32,6 +32,8 @@ export type TrainView = {
   none?: boolean
   /** A short remark beside the train. */
   note?: string
+  /** Lecture 06: the inspector stands over this car; the car count means he has walked off the end. */
+  walk?: number
 }
 export type Box = { name: string; value: string; kind?: string; on?: boolean; ghost?: boolean }
 export type View = { trains: readonly TrainView[]; boxes?: readonly Box[]; hand?: string; bin?: string }
@@ -52,6 +54,13 @@ export function viewAt(example: Example, beat: number): View & { out: string[] }
 const Lock = () => <svg className="c5-lock" viewBox="0 0 14 16" aria-hidden="true">
   <path d="M4 7 V5 a3 3 0 0 1 6 0 V7" fill="none" stroke="#152441" strokeWidth="1.8" />
   <rect x="2" y="7" width="10" height="8" rx="2" fill="#f0c04d" stroke="#152441" strokeWidth="1.5" />
+</svg>
+
+/** Lecture 06 · for = an inspector walking along the train, holding what is in the car he opened. */
+const Inspector = ({ done }: { done?: boolean }) => <svg className="c6-walker" data-done={done || undefined} viewBox="0 0 30 34" aria-hidden="true">
+  <path d="M7 33 V24 q0 -7 8 -7 q8 0 8 7 V33 z" fill="#4156cc" stroke="#152441" strokeWidth="1.8" strokeLinejoin="round" />
+  <circle cx="15" cy="11" r="6" fill="#fbe3cf" stroke="#152441" strokeWidth="1.8" />
+  <path d="M8 9 q0 -7 7 -7 q7 0 7 7 h3" fill="#f0c04d" stroke="#152441" strokeWidth="1.8" strokeLinejoin="round" />
 </svg>
 
 /** Slides cars from their old place to the new one (added cars roll in from the right). */
@@ -79,18 +88,19 @@ function useCarMoves() {
   return ref
 }
 
-export function Train({ names = [], kind = 'list', cars, on = [], good = [], bad = [], dim = [], missing, neg, plain, cut, tall, cell, none, note }: TrainView) {
+export function Train({ names = [], kind = 'list', cars, on = [], good = [], bad = [], dim = [], missing, neg, plain, cut, tall, cell, none, note, walk }: TrainView) {
   const ref = useCarMoves()
   const stateOf = (index: number) => bad.includes(index) ? 'bad' : good.includes(index) ? 'good' : on.includes(index) ? 'on' : dim.includes(index) ? 'dim' : undefined
   const kindName = kind === 'tuple' ? '튜플' : kind === 'str' ? '문자열' : '리스트'
-  return <div className="c5-train" data-kind={kind} data-tall={tall || undefined} role="img"
+  return <div className="c5-train" data-kind={kind} data-tall={tall || undefined} data-walk={walk !== undefined || undefined} role="img"
     aria-label={`${names.join(', ') || '새 값'} · ${none ? 'None' : `${kindName} ${cars.length}칸: ${cars.map(car => car.cells?.join(' ') ?? car.t).join(', ')}`}`}>
     {names.length > 0 && <span className="c5-names">{names.map(name => <b key={name} className="c5-tag">{name}</b>)}</span>}
     <ol ref={ref} className="c5-cars" data-plain={plain || undefined} data-long={cars.length > 6 || undefined}>
       {none ? <li className="c5-none">None<small>빈손</small></li>
         : cars.length === 0 && missing === undefined ? <li className="c5-empty">빈 {kind === 'str' ? '문자열' : '기차'}<small>0칸</small></li>
-        : cars.map((car, index) => <li key={car.id} data-car={car.id} className="c5-car" data-state={stateOf(index)}
+        : cars.map((car, index) => <li key={car.id} data-car={car.id} className="c5-car" data-state={stateOf(index)} data-here={walk === index || undefined}
           data-cutl={cut && cut[0] === index && cut[1] > cut[0] ? cut[0] : undefined} data-cutr={cut && cut[1] - 1 === index && cut[1] > cut[0] ? cut[1] : undefined}>
+          {walk === index && <Inspector key="walker" />}
           {!plain && <small className="c5-no">{index}</small>}
           <span className="c5-load" data-num={car.num || undefined}>
             {kind === 'tuple' && <Lock />}
@@ -100,6 +110,7 @@ export function Train({ names = [], kind = 'list', cars, on = [], good = [], bad
           {neg && !plain && <small className="c5-no c5-neg">{index - cars.length}</small>}
         </li>)}
       {missing !== undefined && !none && <li className="c5-car c5-missing" data-yet={missing === '?' || undefined}><small className="c5-no">{missing}</small><span className="c5-load">{missing === '?' ? '아직 없음' : '✕ 칸 없음'}</span></li>}
+      {walk !== undefined && !none && walk >= cars.length && <li className="c6-walk-end"><Inspector done /><small>칸 없음 · 끝</small></li>}
     </ol>
     {note && <small className="c5-note">{note}</small>}
   </div>
