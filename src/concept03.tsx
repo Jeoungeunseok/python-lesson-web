@@ -1,6 +1,7 @@
 import type { ChapterScene } from './IntroLesson'
 import { FitScene } from './flow'
 import { ConceptDemo, type Concept } from './conceptDemo'
+import { openers03 } from './openers03'
 import { Bag, BoxScale, FlipSwitch, Gatekeepers, HeightBar, PiggyBank } from './illustrations03'
 import { CupToBottle } from './illustrations'
 import { CalcTree, CompareLetters, EmailLetters, Letters, Pipeline, PowerPicture, ScanLetters, ShareOut, StockPicture, TypesPicture, type Tree } from './pictures03'
@@ -221,11 +222,18 @@ const concepts: readonly (readonly (Concept | undefined)[])[] = [
   ],
 ]
 
+/* Each chapter opens with its teacher picture (`openers03`), then the concept demo, then the examples. 3-6's first scene
+   has no demo: its opener leads straight to the practice guide. */
 export function chapterThreeIntros(index: number, scenes: readonly ChapterScene[]) {
-  return concepts[index].map((concept, step) => concept && {
-    content: <FitScene key={step} min={0.7} probe>
-      <ConceptDemo concept={{ ...concept, picture: beat => <div className="op-concept">{concept.picture(beat)}</div> }} />
-    </FitScene>,
-    guide: { title: scenes[step].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+  return concepts[index].map((concept, step) => {
+    const opener = step === 0 ? openers03[index] : undefined
+    if (!concept) return opener && { opener, guide: scenes[step] }
+    return {
+      opener,
+      content: <FitScene key={step} min={0.7} probe>
+        <ConceptDemo concept={{ ...concept, picture: beat => <div className="op-concept">{concept.picture(beat)}</div> }} />
+      </FitScene>,
+      guide: { title: scenes[step].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+    }
   })
 }
