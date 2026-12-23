@@ -1,9 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import type { ChapterScene } from './IntroLesson'
+import type { ChapterScene, SceneOpener } from './IntroLesson'
+import wonder from './teacher/13-02.webp'
+import write from './teacher/09-02.webp'
+import load from './teacher/13-01.webp'
 import { CodeWindow, FitScene, Note } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
 import { Icon } from './icons'
+import { Kitchen, type Part } from './kitchen13'
 import { CodeLine, Stat, Swap, fmt, persona13, sixParts13 } from './data13'
 
 /* Lecture 13 · chapter 13-1: what data analysis is (question → check → clean → judge), the opening
@@ -219,32 +223,14 @@ function KnowledgeSteps() {
 
 /* ---------- 3. preprocessing ---------- */
 
-type Part = 'missing' | 'outlier' | 'error' | 'check' | 'hold' | 'clean'
 const kitchenParts: readonly { key: Part; no: string; like: string; term: string }[] = [
   { key: 'missing', no: '1', like: '빠진 재료', term: '결측치' },
   { key: 'outlier', no: '2', like: '유난히 큰 감자', term: '이상치 후보' },
-  { key: 'error', no: '3', like: '상한 재료', term: '오류값' },
+  { key: 'error', no: '3', like: '상한 양파', term: '오류값' },
   { key: 'check', no: '4', like: '영수증과 맞춰 보기', term: '원자료 대조' },
   { key: 'hold', no: '5', like: '확인 중 바구니', term: '보류' },
   { key: 'clean', no: '6', like: '손질이 끝난 재료', term: '분석용' },
 ]
-
-/** The kitchen table: what came from the market, and each preparation job numbered. */
-function Kitchen({ labels, pick }: { labels: boolean; pick?: Part }) {
-  const on = (key: Part) => pick === key || undefined
-  return <div className="c13-kitchen" data-labels={labels || undefined}>
-    <div className="c13-basket" aria-label="장 봐 온 재료">
-      <span className="c13-veg" data-kind="potato">감자</span>
-      <span className="c13-veg c13-empty" data-mark={on('missing')}><i>1</i>?</span>
-      <span className="c13-veg" data-kind="carrot">당근</span>
-      <span className="c13-veg c13-big" data-mark={on('outlier')}><i>2</i>감자</span>
-      <span className="c13-veg c13-bad" data-mark={on('error')}><i>3</i>양파</span>
-    </div>
-    <div className="c13-receipt" data-mark={on('check')}><i>4</i><Icon name="receipt" size={18} />영수증</div>
-    <div className="c13-hold-box" data-mark={on('hold')}><i>5</i>확인 중</div>
-    <div className="c13-clean-box" data-mark={on('clean')}><i>6</i>손질 끝</div>
-  </div>
-}
 
 const termRows: Readonly<Record<Part, readonly [string, string]>> = {
   missing: ['NaN · isna()', '연봉 빈칸 25,244칸 (51%)'],
@@ -260,7 +246,7 @@ function Terms() {
   const part = kitchenParts.find(item => item.key === pick)!
   return <div className="flow-stack c13-scene">
     <Choice label="용어 고르기" value={pick} onChange={setPick} center options={kitchenParts.map(item => ({ value: item.key, label: item.term }))} />
-    <div className="c13-row">
+    <div className="c13-terms">
       <Kitchen labels pick={pick} />
       <div className="c13-term-card" key={pick}>
         <span className="c13-term-no">{part.no}</span>
@@ -544,8 +530,19 @@ const concepts: readonly (Concept | undefined)[] = [
     captions: ['왼쪽에 0, 1, 2 · 일련번호는 값 열', '일련번호 열이 행 이름표 자리로'], picture: beat => <IndexDemo beat={beat} /> },
 ]
 
+/** Openers only before the three longest concepts, so the picture stays a change of pace. */
+const openers: Readonly<Record<number, SceneOpener>> = {
+  3: { image: wonder, alt: '빈칸이 있는 표를 들고 고민하는 강사', title: '이대로 계산해도 될까요?', lead: '설문에서 받은 그대로의 값입니다. 평균을 내기 전에 무엇이 문제인지 먼저 찾아보세요.',
+    facts: [['연봉 빈칸', '25,244칸'], ['연봉 1달러', '28명'], ['25~34세인데 연차', '100년']], action: '정리하는 방법 보기' },
+  5: { image: write, alt: '종이에 펜으로 적는 강사', title: '결과를 보기 전에 답을 적어 볼까요?', lead: '지우의 질문 세 개입니다. 내 예상을 노트에 먼저 적어 보세요.',
+    facts: [['많이 받는 직무', '?'], ['언어를 더 배우면', '?'], ['AI를 매일 쓰면', '?']], action: '가설로 바꾸기' },
+  7: { image: load, alt: '파일의 자료를 노트북으로 옮기는 강사', title: '두 파일을 같은 방법으로 읽어도 될까요?', lead: '같은 사람들의 자료가 파일 두 개로 나뉘어 있습니다. 저장한 방식이 서로 다릅니다.',
+    facts: [['연봉 표', 'utf8'], ['기술 표', 'euc-kr']], action: '읽는 방법 보기' },
+}
+
 export function startIntros(scenes: readonly ChapterScene[]) {
   return concepts.map((concept, index) => concept && {
+    opener: openers[index],
     content: <FitScene key={index} min={0.7} probe><ConceptDemo concept={concept} /></FitScene>,
     guide: { title: scenes[index].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
   })
