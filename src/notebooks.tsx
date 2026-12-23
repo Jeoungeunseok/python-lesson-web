@@ -2,7 +2,7 @@ import { brandUrl } from './flow'
 import { Icon } from './icons'
 
 /* Student practice notebooks kept in the course Google Drive (chapter1, chapter2 and
-   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; chapter4 in 절별_실습_1216; chapter5 in 절별_실습_1222; chapter6 in 절별_실습_1222; lecture 12 also keeps its data/ there;
+   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; chapter4 in 절별_실습_1216; chapter5 in 절별_실습_1222; chapter6 in 절별_실습_1222; chapter7 in 절별_실습_1223; lecture 12 also keeps its data/ there;
    lecture 13 in its own 절별_실습_1210 with data/). Only the student
    copies are linked here; the 강사용 folder is never linked from the public site.
    Replacing a file in Drive gives it a new id, so update the id here when a
@@ -41,6 +41,13 @@ export const notebooks = {
   expenseTotal: { file: '6-5_종합_실습.ipynb', id: '13GbG1M-vtGnp5EOymHI1oz_Cq0A10ptY' },
   loopStop: { file: '선택_무한_반복_중단.ipynb', id: '1gEKPEdpL-RfBsyGTfyfqCpWrY7sfJXDu' },
   loopCafe: { file: '선택_카페_메뉴판과_영수증.ipynb', id: '181MWNnaMd-Ooj4TlkbR8RKTeqpsz1MCi' },
+  dictMake: { file: '7-1_딕셔너리.ipynb', id: '1OIj5MO0zKuuZdHo5RNLan3XN7xRerql8' },
+  dictEdit: { file: '7-2_넣고_빼고_묻기.ipynb', id: '1ILaCaRWqRk8nLLhEgl9LV-s0trcWliDN' },
+  dictLoop: { file: '7-3_딕셔너리_돌기.ipynb', id: '1bO7usqrg62J5yRfao1d2lL0Tg1PdFRsI' },
+  dictList: { file: '7-4_리스트와_함께.ipynb', id: '1Q8whhHdfrLtIafjiT_IpcvYIKN__rham' },
+  setBasics: { file: '7-5_집합.ipynb', id: '1XOpCrrTxLCThqcsa3UIXJPpjlidRvHuG' },
+  expenseDict: { file: '7-6_종합_실습.ipynb', id: '1jaSrGHvESkEIVrGuYnB4ptvLtOhV-6YJ' },
+  dictCafe: { file: '선택_카페_가격표와_장바구니.ipynb', id: '1H-d2P1LRxi8B_hDLNLC-R57934vDqano' },
   install12: { file: '12-0_설치_확인.ipynb', id: '1B-f45snAOJm14NPGUekY2UpxeGOTjZTX' },
   library: { file: '12-1-1_라이브러리_가져오기.ipynb', id: '1_K5oZDVW0rx2MmUni5R8WG5BiBBw36zY' },
   array: { file: '12-1-2_배열_만들고_확인하기.ipynb', id: '12qbltoAIlXqkY2Lh6OL_WQaJFHwjPL46' },
