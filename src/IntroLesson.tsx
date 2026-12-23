@@ -11,12 +11,12 @@ export type ChapterScene = {
   takeaway: string
 }
 
-/** A quiet screen before a text-heavy concept: one teacher picture and one question (2026-12-23). */
-export type SceneOpener = { image: string; alt: string; title: string; definition?: string; lead: string; facts: readonly (readonly [string, string])[]; action: string }
+/** A quiet screen before a text-heavy concept: one question, with a teacher picture at the start of a chapter. */
+export type SceneOpener = { image?: string; alt?: string; title: string; definition?: string; lead: string; facts: readonly (readonly [string, string])[]; action: string }
 
 function Opener({ opener, open }: { opener: SceneOpener; open: () => void }) {
-  return <section className="scene-opener" style={{ '--n': opener.facts.length } as CSSProperties}>
-    <img src={opener.image} alt={opener.alt} width={512} height={512} />
+  return <section className="scene-opener" data-plain={!opener.image || undefined} style={{ '--n': opener.facts.length } as CSSProperties}>
+    {opener.image && <img src={opener.image} alt={opener.alt} width={512} height={512} />}
     <div>
       <h2>{opener.title}</h2>
       {opener.definition && <p className="scene-opener-definition"><Rich text={opener.definition} /></p>}
