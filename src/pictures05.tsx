@@ -57,7 +57,7 @@ const Lock = () => <svg className="c5-lock" viewBox="0 0 14 16" aria-hidden="tru
 </svg>
 
 /** Lecture 06 · for = an inspector walking along the train, holding what is in the car he opened. */
-const Inspector = ({ done }: { done?: boolean }) => <svg className="c6-walker" data-done={done || undefined} viewBox="0 0 30 34" aria-hidden="true">
+export const Inspector = ({ done }: { done?: boolean }) => <svg className="c6-walker" data-done={done || undefined} viewBox="0 0 30 34" aria-hidden="true">
   <path d="M7 33 V24 q0 -7 8 -7 q8 0 8 7 V33 z" fill="#4156cc" stroke="#152441" strokeWidth="1.8" strokeLinejoin="round" />
   <circle cx="15" cy="11" r="6" fill="#fbe3cf" stroke="#152441" strokeWidth="1.8" />
   <path d="M8 9 q0 -7 7 -7 q7 0 7 7 h3" fill="#f0c04d" stroke="#152441" strokeWidth="1.8" strokeLinejoin="round" />

@@ -38,6 +38,9 @@ export type Road = {
   halt?: boolean
 }
 
+/** The road of the next press: the lines stay, the marks of the last press do not. */
+export const nextRoad = (road: Road | undefined, change: Road): Road => ({ ...road, off: undefined, jump: undefined, ask: undefined, ans: undefined, err: undefined, ...change })
+
 export function LoopRoad({ head, body, after, once, at, ask, ans, lap, off = [], jump, endless, err, halt }: Road) {
   const keyed = (code: string) => {
     const key = code.match(/^(while|for|if|else|break|continue)\b/)?.[1]
@@ -93,7 +96,7 @@ export function loopAt(example: LoopExample, beat: number): LoopView & { out: st
   let view = example.start
   const out: string[] = []
   example.beats.slice(0, beat).forEach(({ trains, road, boxes, bank, tray, tickets, say }) => {
-    view = { trains: trains ?? view.trains, road: road ? { ...view.road, off: undefined, jump: undefined, ask: undefined, ans: undefined, err: undefined, ...road } : view.road, boxes: boxes ?? view.boxes, bank: bank ?? view.bank, tray: tray ?? view.tray, tickets: tickets ?? view.tickets }
+    view = { trains: trains ?? view.trains, road: road ? nextRoad(view.road, road) : view.road, boxes: boxes ?? view.boxes, bank: bank ?? view.bank, tray: tray ?? view.tray, tickets: tickets ?? view.tickets }
     out.push(...lines(say))
   })
   return { ...view, out }
