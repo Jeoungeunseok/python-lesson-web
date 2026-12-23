@@ -1,4 +1,5 @@
 import { conceptIntro, type Concept } from './conceptScene'
+import { openers01 } from './openers01'
 
 const concepts = [
   {
@@ -53,6 +54,7 @@ const concepts = [
   },
 ] as const satisfies readonly Concept[]
 
+/* Each chapter opens with its teacher picture (`openers01`), then the concept demo, then the examples. */
 export function chapterOneIntro(index: number) {
-  return conceptIntro(concepts[index])
+  return conceptIntro(concepts[index]).map((intro, scene) => scene === 0 ? { ...intro, opener: openers01[index] } : intro)
 }
