@@ -12,13 +12,14 @@ export type ChapterScene = {
 }
 
 /** A quiet screen before a text-heavy concept: one teacher picture and one question (2026-12-23). */
-export type SceneOpener = { image: string; alt: string; title: string; lead: string; facts: readonly (readonly [string, string])[]; action: string }
+export type SceneOpener = { image: string; alt: string; title: string; definition?: string; lead: string; facts: readonly (readonly [string, string])[]; action: string }
 
 function Opener({ opener, open }: { opener: SceneOpener; open: () => void }) {
   return <section className="scene-opener" style={{ '--n': opener.facts.length } as CSSProperties}>
     <img src={opener.image} alt={opener.alt} width={512} height={512} />
     <div>
       <h2>{opener.title}</h2>
+      {opener.definition && <p className="scene-opener-definition"><Rich text={opener.definition} /></p>}
       <dl>{opener.facts.map(([name, value], i) => <div key={name} style={{ '--i': i } as CSSProperties}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
       <button type="button" className="primary" onClick={open}>{opener.action}</button>
     </div>
@@ -27,7 +28,8 @@ function Opener({ opener, open }: { opener: SceneOpener; open: () => void }) {
 
 type SceneIntro = {
   opener?: SceneOpener
-  content: ReactNode
+  /** Without content the opener leads straight to the regular scene. */
+  content?: ReactNode
   guide: Pick<ChapterScene, 'title' | 'paragraphs' | 'takeaway'>
 }
 
@@ -362,12 +364,13 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
   }
 
   function showConcept() {
+    if (!intro?.content) { changeStep(step, true); return }
     stage.current?.scrollTo(0, 0)
     setOpened(true)
   }
 
   function goPrevious() {
-    if (inPractice) { changeStep(step); setOpened(true) }
+    if (inPractice) { changeStep(step); setOpened(Boolean(sceneIntros?.[step]?.content)) }
     else if (intro?.opener && opened) setOpened(false)
     else changeStep(step - 1, Boolean(sceneIntros?.[step - 1]))
   }
@@ -399,7 +402,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
 
   const sceneActions = <>
     <button type="button" className="quiet" disabled={step === 0 && !inPractice && !(intro?.opener && opened)} onClick={goPrevious}>이전</button>
-    {(!last || intro) && <button type="button" className="primary" onClick={goNext}>{opener ? '다음 · 설명 보기' : intro ? '다음 · 예시 보기' : '다음 장면'}<Icon name="arrow" size={16} /></button>}
+    {(!last || intro) && <button type="button" className="primary" onClick={goNext}>{opener && intro?.content ? '다음 · 설명 보기' : intro ? '다음 · 예시 보기' : '다음 장면'}<Icon name="arrow" size={16} /></button>}
     {last && !intro && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
   </>
 
@@ -444,7 +447,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
       <section className="panel intro-guide">
         <div aria-live="polite" aria-atomic="true">
           <p className="eyebrow">{step + 1} / {scenes.length}단계</p>
-          <h2>{opener ? '먼저 생각해 보기' : description.title}</h2>
+          <h2>{opener ? (opener.definition ? '이 챕터에서 알아볼 것' : '먼저 생각해 보기') : description.title}</h2>
           <div className="intro-copy">{(opener ? [opener.lead] : description.paragraphs).map(paragraph => <p key={paragraph}><RichLines text={paragraph} /></p>)}</div>
           {!opener && <div className="intro-takeaway"><Icon name="check" size={17} /><p><Rich text={description.takeaway} /></p></div>}
         </div>
@@ -467,7 +470,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
     <nav className="scene-dock" aria-label="장면 이동">
       <button type="button" className="quiet" disabled={step === 0 && !inPractice && !(intro?.opener && opened)} onClick={() => dockMove(goPrevious)}>이전</button>
       <p><span>{step + 1} / {scenes.length}</span>{scene.label}</p>
-      {(!last || intro) && <button type="button" className="primary" onClick={() => dockMove(goNext)}>{opener ? '설명 보기' : intro ? '예시 보기' : '다음'}<Icon name="arrow" size={16} /></button>}
+      {(!last || intro) && <button type="button" className="primary" onClick={() => dockMove(goNext)}>{opener && intro?.content ? '설명 보기' : intro ? '예시 보기' : '다음'}<Icon name="arrow" size={16} /></button>}
       {last && !intro && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
       {last && !intro && !nextChapter && <span className="dock-end">마지막 장면</span>}
     </nav>
