@@ -444,7 +444,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
       <section className="panel intro-guide">
         <div aria-live="polite" aria-atomic="true">
           <p className="eyebrow">{step + 1} / {scenes.length}단계</p>
-          <h2>{description.title}</h2>
+          <h2>{opener ? '먼저 생각해 보기' : description.title}</h2>
           <div className="intro-copy">{(opener ? [opener.lead] : description.paragraphs).map(paragraph => <p key={paragraph}><RichLines text={paragraph} /></p>)}</div>
           {!opener && <div className="intro-takeaway"><Icon name="check" size={17} /><p><Rich text={description.takeaway} /></p></div>}
         </div>

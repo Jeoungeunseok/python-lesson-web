@@ -1,9 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { ChapterScene, SceneOpener } from './IntroLesson'
-import wonder from './teacher/13-02.webp'
-import write from './teacher/09-02.webp'
-import load from './teacher/13-01.webp'
-import present from './teacher/13-04.webp'
+import type { ChapterScene } from './IntroLesson'
 import { CodeWindow, FitScene, Note } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
@@ -531,21 +527,8 @@ const concepts: readonly (Concept | undefined)[] = [
     captions: ['왼쪽에 0, 1, 2 · 일련번호는 값 열', '일련번호 열이 행 이름표 자리로'], picture: beat => <IndexDemo beat={beat} /> },
 ]
 
-/** Openers only at the start and before the three longest concepts, so the picture stays a change of pace. */
-const openers: Readonly<Record<number, SceneOpener>> = {
-  0: { image: present, alt: '그래프를 가리키며 설명하는 강사', title: '개발자들의 답에서 무엇을 알 수 있을까요?', lead: '오늘 다룰 자료입니다. 이 자료로 무엇이 궁금한지 하나만 떠올려 보세요.',
-    facts: [['답한 개발자', '49,191명'], ['사는 나라', '177개'], ['설문', 'Stack Overflow 2025']], action: '데이터 분석 알아보기' },
-  3: { image: wonder, alt: '빈칸이 있는 표를 들고 고민하는 강사', title: '이대로 계산해도 될까요?', lead: '설문에서 받은 그대로의 값입니다. 평균을 내기 전에 무엇이 문제인지 먼저 찾아보세요.',
-    facts: [['연봉 빈칸', '25,244칸'], ['연봉 1달러', '28명'], ['25~34세인데 연차', '100년']], action: '정리하는 방법 보기' },
-  5: { image: write, alt: '종이에 펜으로 적는 강사', title: '결과를 보기 전에 답을 적어 볼까요?', lead: '지우의 질문 세 개입니다. 내 예상을 노트에 먼저 적어 보세요.',
-    facts: [['많이 받는 직무', '?'], ['언어를 더 배우면', '?'], ['AI를 매일 쓰면', '?']], action: '가설로 바꾸기' },
-  7: { image: load, alt: '파일의 자료를 노트북으로 옮기는 강사', title: '두 파일을 같은 방법으로 읽어도 될까요?', lead: '같은 사람들의 자료가 파일 두 개로 나뉘어 있습니다. 저장한 방식이 서로 다릅니다.',
-    facts: [['연봉 표', 'utf8'], ['기술 표', 'euc-kr']], action: '읽는 방법 보기' },
-}
-
 export function startIntros(scenes: readonly ChapterScene[]) {
   return concepts.map((concept, index) => concept && {
-    opener: openers[index],
     content: <FitScene key={index} min={0.7} probe><ConceptDemo concept={concept} /></FitScene>,
     guide: { title: scenes[index].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
   })

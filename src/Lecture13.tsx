@@ -1,3 +1,4 @@
+import { openers13 } from './openers13'
 import { ChapterFrame, type ChapterScene } from './IntroLesson'
 import { Rich } from './rich'
 import { HelpList, type HelpItem, forScene } from './help'
@@ -357,6 +358,7 @@ const insights = [
 
 const chapterScenes = [realData, inspect, missing, outliers, monthly, jobs, langs, ais, insights]
 const intros = [startIntros(realData), inspectIntros(inspect), missingIntros(missing), outlierIntros(outliers), monthlyIntros(monthly), jobIntros(jobs), langIntros(langs), aiIntros(ais), insightIntros(insights)]
+  .map((chapter, index) => chapter.map((intro, scene) => intro && { ...intro, opener: openers13[index][scene] }))
 const ChapterScenes = [StartScene, InspectScene, MissingScene, OutlierScene, MonthlyScene, JobScene, LangScene, AiScene, InsightScene]
 
 const stuck: readonly (readonly HelpItem[])[] = [
