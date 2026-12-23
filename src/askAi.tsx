@@ -320,3 +320,40 @@ function loopAnswer(on: ReadonlySet<string>): PromptAnswer {
 export function LoopPromptScene() {
   return <PromptLab label="자료의 모양, 처리 규칙, 바퀴 표로 질문, 바꿔 볼 상황을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출 합계 구하는 코드 짜 줘." rules={loopRules} answer={loopAnswer} />
 }
+
+/* 7-6 · the prompt lab for the grouped expenses: the key names, the rules for equal payments and
+   refunds, questions instead of the answer, and the cases to try. */
+const dictRules: readonly PromptRule[] = [
+  { id: 'shape', label: '자료의 모양', sentence: 'expenses는 date·category·item·amount 키가 있는 딕셔너리 목록입니다.', assumption: '키 이름을 마음대로 지었어요.' },
+  { id: 'task', label: '처리 규칙', sentence: '분류별 건수와 금액을 구합니다. 같은 결제도 두 건, 환불은 음수 한 건입니다.', assumption: '금액을 더하지 않고 덮어썼어요.' },
+  { id: 'coach', label: '질문으로 돕기', sentence: '정답 코드 대신 바퀴마다 counts·totals를 질문해 주세요.', assumption: '완성 코드를 바로 줬어요.' },
+  { id: 'cases', label: '바꿔 볼 상황', sentence: '빈 목록과 환불 한 건도 예상하게 해 주세요.', assumption: '잘 되는 경우만 확인했어요.' },
+]
+
+function dictAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const shape = on.has('shape'), task = on.has('task'), coach = on.has('coach'), cases = on.has('cases')
+  if (coach && !shape) return { verdict: '되물음', tone: 'warn', text: <p>좋아요, 질문으로 도와 드릴게요. 먼저 지출 한 건을 그대로 붙여 넣어 주세요. 어떤 키가 있는지 알아야 합니다.</p> }
+  if (coach) return {
+    verdict: task && cases ? '질문으로 안내 · 바꿀 상황까지' : '질문으로 안내', tone: task && cases ? 'good' : 'info',
+    text: <><p>실행하기 전에 바퀴마다 값을 적어 볼까요?</p><ol className="answer-questions">
+      <li>1바퀴가 끝나면 <code className="inline-code keep">counts</code>에는 어떤 키와 값이 있을까요?</li>
+      {task && <li>3바퀴째 식비는 몇 건, 얼마가 될까요?</li>}
+      {cases && <li>빈 목록이면 <code className="inline-code keep">totals</code>는 무엇일까요? 환불을 더하면 식비 건수는 줄어들까요?</li>}
+    </ol><p>답을 적은 뒤 직접 실행해 비교해 보세요.</p></>,
+  }
+  if (shape) return {
+    verdict: task ? '완성 코드부터 줌' : '규칙을 AI가 정함', tone: 'warn',
+    text: task ? <p>분류별로 집계하는 완성 코드입니다.</p> : <p>분류마다 금액을 담았어요.</p>,
+    detail: task
+      ? <Cell n={1} lines={['for e in expenses:', '    c = e["category"]', '    t[c] = t.get(c, 0) + e["amount"]']} out={["{'식비': 23000, …}"]} />
+      : <Cell n={1} lines={['for e in expenses:', '    t[e["category"]] = e["amount"]']} out={["{'식비': 9000, …}"]} />,
+  }
+  return {
+    verdict: 'AI가 다 정함', tone: 'warn', text: <p>지출 자료를 만들어 출력했어요.</p>,
+    detail: <Cell n={1} lines={['data = {"food": 12000}', 'print(data["food"])']} out={['12000']} />,
+  }
+}
+
+export function DictPromptScene() {
+  return <PromptLab label="자료의 모양, 처리 규칙, 질문 방식, 바꿔 볼 상황을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출 정리 코드 짜 줘." rules={dictRules} answer={dictAnswer} />
+}
