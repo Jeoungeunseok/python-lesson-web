@@ -6,6 +6,7 @@ import { Bag } from './illustrations03'
 import { ForkRoad, ValueBox } from './pictures04'
 import { ListFlow, Stack, ToolMark, Yard, type TrainView, type View } from './pictures05'
 import { cars, EXPENSES, ledger, MENU, train, word } from './lists05'
+import { openers05 } from './openers05'
 
 /* Lecture 05 · one concept demonstration before every scene (the lecture 03 rule): the IT
    definition, then the train plays once beat by beat with a one-line caption. The guide beside
@@ -217,11 +218,18 @@ const concepts: readonly (readonly (Concept | undefined)[])[] = [
   ],
 ]
 
+/* Each chapter opens with its teacher picture (`openers05`), then the concept demo, then the examples. 5-6's first scene
+   has no demo: its opener leads straight to the practice guide. */
 export function chapterFiveIntros(index: number, scenes: readonly ChapterScene[]) {
-  return concepts[index].map((concept, step) => concept && {
-    content: <FitScene key={step} min={0.68} probe>
-      <ConceptDemo concept={{ ...concept, picture: beat => <div className="op-concept c4-concept c5-concept">{concept.picture(beat)}</div> }} />
-    </FitScene>,
-    guide: { title: scenes[step].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+  return concepts[index].map((concept, step) => {
+    const opener = step === 0 ? openers05[index] : undefined
+    if (!concept) return opener && { opener, guide: scenes[step] }
+    return {
+      opener,
+      content: <FitScene key={step} min={0.68} probe>
+        <ConceptDemo concept={{ ...concept, picture: beat => <div className="op-concept c4-concept c5-concept">{concept.picture(beat)}</div> }} />
+      </FitScene>,
+      guide: { title: scenes[step].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+    }
   })
 }
