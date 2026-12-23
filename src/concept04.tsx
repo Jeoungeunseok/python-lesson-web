@@ -7,6 +7,7 @@ import { CalcTree, ShareOut } from './pictures03'
 import { Printout } from './pictures02'
 import { ChapterFlow, DetourRoad, ForkRoad, NestedDoors, PagesPicture, PolicyTable, RunBlocks, Signpost, SortRail, Stations, TicketGate, TocPicture, TruthShelf, ValueBox, truthValues, type Block, type RunBeat } from './pictures04'
 import { conditionScenes, email, grade, qty, rule, ship, type RailCase } from './conditions04'
+import { openers04 } from './openers04'
 
 /* Lecture 04 · one concept demonstration before every scene (the lecture 03 rule): the IT
    definition of the term, then a picture that plays once beat by beat with a one-line caption.
@@ -207,11 +208,18 @@ const concepts: readonly (readonly (Concept | undefined)[])[] = [
   ],
 ]
 
+/* Each chapter opens with its teacher picture (`openers04`), then the concept demo, then the examples. 4-5's first scene
+   has no demo: its opener leads straight to the practice guide. */
 export function chapterFourIntros(index: number, scenes: readonly ChapterScene[]) {
-  return concepts[index].map((concept, step) => concept && {
-    content: <FitScene key={step} min={0.7} probe>
-      <ConceptDemo concept={{ ...concept, picture: beat => <div className="op-concept c4-concept">{concept.picture(beat)}</div> }} />
-    </FitScene>,
-    guide: { title: scenes[step].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+  return concepts[index].map((concept, step) => {
+    const opener = step === 0 ? openers04[index] : undefined
+    if (!concept) return opener && { opener, guide: scenes[step] }
+    return {
+      opener,
+      content: <FitScene key={step} min={0.7} probe>
+        <ConceptDemo concept={{ ...concept, picture: beat => <div className="op-concept c4-concept">{concept.picture(beat)}</div> }} />
+      </FitScene>,
+      guide: { title: scenes[step].title, paragraphs: [concept.guide], takeaway: concept.takeaway },
+    }
   })
 }
