@@ -15,11 +15,11 @@ export type ChapterScene = {
 export type SceneOpener = { image: string; alt: string; title: string; lead: string; facts: readonly (readonly [string, string])[]; action: string }
 
 function Opener({ opener, open }: { opener: SceneOpener; open: () => void }) {
-  return <section className="scene-opener">
+  return <section className="scene-opener" style={{ '--n': opener.facts.length } as CSSProperties}>
     <img src={opener.image} alt={opener.alt} width={512} height={512} />
     <div>
       <h2>{opener.title}</h2>
-      <dl>{opener.facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      <dl>{opener.facts.map(([name, value], i) => <div key={name} style={{ '--i': i } as CSSProperties}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
       <button type="button" className="primary" onClick={open}>{opener.action}</button>
     </div>
   </section>

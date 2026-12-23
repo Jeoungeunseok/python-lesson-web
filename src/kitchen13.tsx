@@ -2,6 +2,8 @@
    careless). Ink outlines and soft shading match the teacher pictures. Every number is one part of
    preprocessing; a picked part stays bright while the others fade. */
 
+import type { CSSProperties, ReactNode } from 'react'
+
 export type Part = 'missing' | 'outlier' | 'error' | 'check' | 'hold' | 'clean'
 
 const ink = '#3a2417'
@@ -43,11 +45,20 @@ function BadOnion({ x, y }: { x: number; y: number }) {
   </g>
 }
 
+/** One moving piece. The wrapper moves so the drawing keeps its own transform attribute. */
+function Move({ how, at = 0, children }: { how?: 'drop' | 'swell' | 'shake' | 'blink' | 'unroll' | 'draw'; at?: number; children: ReactNode }) {
+  return <g className="c13-kit-move" data-how={how} style={{ '--at': at + 's' } as CSSProperties}>{children}</g>
+}
+
 const names: Record<Part, string> = { missing: '빠진 재료', outlier: '유난히 큰 감자', error: '상한 양파', check: '영수증', hold: '확인 중 바구니', clean: '손질이 끝난 재료' }
 
-export function Kitchen({ labels, pick }: { labels: boolean; pick?: Part }) {
+/** beat (concept demo): 0 the shopping lands in the crate, 1 the three problems show themselves, 2 receipt,
+    basket and board arrive. Without a beat (the term buttons) everything is there and still. */
+export function Kitchen({ labels, pick, beat }: { labels: boolean; pick?: Part; beat?: number }) {
+  const now = (step: number) => beat === step || undefined
+  const later = beat !== undefined && beat < 2
   const part = (key: Part) => ({ className: 'c13-kit-part', 'data-off': (pick && pick !== key) || undefined, 'data-on': pick === key || undefined })
-  const mark = (key: Part, no: number, x: number, y: number) => labels && <g className="c13-kit-no" data-on={pick === key || undefined} data-off={(pick && pick !== key) || undefined} transform={`translate(${x} ${y})`}>
+  const mark = (key: Part, no: number, x: number, y: number) => labels && !(later && no > 3) && <g className="c13-kit-no" data-on={pick === key || undefined} data-off={(pick && pick !== key) || undefined} transform={`translate(${x} ${y})`}>
     <circle r="21" /><text textAnchor="middle" y="8.5">{no}</text></g>
   const sign = (text: string, x: number, y: number, w: number) => <g transform={`translate(${x} ${y})`}><rect x={-w / 2} y="-19" width={w} height="38" rx="9" fill="#fffdf6" stroke={ink} strokeWidth="3.5" /><text className="c13-kit-sign" textAnchor="middle" y="8">{text}</text></g>
   return <svg className="c13-kitchen" viewBox="0 0 900 620" role="img" aria-label={pick ? `부엌 그림에서 ${names[pick]}` : '장 봐 온 재료 상자, 영수증, 확인 중 바구니, 손질이 끝난 재료가 놓인 조리대'}>
@@ -66,29 +77,31 @@ export function Kitchen({ labels, pick }: { labels: boolean; pick?: Part }) {
     <ellipse cx="450" cy="316" rx="418" ry="16" fill="#8b5a26" opacity=".28" />
     <path d="M42 70H858L838 306H62Z" fill="#6d4320" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
     <path d="M58 88H842L836 158H64Z" fill="#83532a" /><path d="M60 122H840" stroke="#5a3517" strokeWidth="4" />
-    <g className="c13-kit-part" data-off={pick ? true : undefined}><Potato x={140} y={186} s={1.06} turn={-10} /><Carrot x={452} y={178} turn={16} /></g>
-    <g {...part('missing')}><path d="M236 188C232 160 252 140 282 138 308 136 322 144 340 150 362 158 368 178 360 200 352 222 330 228 304 228 270 229 240 218 236 188Z" fill="#4c2d13" stroke="#ffe2a8" strokeWidth="5" strokeDasharray="13 10" strokeLinecap="round" /><text x="300" y="204" textAnchor="middle" fontSize="58" fontWeight="850" fill="#ffe2a8">?</text></g>
-    <g {...part('outlier')}><Potato x={618} y={154} s={1.62} turn={6} /></g>
-    <g {...part('error')}><BadOnion x={766} y={190} /></g>
+    <g className="c13-kit-part" data-off={pick ? true : undefined}><Move how={now(0) && 'drop'}><Potato x={140} y={186} s={1.06} turn={-10} /></Move><Move how={now(0) && 'drop'} at={.25}><Carrot x={452} y={178} turn={16} /></Move></g>
+    <g {...part('missing')}><Move how={now(1) && 'blink'}><path d="M236 188C232 160 252 140 282 138 308 136 322 144 340 150 362 158 368 178 360 200 352 222 330 228 304 228 270 229 240 218 236 188Z" fill="#4c2d13" stroke="#ffe2a8" strokeWidth="5" strokeDasharray="13 10" strokeLinecap="round" /><text x="300" y="204" textAnchor="middle" fontSize="58" fontWeight="850" fill="#ffe2a8">?</text></Move></g>
+    <g {...part('outlier')}><Move how={now(0) ? 'drop' : now(1) && 'swell'} at={beat === 0 ? .5 : .4}><Potato x={618} y={154} s={1.62} turn={6} /></Move></g>
+    <g {...part('error')}><Move how={now(0) ? 'drop' : now(1) && 'shake'} at={beat === 0 ? .75 : .85}><BadOnion x={766} y={190} /></Move></g>
     <g stroke={ink} strokeWidth="5" strokeLinejoin="round"><path d="M34 232H866L860 268H40Z" fill="url(#k13-wood)" /><path d="M42 276H858L850 314H50Z" fill="url(#k13-wood)" /></g>
     <g fill="none" stroke="#a66a2f" strokeWidth="3" strokeLinecap="round"><path d="M90 246q90 8 190 0M380 254q130-8 240 2M690 246q60 8 120 0M110 294q100-8 220 2M430 298q100 6 180-2M680 292q70 8 120 0" /></g>
     <g fill={ink}>{[62, 838].map(x => <g key={x}><circle cx={x} cy="250" r="4.5" /><circle cx={x} cy="295" r="4.5" /></g>)}</g>
 
-    {/* 4 receipt */}
-    <g {...part('check')}><g transform="rotate(-5 142 470)">
+    {/* 4 receipt: the cucumber on it is the ingredient missing from the crate */}
+    <g className="c13-kit-later" data-hidden={later || undefined}>
+    <g {...part('check')}><Move how={now(2) && 'unroll'}><g transform="rotate(-5 142 470)">
       <path d="M66 366C62 356 72 350 82 352H212C224 352 226 362 220 370V574L207 562 194 574 181 562 168 574 155 562 142 574 129 562 116 574 103 562 90 574 77 562 66 572Z" fill="#fffdf6" stroke={ink} strokeWidth="4.5" strokeLinejoin="round" />
       <path d="M206 368V566L194 574 206 562 220 574V370C218 362 208 360 206 368Z" fill="#dccfb8" opacity=".6" />
       <text className="c13-kit-sign" x="142" y="394" textAnchor="middle">영수증</text>
       <path d="M84 408H200" stroke={ink} strokeWidth="3" strokeDasharray="7 6" />
       {[['감자', '2'], ['당근', '1'], ['양파', '1'], ['오이', '1']].map(([name, n], i) => <g key={name} className="c13-kit-item"><text x="88" y={438 + i * 31}>{name}</text><text x="198" y={438 + i * 31} textAnchor="end">{n}</text></g>)}
-    </g></g>
+      <Move how={now(2) && 'draw'} at={.6}><path pathLength="100" d="M72 523C72 495 212 493 214 521 215 549 74 552 72 525" fill="none" stroke="#d5342b" strokeWidth="5" strokeLinecap="round" /></Move>
+    </g></Move></g>
 
     {/* 5 the "still checking" basket */}
     <g {...part('hold')}>
       <ellipse cx="410" cy="586" rx="140" ry="13" fill="#8b5a26" opacity=".28" />
       <path d="M298 452C302 336 518 336 522 452" fill="none" stroke={ink} strokeWidth="21" /><path d="M298 452C302 336 518 336 522 452" fill="none" stroke="#d99f5a" strokeWidth="12" />
       <path d="M284 454Q410 418 536 454L530 478H290Z" fill="#6d4320" stroke={ink} strokeWidth="4.5" />
-      <Potato x={368} y={444} s={.82} turn={12} /><Potato x={456} y={446} s={.72} turn={-16} />
+      <Move how={now(2) && 'drop'} at={.5}><Potato x={368} y={444} s={.82} turn={12} /></Move><Move how={now(2) && 'drop'} at={.7}><Potato x={456} y={446} s={.72} turn={-16} /></Move>
       <path d="M278 462H542L518 572Q514 586 500 586H320Q306 586 302 572Z" fill="url(#k13-weave)" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
       <rect x="270" y="452" width="280" height="24" rx="12" fill="#e6b574" stroke={ink} strokeWidth="4.5" />
       {sign('확인 중', 410, 530, 122)}
@@ -99,9 +112,10 @@ export function Kitchen({ labels, pick }: { labels: boolean; pick?: Part }) {
       <ellipse cx="730" cy="586" rx="150" ry="13" fill="#8b5a26" opacity=".28" />
       <path d="M598 398H862Q880 398 880 416V562Q880 582 862 582H598Q580 582 580 562V416Q580 398 598 398Z" fill="url(#k13-wood)" stroke={ink} strokeWidth="5" />
       <path d="M604 418q80 9 150 0M790 424q40 5 70 0M600 566q70-7 130 1" fill="none" stroke="#a66a2f" strokeWidth="3" strokeLinecap="round" />
-      {[[640, 462], [672, 444], [676, 486], [708, 466]].map(([x, y]) => <g key={x + '-' + y} stroke={ink} strokeWidth="3.6"><ellipse cx={x} cy={y + 6} rx="24" ry="20" fill="#d9600f" /><ellipse cx={x} cy={y} rx="24" ry="20" fill="#ff9d42" /><ellipse cx={x} cy={y} rx="10" ry="8" fill="#ffc37c" stroke="#e27a22" strokeWidth="3" /></g>)}
-      {[[766, 434], [808, 428], [848, 446], [782, 474], [828, 482]].map(([x, y]) => <g key={x} stroke={ink} strokeWidth="3.6" strokeLinejoin="round" transform={`translate(${x} ${y})`}><path d="M-18-8 2-18 20-8 0 3Z" fill="#fff4c9" /><path d="M-18-8V13L0 24V3Z" fill="#f4dc91" /><path d="M20-8V13L0 24V3Z" fill="#e0bf68" /></g>)}
+      <Move how={now(2) && 'drop'} at={.95}>{[[640, 462], [672, 444], [676, 486], [708, 466]].map(([x, y]) => <g key={x + '-' + y} stroke={ink} strokeWidth="3.6"><ellipse cx={x} cy={y + 6} rx="24" ry="20" fill="#d9600f" /><ellipse cx={x} cy={y} rx="24" ry="20" fill="#ff9d42" /><ellipse cx={x} cy={y} rx="10" ry="8" fill="#ffc37c" stroke="#e27a22" strokeWidth="3" /></g>)}</Move>
+      <Move how={now(2) && 'drop'} at={1.15}>{[[766, 434], [808, 428], [848, 446], [782, 474], [828, 482]].map(([x, y]) => <g key={x} stroke={ink} strokeWidth="3.6" strokeLinejoin="round" transform={`translate(${x} ${y})`}><path d="M-18-8 2-18 20-8 0 3Z" fill="#fff4c9" /><path d="M-18-8V13L0 24V3Z" fill="#f4dc91" /><path d="M20-8V13L0 24V3Z" fill="#e0bf68" /></g>)}</Move>
       {sign('손질 끝', 730, 540, 122)}
+    </g>
     </g>
     {mark('missing', 1, 240, 146)}{mark('outlier', 2, 536, 86)}{mark('error', 3, 716, 146)}{mark('check', 4, 62, 372)}{mark('hold', 5, 286, 436)}{mark('clean', 6, 590, 404)}
   </svg>
