@@ -5350,15 +5350,13 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c8-guide :is(.c8-caller, .c8-go) { display: none; }
 .c8-guide .c8-kitchen, .c8-guide .c8-kitchen[data-window] { grid-template-columns: minmax(0, max-content); justify-items: center; }
 .c8-guide .c8-crew ol { max-width: 22rem; row-gap: 16px; }
-.workspace.lecture-08 .intro-stage .scene-opener.scene-opener[data-plain] { grid-template-columns: minmax(0, 480px); }
-/* 8-2 opens with a question and no definition: beside the picture on a low, narrow desktop stage */
+/* 8-2, 8-5 and 8-6 open with a question and no definition: beside the picture on a low, narrow desktop stage */
 @media (min-width: 961px) and (max-height: 860px) {
   @container scene (max-width: 560px) {
     .workspace.lecture-08:not([data-presenting]) .scene-opener:not([data-plain], :has(.scene-opener-definition)) { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: 26px; }
     .workspace.lecture-08:not([data-presenting]) .scene-opener:not([data-plain], :has(.scene-opener-definition)) img { width: 100%; }
   }
 }
-@media (max-width: 960px) { .workspace.lecture-08 .intro-stage .scene-opener.scene-opener[data-plain] { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 960px) { .lecture-08 .fit-scene { overflow-x: clip; } }
 @media (max-width: 480px) { .lecture-08 .scene-stepper:has(li:nth-child(11)) .stepper-dot { width: 20px; min-width: 20px; height: 20px; font-size: .66rem; } }
 @container scene (max-width: 600px) {
