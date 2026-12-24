@@ -357,3 +357,36 @@ function dictAnswer(on: ReadonlySet<string>): PromptAnswer {
 export function DictPromptScene() {
   return <PromptLab label="자료의 모양, 처리 규칙, 질문 방식, 바꿔 볼 상황을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출 정리 코드 짜 줘." rules={dictRules} answer={dictAnswer} />
 }
+
+/* 8-6 · the prompt lab for writing a function: what it takes, what it returns, questions instead of
+   the answer, and the cases to check. */
+const functionRules: readonly PromptRule[] = [
+  { id: 'input', label: '받는 자료', sentence: '매개변수 records는 category·amount 키가 있는 딕셔너리 목록입니다.', assumption: '밖의 변수를 그대로 썼어요.' },
+  { id: 'output', label: '돌려줄 값', sentence: '식비 합계를 정수로 return하고 출력은 하지 않습니다.', assumption: 'print로 보여 주고 끝냈어요.' },
+  { id: 'coach', label: '질문으로 돕기', sentence: '정답 코드 대신 한 번에 하나씩 질문해 주세요.', assumption: '완성 코드를 바로 줬어요.' },
+  { id: 'cases', label: '확인할 상황', sentence: '빈 목록과 환불 한 건도 예상하게 해 주세요.', assumption: '잘 되는 경우만 확인했어요.' },
+]
+
+function functionAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const input = on.has('input'), output = on.has('output'), coach = on.has('coach'), cases = on.has('cases')
+  if (coach && !input) return { verdict: '되물음', tone: 'warn', text: <p>좋아요, 질문으로 도와 드릴게요. 먼저 함수에 넣을 자료 한 건을 보여 주세요. 어떤 키가 있는지 알아야 합니다.</p> }
+  if (coach) return {
+    verdict: output && cases ? '질문으로 안내 · 확인할 상황까지' : '질문으로 안내', tone: output && cases ? 'good' : 'info',
+    text: <><p>코드를 쓰기 전에 답해 볼까요?</p><ol className="answer-questions">
+      <li>합계를 담을 변수는 함수 안과 밖 중 어디에서 만들까요?</li>
+      {output && <li><code className="inline-code keep">return</code>은 <code className="inline-code keep">for</code>와 같은 들여쓰기일까요, 안쪽일까요?</li>}
+      {cases && <li>빈 목록이면 무엇을 돌려줄까요? 환불은 따로 빼야 할까요?</li>}
+    </ol><p>답을 적은 뒤 직접 써서 비교해 보세요.</p></>,
+  }
+  const head = input ? 'def food(records):' : 'def food():'
+  const from = input ? 'records' : 'expenses'
+  return {
+    verdict: input && output ? '완성 코드부터 줌' : input || output ? '나머지는 AI가 정함' : 'AI가 다 정함', tone: 'warn',
+    text: null,
+    detail: <Cell n={1} lines={[head, '    t = 0', `    for r in ${from}:`, '        if r["category"] == "식비":', '            t += r["amount"]', output ? '    return t' : '    print(t)']} />,
+  }
+}
+
+export function FunctionPromptScene() {
+  return <PromptLab label="받는 자료, 돌려줄 값, 질문 방식, 확인할 상황을 넣을 때마다 AI의 답이 바뀌는 실험" request="식비 합계 함수 짜 줘." rules={functionRules} answer={functionAnswer} />
+}
