@@ -424,3 +424,37 @@ function fileAnswer(on: ReadonlySet<string>): PromptAnswer {
 export function FilePromptScene() {
   return <PromptLab label="파일 형식, 저장 규칙, 없는 파일과 깨진 파일, 확인할 값을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출을 파일에 저장해 줘." rules={fileRules} answer={fileAnswer} />
 }
+
+/* 10-6 · the prompt lab for splitting code: the role of each file, what the class is for, the
+   expense rules, and the values to check. Students can read a short class by now. */
+const moduleRules: readonly PromptRule[] = [
+  { id: 'files', label: '파일 역할', sentence: '계산은 expense_tools.py, 저장은 expense_storage.py에 두고 필요한 값은 매개변수로 받습니다.', assumption: '한 파일에 모두 넣었어요.' },
+  { id: 'class', label: '클래스 범위', sentence: '클래스 ExpenseBook은 사람마다 기록을 따로 갖고, 계산은 모듈에 맡깁니다.', assumption: '기록을 어디에 둘지 정했어요.' },
+  { id: 'rules', label: '지출 규칙', sentence: '별도 결제도 각각 한 건, 환불은 음수 한 건이고, 빠진 금액을 0원으로 채우지 않습니다.', assumption: '빠진 금액은 0원으로 봤어요.' },
+  { id: 'check', label: '확인할 값', sentence: '기본 3건은 24500원·식비 23000원입니다. 정답 코드보다 예상할 질문을 먼저 주세요.', assumption: '확인 방법을 안 알려 줬어요.' },
+]
+
+function moduleAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const files = on.has('files'), cls = on.has('class'), rules = on.has('rules'), check = on.has('check')
+  if (check && !files && !cls) return { verdict: '되물음', tone: 'warn', text: <p>좋아요, 먼저 질문할게요. 지금 코드에서 계산하는 함수와 저장하는 함수는 각각 무엇인가요? 그리고 장부는 몇 사람이 따로 쓰나요? 그걸 알아야 어디서 나눌지 물어볼 수 있습니다.</p> }
+  if (check) return {
+    verdict: files && cls && rules ? '질문으로 안내 · 빠진 규칙 없음' : '질문으로 안내', tone: files && cls && rules ? 'good' : 'info',
+    text: <><p>코드를 옮기기 전에 답해 볼까요?</p><ol className="answer-questions">
+      {files && <li>모듈 안의 함수가 노트북의 <code className="inline-code keep">expenses</code>를 바로 볼 수 있을까요?</li>}
+      {cls && <li>서연의 장부에 간식을 더하면 민수의 합계는 얼마일까요?</li>}
+      {rules && <li>금액이 빠진 기록이 있으면 합계는 0원이어야 할까요, 멈춰야 할까요?</li>}
+    </ol><p>답을 적은 뒤 직접 실행해 비교해 보세요.</p></>,
+  }
+  const amount = rules ? 'r["amount"]' : 'r.get("amount", 0)'
+  return {
+    verdict: files && cls && rules ? '코드는 맞음 · 확인은 내 몫' : files || cls || rules ? '나머지는 AI가 정함' : 'AI가 다 정함', tone: 'warn',
+    text: null,
+    detail: <Cell n={1} lines={cls
+      ? ['class ExpenseBook:', '    def total(self):', ...(files ? ['        return calc_expense_total(…)'] : ['        for r in self.records:', `            … ${amount}`])]
+      : [files ? 'def calc_expense_total(records):' : 'def get_total():', '    for r in records:', `        total += ${amount}`]} />,
+  }
+}
+
+export function ModulePromptScene() {
+  return <PromptLab label="파일 역할, 클래스 범위, 지출 규칙, 확인할 값을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출 코드를 정리해 줘." rules={moduleRules} answer={moduleAnswer} />
+}
