@@ -248,7 +248,8 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
       return true
     }
     const fit = (upTo: number) => {
-      let low = Math.min(min ?? (upTo > 1 ? 0.75 : 0.85), upTo), high = upTo
+      const least = Math.min(min ?? (upTo > 1 ? 0.75 : 0.85), upTo)
+      let low = least, high = upTo
       if (fits(high)) low = high
       else for (let i = 0; i < 7; i++) {
         const middle = (low + high) / 2
@@ -256,6 +257,8 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
         else high = middle
       }
       zoom = Math.floor(low * 100) / 100
+      // A line can wrap again at a slightly smaller zoom, so the rounded value is checked too.
+      for (let i = 0; i < 8 && zoom - 0.01 >= least && !fits(zoom); i++) zoom = Math.round((zoom - 0.01) * 100) / 100
       content.style.zoom = String(zoom)
       /* Still too big at the smallest zoom (a narrow window): scroll inside the scene instead of
          running over the step bar below it. */
