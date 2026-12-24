@@ -12,6 +12,7 @@ const Lecture05 = lazy(() => import('./Lecture05').then(({ Lecture05 }) => ({ de
 const Lecture06 = lazy(() => import('./Lecture06').then(({ Lecture06 }) => ({ default: Lecture06 })))
 const Lecture07 = lazy(() => import('./Lecture07').then(({ Lecture07 }) => ({ default: Lecture07 })))
 const Lecture08 = lazy(() => import('./Lecture08').then(({ Lecture08 }) => ({ default: Lecture08 })))
+const Lecture09 = lazy(() => import('./Lecture09').then(({ Lecture09 }) => ({ default: Lecture09 })))
 const Lecture12 = lazy(() => import('./Lecture12').then(({ Lecture12 }) => ({ default: Lecture12 })))
 const Lecture13 = lazy(() => import('./Lecture13').then(({ Lecture13 }) => ({ default: Lecture13 })))
 
@@ -166,7 +167,7 @@ export function App() {
           <Icon name="panelLeft" size={16} /> {outlineCollapsed ? '목차 펼치기' : '목차 접기'}
         </button>
       </header>
-      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : route.lecture === 2 ? ' lecture-02' : '') + (route.lecture === 12 ? ' lecture-12' : route.lecture === 13 ? ' lecture-12 lecture-13' : '') + (route.lecture === 3 ? ' lecture-03' : route.lecture === 4 ? ' lecture-03 lecture-04' : route.lecture === 5 ? ' lecture-03 lecture-04 lecture-05' : route.lecture === 6 ? ' lecture-03 lecture-04 lecture-05 lecture-06' : route.lecture === 7 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07' : route.lecture === 8 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07 lecture-08' : '')}
+      <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : route.lecture === 2 ? ' lecture-02' : '') + (route.lecture === 12 ? ' lecture-12' : route.lecture === 13 ? ' lecture-12 lecture-13' : '') + (route.lecture === 3 ? ' lecture-03' : route.lecture === 4 ? ' lecture-03 lecture-04' : route.lecture === 5 ? ' lecture-03 lecture-04 lecture-05' : route.lecture === 6 ? ' lecture-03 lecture-04 lecture-05 lecture-06' : route.lecture === 7 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07' : route.lecture === 8 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07 lecture-08' : route.lecture === 9 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07 lecture-08 lecture-09' : '')}
         ref={workspace} data-outline-collapsed={outlineCollapsed || undefined} data-presenting={presenting || undefined}>
         <aside ref={rail} className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
@@ -188,6 +189,8 @@ export function App() {
                 ? <Lecture13 key={route.index} index={route.index} go={index => navigate({ lecture: 13, index })} />
                 : route.lecture === 12
                 ? <Lecture12 key={route.index + '-' + (route.locIloc ?? '')} index={route.index} locIloc={route.locIloc} go={index => navigate({ lecture: 12, index })} />
+                : route.lecture === 9
+                ? <Lecture09 key={route.index} index={route.index} go={index => navigate({ lecture: 9, index })} />
                 : route.lecture === 8
                 ? <Lecture08 key={route.index} index={route.index} go={index => navigate({ lecture: 8, index })} />
                 : route.lecture === 7

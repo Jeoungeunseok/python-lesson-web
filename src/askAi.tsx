@@ -390,3 +390,37 @@ function functionAnswer(on: ReadonlySet<string>): PromptAnswer {
 export function FunctionPromptScene() {
   return <PromptLab label="받는 자료, 돌려줄 값, 질문 방식, 확인할 상황을 넣을 때마다 AI의 답이 바뀌는 실험" request="식비 합계 함수 짜 줘." rules={functionRules} answer={functionAnswer} />
 }
+
+/* 9-6 · the prompt lab for saving data: the file format, how to save, what to do without the file
+   or with a broken one, and the values to check. By now students can read a short function. */
+const fileRules: readonly PromptRule[] = [
+  { id: 'format', label: '파일 형식', sentence: '자료는 category·item·정수 amount가 있는 지출 목록이고, JSON 목록 하나로 저장합니다.', assumption: '글자 파일로 저장했어요.' },
+  { id: 'mode', label: '저장 규칙', sentence: '목록에 추가한 뒤 전체를 다시 저장하고, 같은 내용의 별도 결제도 지우지 않습니다.', assumption: '파일 끝에 이어 썼어요.' },
+  { id: 'broken', label: '없음과 깨짐', sentence: '파일이 없으면 빈 목록으로 시작하고, 깨진 JSON은 에러로 멈춥니다.', assumption: '없는 파일은 다루지 않았어요.' },
+  { id: 'check', label: '확인할 값', sentence: '기본 3건은 24500원·식비 23000원입니다. Restart한 뒤 무엇이 남을지 먼저 질문해 주세요.', assumption: '확인 방법을 안 알려 줬어요.' },
+]
+
+function fileAnswer(on: ReadonlySet<string>): PromptAnswer {
+  const format = on.has('format'), mode = on.has('mode'), broken = on.has('broken'), check = on.has('check')
+  if (check && !format) return { verdict: '되물음', tone: 'warn', text: <p>좋아요, 먼저 질문할게요. 지출 한 건에는 어떤 키가 있고, 어떤 형식의 파일로 남기고 싶나요? 그걸 알아야 무엇이 남을지 물어볼 수 있습니다.</p> }
+  if (check) return {
+    verdict: mode && broken ? '질문으로 안내 · 빠진 규칙 없음' : '질문으로 안내', tone: mode && broken ? 'good' : 'info',
+    text: <><p>코드를 쓰기 전에 답해 볼까요?</p><ol className="answer-questions">
+      <li>환불을 <code className="inline-code keep">append</code>만 하고 Restart하면 몇 건이 남을까요?</li>
+      {mode && <li>전체를 다시 저장하려면 모드는 <code className="inline-code keep">"w"</code>와 <code className="inline-code keep">"a"</code> 중 무엇일까요?</li>}
+      {broken && <li>깨진 파일을 빈 목록으로 읽고 저장하면 원래 기록은 어떻게 될까요?</li>}
+    </ol><p>답을 적은 뒤 직접 실행해 비교해 보세요.</p></>,
+  }
+  const save = format ? 'json.dump(records, f)' : 'f.write(str(records))'
+  return {
+    verdict: format && mode && broken ? '코드는 맞음 · 확인은 내 몫' : format || mode || broken ? '나머지는 AI가 정함' : 'AI가 다 정함', tone: 'warn',
+    text: null,
+    detail: <Cell n={1} lines={broken
+      ? ['def load(path):', '    if not os.path.exists(path):', '        return []', '    with open(path, "r",', '              encoding="utf-8") as f:', `        return ${format ? 'json.load(f)' : 'f.read()'}`]
+      : ['def save(path, records):', `    with open(path, "${mode ? 'w' : 'a'}",`, '              encoding="utf-8") as f:', `        ${save}`]} />,
+  }
+}
+
+export function FilePromptScene() {
+  return <PromptLab label="파일 형식, 저장 규칙, 없는 파일과 깨진 파일, 확인할 값을 넣을 때마다 AI의 답이 바뀌는 실험" request="지출을 파일에 저장해 줘." rules={fileRules} answer={fileAnswer} />
+}
