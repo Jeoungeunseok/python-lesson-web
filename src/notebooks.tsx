@@ -2,7 +2,7 @@ import { brandUrl } from './flow'
 import { Icon } from './icons'
 
 /* Student practice notebooks kept in the course Google Drive (chapter1, chapter2 and
-   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; chapter4 in 절별_실습_1216; chapter5 in 절별_실습_1222; chapter6 in 절별_실습_1222; chapter7 in 절별_실습_1223; chapter8 and chapter9 in 절별_실습_1224; lecture 12 also keeps its data/ there;
+   chapter12, each in 절별_실습_1201; chapter3 in 절별_실습_1205; chapter4 in 절별_실습_1216; chapter5 in 절별_실습_1222; chapter6 in 절별_실습_1222; chapter7 in 절별_실습_1223; chapter8 and chapter9 in 절별_실습_1224; chapter10 in 절별_실습_1225; lecture 12 also keeps its data/ there;
    lecture 13 in its own 절별_실습_1210 with data/). Only the student
    copies are linked here; the 강사용 folder is never linked from the public site.
    Replacing a file in Drive gives it a new id, so update the id here when a
@@ -62,6 +62,13 @@ export const notebooks = {
   fileJson: { file: '9-5_JSON.ipynb', id: '1HQyBu5gEZuhDWeC903rQf-QzFAzHOWuI' },
   fileExpense: { file: '9-6_종합_실습.ipynb', id: '1YOVm-k32tSoSJD_9zp6AvsPfQfXOSUsG' },
   fileCafe: { file: '선택_카페_메뉴판과_주문_장부.ipynb', id: '1Tta88cwBNyRXLplYPJHFRyVX_ogndgge' },
+  modImport: { file: '10-1_모듈.ipynb', id: '18GXxDxnRZZi70Aj3fMFgXqJVswS-Yyx-' },
+  modMine: { file: '10-2_내_모듈.ipynb', id: '1rOgi-pOMlbB0E_kaiYjAjzMtrbMfn5I_' },
+  modClass: { file: '10-3_클래스.ipynb', id: '1CSfa5Rv5GWGQTUAJdo5C7W-DoRPhifMM' },
+  modMethod: { file: '10-4_메서드.ipynb', id: '1BIloQ0LSpxxZohK7riAYLZJbKWtucuXH' },
+  modInherit: { file: '10-5_상속.ipynb', id: '12dJfu5m1IQfb6mk-4XrDVKYRRfn3jaIE' },
+  modExpense: { file: '10-6_종합_실습.ipynb', id: '1irslyxjmFqCN_h73CpbtnHou8nBFZuka' },
+  modCafe: { file: '선택_카페_주문서.ipynb', id: '18bt7Fy3N2byJ0A2UD95VFPqi-6P3_UFW' },
   install12: { file: '12-0_설치_확인.ipynb', id: '1B-f45snAOJm14NPGUekY2UpxeGOTjZTX' },
   library: { file: '12-1-1_라이브러리_가져오기.ipynb', id: '1_K5oZDVW0rx2MmUni5R8WG5BiBBw36zY' },
   array: { file: '12-1-2_배열_만들고_확인하기.ipynb', id: '12qbltoAIlXqkY2Lh6OL_WQaJFHwjPL46' },
