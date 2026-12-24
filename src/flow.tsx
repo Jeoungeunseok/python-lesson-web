@@ -236,7 +236,7 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
       // Lecture 13 blocks: a block whose own box is wider than the frame would scroll sideways in fullscreen.
       // Box widths only, so small decorations that stick out on purpose (stamps, labels) do not count.
       for (const block of content.querySelectorAll('.c13-scene > *, .c13-swap-item, .c13-swap-item > *')) if (block.getBoundingClientRect().width > frame.width + 1) return false
-      for (const row of content.querySelectorAll('.flow, .compare-rows, .c4-beside, .c4-run, .c4-rail-row, .c4-row, .c7-dict, .c7-lockers, .c7-board, .c7-slips, .c7-ways li, .c8-kitchen, .c8-card, .c8-window, .c8-caller, .c8-copies li, .c8-crew li')) if (row.scrollWidth > row.clientWidth + 1) return false
+      for (const row of content.querySelectorAll('.flow, .compare-rows, .c4-beside, .c4-run, .c4-rail-row, .c4-row, .c7-dict, .c7-lockers, .c7-board, .c7-slips, .c7-ways li, .c8-kitchen, .c8-card, .c8-window, .c8-caller, .c8-copies li, .c8-crew li, .c9-desk, .c9-wall, .c9-page, .c9-lines, .c9-lines li, .c9-wait, .c9-wall-in, .c9-lab, .c9-lab li, .c9-open, .c9-open li, .c9-folder')) if (row.scrollWidth > row.clientWidth + 1) return false
       // Lecture 05 trains stay on one track: zoom out before the last car leaves its row.
       for (const train of content.querySelectorAll('.c5-train')) if (train.lastElementChild!.getBoundingClientRect().right > train.getBoundingClientRect().right + 1) return false
       for (const card of content.querySelectorAll('.flow-card')) if (card.scrollWidth > card.clientWidth + 1) return false
