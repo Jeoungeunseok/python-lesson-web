@@ -488,6 +488,12 @@ summary { cursor: pointer; font-weight: 700; }
 .scene-stepper li[aria-current] .stepper-dot { border-color: #152441; background: #4156cc; color: #fff; box-shadow: 0 0 0 4px #4156cc33; }
 .scene-stepper li[aria-current] .stepper-label { color: #152441; font-weight: 800; }
 .stepper-label { min-width: 0; line-height: 1.25; overflow-wrap: normal; }
+/* On a narrow desktop stage a step is at least as wide as its longest word, so a label never runs into the next number. */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .scene-stepper { flex-wrap: wrap; column-gap: 2px; }
+  .scene-stepper li { min-width: min-content; }
+  .scene-stepper button { gap: 4px; padding-right: 4px; }
+}
 @media (max-width: 650px) {
   .scene-stepper li { flex: 0 0 auto; }
   .scene-stepper li[aria-current] { flex: 1 1 auto; }
@@ -3002,6 +3008,29 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .workspace:not([data-presenting]) .intro-goals ~ .intro-stage .scene-opener dl { margin: 8px 0 12px; }
   .workspace:not([data-presenting]) .intro-goals ~ .intro-stage .scene-opener dl > div { padding-block: 6px; font-size: 1rem; }
 }
+/* A narrow desktop stage (1100px wide and below) keeps the picture beside the text. Stacked like on a phone,
+   the opener is taller than the stage and covers the replay button and the stepper. */
+@media (min-width: 961px) {
+  @container scene (max-width: 560px) {
+    .workspace:not([data-presenting]) .intro-stage .scene-opener:not([data-plain]) { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: 26px; }
+    .workspace:not([data-presenting]) .intro-stage .scene-opener:not([data-plain]) img { width: 100%; }
+    .workspace:not([data-presenting]) .intro-stage .scene-opener:not([data-plain]) dd { flex: none; }
+    .workspace:not([data-presenting]) .intro-stage .scene-opener:not([data-plain]):has(.scene-opener-definition) { grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: 20px; }
+  }
+}
+@media (min-width: 961px) and (max-height: 860px) {
+  @container scene (max-width: 560px) {
+    .workspace:not([data-presenting]) .intro-goals ~ .intro-stage .scene-opener:not([data-plain]) { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 22px; }
+    .workspace:not([data-presenting]) .intro-goals ~ .intro-stage .scene-opener:not([data-plain]) h2 { font-size: 1.2rem; }
+    .workspace:not([data-presenting]) .intro-goals ~ .intro-stage .scene-opener:not([data-plain]) button { min-height: 34px; padding-block: 5px; }
+    .workspace:not([data-presenting]) .intro-goals ~ .intro-stage .scene-opener:not([data-plain]) dl { margin: 4px 0 8px; }
+    .workspace:not([data-presenting]) .intro-goals ~ .intro-stage .scene-opener:not([data-plain]) dl > div { padding-block: 4px; font-size: .96rem; }
+    .workspace:not([data-presenting]) .intro-stage .scene-opener:not([data-plain]) .scene-opener-definition { font-size: .96rem; line-height: 1.45; }
+    .workspace:not([data-presenting]) .intro-stage .scene-opener:not([data-plain]):has(.scene-opener-definition) h2 { font-size: 1.3rem; }
+    .workspace:not([data-presenting]) .intro-stage .scene-opener:not([data-plain]):has(.scene-opener-definition) dl { margin: 6px 0 10px; }
+    .workspace:not([data-presenting]) .intro-stage .scene-opener:not([data-plain]):has(.scene-opener-definition) dl > div { padding-block: 5px; font-size: .96rem; }
+  }
+}
 /* The opener plays once: the picture pops in, then the question, then one fact at a time. No upward
    movement from below, so full screen never measures a taller scene. */
 @media (prefers-reduced-motion: no-preference) {
@@ -5200,14 +5229,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c7-stage .c6-back { top: 29px; }
 .c7-guide .op-guide-result { min-width: 0; }
 .c7-guide .op-guide-panel { grid-template-columns: minmax(0, 13rem) minmax(0, max-content); }
-/* 7-3, 7-5 and 7-6 open with a question and no definition: beside the picture on a low, narrow desktop stage */
-@media (min-width: 961px) and (max-height: 860px) {
-  @container scene (max-width: 560px) {
-    .workspace.lecture-07:not([data-presenting]) .scene-opener:not([data-plain], :has(.scene-opener-definition)) { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: 26px; }
-    .workspace.lecture-07:not([data-presenting]) .scene-opener:not([data-plain], :has(.scene-opener-definition)) img { width: 100%; }
-  }
-}
-.lecture-07 .scene-opener dd { flex: none; }
 @container scene (max-width: 640px) {
   .c7-guide .op-guide-panel { grid-template-columns: minmax(0, 1fr); }
   .c7-ways { grid-template-columns: repeat(2, minmax(0, 11rem)); }
@@ -5356,13 +5377,7 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c8-guide :is(.c8-caller, .c8-go) { display: none; }
 .c8-guide .c8-kitchen, .c8-guide .c8-kitchen[data-window] { grid-template-columns: minmax(0, max-content); justify-items: center; }
 .c8-guide .c8-crew ol { max-width: 22rem; row-gap: 16px; }
-/* 8-2, 8-5 and 8-6 open with a question and no definition: beside the picture on a low, narrow desktop stage */
-@media (min-width: 961px) and (max-height: 860px) {
-  @container scene (max-width: 560px) {
-    .workspace.lecture-08:not([data-presenting]) .scene-opener:not([data-plain], :has(.scene-opener-definition)) { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: 26px; }
-    .workspace.lecture-08:not([data-presenting]) .scene-opener:not([data-plain], :has(.scene-opener-definition)) img { width: 100%; }
-  }
-}
+.lecture-07 .scene-opener dd { flex: none; }
 @media (max-width: 960px) { .lecture-08 .fit-scene { overflow-x: clip; } }
 @media (max-width: 480px) { .lecture-08 .scene-stepper:has(li:nth-child(11)) .stepper-dot { width: 20px; min-width: 20px; height: 20px; font-size: .66rem; } }
 @container scene (max-width: 600px) {
