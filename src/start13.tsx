@@ -92,26 +92,26 @@ function LowestPay() {
 const flowSteps = [
   { name: '질문', what: '무엇을 알고 싶은지 정합니다.', here: '개발자의 직무에 따라 평균 연봉이 다를까요?', chapter: '13-1 가설' },
   { name: '확인', what: '질문에 답하려면 어떤 정보가 필요한지 확인합니다.', here: '설문에서 직무와 연봉 항목을 찾고, 연봉의 단위를 확인합니다.', chapter: '13-2' },
-  { name: '정리', what: '분석에 쓸 수 있도록 데이터를 정리합니다.', here: '연봉이 비어 있거나 1달러로 적힌 응답을 어떻게 처리할지 정합니다.', chapter: '13-3 · 13-4' },
+  { name: '정리', what: '분석에 쓸 수 있도록 데이터를 정리합니다.', here: '연봉이 비어 있거나 유난히 낮은 응답을 어떻게 처리할지 정합니다.', chapter: '13-3 · 13-4' },
   { name: '판단', what: '결과를 비교하고 어디까지 설명할 수 있는지 살펴봅니다.', here: '연봉을 월급으로 환산해 직무별 평균과 응답자 수를 함께 비교합니다.', chapter: '13-5 ~ 13-9' },
 ] as const
 
 /* Four stations with one small table travelling through them: a question bubble, a magnifier over
-   cells with blanks and a $1, the blanks filled or held and the $1 dropped into a hold tray, then
+   cells with blanks and a masked value, the blanks filled or held and the masked value dropped into a hold tray, then
    bars rising under a "근거 · 한계" stamp. A station replays its animation when it becomes active. */
-const cells = ['6만', '', '10만', '$1', '5만', '', '7만', '8만', '4만'] as const
+const cells = ['6만', '', '10만', '?', '5만', '', '7만', '8만', '4만'] as const
 
 function MiniCells({ clean = false }: { clean?: boolean }) {
   return <div className="c13-st-cells">{cells.map((v, i) => <span key={i}
     data-blank={(!v && !(clean && i === 1)) || undefined} data-fill={(clean && i === 1) || undefined}
-    data-hold={(clean && i === 5) || undefined} data-odd={v === '$1' || undefined}>{clean && i === 1 ? '6.2만' : clean && i === 5 ? '보류' : v}</span>)}</div>
+    data-hold={(clean && i === 5) || undefined} data-odd={v === '?' || undefined}>{clean && i === 1 ? '6.2만' : clean && i === 5 ? '보류' : v}</span>)}</div>
 }
 
 const stationPics = [
   () => <div className="c13-st-pic c13-st-ask"><span className="c13-st-bubble">직무마다<br />연봉이 다를까?</span><b className="c13-st-q">?</b></div>,
   () => <div className="c13-st-pic c13-st-look"><MiniCells />
     <svg className="c13-st-lens" viewBox="0 0 40 40"><circle cx="16" cy="16" r="13" fill="rgba(255,255,255,.15)" stroke="#152441" strokeWidth="2.5" /><line x1="26" y1="26" x2="37" y2="37" stroke="#152441" strokeWidth="4" strokeLinecap="round" /></svg></div>,
-  () => <div className="c13-st-pic c13-st-clean"><MiniCells clean /><span className="c13-st-tray">보류</span><span className="c13-st-drop">$1</span></div>,
+  () => <div className="c13-st-pic c13-st-clean"><MiniCells clean /><span className="c13-st-tray">보류</span><span className="c13-st-drop">?</span></div>,
   () => <div className="c13-st-pic c13-st-judge"><div className="c13-st-bars">{[46, 70, 58, 88].map((h, i) => <i key={i} style={{ height: `${h}%`, animationDelay: `${0.15 * i}s` }} />)}</div><span className="c13-st-stamp">근거 · 한계</span></div>,
 ]
 
@@ -130,19 +130,25 @@ function AnalysisFlow({ active, prep = false, all = false }: { active: number; p
 }
 
 const knowledge = [
-  { name: '코딩', what: '데이터 다루기', here: 'read_csv · groupby로 읽고 묶기' },
-  { name: '통계', what: '비교하는 방법', here: '평균과 중앙값 · 상관계수' },
-  { name: '도메인 지식', what: '숫자가 현장에서 뜻하는 것', here: '“연봉 1달러, 25세에 연차 100년은 말이 안 된다”' },
+  { name: '코딩', what: '데이터 불러오고 처리하기', here: '평균 연봉은 얼마일까요?',
+    code: 'data["연봉"].mean()  # 평균 연봉은 ?',
+    note: '챕터 12에서 배운 pandas로 연봉 열을 선택합니다. mean()은 빈칸을 제외하고 입력된 연봉의 평균을 구합니다.' },
+  { name: '통계', what: '데이터의 특징 파악하기', here: '평균과 중앙값은 비슷할까요?',
+    code: 'data["연봉"].median()  # 연봉의 중앙값은 ?',
+    note: '일부 연봉이 매우 높으면 평균이 크게 올라갈 수 있습니다. median()으로 연봉을 정렬했을 때의 가운데 값도 구해 평균과 비교합니다.' },
+  { name: '도메인 지식', what: '현실에 비추어 해석하기', here: '가장 낮은 연봉은 타당할까요?',
+    code: 'data["연봉"].min()  # 가장 낮은 연봉은 ?',
+    note: 'min()은 가장 작은 값을 찾습니다. 그 금액이 유난히 낮다면 급여의 통화와 지급 기간을 확인합니다. 월급을 연봉으로 적었을 수도 있습니다.' },
 ] as const
 
 /* Three small moving pictures: code being typed, a histogram with its median and mean, and a
-   magnifier that stops on the value only field knowledge can call wrong. */
+   magnifier that stops on a response that needs context. */
 function CodingPic() {
   return <div className="c13-pic c13-pic-code" aria-hidden>
     <div className="c13-pic-bar"><i /><i /><i /></div>
-    <code style={{ animationDelay: '.1s' }}><span>pd.</span>read_csv(…)</code>
-    <code style={{ animationDelay: '.9s' }}>.groupby(<span>"직무"</span>)</code>
-    <code style={{ animationDelay: '1.7s' }}>.mean()<b className="c13-pic-caret" /></code>
+    <code style={{ animationDelay: '.1s' }}>pay = data[<span>"연봉"</span>]</code>
+    <code style={{ animationDelay: '.9s' }}>pay.mean()</code>
+    <code style={{ animationDelay: '1.7s' }}><span>?</span><b className="c13-pic-caret" /></code>
   </div>
 }
 
@@ -157,16 +163,16 @@ function StatsPic() {
     <g className="c13-pic-mark c13-pic-mean" style={{ animationDelay: '1.4s' }}>
       <line x1="80" y1="34" x2="80" y2="80" stroke="#e08a2e" strokeWidth="2.5" /><text x="98" y="30" textAnchor="middle" fill="#9a4a12">평균</text>
     </g>
-    <text x="80" y="91" textAnchor="middle" className="c13-pic-axis">연봉 분포</text>
+    <text x="80" y="91" textAnchor="middle" className="c13-pic-axis">연봉 분포 예시</text>
   </svg>
 }
 
-const domainValues = ['$6만', '$10만', '$1', '$5만']
+const domainValues = ['통화', '기간', '?', '직무']
 function DomainPic() {
   return <div className="c13-pic c13-pic-domain" aria-hidden>
     <div className="c13-pic-vals">{domainValues.map((v, i) => <span key={v} data-odd={i === 2 || undefined}>{v}</span>)}</div>
     <svg className="c13-pic-lens" viewBox="0 0 40 40"><circle cx="16" cy="16" r="11" fill="rgba(255,255,255,.35)" stroke="#152441" strokeWidth="3" /><line x1="24" y1="24" x2="36" y2="36" stroke="#152441" strokeWidth="4" strokeLinecap="round" /></svg>
-    <span className="c13-pic-alert">연봉 1달러?</span>
+    <span className="c13-pic-alert">최저 연봉은?</span>
   </div>
 }
 
@@ -203,18 +209,13 @@ function AnalysisSteps() {
 
 /* ---------- 2. what data analysis needs ---------- */
 
-const knowNotes = [
-  '코딩은 데이터를 읽고 고르고 묶는 손입니다. 강의 12에서 배운 pandas가 여기에 들어갑니다.',
-  '통계는 비교하는 방법입니다. 평균만 볼지 중앙값도 볼지, 두 열이 함께 움직이는지 판단합니다.',
-  '도메인 지식은 숫자가 현장에서 무슨 뜻인지 아는 것입니다. 코드는 1달러도 평균에 넣고 계산합니다. 이상하다고 알아보는 것은 사람의 몫입니다.',
-] as const
-
 function KnowledgeSteps() {
   const [pick, setPick] = useState(0)
   return <div className="flow-stack c13-scene">
     <Choice label="필요한 지식 고르기" value={pick} onChange={setPick} center options={knowledge.map((item, index) => ({ value: index, label: item.name }))} />
     <Knowledge detail focus={pick} key={pick} />
-    <Note tone={pick === 2 ? 'warn' : 'info'}>{knowNotes[pick]}</Note>
+    <CodeLine code={knowledge[pick].code} />
+    <Note tone={pick === 2 ? 'warn' : 'info'}>{knowledge[pick].note}</Note>
   </div>
 }
 
@@ -496,10 +497,10 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '데이터 분석은 궁금한 점을 데이터로 확인하고 그 결과를 바탕으로 판단하는 과정입니다.',
     captions: ['질문 → 확인 → 정리 → 판단', '정리 단계가 전처리입니다'],
     picture: beat => <AnalysisFlow active={beat === 0 ? -1 : 2} prep={beat === 1} all={beat === 0} /> },
-  { title: '분석에 필요한 세 가지', definition: '데이터 분석에는 **코딩**(데이터 다루기), **통계**(비교하는 방법), **도메인 지식**(숫자가 현장에서 뜻하는 것)이 함께 필요합니다.',
-    guide: '코드는 연봉 1달러도 평균에 넣어 계산합니다. 통계로 평균과 중앙값을 비교할 수 있지만, 그 값이 말이 안 된다고 알아보는 것은 도메인 지식입니다.',
-    takeaway: '셋 중 하나만 있으면 놓칩니다.',
-    captions: ['코딩 · 데이터를 읽고 묶는 손', '통계 · 평균과 중앙값으로 비교하기', '도메인 지식 · 연봉 1달러는 말이 안 된다'],
+  { title: '데이터 분석에 필요한 세 가지 지식', definition: '**코딩**으로 데이터를 처리하고, **통계**로 데이터의 특징을 파악합니다. 분석하는 분야에 대한 지식인 **도메인 지식**으로 결과가 현실적으로 타당한지 판단합니다.',
+    guide: '설문에서 평균 연봉을 구했다고 가정해 봅시다. 이 금액이 개발자들이 보통 받는 연봉을 잘 보여 줄까요? 평균과 중앙값을 비교하고, 유난히 낮은 연봉은 어떤 기준으로 작성했는지 살펴봅니다.',
+    takeaway: '평균을 정확히 계산해도 그 값이 설문 응답자 전체를 잘 대표하는지는 따로 확인해야 합니다.',
+    captions: ['코딩 · 연봉 열을 선택해 평균을 구합니다.', '통계 · 평균과 중앙값을 비교합니다.', '도메인 지식 · 급여의 통화와 지급 기간을 확인합니다.'],
     picture: beat => <Knowledge upto={beat} /> },
   undefined,
   { title: '데이터 전처리', definition: '**데이터 전처리**(Data Preprocessing)는 모아 온 원본 데이터를 분석에 쓸 수 있는 상태로 정리하는 작업입니다. 빈칸(**결측치**), 유난히 크거나 작은 값(**이상치**), 말이 안 되는 값(**오류값**)을 찾아 원자료와 맞춰 보고, 근거가 있으면 고치고 없으면 분석에서 빼 둡니다(**보류**). 단위와 자료형을 맞추는 일도 전처리입니다. 분석 네 단계(질문 → 확인 → 정리 → 판단) 중 ‘정리’에 해당합니다.',
