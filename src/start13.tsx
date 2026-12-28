@@ -90,10 +90,10 @@ function LowestPay() {
 /* ---------- 1. data analysis: question → check → clean → judge ---------- */
 
 const flowSteps = [
-  { name: '질문', what: '무엇을 알고 싶은지 정합니다.', here: '직무에 따라 월급이 다를까? 언어를 많이 알면 더 받을까?', chapter: '13-1 가설' },
-  { name: '확인', what: '자료가 그 질문에 답할 수 있는지 생김새부터 봅니다.', here: '49,191명 · 연봉 칸 절반이 빈칸 · 1달러와 5,000만 달러가 섞여 있음', chapter: '13-2' },
-  { name: '정리', what: '계산하기 전에 믿을 수 있는 상태로 손질합니다. 이것이 전처리입니다.', here: '근거가 있는 빈칸만 채우고, 말이 안 되는 값은 보류', chapter: '13-3 · 13-4' },
-  { name: '판단', what: '계산하고 비교해서, 결과에 근거와 한계를 붙입니다.', here: '직무별·언어 수별·AI 사용별 월급을 비교하고 가설을 판단', chapter: '13-5 ~ 13-9' },
+  { name: '질문', what: '무엇을 알고 싶은지 정합니다.', here: '개발자의 직무에 따라 평균 연봉이 다를까요?', chapter: '13-1 가설' },
+  { name: '확인', what: '질문에 답하려면 어떤 정보가 필요한지 확인합니다.', here: '설문에서 직무와 연봉 항목을 찾고, 연봉의 단위를 확인합니다.', chapter: '13-2' },
+  { name: '정리', what: '분석에 쓸 수 있도록 데이터를 정리합니다.', here: '연봉이 비어 있거나 1달러로 적힌 응답을 어떻게 처리할지 정합니다.', chapter: '13-3 · 13-4' },
+  { name: '판단', what: '결과를 비교하고 어디까지 설명할 수 있는지 살펴봅니다.', here: '연봉을 월급으로 환산해 직무별 평균과 응답자 수를 함께 비교합니다.', chapter: '13-5 ~ 13-9' },
 ] as const
 
 /* Four stations with one small table travelling through them: a question bubble, a magnifier over
@@ -108,7 +108,7 @@ function MiniCells({ clean = false }: { clean?: boolean }) {
 }
 
 const stationPics = [
-  () => <div className="c13-st-pic c13-st-ask"><span className="c13-st-bubble">직무마다<br />월급이 다를까?</span><b className="c13-st-q">?</b></div>,
+  () => <div className="c13-st-pic c13-st-ask"><span className="c13-st-bubble">직무마다<br />연봉이 다를까?</span><b className="c13-st-q">?</b></div>,
   () => <div className="c13-st-pic c13-st-look"><MiniCells />
     <svg className="c13-st-lens" viewBox="0 0 40 40"><circle cx="16" cy="16" r="13" fill="rgba(255,255,255,.15)" stroke="#152441" strokeWidth="2.5" /><line x1="26" y1="26" x2="37" y2="37" stroke="#152441" strokeWidth="4" strokeLinecap="round" /></svg></div>,
   () => <div className="c13-st-pic c13-st-clean"><MiniCells clean /><span className="c13-st-tray">보류</span><span className="c13-st-drop">$1</span></div>,
@@ -194,10 +194,10 @@ function AnalysisSteps() {
     <Swap show={pick}>
       {flowSteps.map(step => <div className="c13-flow4-card" key={step.name}>
         <p><b>{step.name}</b> · {step.what}</p>
-        <p className="c13-flow4-here">이 강의에서는 <b>{step.here}</b></p>
+        <p className="c13-flow4-here"><b>{step.here}</b></p>
       </div>)}
     </Swap>
-    <Note tone="info">네 단계는 한 번에 끝나지 않습니다. 확인하다 질문을 고치고, 정리하다 다시 확인합니다.</Note>
+    <Note tone="info">데이터를 정리하다가 궁금한 점이 생기면 원래 응답을 다시 확인하거나 질문을 바꿀 수 있습니다.</Note>
   </div>
 }
 
@@ -491,9 +491,9 @@ function IndexDemo({ beat }: { beat: number }) {
 }
 
 const concepts: readonly (Concept | undefined)[] = [
-  { title: '데이터 분석', definition: '**데이터 분석**은 질문을 정하고, 데이터를 확인하고 정리해서, 판단에 필요한 근거를 찾는 일입니다.',
-    guide: '질문 → 확인 → 정리 → 판단, 네 단계로 나아갑니다. 작은 표 하나가 네 정거장을 지나는 모습으로 봅니다. 정리 단계가 바로 전처리입니다.',
-    takeaway: '분석은 계산이 아니라 **질문에 근거 있게 답하는 일**입니다.',
+  { title: '데이터 분석', definition: '**데이터 분석**(Data Analysis)은 수집한 데이터를 살펴보고 정리해, 의사결정에 필요한 근거를 찾는 과정입니다.',
+    guide: '직무에 따라 연봉이 다른지 알아보려면 무엇부터 살펴봐야 할까요? 설문에서 직무와 연봉을 확인하고, 같은 직무의 응답자끼리 묶어 평균 연봉을 비교합니다.',
+    takeaway: '데이터 분석은 궁금한 점을 데이터로 확인하고 그 결과를 바탕으로 판단하는 과정입니다.',
     captions: ['질문 → 확인 → 정리 → 판단', '정리 단계가 전처리입니다'],
     picture: beat => <AnalysisFlow active={beat === 0 ? -1 : 2} prep={beat === 1} all={beat === 0} /> },
   { title: '분석에 필요한 세 가지', definition: '데이터 분석에는 **코딩**(데이터 다루기), **통계**(비교하는 방법), **도메인 지식**(숫자가 현장에서 뜻하는 것)이 함께 필요합니다.',
