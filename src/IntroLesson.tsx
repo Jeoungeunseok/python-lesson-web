@@ -11,16 +11,18 @@ export type ChapterScene = {
   takeaway: string
 }
 
-/** A quiet screen before a text-heavy concept: one question, with a teacher picture at the start of a chapter. */
-export type SceneOpener = { image?: string; alt?: string; title: string; definition?: string; lead: string; facts: readonly (readonly [string, string])[]; action: string }
+/** A quiet screen before a text-heavy concept: one question, with a teacher picture at the start of a chapter.
+    A drawn `picture` shows the question itself and takes the place of the facts. */
+export type SceneOpener = { image?: string; alt?: string; picture?: ReactNode; title: string; definition?: string; lead: string; facts: readonly (readonly [string, string])[]; action: string }
 
 function Opener({ opener, open }: { opener: SceneOpener; open: () => void }) {
-  return <section className="scene-opener" data-plain={!opener.image || undefined} style={{ '--n': opener.facts.length } as CSSProperties}>
+  return <section className="scene-opener" data-plain={!opener.image && !opener.picture || undefined} data-picture={!!opener.picture || undefined} style={{ '--n': opener.picture ? 0 : opener.facts.length } as CSSProperties}>
+    {opener.picture}
     {opener.image && <img src={opener.image} alt={opener.alt} width={512} height={512} />}
     <div>
       <h2>{opener.title}</h2>
       {opener.definition && <p className="scene-opener-definition"><Rich text={opener.definition} /></p>}
-      <dl>{opener.facts.map(([name, value], i) => <div key={name} style={{ '--i': i } as CSSProperties}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      {!opener.picture && <dl>{opener.facts.map(([name, value], i) => <div key={name} style={{ '--i': i } as CSSProperties}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
       <button type="button" className="primary" onClick={open}>{opener.action}</button>
     </div>
   </section>
