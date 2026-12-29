@@ -36,53 +36,56 @@ export function FileTile({ name, sub, on = true, tone }: { name: string; sub?: R
 /* ---------- 1. the lowest-paid developer ---------- */
 
 const firstRows = [[1, 'Ukraine', 61256], [2, 'Netherlands', 104413], [3, 'Ukraine', 53061], [4, 'Ukraine', 36197], [5, 'Ukraine', 60000]] as const
-const lowRows = [[13305, 'India'], [14469, 'Singapore'], [9013, 'Turkey']] as const
+/* Three of the 28 respondents whose converted yearly pay is $1, with the amount they wrote. */
+const lowRows = [[13305, 'India', '56 루피(INR)'], [14469, 'Singapore', '100 엔(JPY)'], [9013, 'Turkey', '27 리라(TRY)']] as const
 
 /** One respondent. `no` is the 일련번호 (row id), not a rank. */
-function PersonCard({ no, country, pay, rank, tone }: { no: number; country: string; pay: string; rank?: number; tone?: 'bad' }) {
+function PersonCard({ no, country, pay, wrote, tone }: { no: number; country: string; pay: string; wrote?: string; tone?: 'bad' }) {
   return <div className="c13-person" data-tone={tone}>
     <span className="c13-person-face"><Icon name="user" size={20} /></span>
     <span className="c13-person-no">일련번호 {no}</span>
     <span className="c13-person-country">{country}</span>
     <span className="c13-person-pay">연봉 <b>{pay}</b></span>
-    {rank && <span className="c13-person-rank">적은 순 {rank}위</span>}
+    {wrote && <span className="c13-person-wrote">응답 금액 <b>{wrote}</b></span>}
   </div>
 }
 
-const lowSteps = ['적은 순으로 줄 세우기', '언어 많은 순으로'] as const
-const lowCode = ['data = pd.read_csv(salary_path, encoding="utf8")', 'data.sort_values("연봉").head(3)',
-  'skills.sort_values("언어개수", ascending=False).head(3)']
+const lowSteps = ['낮은 순으로 정렬하기', '몇 명인지 세기', '원래 응답 금액 보기', '다른 답도 보기'] as const
+const lowCode = ['data["연봉"].min()  # 가장 낮은 연봉은 ?', 'data.sort_values("연봉").head(3)', '(data["연봉"] == 1).sum()',
+  'data.loc[data["연봉"] == 1, ["통화", "원래금액"]]', 'data[data["일련번호"] == 11065]']
 const lowNotes = [
-  '개발자 49,191명이 나이·학력·직무·연차·연봉(달러) 등을 답한 설문입니다. 가장 적게 받는 개발자의 연봉은 얼마쯤일까요? 예상한 뒤 줄을 세워 보세요.',
-  '연봉 1달러입니다. 같은 값을 적은 사람이 28명입니다.',
-  '25~34세인데 연차 100년, 연봉 100달러, 언어 42개를 적은 사람도 있습니다.',
+  '앞 장면의 min()\u2060을 실행하면 얼마가 나올까요? 예상한 금액을 적은 뒤 버튼을 눌러 보세요.',
+  '가장 낮은 연봉은 1달러입니다. 연봉이 낮은 응답 중 세 개만 표시했습니다.',
+  '연봉이 1달러인 응답자는 28명입니다. 조건에 맞는 행은 True이고, sum()\u2060이 True의 개수를 셉니다.',
+  '56루피를 달러로 바꾸면 약 1달러입니다. 28명 중 17명은 이처럼 1이 아닌 금액을 다른 통화로 답했습니다.',
 ]
 
 function LowestPay() {
   const { beat, controls } = useExampleSteps(lowSteps)
-  const [vote, setVote] = useState<'' | 'trust' | 'doubt'>('')
+  const [vote, setVote] = useState<'' | 'use' | 'check'>('')
+  const lowCards = (wrote: boolean) => lowRows.map(([no, country, amount]) => <PersonCard key={no} no={no} country={country} pay="$1" wrote={wrote ? amount : undefined} tone="bad" />)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={Math.min(beat, 2)} className="c13-people-stage">
+    <Swap show={beat} className="c13-people-stage">
       {[
-        <div className="c13-people" key="a">{firstRows.map(([no, country, pay]) => <PersonCard key={no} no={no} country={country} pay={'$' + fmt(pay)} />)}<span className="c13-people-cap">파일의 앞 다섯 줄 · 아직 줄을 세우기 전</span></div>,
-        <div className="c13-people" key="c">{lowRows.map(([no, country], i) => <PersonCard key={no} no={no} country={country} pay="$1" rank={i + 1} tone="bad" />)}<span className="c13-badge" data-tone="bad">연봉 1달러 · <b>28명</b></span></div>,
-        <div className="c13-odd" key="d">
+        <div className="c13-people" key="a">{firstRows.map(([no, country, pay]) => <PersonCard key={no} no={no} country={country} pay={'$' + fmt(pay)} />)}<span className="c13-people-cap">파일의 앞 다섯 줄 · 정렬하기 전</span></div>,
+        <div className="c13-people" key="b">{lowCards(false)}<span className="c13-people-cap">응답 예시 · 연봉이 같아 순위를 매기지 않습니다</span></div>,
+        <div className="c13-people" key="c">{lowCards(false)}<span className="c13-people-cap"><span className="c13-low-count">연봉 1달러 · <b>28명</b></span></span></div>,
+        <div className="c13-people" key="d">{lowCards(true)}<span className="c13-people-cap">응답자가 자기 통화로 답한 금액 → 달러로 바꾼 연봉</span></div>,
+        <div className="c13-odd" key="e">
           <PersonCard no={11065} country="United States" pay="$100" tone="bad" />
           <ul className="c13-odd-facts">
             <li><span>나이</span><b>25~34세</b></li>
             <li data-tone="bad"><span>연차</span><b>100년</b></li>
-            <li><span>다룬 언어</span><b>42개</b></li>
           </ul>
-          <span className="c13-dots" aria-label="언어 42개">{Array.from({ length: 42 }, (_, i) => <i key={i} />)}</span>
         </div>,
       ]}
     </Swap>
     <CodeLine code={lowCode[beat]} />
-    {beat < 2 ? <Note tone={beat >= 1 ? 'warn' : 'info'}>{lowNotes[beat]}</Note>
+    {beat < 4 ? <Note tone={beat >= 1 ? 'warn' : 'info'}>{lowNotes[beat]}</Note>
       : <div className="c13-vote">
-        <b>{vote ? '코드는 틀리지 않았습니다. 자료에 확인이 필요한 값이 섞여 있습니다.' : '이 자료로 ‘개발자 평균 월급’을 말해도 될까요?'}</b>
-        <Choice label="손 들기" value={vote} onChange={setVote} center options={[{ value: 'trust', label: '믿는다' }, { value: 'doubt', label: '못 믿는다' }]} />
+        <b>{vote ? '계산하기 전에 확인이 필요합니다. 코드는 이런 값도 그대로 평균에 넣습니다.' : '입력된 숫자를 모두 그대로 계산해도 될까요?'}</b>
+        <Choice label="내 생각 고르기" value={vote} onChange={setVote} center options={[{ value: 'use', label: '그대로 계산한다' }, { value: 'check', label: '먼저 확인한다' }]} />
       </div>}
   </div>
 }
@@ -132,13 +135,13 @@ function AnalysisFlow({ active, prep = false, all = false }: { active: number; p
 const knowledge = [
   { name: '코딩', what: '데이터 불러오고 처리하기', here: '평균 연봉은 얼마일까요?',
     code: 'data["연봉"].mean()  # 평균 연봉은 ?',
-    note: '챕터 12에서 배운 pandas로 연봉 열을 선택합니다. mean()은 빈칸을 제외하고 입력된 연봉의 평균을 구합니다.' },
+    note: '챕터 12에서 배운 pandas로 연봉 열을 선택합니다. mean()\u2060은 빈칸을 제외하고 입력된 연봉의 평균을 구합니다.' },
   { name: '통계', what: '데이터의 특징 파악하기', here: '평균과 중앙값은 비슷할까요?',
     code: 'data["연봉"].median()  # 연봉의 중앙값은 ?',
-    note: '일부 연봉이 매우 높으면 평균이 크게 올라갈 수 있습니다. median()으로 연봉을 정렬했을 때의 가운데 값도 구해 평균과 비교합니다.' },
+    note: '일부 연봉이 매우 높으면 평균이 크게 올라갈 수 있습니다. median()\u2060으로 연봉을 정렬했을 때의 가운데 값도 구해 평균과 비교합니다.' },
   { name: '도메인 지식', what: '현실에 비추어 해석하기', here: '가장 낮은 연봉은 타당할까요?',
     code: 'data["연봉"].min()  # 가장 낮은 연봉은 ?',
-    note: 'min()은 가장 작은 값을 찾습니다. 그 금액이 유난히 낮다면 급여의 통화와 지급 기간을 확인합니다. 월급을 연봉으로 적었을 수도 있습니다.' },
+    note: 'min()\u2060은 가장 작은 값을 찾습니다. 그 금액이 유난히 낮다면 급여의 통화와 지급 기간을 확인합니다. 월급을 연봉으로 적었을 수도 있습니다.' },
 ] as const
 
 /* Three small moving pictures: code being typed, a histogram with its median and mean, and a

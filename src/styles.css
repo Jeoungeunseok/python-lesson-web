@@ -2974,8 +2974,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c13-odd-facts { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .c13-odd-facts li { display: flex; justify-content: space-between; gap: 16px; min-width: 150px; padding: 4px 10px; border-radius: 6px; background: #f3f6fb; font-size: .9rem; }
 .c13-odd-facts li[data-tone="bad"] { background: #fde2e2; color: #a12b2b; }
-.c13-dots { display: grid; grid-template-columns: repeat(7, 12px); gap: 4px; }
-.c13-dots i { width: 12px; height: 12px; border-radius: 3px; background: #a9b6f0; animation: c13-in .3s ease both; }
 .c13-vote { display: grid; justify-items: center; gap: 6px; }
 .c13-vote > b { color: #152441; }
 
@@ -4743,8 +4741,10 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .c4-person, .c4-blocks li, .c4-toc li { transition: none; }
 }
 /* 13-1 persona · locked result · lowest-pay labels (2026-12-18) */
-.c13-person { grid-template-areas: "face no" "face country" "pay pay" "rank rank"; }
-.c13-person-rank { grid-area: rank; justify-self: start; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: #fbe9e9; color: #a12b2b; font-size: .74rem; font-weight: 800; }
+.c13-person { grid-template-areas: "face no" "face country" "pay pay" "wrote wrote"; }
+.c13-person-wrote { grid-area: wrote; color: #5b6b82; font-size: .82rem; }
+.c13-person-wrote b { color: #a12b2b; }
+.c13-low-count { display: inline-block; padding: 3px 14px; border-radius: 999px; background: #a12b2b; color: #fff; font-size: .95rem; }
 .c13-people-cap { flex-basis: 100%; color: #5b6b82; font-size: .82rem; font-weight: 700; text-align: center; }
 .c13-hypo-card small { color: #5b6b82; font-size: .78em; font-weight: 700; }
 .c13-locked { display: grid; justify-items: center; gap: 6px; padding: 16px 14px; border: 1.5px dashed #9aa8c4; border-radius: 12px; background: #f6f8fc; color: #33465f; text-align: center; }
