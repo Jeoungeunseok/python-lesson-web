@@ -18,6 +18,7 @@
 | 강의 09 · 파일 (챕터 9-1~9-6) | [docs/chapters/chapter-09.md](docs/chapters/chapter-09.md) |
 | 강의 10 · 모듈과 클래스 (챕터 10-1~10-6) | [docs/chapters/chapter-10.md](docs/chapters/chapter-10.md) |
 | 강의 12 · 파이썬 라이브러리 (파트 12-1~12-3, 챕터 12-1-1~12-3-3) | [docs/chapters/chapter-12.md](docs/chapters/chapter-12.md) |
+| 강의 13 · 실데이터 분석 (챕터 13-1~13-9) | [docs/chapters/chapter-13.md](docs/chapters/chapter-13.md) |
 
 - 강의 화면, 교안 내용, 실습 노트북을 수정할 때는 해당 챕터 문서를 먼저 읽는다.
 - 공통 규칙을 바꿀 때는 이 문서를, 특정 강의만 바꿀 때는 챕터 문서를 고친다. 같은 내용을 두 곳에 적지 않는다.
