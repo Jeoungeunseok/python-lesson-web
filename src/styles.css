@@ -5643,7 +5643,6 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .c10-guide .c10-stage { max-width: 100%; }
 @media (max-width: 960px) { .lecture-10 .fit-scene { overflow-x: clip; } }
 @media (max-width: 480px) { .lecture-10 .scene-stepper:has(li:nth-child(11)) .stepper-dot { width: 20px; min-width: 20px; height: 20px; font-size: .66rem; } }
-@media (min-width: 961px) { .lecture-10:not([data-presenting]) .intro-goals ~ .intro-stage .scene-opener[data-plain], .lecture-10:not([data-presenting]) .scene-opener[data-plain]:has(.scene-opener-definition) { grid-template-columns: minmax(0, 480px); } }
 @container scene (max-width: 500px) {
   .lecture-10 .fold-caption { padding-inline: 16px; }
   .lecture-10 .fold-caption :is(.fold-expr, .fold-box, .fold-chip) { min-width: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
