@@ -5661,3 +5661,8 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .intro-paused :is(.c10-loose li, .c10-say, .c10-list li, .c10-seats svg) { animation-play-state: paused; }
 .fit-ghost :is(.c10-loose li, .c10-say, .c10-list li, .c10-seats svg) { animation: none; }
 @media (prefers-reduced-motion: reduce) { :is(.c10-loose li, .c10-say, .c10-list li, .c10-seats svg) { animation: none !important; } .c10-bench, .c10-cards li, .c10-mold { transition: none; } }
+/* 13-7 heat map and 13-8 group table: keep the last column inside the phone stage */
+@container scene (max-width: 400px) {
+  .c13-ai-two.c13-ai-two, .c13-table.c13-lc-heat { width: 100%; table-layout: fixed; font-size: .78rem; }
+  .c13-ai-two.c13-ai-two :is(th, td), .c13-table.c13-lc-heat :is(th, td) { min-width: 0; padding-inline: 4px; white-space: normal; word-break: keep-all; letter-spacing: 0; }
+}
