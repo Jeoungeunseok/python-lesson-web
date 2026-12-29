@@ -5781,3 +5781,22 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .c13-ai-two.c13-ai-two, .c13-table.c13-lc-heat { width: 100%; table-layout: fixed; font-size: .78rem; }
   .c13-ai-two.c13-ai-two :is(th, td), .c13-table.c13-lc-heat :is(th, td) { min-width: 0; padding-inline: 4px; white-space: normal; word-break: keep-all; letter-spacing: 0; }
 }
+
+/* 13-5 scaling: two columns on one ruler, then each on its own scale */
+.c13-rulers { display: grid; gap: 26px; width: min(100%, 560px); margin-inline: auto; padding-bottom: 8px; }
+.c13-ruler { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; }
+.c13-ruler b { display: grid; color: #152441; } .c13-ruler b small { color: #5b6b82; font-weight: 600; }
+.c13-ruler > div { position: relative; height: 56px; border-bottom: 3px solid #152441; }
+.c13-ruler span { position: absolute; bottom: 4px; display: grid; justify-items: center; gap: 3px; transform: translateX(-50%); transition: left .7s; }
+.c13-ruler span i { order: 2; width: 16px; height: 16px; border: 2px solid #152441; border-radius: 50%; background: #8fa3ff; }
+.c13-ruler span em { color: #152441; font-size: .9rem; font-style: normal; font-weight: 700; white-space: nowrap; }
+.c13-ruler:last-child span i { background: #f5b66b; }
+.c13-table.c13-scale td, .c13-table.c13-scale thead th:not(:first-child) { text-align: right; }
+.c13-scale tfoot :is(th, td) { color: #5b6b82; font-size: .86em; border-top: 2px solid #c8d7ed; }
+.c13-when { display: grid; gap: 16px; }
+.c13-when-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.c13-when-cards > div { padding: 12px 16px; border: 1.5px solid #152441; border-left: 6px solid #4156cc; border-radius: 10px; background: #fff; }
+.c13-when-cards > div[data-need=false] { border-left-color: #8a99ad; }
+.c13-when-cards b { color: #152441; } .c13-when-cards ul { margin: 6px 0 0; padding-left: 18px; color: #33435c; line-height: 1.6; word-break: keep-all; }
+@container (max-width: 620px) { .c13-when-cards { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .c13-when-cards { grid-template-columns: 1fr; } }
