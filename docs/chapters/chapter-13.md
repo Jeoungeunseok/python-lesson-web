@@ -260,6 +260,7 @@
 - 준비 셀: 한글 글꼴, 경로 두 개, `data/`의 두 CSV가 있는지 `있음` / `없음` 출력. Drive에서 두 CSV를 위 id로 내려받는 다섯 줄은 `[코랩 전용]` 주석으로 막아 두고, Colab에서 열 때만 `#`을 지운다(2026-12-21 강의 소유자 결정). 13-2부터는 첫 `[준비 셀]`이 앞 챕터의 처리를 다시 실행하므로 노트북 하나만 열어도 된다.
 - 실행만 하는 셀: `[준비 셀]`, `[비교용 처리]`(13-4·13-7), `[전체 코드]`(13-9), `[틀린 예]`. 에러 셀은 `raises-exception` 태그.
 - 강사용: 같은 순서에 설명과 주석 달린 완성 코드, 절마다 '웹 시연'(웹에서 누를 버튼 순서). 확인 값은 `강사용/README.md` 표에 있다.
+- 강사용 줄별 주석(2026-12-29 강의 소유자 요청): 강사용 코드 칸의 모든 줄 위에 **무엇을 하는지 · 어떻게 계산되는지 · 어떤 결과가 나오는지**를 주석으로 적는다. 글은 `line_notes.txt`, 넣는 일은 `line_notes.py`가 맡는다. 코드 줄을 바꾸고 주석을 맞추지 않으면 `build.py`가 멈춘다. 에러 셀은 줄 번호가 밀리지 않게 코드 아래에 적는다. 실습용은 그대로다.
 - 강사용 실무(2026-12-15 강의 소유자 요청): 65절 모두 '웹 시연' 다음에 `### 강사용 실무` 칸을 둔다. 설명만 적고 코드와 FastAPI는 넣지 않는다. 항목은 **실무에서는**(현업에서 보통 어떻게 하는지) · **왜 이렇게 되나요?** · **이렇게 하면 안 되는 이유** · **물어보기**(학생에게 던질 질문과 예상 답)다. 내용은 `build.py` 안의 `PRACTICE` 사전에 절 번호(①~⑪)별로 있고, `add_practice`가 각 절의 첫 강사용 칸 뒤에 넣는다. 실습용 노트북은 바뀌지 않는다(다시 만들어 바이트 단위로 같음을 확인).
 - 13-4 ② 강사용 보강(2026-12-15 강의 소유자 요청): `### 사분위수와 IQR — 더 알아보기` 칸과 `[강사 시연]` 코드 칸(강사용에만 있음)을 더했다. 사분위수(줄 세워 네 묶음으로 나누는 경계 세 개, 반 40명 키 비유), 평균 ± 표준편차 대신 IQR을 쓰는 이유(이 자료에서 평균 ± 3 표준편차 밖은 1개), 보통 쓰는 배수(1.5배 안쪽 울타리 = 튜키 『Exploratory Data Analysis』(1977)의 관례 · 박스플롯 기본 `whis=1.5`, 정규분포라면 경계 밖 약 0.7% / 3배 바깥 울타리 약 0.0002%), 이 자료의 비교(연봉 1.5배 244,641 · 1,069개 4.5% / 3배 368,523 · 362개 1.5%, 사이 707명은 245,000 ~ 367,582달러, 연차 42.5년 608 / 65년 48)와 물어보기 두 개. 진행 대본의 13-4 IQR 장면도 같은 내용으로 늘리고 4분 → 6분(박스플롯 3 → 2, AI 요청 3 → 2).
 - 더 알아보기(강사용) 열 곳(2026-12-15 강의 소유자 요청): `build.py`의 `DEEP` 사전으로 절 끝에 설명 칸과 `[강사 시연]` 코드 칸을 넣는다(실습용 변화 없음). 13-2 ③ describe의 25% · 50% · 75% = 사분위수 / 13-3 ① 빈칸의 세 종류(연봉 빈칸 미국 27.5% · 인도 57.0% · 18-24세 71.8%), ③ 평균 · 중앙값 채우기의 결과(표준편차 83,339 → 58,113, IQR 82,000 → 14,693, 중앙값 채우기는 IQR 0)와 실무의 채우기 방법 표, ⑥ 보류의 대가(인도 7.2% → 4.6%, 18-24세 18.7% → 10.9%) / 13-4 ① 절사평균(5% 83,032 · 10% 80,268, 큰 값 하나 빼도 3.3×10^19), ③ 박스플롯 읽는 법과 로그 축(로그 IQR 6,784 ~ 679,514달러, 아래 2,051개에 1,000달러 미만 724개 모두), ④ 자르기 86,967 · 중앙값 79,418 · 지우기 79,605, ⑧ 상하위 1%(65 ~ 450,000, 468개, 이상한 값 490개를 남기고 그럴듯한 값 171개를 뺌) / 13-5 ② 인원과 평균의 흔들림(한국 38명 ±369만, 미국 ±35만) / 13-7 ③ 상관 크기 관례(0.1 · 0.3 · 0.5)와 순위 상관(연차 0.299 → 0.441). 숫자는 모두 강사용을 pandas 2.2.3으로 실행해 확인했다. 진행 대본에는 같은 내용을 장면마다 접히는 '더 알아보기'로 넣고, 13-2 앞뒤 4 → 3 · describe 4 → 5, 13-3 빈칸 행 3 → 2 · 평균 채우기 5 → 6, 13-4 박스플롯 2 → 3 · AI 요청 2 → 1로 맞췄다(챕터 합계 그대로).
@@ -269,15 +270,15 @@
 | 챕터 | 실습용 파일 | 웹 연결 key | 실습용 Drive id | 강사용 Drive id(웹 연결 금지) |
 |---|---|---|---|---|
 | (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` | — |
-| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1n5RjYQFJ5bw1PqXeYkPNAeLvbJXbVsfX` | `15wucMRvzqYaR0QJ3ntPIPpq70_SvsEq6` |
-| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `15qvfjPjV1WCZeanwiDwgsEIb6Oo36Ffu` | `1i-kmXTMHYiX_2cYcQltFtQzM-y0ZHgMl` |
-| 13-3 | 13-3_결측치.ipynb | `missing13` | `1kCOjdDxflnXmhOwkJAY8ekKnfvqLNto6` | `10VwSwS7myPbfYof7iMf3B2uOnTXq2u62` |
-| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1EfwGheU-4FELp0KdIQg4dIXvsiBjvA1N` | `1Ds938MJNz6OWYATLKRtJwt9jRy0XImtr` |
-| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `10I1k-p5NxxU5McrYRP8p4P_xYY4HPUpK` | `17286nHkbyMsD3ZwhoZ-VKVUld8B5yoZo` |
-| 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1HXWY12jAQ_dPIlvJiUvBHo2_bG6xAWut` | `1RUgqNRUdZKbCtKqS69e9S73W6DV4n5pm` |
-| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1sJcsfkPxK8ChESGJy4RuXBILtCU88-3J` | `1Lbwlm6lgDkpk9gu3J9kHGZMTgPt3o-qc` |
-| 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `1HvGDiVI7p-PyG4NLsidfhXtQDcMVg5Ou` | `1JB8tDokVErePL-6z7-539G5Qy6t8fMm_` |
-| 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1d-7A0hR-TJ5DV5CuWA97IyBRumAeWbwL` | `1806KmK2IWxars6yGqcf_cvMeEw4Ee2vy` |
+| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1n5RjYQFJ5bw1PqXeYkPNAeLvbJXbVsfX` | `1N4Tc9T7eGdv-VmtzgXQHCOdVasrpcR1v` |
+| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `15qvfjPjV1WCZeanwiDwgsEIb6Oo36Ffu` | `1U91uVhUhwuUFAANnfo9qcNTThoth5WGZ` |
+| 13-3 | 13-3_결측치.ipynb | `missing13` | `1kCOjdDxflnXmhOwkJAY8ekKnfvqLNto6` | `1ph_UZ4eXT7TOpvxhoiebeW32zufcTRop` |
+| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1EfwGheU-4FELp0KdIQg4dIXvsiBjvA1N` | `1hJFpDEZkA1kTocu2BWTpQ4ZYhiJeom6Z` |
+| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `10I1k-p5NxxU5McrYRP8p4P_xYY4HPUpK` | `1M6F_CrqbJMteNGdsnnHHM7OZIpLPRb3Z` |
+| 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1HXWY12jAQ_dPIlvJiUvBHo2_bG6xAWut` | `1AUlzd_2hKPi8uYudNeDFs9rBz7OCBuD_` |
+| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1sJcsfkPxK8ChESGJy4RuXBILtCU88-3J` | `1tpCnmcdZuNbxYBgb1X6Rm6vM0djyI0DD` |
+| 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `1HvGDiVI7p-PyG4NLsidfhXtQDcMVg5Ou` | `1d3Wy8oNQGFM9rBl-YPzAQufNu2682bOQ` |
+| 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1d-7A0hR-TJ5DV5CuWA97IyBRumAeWbwL` | `1duFVibQoWaoRZMYtd4_JH8fUT-16zIwh` |
 
 - 2026-12-21 오후: 13-9 '지우에게'에 '그래서 어떻게?' 단계(행동 · 근거 · 주의)를 더하고(강의 소유자 요청 “행동 영향을 끼치는 것까지”), 13-9 노트북 ④에 3번(행동 표)을 넣어 13-9 한 쌍만 다시 올렸다.
 - 2026-12-21 저녁: 준비 셀의 Drive 내려받기 다섯 줄을 주석으로 바꾸고 `[코랩 전용]`이라고 적었다(강의 소유자 요청 “주석처리 해놓고 코랩전용이라고 써놓자”). 내 컴퓨터에서는 data 폴더의 두 파일이 있는지만 보여 주고, Colab에서는 다섯 줄을 고르고 Ctrl + /로 주석을 풀어 실행한다. 실습용 · 강사용 아홉 개씩과 실습용 README를 다시 올려 위 표의 id가 바뀌었다. `verify.py` 통과(13-1 의도한 에러 셀만).
