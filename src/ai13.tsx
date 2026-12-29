@@ -3,12 +3,12 @@ import type { ChapterScene } from './IntroLesson'
 import { FitScene, Note } from './flow'
 import { useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
-import { CodeLine, Swap, fmt } from './data13'
+import { CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
 
 /* Lecture 13 · chapter 13-8: hypothesis 3 — do developers who use AI tools daily earn more?
    Count the answers, compare means (daily earns less overall), suspect hidden variables (years, country),
-   crosstab years × AI use, pivot_table six countries (Simpson's paradox), compare like with like (US,
+   crosstab years × AI use, pivot_table six countries (pooled and split), compare like with like (US,
    US 5–9 years), then judge: 보류. Values: pandas 2.2.3 on SO2025_Salary.csv, the 19,024 people in
    clean (notebooks-src/lecture13/values.py). Pay is monthly pay in 만 원. */
 
@@ -16,14 +16,14 @@ import { HBars } from './start13'
 
 /** [Korean label, value in the file, people, share %] in the order the survey lists them. */
 const answers = [['매일 사용', 'Yes, I use AI tools daily', 9507, 50], ['일주일에 몇 번', 'Yes, I use AI tools weekly', 3329, 17.5],
-  ['한 달에 몇 번 이하', 'Yes, I use AI tools monthly or infrequently', 2346, 12.3], ['안 씀 · 곧 쓸 계획', 'No, but I plan to soon', 779, 4.1],
-  ['안 씀 · 계획 없음', "No, and I don't plan to", 2592, 13.6], ['무응답', '무응답', 471, 2.5]] as const
+  ['한 달에 몇 번 이하', 'Yes, I use AI tools monthly or infrequently', 2346, 12.3], ['사용 안 함 · 곧 쓸 계획', 'No, but I plan to soon', 779, 4.1],
+  ['사용 안 함 · 계획 없음', "No, and I don't plan to", 2592, 13.6], ['무응답', '무응답', 471, 2.5]] as const
 
 const countSteps = ['value_counts()', '비율로 보기'] as const
 const countCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["AI사용"].value_counts()', 'clean["AI사용"].value_counts(normalize=True)']
 const countNotes = ['13-3에서 빈칸을 "무응답"으로 채운 AI사용 열을 셉니다. 답은 6종입니다.',
-  '매일 쓰는 사람이 9,507명으로 가장 많습니다. 계획 없이 안 쓰는 사람은 2,592명입니다.',
-  '분석 대상 19,024명 중 절반(50%)이 AI 도구를 매일 씁니다. 가설 3은 "매일 사용"과 "안 씀 · 계획 없음"을 비교합니다.'] as const
+  '매일 사용한다고 답한 사람은 9,507명, 사용하지 않으며 계획도 없다고 답한 사람은 2,592명입니다.',
+  '분석 대상 19,024명 중 50%가 매일 사용, 13.6%가 계획 없음입니다. 앞으로 쓸 계획이 있는 779명은 비교 그룹에 넣지 않습니다.'] as const
 
 function AiCount() {
   const { beat, controls } = useExampleSteps(countSteps)
@@ -31,7 +31,7 @@ function AiCount() {
     {controls}
     <HBars small unit={beat >= 2 ? '%' : '명'} max={beat >= 2 ? 60 : 10000} blank={beat === 0} mark={beat >= 1 ? [0, 4] : []}
       rows={answers.map(([label, value, count, share]) => ({ label, value: beat === 0 ? 0 : beat >= 2 ? share : count, sub: value === label ? undefined : value }))} />
-    <CodeLine code={countCode[beat]} />
+    <CodeSteps codes={countCode} beat={beat} />
     <Note tone="info">{countNotes[beat]}</Note>
   </div>
 }
@@ -42,10 +42,10 @@ function AiCount() {
 const means = [1145, 1198, 1218, 1220, 1247, 1164] as const
 
 const allSteps = ['평균', '중앙값'] as const
-const allCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean.groupby("AI사용")["월급"].mean()', 'clean.groupby("AI사용")["월급"].median()']
+const allCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean.groupby("AI사용")["월급"].agg(["mean", "count"])', 'clean.groupby("AI사용")["월급"].median()']
 const allNotes = ['AI사용 답마다 평균 월급을 냅니다.',
-  '매일 쓰는 사람 1,145만 원이 안 쓰는 사람 1,247만 원보다 적습니다. 가설과 반대 방향입니다.',
-  '중앙값으로 봐도 940만 원 대 1,030만 원입니다. 그러면 가설 3은 "반대"일까요? 판단하기 전에 두 무리가 어떻게 다른지 먼저 봅니다.'] as const
+  '매일 사용 9,507명의 평균은 1,145만 원, 계획 없음 2,592명은 1,247만 원입니다. 매일 사용 그룹이 102만 원 낮아 가설의 방향과 다릅니다.',
+  '중앙값은 940만 원과 1,030만 원으로 방향이 같습니다. 바로 판단하지 않고 두 그룹의 다른 조건도 비슷한지 확인합니다.'] as const
 
 function AiOverall() {
   const { beat, controls } = useExampleSteps(allSteps)
@@ -54,11 +54,11 @@ function AiOverall() {
     <Swap show={beat >= 2 ? 1 : 0}>
       {[
         <HBars key="0" small unit="만" max={1300} blank={beat === 0} mark={beat >= 1 ? [0, 4] : []} dim={beat >= 1 ? [1, 2, 3, 5] : []}
-          rows={answers.map(([label], i) => ({ label, value: beat >= 1 ? means[i] : 0 }))} />,
-        <HBars key="1" small unit="만" max={1300} mark={[0, 1]} rows={[{ label: '매일 사용 · 중앙값', value: 940 }, { label: '안 씀 · 중앙값', value: 1030 }]} />,
+          rows={answers.map(([label, , count], i) => ({ label, value: beat >= 1 ? means[i] : 0, sub: beat >= 1 ? `${fmt(count)}명` : undefined }))} />,
+        <HBars key="1" small unit="만" max={1300} mark={[0, 1]} rows={[{ label: '매일 사용 · 중앙값', value: 940 }, { label: '계획 없음 · 중앙값', value: 1030 }]} />,
       ]}
     </Swap>
-    <CodeLine code={allCode[beat]} />
+    <CodeSteps codes={allCode} beat={beat} />
     <Note tone={beat >= 1 ? 'warn' : 'info'}>{allNotes[beat]}</Note>
   </div>
 }
@@ -69,43 +69,43 @@ function AiOverall() {
 function Hidden({ beat }: { beat: number }) {
   return <div className="c13-hid" data-beat={beat}>
     <div className="c13-hid-pair">
-      {([['매일 사용', '1,145만', '12.7년', '6.0%'], ['안 씀', '1,247만', '14.9년', '1.0%']] as const).map(([name, pay, yrs, india]) =>
+      {([['매일 사용', '1,145만'], ['계획 없음', '1,247만']] as const).map(([name, pay]) =>
         <div key={name} className="c13-hid-card"><b>{name}</b><span>평균 월급 {pay}</span>
-          {beat >= 1 && <small>평균 연차 <strong>{yrs}</strong> · 인도 <strong>{india}</strong></small>}</div>)}
+          {beat >= 1 && <small>평균 연차 <strong>?</strong> · 나라 구성 <strong>?</strong></small>}</div>)}
     </div>
     {beat >= 2 && <svg className="c13-hid-arrows" viewBox="0 0 360 150" aria-hidden="true">
       <defs><marker id="c13-hid-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" /></marker></defs>
       <path className="c13-hid-cause" d="M160 30L80 104" markerEnd="url(#c13-hid-head)" />
       <path className="c13-hid-cause" d="M200 30L280 104" markerEnd="url(#c13-hid-head)" />
       <path className="c13-hid-link" data-cut={beat >= 3 || undefined} d="M110 124H250" />
-      <text x="180" y="22" className="c13-hid-box" data-kind="hidden">연차 · 나라 (숨은 변수)</text>
+      <text x="180" y="22" className="c13-hid-box" data-kind="hidden">연차 · 나라 (숨은 변수 후보)</text>
       <text x="62" y="130" className="c13-hid-box">AI 매일 사용</text>
       <text x="298" y="130" className="c13-hid-box">월급</text>
-      <text x="180" y="146" className="c13-hid-note">{beat >= 3 ? '함께 나타날 뿐 · 원인이 아님' : '함께 나타남'}</text>
+      <text x="180" y="146" className="c13-hid-note">{beat >= 3 ? '이 자료로 원인은 알 수 없음' : '함께 나타남'}</text>
     </svg>}
   </div>
 }
 
 const hideSteps = ['연차 비교', '나라 비교'] as const
 const hideCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean.groupby("AI사용")["연차"].mean()', '(clean["거주국"] == "India").groupby(clean["AI사용"]).mean()']
-const hideNotes = ['두 무리가 월급 말고도 다른 점이 있다면, 그 차이가 월급 차이를 만들었을 수 있습니다.',
-  '매일 쓰는 사람의 평균 연차는 12.7년으로 안 쓰는 사람(14.9년)보다 2년 짧습니다. 연차가 짧으면 월급도 낮습니다.',
-  '월급이 가장 낮은 인도 사람이 매일 쪽에는 6.0%(571명), 안 씀 쪽에는 1.0%(26명)입니다. 연차와 나라가 숨은 변수 후보입니다.'] as const
+const hideNotes = ['두 그룹의 월급이 달랐습니다. 다른 조건은 비슷했을까요? 연차와 나라를 비교합니다.',
+  '매일 사용 그룹의 평균 연차는 12.7년, 계획 없음 그룹은 14.9년입니다. 13-7에서 연차가 긴 응답자일수록 월급도 높은 경향이 있었습니다.',
+  '16개국 중 평균 월급이 가장 낮았던 인도의 거주자가 매일 사용 그룹의 6.0%, 계획 없음 그룹의 1.0%입니다. 연차와 나라는 숨은 변수의 후보입니다. 원인이라고 확정한 것은 아닙니다.'] as const
 
 function HiddenCheck() {
   const { beat, controls } = useExampleSteps(hideSteps)
   return <div className="flow-stack c13-scene">
     {controls}
     <table className="out-table c13-table c13-ai-two">
-      <thead><tr><th /><th>매일 사용</th><th>안 씀 · 계획 없음</th></tr></thead>
+      <thead><tr><th /><th>매일 사용</th><th>사용 안 함 · 계획 없음</th></tr></thead>
       <tbody>
         <tr><th>인원</th><td>9,507명</td><td>2,592명</td></tr>
         <tr><th>평균 월급</th><td>1,145만</td><td>1,247만</td></tr>
         <tr data-mark={beat === 1 || undefined}><th>평균 연차</th><td>{beat >= 1 ? '12.7년' : '?'}</td><td>{beat >= 1 ? '14.9년' : '?'}</td></tr>
-        <tr data-mark={beat === 2 || undefined}><th>인도 사람 비율</th><td>{beat >= 2 ? '6.0%' : '?'}</td><td>{beat >= 2 ? '1.0%' : '?'}</td></tr>
+        <tr data-mark={beat === 2 || undefined}><th>인도 거주자 비율</th><td>{beat >= 2 ? '6.0%' : '?'}</td><td>{beat >= 2 ? '1.0%' : '?'}</td></tr>
       </tbody>
     </table>
-    <CodeLine code={hideCode[beat]} />
+    <CodeSteps codes={hideCode} beat={beat} />
     <Note tone={beat === 2 ? 'warn' : 'info'}>{hideNotes[beat]}</Note>
   </div>
 }
@@ -119,7 +119,7 @@ function CountTable({ title }: { title: string }) {
   return <div className="c13-jp-ct-box">
     <code>{title}</code>
     <table className="out-table c13-table">
-      <thead><tr><th>연차</th><th>매일</th><th>안 씀</th></tr></thead>
+      <thead><tr><th>연차</th><th>매일</th><th>계획 없음</th></tr></thead>
       <tbody>{toyCount.map(([band, d, n]) => <tr key={band}><th>{band}</th><td>{fmt(d)}</td><td>{fmt(n)}</td></tr>)}</tbody>
     </table>
   </div>
@@ -152,120 +152,105 @@ function ShareBars() {
         </span>
       </div>
     })}
-    <p className="c13-jp-key"><i data-k="d" /> 매일 <i data-k="o" /> 그 밖 4종 <i data-k="x" /> 안 씀 · 계획 없음</p>
+    <p className="c13-jp-key"><i data-k="d" /> 매일 <i data-k="o" /> 그 밖 4종 <i data-k="x" /> 계획 없음</p>
   </div>
 }
 
-const ctSteps = ['crosstab', 'normalize="index"', '연차 구간별 평균'] as const
-const ctCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'pd.crosstab(band, clean["AI사용"])', 'pd.crosstab(band, clean["AI사용"], normalize="index")',
+const ctSteps = ['연차 구간 나누기', 'crosstab', 'normalize="index"', '연차 구간별 평균'] as const
+const ctCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'band = pd.cut(clean["연차"], [0, 2, 5, 10, 20, 101], right=False)', 'pd.crosstab(band, clean["AI사용"])', 'pd.crosstab(band, clean["AI사용"], normalize="index")',
   'clean.groupby([band, "AI사용"])["월급"].mean().unstack()']
-const ctNotes = ['13-7처럼 연차를 다섯 구간(band)으로 나누고, 구간과 AI 사용 답의 조합마다 사람 수를 셉니다.',
-  '답 6종 중 매일과 안 씀만 따로 두고 나머지 4종은 합쳐 보여 줍니다. 1년 차 533명 중 매일 쓰는 사람은 288명입니다.',
-  'normalize="index"는 행마다 합이 1이 되게 비율로 바꿉니다. 매일 비율은 1년 차 54%, 20년 이상 44%로 연차가 짧을수록 높습니다.',
-  '같은 연차끼리 평균 월급을 비교해도 다섯 구간 중 네 구간에서 매일 쓰는 사람이 덜 받습니다. 연차만으로는 뒤집히지 않습니다.'] as const
+const ctNotes = ['연차가 짧은 사람과 긴 사람의 AI 사용 비율은 비슷할까요?',
+  '연차를 다섯 구간으로 나눠 band에 저장했습니다. right=False라서 2 이상 5 미만이 2~4년, 5 이상 10 미만이 5~9년입니다.',
+  '구간과 답의 조합마다 인원을 셌습니다. 화면에는 나머지 네 답을 합쳐 놓았습니다. 1년 차 533명 중 매일 사용은 288명입니다.',
+  '한 행의 합을 100%로 놓은 비율입니다. 매일 사용의 비율은 1년 차 54%, 20년 이상 44%입니다. 연차가 짧은 구간에서 매일 사용의 비율이 더 높습니다.',
+  '같은 연차 구간끼리 비교해도 다섯 구간 중 네 구간에서 매일 사용 그룹의 평균이 낮습니다. 연차만 나눠서는 방향이 거의 바뀌지 않습니다.'] as const
 
 function CrossTab() {
   const { beat, controls } = useExampleSteps(ctSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat === 2 ? 1 : beat === 3 ? 2 : 0}>
+    <Swap show={beat === 3 ? 1 : beat === 4 ? 2 : 0}>
       {[
         <table key="0" className="out-table c13-table c13-jp-ct">
-          <thead><tr><th>연차</th><th>매일</th><th>그 밖 4종</th><th>안 씀</th></tr></thead>
-          <tbody>{bands.map(([band, d, o, n]) => <tr key={band}><th>{band}</th>
-            <td data-mark={beat >= 1 && band === '1년' || undefined}>{beat >= 1 ? fmt(d) : '?'}</td><td>{beat >= 1 ? fmt(o) : '?'}</td><td>{beat >= 1 ? fmt(n) : '?'}</td></tr>)}</tbody>
+          <thead><tr><th>연차</th><th>매일</th><th>그 밖 4종</th><th>계획 없음</th></tr></thead>
+          <tbody>{bands.map(([band, d, o, n]) => <tr key={band}><th>{beat >= 1 ? band : '?'}</th>
+            <td data-mark={beat >= 2 && band === '1년' || undefined}>{beat >= 2 ? fmt(d) : '?'}</td><td>{beat >= 2 ? fmt(o) : '?'}</td><td>{beat >= 2 ? fmt(n) : '?'}</td></tr>)}</tbody>
         </table>,
         <ShareBars key="1" />,
         <table key="2" className="out-table c13-table c13-jp-ct">
-          <thead><tr><th>연차</th><th>매일 사용</th><th>안 씀</th><th /></tr></thead>
+          <thead><tr><th>연차</th><th>매일 사용</th><th>계획 없음</th><th /></tr></thead>
           <tbody>{bands.map(([band], i) => {
             const [d, n] = bandPay[i]
-            return <tr key={band}><th>{band}</th><td>{fmt(d)}만</td><td>{fmt(n)}만</td><td className={d > n ? 'c13-jp-ok' : 'c13-ai-low'}>{d > n ? '매일 > 안 씀' : '매일 < 안 씀'}</td></tr>
+            return <tr key={band}><th>{band}</th><td>{fmt(d)}만</td><td>{fmt(n)}만</td><td className={d > n ? 'c13-jp-ok' : 'c13-ai-low'}>{d > n ? '매일 > 없음' : '매일 < 없음'}</td></tr>
           })}</tbody>
         </table>,
       ]}
     </Swap>
-    <CodeLine code={ctCode[beat]} />
-    <Note tone={beat === 3 ? 'warn' : 'info'}>{ctNotes[beat]}</Note>
+    <CodeSteps codes={ctCode} beat={beat} />
+    <Note tone={beat === 4 ? 'warn' : 'info'}>{ctNotes[beat]}</Note>
   </div>
 }
 
-/* ---------- 5. Simpson's paradox: six countries ---------- */
+/* ---------- 5. the same six countries, pooled and split ---------- */
 
-/** [country, daily mean, never mean, daily share %] for the six countries with the most people. */
-const six = [['미국', 2174, 1940, 43], ['영국', 1367, 1198, 41], ['캐나다', 1342, 1166, 46], ['독일', 1158, 993, 45], ['프랑스', 1018, 864, 38], ['인도', 413, 355, 65]] as const
+/** [country, daily mean, daily people, never mean, never people] for the six countries with the most people.
+    Pooled over the six: daily 1,514 (4,278) > never 1,454 (1,600), so nothing reverses inside the six.
+    All countries: daily 1,145 < never 1,247. The six are 45.0% of daily and 61.7% of never (2026-12-29, SO2025 CSV). */
+const six = [['미국', 2174, 1796, 1940, 740], ['영국', 1367, 509, 1198, 278], ['캐나다', 1342, 341, 1166, 119], ['독일', 1158, 745, 993, 256], ['프랑스', 1018, 316, 864, 181], ['인도', 413, 571, 355, 26]] as const
 
-/** Concept: the two overall bars, then the six country pairs, then each country's daily share. */
-function SimpsonPic({ beat }: { beat: number }) {
-  return <div className="c13-jp-simpson">
-    <Swap show={beat}>
-      {[
-        <div key="0" className="c13-jp-pair c13-jp-pair-big">
-          <span className="c13-jp-pair-name">전체</span>
-          <span className="c13-jp-pair-bars">
-            <i data-k="d" style={{ height: `${1145 / 1247 * 100}%` }}><b>1,145</b></i>
-            <i data-k="n" style={{ height: '100%' }}><b>1,247</b></i>
-          </span>
-          <small>매일 &lt; 안 씀</small>
-        </div>,
-        <div key="1" className="c13-jp-pairs">{six.map(([name, d, n]) => <div key={name} className="c13-jp-pair">
-          <span className="c13-jp-pair-name">{name}</span>
-          <span className="c13-jp-pair-bars">
-            <i data-k="d" style={{ height: `${d / 2174 * 100}%` }}><b>{fmt(d)}</b></i>
-            <i data-k="n" style={{ height: `${n / 2174 * 100}%` }}><b>{fmt(n)}</b></i>
-          </span>
-          <small>매일 &gt; 안 씀 ✓</small>
-        </div>)}</div>,
-        <div key="2" className="c13-jp-share">
-          <HBars small unit="%" max={70} mark={[5]} rows={six.map(([name, , , share]) => ({ label: name, value: share }))} />
-          <p>월급이 가장 낮은 인도에 AI를 매일 쓰는 사람이 몰려, 전체 '매일' 평균이 내려갑니다.</p>
-        </div>,
-      ]}
-    </Swap>
-    <p className="c13-jp-key" data-hide={beat >= 2 || undefined}><i data-k="d" /> 매일 사용 <i data-k="n" /> 안 씀(계획 없음) · 월급 만 원</p>
+/** Concept (made-up numbers): inside each country the two groups earn the same, yet the pooled means differ. */
+const mixes = [['그룹 가', 40, 1100], ['그룹 나', 60, 1400]] as const
+function MixPic({ beat }: { beat: number }) {
+  return <div className="c13-mix">
+    {mixes.map(([name, high, mean]) => <div key={name} className="c13-mix-row">
+      <b>{name}</b>
+      <span className="c13-mix-bar"><i data-k="hi" style={{ width: `${beat >= 1 ? high : 50}%` }}>A 나라 2,000만{beat >= 1 && ` · ${high}명`}</i><i data-k="lo" style={{ width: `${beat >= 1 ? 100 - high : 50}%` }}>B 나라 500만{beat >= 1 && ` · ${100 - high}명`}</i></span>
+      <em data-on={beat >= 2 || undefined}>합친 평균 {fmt(mean)}만</em>
+    </div>)}
+    <small>연습용 숫자 · 막대의 길이는 인원 비율</small>
   </div>
 }
 
-const sixSteps = ['나라별 pivot_table', '매일 사용 비율'] as const
-const sixCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'six.pivot_table(index="거주국", columns="AI사용", values="월급", aggfunc="mean")', '(six["AI사용"] == daily).groupby(six["거주국"]).mean()']
-const sixNotes = ['인원이 많은 여섯 나라만 골라(six) 나라는 행, AI사용은 열로 펼칩니다.',
-  '여섯 나라 모두 매일 쓰는 사람이 더 받습니다. 미국은 2,174만 원 대 1,940만 원입니다. 전체로 볼 때와 방향이 반대입니다.',
-  '월급이 가장 낮은 인도는 65%가 AI를 매일 씁니다. 인도 사람이 매일 쪽에 많이 섞여 전체 평균이 뒤집혔습니다. 이것이 심슨의 역설입니다.'] as const
+const sixSteps = ['여섯 나라 합쳐 보기', '나라별로 나눠 보기', '전체와 다른 까닭 찾기'] as const
+const sixCode = ['top6 = clean["거주국"].value_counts().head(6).index\ntwo = clean["AI사용"].isin([daily, never])    # 비교할 두 답', 'six = clean[clean["거주국"].isin(top6) & two]\nsix.groupby("AI사용")["월급"].agg(["mean", "count"])',
+  'six.pivot_table(index="거주국", columns="AI사용", values="월급", aggfunc="mean")', 'compare = clean[two]\nin_six = compare["거주국"].isin(top6)\nin_six.groupby(compare["AI사용"]).mean()']
+const sixNotes = ['응답자가 가장 많은 여섯 나라에서 비교할 두 답만 고릅니다. 합치면 어느 그룹의 평균이 높을까요?',
+  '여섯 나라를 합쳐도 매일 사용 그룹의 평균이 높습니다. 전체 나라에서는 1,145만 원과 1,247만 원으로 반대였습니다.',
+  '같은 사람들을 나라별로 나눠도 여섯 나라 모두 매일 사용 그룹의 평균이 높습니다. 합친 결과와 방향이 같습니다. 인도의 계획 없음은 26명뿐입니다.',
+  '평균 월급이 높은 여섯 나라의 거주자가 계획 없음 그룹에 더 많습니다. 나라 구성의 차이가 전체 결과가 달랐던 까닭일 수 있습니다. 유일한 이유라고 확정할 수는 없습니다.'] as const
 
 function SixCountries() {
   const { beat, controls } = useExampleSteps(sixSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat >= 2 ? 1 : 0}>
+    <Swap show={beat >= 3 ? 2 : beat >= 2 ? 1 : 0}>
       {[
-        <table key="0" className="out-table c13-table c13-jp-ai">
-          <thead><tr><th>거주국</th><th>매일 사용</th><th>안 씀</th><th /></tr></thead>
-          <tbody>{six.map(([name, d, n]) => <tr key={name}><th>{name}</th><td data-mark={beat >= 1 || undefined}>{beat >= 1 ? fmt(d) : '?'}</td><td>{beat >= 1 ? fmt(n) : '?'}</td>
-            <td className="c13-jp-ok">{beat >= 1 ? '매일 > 안 씀' : ''}</td></tr>)}</tbody>
+        <HBars key="0" small unit="만" max={1700} blank={beat === 0} mark={[0]} rows={[{ label: '여섯 나라 · 매일 사용', value: beat >= 1 ? 1514 : 0, sub: beat >= 1 ? '4,278명' : undefined }, { label: '여섯 나라 · 계획 없음', value: beat >= 1 ? 1454 : 0, sub: beat >= 1 ? '1,600명' : undefined }]} />,
+        <table key="1" className="out-table c13-table c13-jp-ai">
+          <thead><tr><th>거주국</th><th>매일 사용</th><th>계획 없음</th><th>인원(매일 · 없음)</th></tr></thead>
+          <tbody>{six.map(([name, d, dn, n, nn]) => <tr key={name}><th>{name}</th><td data-mark>{fmt(d)}만</td><td>{fmt(n)}만</td><td>{fmt(dn)} · {fmt(nn)}</td></tr>)}</tbody>
         </table>,
-        <HBars key="1" small unit="%" max={70} mark={[5]} rows={six.map(([name, , , share]) => ({ label: name, value: share }))} />,
+        <div key="2" className="c13-col">
+          <span className="c13-tag">여섯 나라 거주자의 비율</span>
+          <HBars small unit="%" max={100} mark={[1]} rows={[{ label: '매일 사용', value: 45, sub: '9,507명 중 4,278명' }, { label: '계획 없음', value: 61.7, sub: '2,592명 중 1,600명' }]} />
+          <div className="c13-row"><Stat label="여섯 나라의 평균 월급" value="1,507만" /><Stat label="그 밖의 나라" value="855만" /></div>
+        </div>,
       ]}
     </Swap>
-    <CodeLine code={sixCode[beat]} />
-    <Note tone={beat === 2 ? 'warn' : 'info'}>{sixNotes[beat]}</Note>
+    <CodeSteps codes={sixCode} beat={beat} />
+    <Note tone={beat === 3 ? 'warn' : 'info'}>{sixNotes[beat]}</Note>
   </div>
 }
 
 /* ---------- 6. compare like with like ---------- */
 
 /** Concept: narrow to people who share the hidden variables, then compare again. */
-const sameRows = [
-  ['전체', '1,145만', '1,247만', '2,592'],
-  ['연차 5~9년만', '967만', '1,058만', '560'],
-  ['미국만', '2,174만', '1,940만', '740'],
-  ['미국 · 5~9년', '2,017만', '1,634만', '158'],
-] as const
+const sameRows = [['전체', '9,507', '2,592'], ['미국 거주', '1,796', '740'], ['미국 거주 · 연차 5~9년', '358', '158']] as const
 function SameGround({ beat }: { beat: number }) {
   return <table className="c13-same">
-    <thead><tr><th>조건</th><th>매일 사용</th><th>안 씀</th><th>안 씀 인원</th></tr></thead>
-    <tbody>{sameRows.map(([cond, d, n, people], i) => <tr key={cond} data-on={i <= beat || undefined} data-mark={i === beat || undefined}
-      data-flip={i === 2 && beat >= 2 || undefined} data-few={i === 3 && beat >= 3 || undefined}>
-      <th>{cond}</th><td>{d}</td><td>{n}</td><td>{people}명</td></tr>)}</tbody>
+    <thead><tr><th>조건</th><th>매일 사용</th><th>계획 없음</th></tr></thead>
+    <tbody>{sameRows.map(([cond, d, n], i) => <tr key={cond} data-on={i <= beat || undefined} data-mark={i === beat || undefined} data-few={i === 2 && beat >= 2 || undefined}>
+      <th>{cond}</th><td>{d}명</td><td>{n}명</td></tr>)}</tbody>
   </table>
 }
 
@@ -275,9 +260,9 @@ const pairs = [['전체', 1145, 9507, 1247, 2592], ['미국만', 2174, 1796, 194
 const usSteps = ['미국만', '미국 · 5~9년'] as const
 const usCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'us = clean[clean["거주국"] == "United States of America"]\nus.groupby("AI사용")["월급"].agg(["mean", "count"])',
   'us5 = us[(us["연차"] >= 5) & (us["연차"] < 10)]\nus5.groupby("AI사용")["월급"].agg(["mean", "count"])']
-const usNotes = ['나라를 하나로 맞추면 나라 차이가 사라집니다. 인원이 가장 많은 미국만 골라 다시 비교합니다.',
-  '미국 안에서는 매일 쓰는 사람(1,796명)이 2,174만 원으로, 안 쓰는 사람(740명) 1,940만 원보다 많이 받습니다.',
-  '연차까지 5~9년으로 맞추면 2,017만 원 대 1,634만 원입니다. 다만 안 쓰는 사람이 158명으로 줄어 평균이 흔들릴 수 있습니다.'] as const
+const usNotes = ['나라와 연차를 차례로 맞춰 봅니다. 응답자가 가장 많은 미국부터 고릅니다.',
+  '미국 거주 응답자 중 매일 사용 1,796명의 평균은 2,174만 원, 계획 없음 740명은 1,940만 원입니다.',
+  '연차를 5년 이상 10년 미만으로 좁히면 2,017만 원(358명)과 1,634만 원(158명)입니다. 인원이 많이 줄었고 직무 같은 다른 조건은 맞추지 않았습니다.'] as const
 
 function SameCountry() {
   const { beat, controls } = useExampleSteps(usSteps)
@@ -291,15 +276,15 @@ function SameCountry() {
       </span>
       <small>{i <= beat ? `${fmt(dn)}명 · ${fmt(nn)}명` : '?'}</small>
     </div>)}</div>
-    <p className="c13-jp-key"><i data-k="d" /> 매일 사용 <i data-k="n" /> 안 씀(계획 없음) · 월급 만 원 · 아래는 인원</p>
-    <CodeLine code={usCode[beat]} />
+    <p className="c13-jp-key"><i data-k="d" /> 매일 사용 <i data-k="n" /> 사용 안 함 · 계획 없음 · 월급 만 원 · 아래는 인원</p>
+    <CodeSteps codes={usCode} beat={beat} />
     <Note tone={beat === 2 ? 'warn' : 'info'}>{usNotes[beat]}</Note>
   </div>
 }
 
 /* ---------- 7. Korea and the verdict ---------- */
 
-const korea = [['매일 사용', 16], ['일주일에 몇 번', 5], ['한 달에 몇 번 이하', 5], ['안 씀 · 계획 없음', 2]] as const
+const korea = [['매일 사용', 16], ['일주일에 몇 번', 5], ['한 달에 몇 번 이하', 5], ['사용 안 함 · 계획 없음', 2]] as const
 
 function Verdict3() {
   const [pick, setPick] = useState<number | null>(null)
@@ -308,17 +293,17 @@ function Verdict3() {
     <div className="c13-jp-piece" data-shown={pick !== null || undefined}>
       <span className="c13-jp-piece-text">매일 쓰는 개발자가 더 받는다</span>
       <span className="c13-jp-piece-btns" role="group" aria-label="가설 3 판단">
-        {['지지', '반대', '보류'].map((label, v) => <button type="button" key={label} className="quiet" aria-pressed={pick === v}
-          data-right={pick !== null && v === 2 || undefined} onClick={() => setPick(v)}>{label}</button>)}
+        {['지지', '반대', '근거 부족', '보류'].map((label, v) => <button type="button" key={label} className="quiet" aria-pressed={pick === v}
+          data-right={pick !== null && v === 3 || undefined} onClick={() => setPick(v)}>{label}</button>)}
       </span>
-      <span className="c13-jp-piece-why" data-tone="warn">? 보류 — 전체로는 반대, 나라 안에서는 같은 방향</span>
+      <span className="c13-jp-piece-why" data-tone="warn">보류 — 전체 나라와 여섯 나라의 방향이 다름</span>
     </div>
     <div className="c13-jp-verdict" data-on={pick !== null || undefined}>
       <b className="c13-jp-verdict-stamp">보류</b>
       <ul>
-        <li><b>근거</b> 전체 평균은 매일 1,145만 &lt; 안 씀 1,247만이지만, 여섯 나라 안에서는 모두 매일 쪽이 높습니다.</li>
-        <li><b>한계</b> 함께 나타날 뿐 원인은 알 수 없습니다. 한국은 안 쓰는 사람이 2명뿐이라 비교할 수 없습니다.</li>
-        <li><b>지우에게</b> AI 도구를 매일 쓰는 것만으로 월급이 오른다고 말할 수 없습니다. 같은 나라 안에서는 매일 쓰는 개발자가 더 받는 경향이 있습니다.</li>
+        <li><b>근거</b> 전체는 매일 사용 1,145만, 계획 없음 1,247만입니다. 여섯 나라에서는 합쳐도 나눠도 매일 사용의 평균이 높았습니다.</li>
+        <li><b>한계</b> 한 시점의 설문이라 원인을 알 수 없습니다. 한국의 계획 없음은 2명뿐이라 비교할 수 없습니다.</li>
+        <li><b>지우에게</b> AI 도구를 매일 쓰면 월급이 오른다고도, 내린다고도 말할 수 없습니다.</li>
       </ul>
     </div>
   </div>
@@ -327,8 +312,8 @@ function Verdict3() {
 const judgeSteps = ['한국은?', '가설 판단하기'] as const
 const koreaCount = 'clean.loc[clean["거주국"] == "South Korea", "AI사용"].value_counts()'
 const judgeCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', koreaCount, koreaCount]
-const judgeNotes = ['지우가 일할 한국은 어떨까요? 한국에 사는 사람만 골라 AI사용 답을 셉니다.',
-  '한국 28명 중 16명이 매일 씁니다. 계획 없이 안 쓰는 사람은 2명뿐이라 두 무리의 평균을 비교할 수 없습니다.',
+const judgeNotes = ['한국에 사는 응답자끼리 비교할 수 있을까요? 먼저 AI사용 답마다 인원을 셉니다.',
+  '한국 거주 응답자 28명 중 매일 사용은 16명, 계획 없음은 2명입니다. 2명의 평균과 비교해 판단할 수는 없습니다.',
   '가설 3을 판단해 보세요. 고르면 근거가 나오고 판단 도장이 찍힙니다.'] as const
 
 function KoreaVerdict() {
@@ -341,7 +326,7 @@ function KoreaVerdict() {
         <Verdict3 key="1" />,
       ]}
     </Swap>
-    <CodeLine code={judgeCode[beat]} />
+    <CodeSteps codes={judgeCode} beat={beat} />
     <Note tone={beat === 1 ? 'warn' : 'info'}>{judgeNotes[beat]}</Note>
   </div>
 }
@@ -351,23 +336,23 @@ function KoreaVerdict() {
 const concepts: readonly (Concept | undefined)[] = [
   undefined,
   undefined,
-  { title: '숨은 변수 — 상관은 원인이 아님', definition: '두 값이 **함께 나타난다고** 한쪽이 다른 쪽의 원인은 아닙니다. 둘 모두에 영향을 주는 제3의 값을 **숨은 변수(교란 변수)**라고 합니다.',
-    guide: '아이스크림이 많이 팔리는 날 물놀이 사고도 많습니다. 아이스크림이 사고를 부른 것이 아니라, 더운 날씨가 둘 다를 늘렸습니다.',
-    takeaway: '매일 쓰는 사람이 덜 받는 것은 **연차가 짧고, 월급이 낮은 나라 사람이 많아서**일 수 있습니다.',
-    captions: ['매일 쓰는 사람이 덜 받는 것처럼 보임', '두 무리는 연차와 나라가 다름', '연차 · 나라가 AI 사용과 월급 둘 다에 영향', '함께 나타날 뿐 원인이 아님'],
+  { title: '숨은 변수', definition: '두 값이 **함께 나타난다고** 한쪽이 다른 쪽의 원인이라고 말할 수 없습니다. 두 값에 모두 영향을 줄 수 있는 다른 조건을 **숨은 변수(교란 변수)**라고 합니다.',
+    guide: 'AI 도구를 매일 쓰는 응답자 중에 연차가 짧은 사람이 더 많다면, 월급의 차이에는 연차의 차이도 섞여 있을 수 있습니다. 연차처럼 두 값에 모두 관련될 수 있는 조건을 찾아봅니다.',
+    takeaway: '월급이 다를 때는 **연차와 나라의 구성도 다른지** 확인합니다.',
+    captions: ['두 그룹의 평균 월급이 다릅니다', '연차와 나라의 구성은 비슷할까요?', '연차와 나라는 AI 사용과 월급에 모두 관련될 수 있습니다', '이 자료만으로 원인을 정할 수 없습니다'],
     picture: beat => <Hidden beat={beat} /> },
   { title: 'crosstab', definition: '**crosstab**은 두 열의 값 조합마다 **개수만** 세는 표입니다. `pd.crosstab(행, 열)`은 `pivot_table(aggfunc="count")`와 같은 표를 짧게 만듭니다. `normalize="index"`를 주면 행마다 비율로 바꿉니다.',
-    guide: '반별 · 학년별 출석부에서 "몇 명인지"만 세어 칸에 적는 집계표와 같습니다.',
+    guide: '연차 구간을 행에, AI 사용 답을 열에 놓습니다. 예를 들어 5~9년이면서 매일 사용한다고 답한 2,288명이 한 칸에 들어갑니다.',
     takeaway: '개수만 셀 때는 `crosstab`, 평균 같은 다른 계산이 필요하면 `pivot_table`을 씁니다.',
     captions: ['pivot_table로 개수 세기', 'crosstab으로 개수 세기', '두 표는 같습니다'], picture: beat => <SameTable beat={beat} /> },
-  { title: '심슨의 역설', definition: '**심슨의 역설**은 전체로 합쳐 볼 때와 묶음별로 나눠 볼 때 결론이 뒤집히는 현상입니다. 묶음마다 사람이 섞인 비율이 다를 때 생깁니다.',
-    guide: '두 학교의 평균 점수를 비교할 때, 한 학교에 신입생이 훨씬 많이 섞여 있으면 학년별로는 모두 앞서도 전체 평균은 뒤질 수 있습니다.',
-    takeaway: '전체 평균만 보고 판단하지 않습니다. **묶음별로 나눠** 방향이 같은지 확인합니다.',
-    captions: ['전체로 보면 매일 쓰는 사람이 덜 받음', '나라 안에서 보면 여섯 나라 모두 반대', '월급이 낮은 인도에 매일 쓰는 사람이 몰림'], picture: beat => <SimpsonPic beat={beat} /> },
+  { title: '합친 평균과 인원 구성', definition: '여러 나라를 합친 평균은 **나라별 평균**과 **각 나라의 인원 비율**이 함께 정합니다. 나라별 평균이 같아도 인원 비율이 다르면 합친 평균이 달라집니다.',
+    guide: '연습용 두 그룹은 A 나라와 B 나라에서 받는 평균 월급이 똑같습니다. 그런데 그룹 가에는 B 나라 응답자가, 그룹 나에는 A 나라 응답자가 더 많습니다. 합친 평균이 어떻게 달라지는지 보세요.',
+    takeaway: '합친 평균이 다르면 **그룹의 인원 구성**도 비교합니다.',
+    captions: ['나라별 평균 월급은 두 그룹이 같습니다', '나라별 인원 비율이 다릅니다', '그래서 합친 평균이 달라집니다'], picture: beat => <MixPic beat={beat} /> },
   { title: '조건을 맞춰 비교하기', definition: '숨은 변수가 의심되면 그 값이 **비슷한 사람끼리만** 골라 다시 비교합니다. 연차나 나라를 맞추는 식입니다.',
-    guide: '1학년과 3학년이 섞인 두 반의 달리기 기록은 바로 비교하지 않습니다. 같은 학년끼리 비교해야 반의 차이가 보입니다.',
-    takeaway: '조건을 맞추면 **방향이 바뀔 수 있습니다.** 다만 조건을 맞출수록 사람 수가 줄어드니 인원도 함께 봅니다.',
-    captions: ['전체: 매일 1,145만 < 안 씀 1,247만', '연차 5~9년만: 여전히 매일이 낮음', '미국만: 매일이 더 높아짐', '조건을 겹칠수록 인원이 줄어 흔들림 (158명)'],
+    guide: '연차가 5년인 응답자와 25년인 응답자가 섞여 있으면 AI 사용의 차이만 보기 어렵습니다. 나라와 연차가 비슷한 응답자끼리 비교하고, 그때 남는 인원을 함께 봅니다.',
+    takeaway: '조건을 맞출수록 비슷한 사람끼리 비교할 수 있지만, **남는 인원은 줄어듭니다.**',
+    captions: ['나라와 연차가 섞인 전체 응답자', '사는 나라를 맞춥니다', '연차도 맞춥니다 · 비교할 인원이 줄어듭니다'],
     picture: beat => <SameGround beat={beat} /> },
   undefined,
 ]

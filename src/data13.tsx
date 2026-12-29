@@ -8,7 +8,7 @@ export const sixParts13 = [
   { no: '②', name: '결측치', where: '13-3', code: 'fillna' },
   { no: '③', name: '이상치', where: '13-4', code: 'hold' },
   { no: '④', name: '계산', where: '13-5', code: '월급 열' },
-  { no: '⑤', name: '묶어 비교', where: '13-6 · 13-8', code: 'groupby · pivot_table' },
+  { no: '⑤', name: '그룹 비교', where: '13-6 · 13-8', code: 'groupby · pivot_table' },
   { no: '⑥', name: '관계·그림', where: '13-7', code: 'merge · corr' },
 ] as const
 
@@ -18,36 +18,49 @@ export const persona13 = {
   facts: [['상황', '부트캠프 수료 6개월 · 첫 직장을 찾는 중'], ['관심', '백엔드 개발 · Python과 SQL'], ['습관', 'AI 코딩 도구를 매일 사용'], ['목표', '어떤 직무로 가고, 무엇을 더 배울지 정하기']] as const,
   questions: [
     { ask: '어떤 직무가 많이 받을까? AI/ML 엔지니어로 가야 할까?', hypo: '직무에 따라 월급이 다르고, AI/ML 엔지니어가 가장 많이 받을 것이다.', where: '13-6' },
-    { ask: '언어를 더 많이 배우면 월급이 오를까?', hypo: '다룰 수 있는 언어가 많을수록 월급이 많을 것이다.', where: '13-7' },
+    { ask: '사용하는 언어가 많으면 월급도 많을까?', hypo: '사용하는 언어가 많을수록 월급이 많을 것이다.', where: '13-7' },
     { ask: 'AI 도구를 매일 쓰는 게 월급에 도움이 될까?', hypo: 'AI 도구를 매일 쓰는 개발자가 월급이 더 많을 것이다.', where: '13-8' },
   ],
 } as const
 
-/** The finished program, shown in 13-9. */
+/** The finished program, shown in 13-9. It runs on its own from a fresh kernel
+    (checked 2026-12-29 with pandas 3.0.5): the last lines print 5위, 0.05 and the six-country table. */
 export const previewCode = [
+  'import numpy as np',
+  'import pandas as pd',
+  'salary_path = "data/SO2025_Salary.csv"',
+  'skills_path = "data/SO2025_Skills.csv"',
   'data = pd.read_csv(salary_path, encoding="utf8").set_index("일련번호")',
   'skills = pd.read_csv(skills_path, encoding="euc-kr", index_col="일련번호")',
   'data["거주국"] = data["거주국"].replace({"Republic of Korea": "South Korea"})',
   'usd = (data["통화"] == "USD United States dollar") & (data["원래금액"] > 0)',
   'data["연봉"] = data["연봉"].fillna(data.loc[usd, "원래금액"])',
   'data["AI사용"] = data["AI사용"].fillna("무응답")',
+  'age_upper = {"18-24 years old": 24, "25-34 years old": 34, "35-44 years old": 44,',
+  '             "45-54 years old": 54, "55-64 years old": 64}',
   'age_max = data["나이"].map(age_upper)',
   'data.loc[data["연차"] > age_max, "연차"] = np.nan',
   'work = ["Employed", "Independent contractor, freelancer, or self-employed"]',
-  'prof = "I am a developer by profession"',
-  'target = data["고용상태"].isin(work) & (data["개발자구분"] == prof)',
+  'is_working = data["고용상태"].isin(work)',
+  'is_developer = data["개발자구분"] == "I am a developer by profession"',
+  'target = is_working & is_developer',
   'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)',
   'clean = data.loc[target & ~hold].copy()',
   'clean["월급"] = (clean["연봉"] / 12 * 1458).astype(int)',
   'job = clean.groupby("직무")["월급"].agg(["mean", "count"])',
-  'job = job[job["count"] >= 150].sort_values("mean")',
+  'job = job[job["count"] >= 150].sort_values("mean", ascending=False)',
+  'job["순위"] = job["mean"].rank(ascending=False)',
+  'print(job.loc["AI/ML engineer"])',
   'merged = pd.merge(clean, skills[["사용언어"]], left_index=True, right_index=True)',
   'merged["언어개수"] = merged["사용언어"].str.split(";").str.len()',
   'print(round(merged["언어개수"].corr(merged["월급"]), 2))',
-  'six.pivot_table(index="거주국", columns="AI사용", values="월급", aggfunc="mean")',
+  'answers = ["Yes, I use AI tools daily", "No, and I don\'t plan to"]',
+  'top6 = clean["거주국"].value_counts().head(6).index',
+  'six = clean[clean["거주국"].isin(top6) & clean["AI사용"].isin(answers)]',
+  'print(six.pivot_table(index="거주국", columns="AI사용", values="월급", aggfunc="mean"))',
 ] as const
 /** Lines of previewCode in each of the six parts. */
-export const previewParts = [[0, 1, 2], [3, 4, 5], [6, 7, 8, 9, 10, 11, 12], [13], [14, 15, 19], [16, 17, 18]] as const
+export const previewParts = [[0, 1, 2, 3, 4, 5, 6], [7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19], [20], [21, 22, 23, 24, 28, 29, 30, 31], [25, 26, 27]] as const
 
 /** Jobs with 150 or more people in the analysis table (19,024 people who work as developers), mean monthly pay in 만 원, lowest first. */
 export const jobPay: readonly (readonly [string, number, number])[] = [
@@ -91,4 +104,9 @@ export function CodeLine({ code, n }: { code: string; n?: number }) {
 /** Stacks every state in one grid cell so the box keeps the size of the largest state. */
 export function Swap({ show, children, className = '' }: { show: number; children: readonly ReactNode[]; className?: string }) {
   return <div className={'c13-swap ' + className}>{children.map((child, index) => <div key={index} className="c13-swap-item" data-on={index === show} aria-hidden={index !== show}>{child}</div>)}</div>
+}
+
+/** The code line of a step scene. Every step is stacked, so a longer step in the middle never pushes the note out of the stage. */
+export function CodeSteps({ codes, beat }: { codes: readonly string[]; beat: number }) {
+  return <Swap show={beat} className="c13-code-steps">{codes.map((code, index) => <CodeLine key={index} code={code} />)}</Swap>
 }
