@@ -7,7 +7,7 @@ import { CodeLine, CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
 
 /* Lecture 13 · chapter 13-5: practice — a monthly pay column and group means. A derived column
-   (÷ 12 × 1,458), astype only counts when assigned back, the world and Korea, groupby by country
+   (÷ 12 × 1,458), astype only counts when assigned back, min-max and standard scaling (the last preprocessing step), the world and Korea, groupby by country
    (small groups float to the top, so keep countries with 300+ people), bars that start at zero,
    and mean by education with the head count next to it. Values: pandas 2.2.3 on SO2025_Salary.csv. */
 
@@ -22,6 +22,8 @@ function Shape({ head, rows }: { head: readonly string[]; rows: readonly (readon
 const guide = [
   { name: '월급 열', question: '연봉(달러)을 월급(원)으로 바꾸면?', tools: ['/ 12 * 1458', 'astype(int)'],
     result: () => <Shape head={['일련번호', '연봉', '월급']} rows={[['1', '61256', '?'], ['2', '104413', '?'], ['3', '53061', '?']]} /> },
+  { name: '스케일링', question: '단위가 다른 연봉과 연차를 비슷한 크기로 맞추면?', tools: ['min · max', 'mean · std'],
+    result: () => <Shape head={['일련번호', '연봉', '연차']} rows={[['1', '?', '?'], ['2', '?', '?'], ['3', '?', '?']]} /> },
   { name: '전체와 한국', question: '전체와 한국 거주 응답자의 평균 월급은 얼마일까?', tools: ['mean', 'median', 'unique'],
     result: () => <Shape head={['대상', '평균', '중앙값', '인원']} rows={[['전체', '?', '?', '?'], ['한국 거주', '?', '?', '?']]} /> },
   { name: '나라별', question: '나라별 평균 월급은 얼마나 다를까?', tools: ['groupby', 'agg', 'sort_values'],
@@ -90,7 +92,67 @@ function MonthlyColumn() {
   </div>
 }
 
-/* ---------- 3. the world and Korea ---------- */
+/* ---------- 3. scaling: the last preprocessing step ---------- */
+
+/* 연봉 and 연차 of respondents 1 ~ 3 as they are, min-max scaled and standardized over the 19,024 rows of clean
+   (연차: 18,870 values). min 1,000 · max 988,273 · mean 97,179.8 · std 83,014.4 / 1 · 60 · 13.4 · 9.5. pandas 2.2.3. */
+const scaled = [
+  { name: '원래 값', cols: ['연봉(달러)', '연차(년)'], rows: [['61,256', '8'], ['104,413', '2'], ['53,061', '10']], range: ['1,000 ~ 988,273', '1 ~ 60'] },
+  { name: '정규화', cols: ['연봉', '연차'], rows: [['0.061', '0.119'], ['0.105', '0.017'], ['0.053', '0.153']], range: ['0 ~ 1', '0 ~ 1'] },
+  { name: '표준화', cols: ['연봉', '연차'], rows: [['−0.433', '−0.574'], ['0.087', '−1.207'], ['−0.531', '−0.363']], range: ['평균 0', '평균 0'] },
+] as const
+
+function ScaleTable({ kind }: { kind: 0 | 1 | 2 }) {
+  const item = scaled[kind]
+  return <table className="out-table c13-table c13-scale">
+    <thead><tr><th>일련번호</th>{item.cols.map(col => <th key={col} data-mark={kind > 0 || undefined}>{col}</th>)}</tr></thead>
+    <tbody>{item.rows.map((row, i) => <tr key={i}><th>{i + 1}</th>{row.map((cell, c) => <td key={c} data-mark={kind > 0 || undefined}>{cell}</td>)}</tr>)}</tbody>
+    <tfoot><tr><th>{kind === 2 ? '기준' : '전체 범위'}</th>{item.range.map((text, c) => <td key={c}>{text}</td>)}</tr></tfoot>
+  </table>
+}
+
+const scaleSteps = ['두 열 나란히 보기', '정규화: 0부터 1까지', '표준화: 평균을 0으로', '우리 분석에도 필요할까?'] as const
+const scaleCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'two = clean[["연봉", "연차"]]', '(two - two.min()) / (two.max() - two.min())', '(two - two.mean()) / two.std()',
+  'standard = (two - two.mean()) / two.std()\ntwo["연봉"].corr(two["연차"])\nstandard["연봉"].corr(standard["연차"])']
+const scaleNotes = ['1번 응답자의 연봉과 연차 중 어느 쪽이 더 큰 편일까요? 예상한 뒤 눌러 보세요.',
+  '연봉은 1,000부터 988,273까지, 연차는 1부터 60까지입니다. 단위와 범위가 달라 숫자를 바로 비교할 수 없습니다.',
+  '가장 작은 값을 0, 가장 큰 값을 1로 맞췄습니다. 1번의 연봉은 0.061, 연차는 0.119입니다. 연봉은 988,273달러 같은 큰 값 때문에 91%가 0.2보다 작은 쪽에 몰립니다.',
+  '평균을 0, 표준편차를 1로 맞췄습니다. 1번은 연봉과 연차가 모두 평균보다 작고(−), 연봉이 평균에 더 가깝습니다.',
+  '두 열의 상관계수는 스케일링 전과 후가 모두 0.30입니다. 이번에는 월급을 만 원으로 읽어야 하므로 원래 값을 씁니다.'] as const
+
+function Scaling() {
+  const { beat, controls } = useExampleSteps(scaleSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <Swap show={beat <= 1 ? 0 : beat - 1}>
+      {[
+        <ScaleTable kind={0} key="0" />, <ScaleTable kind={1} key="1" />, <ScaleTable kind={2} key="2" />,
+        <div className="c13-row" key="3">
+          <Stat label="연봉–연차 상관계수 · 원래 값" value="0.30" />
+          <Stat label="연봉–연차 상관계수 · 표준화한 값" value="0.30" tone="good" sub="달라지지 않음" />
+        </div>,
+      ]}
+    </Swap>
+    <CodeSteps codes={scaleCode} beat={beat} />
+    <Note tone={beat === 2 ? 'warn' : beat === 4 ? 'good' : 'info'}>{scaleNotes[beat]}</Note>
+  </div>
+}
+
+/** Concept: five practice values on their own ruler, then on 0 ~ 1, then around the mean. */
+const rulerPay = [20, 30, 40, 50, 60], rulerYears = [1, 2, 3, 4, 5]
+function Rulers({ beat }: { beat: number }) {
+  const line = (name: string, values: readonly number[], unit: string) => {
+    const lo = Math.min(...values), hi = Math.max(...values), mean = values.reduce((a, b) => a + b) / values.length
+    const sd = Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / (values.length - 1))
+    const text = (v: number) => beat === 0 ? `${v}` : beat === 1 ? `${(v - lo) / (hi - lo)}` : ((v - mean) / sd).toFixed(1).replace('-0.0', '0').replace('-', '−')
+    const at = (v: number) => beat === 0 ? v / 60 * 100 : 8 + (v - lo) / (hi - lo) * 84
+    return <div className="c13-ruler"><b>{name}<small>{beat === 0 ? unit : beat === 1 ? '0 ~ 1' : '평균 0'}</small></b>
+      <div>{values.map((v, i) => <span key={v} style={{ left: `${at(v)}%` }} data-small={beat === 0 && unit === '년' || undefined}><i />{(!(beat === 0 && unit === '년') || i === 4) && <em>{beat === 0 && unit === '년' ? '1 ~ 5' : text(v)}</em>}</span>)}</div></div>
+  }
+  return <div className="c13-rulers">{line('연봉', rulerPay, '천 달러')}{line('연차', rulerYears, '년')}</div>
+}
+
+/* ---------- 4. the world and Korea ---------- */
 
 const worldSteps = ['평균 · 중앙값', '한국 이름 확인', '한국만 보기'] as const
 const worldCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["월급"].mean(), clean["월급"].median()', 'clean["거주국"].unique()', 'kr = clean.loc[clean["거주국"] == "South Korea", "월급"]']
@@ -279,6 +341,10 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '1번 응답자의 연봉은 61,256달러입니다. 12로 나누면 한 달치 달러 금액이 되고, 1,458을 곱하면 원화 금액이 됩니다. pandas는 이 계산을 모든 응답자에게 한 번에 적용합니다.',
     takeaway: '열 이름에 `=`로 담으면 새 열이 생기고, 계산은 모든 행에 한 번에 적용됩니다.',
     captions: ['연봉 열(달러, 1년)', '칸마다 ÷ 12 → 한 달 치', '칸마다 × 1,458 → 원'], picture: beat => <PayColumn op stage={beat as 0 | 1 | 2} /> },
+  { title: '스케일링', definition: '**스케일링**(Scaling)은 단위와 크기가 다른 숫자 열을 비슷한 크기로 맞추는 전처리입니다. **정규화**(Min-Max)는 가장 작은 값을 0, 가장 큰 값을 1로 맞추고, **표준화**(Standardization)는 평균을 0, 표준편차를 1로 맞춥니다.',
+    guide: '연습용 다섯 응답자의 연봉은 20 ~ 60천 달러, 연차는 1 ~ 5년입니다. 같은 눈금에 놓으면 연차는 왼쪽 끝에 몰려 차이가 잘 보이지 않습니다. 두 열의 크기를 맞추면 어떻게 달라지는지 보세요.',
+    takeaway: '값의 **순서와 사이 간격의 비율은 그대로**이고, 눈금만 바뀝니다.',
+    captions: ['같은 눈금에 놓으면 연차가 한쪽에 몰립니다', '정규화 · 가장 작은 값 0, 가장 큰 값 1', '표준화 · 평균 0, 표준편차 1'], picture: beat => <Rulers beat={beat} /> },
   { title: '인원이 적으면 평균이 크게 달라진다', definition: '평균은 사람 수가 적을수록 **한두 사람의 값에 크게 흔들립니다.** 그래서 평균 옆에 인원을 함께 적습니다.',
     guide: '연습용 두 그룹에서 응답자 한 사람을 월급이 4,000만 원인 사람으로 바꿔 봅니다. 3명 그룹과 300명 그룹의 평균이 얼마나 달라지는지 비교하세요.',
     takeaway: '인원이 적은 그룹의 평균은 **범위와 인원**을 함께 보고 참고로만 씁니다.',
@@ -300,5 +366,5 @@ export function monthlyIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function MonthlyScene({ step }: { step: number }) {
-  return [<PracticeGuide />, <MonthlyColumn />, <WorldKorea />, <ByCountry />, <CountryBars />, <EducationPay />][step]
+  return [<PracticeGuide />, <MonthlyColumn />, <Scaling />, <WorldKorea />, <ByCountry />, <CountryBars />, <EducationPay />][step]
 }

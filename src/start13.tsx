@@ -6,9 +6,8 @@ import { ConceptDemo, type Concept } from './matplotlib12'
 import { Icon } from './icons'
 import { CodeLine, CodeSteps, Stat, Swap, fmt, persona13, sixParts13 } from './data13'
 
-/* Lecture 13 · chapter 13-1: what data analysis is (question → check → clean → judge), the opening
-   question, what preprocessing is, the finished program, the six-part practice guide, hypotheses first, reading the two files and
-   set_index. Pictures carry the idea; code appears as one line under the picture. */
+/* Lecture 13 · chapter 13-1: what data analysis is (question → check → clean → judge), what it needs, whose question we
+   answer, hypotheses first, the six-part practice guide, reading the two files and set_index. Pictures carry the idea; code appears as one line under the picture. */
 
 /* ---------- shared pictures ---------- */
 
@@ -32,69 +31,12 @@ export function FileTile({ name, sub, on = true, tone }: { name: string; sub?: R
   return <div className="c13-file" data-on={on} data-tone={tone}><Icon name="file" size={22} /><span><b>{name}</b>{sub && <small>{sub}</small>}</span></div>
 }
 
-/* ---------- 1. the lowest-paid developer ---------- */
-
-const firstRows = [[1, 'Ukraine', 61256], [2, 'Netherlands', 104413], [3, 'Ukraine', 53061], [4, 'Ukraine', 36197], [5, 'Ukraine', 60000]] as const
-/* Three of the 28 respondents whose converted yearly pay is $1, with the amount they wrote. */
-const lowRows = [[13305, 'India', '56 루피(INR)'], [14469, 'Singapore', '100 엔(JPY)'], [9013, 'Turkey', '27 리라(TRY)']] as const
-
-/** One respondent. `no` is the 일련번호 (row id), not a rank. */
-function PersonCard({ no, country, pay, wrote, tone }: { no: number; country: string; pay: string; wrote?: string; tone?: 'bad' }) {
-  return <div className="c13-person" data-tone={tone}>
-    <span className="c13-person-face"><Icon name="user" size={20} /></span>
-    <span className="c13-person-no">일련번호 {no}</span>
-    <span className="c13-person-country">{country}</span>
-    <span className="c13-person-pay">연봉 <b>{pay}</b></span>
-    {wrote && <span className="c13-person-wrote">응답 금액 <b>{wrote}</b></span>}
-  </div>
-}
-
-const lowSteps = ['낮은 순으로 정렬하기', '몇 명인지 세기', '원래 응답 금액 보기', '다른 답도 보기'] as const
-const lowCode = ['data["연봉"].min()  # 가장 낮은 연봉은 ?', 'data.sort_values("연봉").head(3)', '(data["연봉"] == 1).sum()',
-  'data.loc[data["연봉"] == 1, ["통화", "원래금액"]]', 'data[data["일련번호"] == 11065]']
-const lowNotes = [
-  '앞 장면의 min()\u2060을 실행하면 얼마가 나올까요? 예상한 금액을 적은 뒤 버튼을 눌러 보세요.',
-  '가장 낮은 연봉은 1달러입니다. 연봉이 낮은 응답 중 세 개만 표시했습니다.',
-  '연봉이 1달러인 응답자는 28명입니다. 조건에 맞는 행은 True이고, sum()\u2060이 True의 개수를 셉니다.',
-  '56루피를 달러로 바꾸면 약 1달러입니다. 28명 중 17명은 이처럼 1이 아닌 금액을 다른 통화로 답했습니다.',
-]
-
-function LowestPay() {
-  const { beat, controls } = useExampleSteps(lowSteps)
-  const [vote, setVote] = useState<'' | 'use' | 'check'>('')
-  const lowCards = (wrote: boolean) => lowRows.map(([no, country, amount]) => <PersonCard key={no} no={no} country={country} pay="$1" wrote={wrote ? amount : undefined} tone="bad" />)
-  return <div className="flow-stack c13-scene">
-    {controls}
-    <Swap show={beat} className="c13-people-stage">
-      {[
-        <div className="c13-people" key="a">{firstRows.map(([no, country, pay]) => <PersonCard key={no} no={no} country={country} pay={'$' + fmt(pay)} />)}<span className="c13-people-cap">파일의 앞 다섯 줄 · 정렬하기 전</span></div>,
-        <div className="c13-people" key="b">{lowCards(false)}<span className="c13-people-cap">응답 예시 · 연봉이 같아 순위를 매기지 않습니다</span></div>,
-        <div className="c13-people" key="c">{lowCards(false)}<span className="c13-people-cap"><span className="c13-low-count">연봉 1달러 · <b>28명</b></span></span></div>,
-        <div className="c13-people" key="d">{lowCards(true)}<span className="c13-people-cap">응답자가 자기 통화로 답한 금액 → 달러로 바꾼 연봉</span></div>,
-        <div className="c13-odd" key="e">
-          <PersonCard no={11065} country="United States" pay="$100" tone="bad" />
-          <ul className="c13-odd-facts">
-            <li><span>나이</span><b>25~34세</b></li>
-            <li data-tone="bad"><span>연차</span><b>100년</b></li>
-          </ul>
-        </div>,
-      ]}
-    </Swap>
-    <CodeSteps codes={lowCode} beat={beat} />
-    {beat < 4 ? <Note tone={beat >= 1 ? 'warn' : 'info'}>{lowNotes[beat]}</Note>
-      : <div className="c13-vote">
-        <b>{vote ? '계산하기 전에 확인이 필요합니다. 코드는 이런 값도 그대로 평균에 넣습니다.' : '입력된 숫자를 모두 그대로 계산해도 될까요?'}</b>
-        <Choice label="내 생각 고르기" value={vote} onChange={setVote} center options={[{ value: 'use', label: '그대로 계산한다' }, { value: 'check', label: '먼저 확인한다' }]} />
-      </div>}
-  </div>
-}
-
 /* ---------- 1. data analysis: question → check → clean → judge ---------- */
 
 const flowSteps = [
   { name: '질문', what: '무엇을 알고 싶은지 정합니다.', here: '개발자의 직무에 따라 평균 연봉이 다를까요?', chapter: '13-1 가설' },
   { name: '확인', what: '질문에 답하려면 어떤 정보가 필요한지 확인합니다.', here: '설문에서 직무와 연봉 항목을 찾고, 연봉의 단위를 확인합니다.', chapter: '13-2' },
-  { name: '정리', what: '분석에 쓸 수 있도록 데이터를 정리합니다.', here: '연봉이 비어 있거나 유난히 낮은 응답을 어떻게 처리할지 정합니다.', chapter: '13-3 · 13-4' },
+  { name: '정리', what: '분석에 쓸 수 있도록 데이터를 정리합니다.', here: '연봉이 비어 있거나 유난히 낮은 응답을 어떻게 처리할지 정합니다.', chapter: '13-3 ~ 13-5' },
   { name: '판단', what: '결과를 비교하고 어디까지 설명할 수 있는지 살펴봅니다.', here: '연봉을 월급으로 환산해 직무별 평균과 응답자 수를 함께 비교합니다.', chapter: '13-5 ~ 13-9' },
 ] as const
 
@@ -221,53 +163,6 @@ function KnowledgeSteps() {
   </div>
 }
 
-/* ---------- 4. preprocessing: a blank and a very small pay side by side ---------- */
-
-/** Two real answers. The pay column alone cannot say whether either is an error; the person's other answers help. */
-const doubts = [
-  { no: 14, seen: '빈칸 (NaN)', kind: '결측치', more: [['통화', '인도 루피(INR)'], ['원래금액', '빈칸'], ['직무', '풀스택 개발자']], why: '금액을 적지 않아 채울 근거가 없습니다' },
-  { no: 14469, seen: '1달러', kind: '이상치 후보', more: [['통화', '일본 엔(JPY)'], ['원래금액', '100'], ['연차', '20년']], why: '100엔을 바꾼 값은 맞지만, 1년 급여인지 확인할 수 없습니다' },
-] as const
-
-function DoubtCards({ beat }: { beat: number }) {
-  return <div className="c13-doubts">{doubts.map((item, i) => <article key={item.no} className="c13-doubt" data-on={beat >= i + 1 || undefined}>
-    <header><span>{item.no}번 응답</span>{beat >= i + 1 && <b>{item.kind}</b>}</header>
-    <p className="c13-doubt-pay">연봉 <strong>{item.seen}</strong></p>
-    <dl data-on={beat >= 3 || undefined}>{item.more.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{beat >= 3 ? v : '?'}</dd></div>)}</dl>
-    <p className="c13-doubt-why" data-on={beat >= 4 || undefined}><b>보류</b>{item.why}</p>
-  </article>)}</div>
-}
-
-const doubtSteps = ['빈칸 찾기', '작은 연봉 찾기', '다른 답 확인하기', '처리 정하기'] as const
-const doubtCode = ['# 위 버튼을 눌러 한 단계씩 보세요', 'data[data["연봉"].isna()].head()', 'data[data["연봉"] == 1].head()',
-  'numbers = [14, 14469]\ndata.loc[data["일련번호"].isin(numbers), ["일련번호", "통화", "원래금액", "연차"]]', '# 근거가 없는 두 연봉은 고치지 않고 분석에서 빼 둡니다']
-const doubtNotes = ['설문에서 고른 두 응답입니다. 연봉만 보고 잘못된 값이라고 말할 수 있을까요?',
-  '14번은 연봉이 비어 있습니다. 값이 빠진 칸을 결측치라고 합니다.', '14469번은 연봉이 1달러입니다. 다른 값과 유난히 멀리 떨어진 값은 이상치 후보로 놓고 확인합니다.',
-  '같은 사람이 적은 통화, 원래금액, 연차를 봅니다. 이처럼 원래 답과 맞춰 보는 일을 원자료 대조라고 합니다.',
-  '두 연봉 모두 진짜 값을 알려 줄 근거가 없습니다. 마음대로 고치지 않고 보류한 뒤 이유를 적습니다. 자세한 방법은 13-3과 13-4에서 배웁니다.']
-
-function Doubts() {
-  const { beat, controls } = useExampleSteps(doubtSteps)
-  return <div className="flow-stack c13-scene">
-    {controls}
-    <DoubtCards beat={beat} />
-    <CodeSteps codes={doubtCode} beat={beat} />
-    <Note tone={beat >= 4 ? 'good' : 'info'}>{doubtNotes[beat]}</Note>
-  </div>
-}
-
-/** Concept: preprocessing as four small jobs, each with its survey example. */
-const prepJobs = [
-  { name: '찾기', icon: 'search', note: '연봉 빈칸, 1달러처럼 눈에 띄는 값' },
-  { name: '확인하기', icon: 'receipt', note: '같은 사람의 통화 · 원래금액 · 나이' },
-  { name: '정하기', icon: 'calculator', note: '근거가 있으면 고치고, 없으면 보류' },
-  { name: '기록하기', icon: 'lock', note: '무엇을 몇 개 바꾸고 뺐는지' },
-] as const
-function PrepJobs({ beat }: { beat: number }) {
-  return <ul className="c13-ways">{prepJobs.map((job, i) => <li key={job.name} data-on={i <= beat} data-mark={i === beat || undefined}>
-    <Icon name={job.icon} size={20} /><b>{i + 1}. {job.name}</b><small>{job.note}</small></li>)}</ul>
-}
-
 /* ---------- 4. six parts: the practice guide ---------- */
 
 /** A hypothesis result stays locked in 13-1: the map says what will come out, not the number. */
@@ -319,7 +214,7 @@ const mapSteps: readonly { stage: string; question: string; tools: readonly stri
   { stage: '확인', question: '자료는 몇 행 몇 열이고, 빈칸은 어디에 있을까요?', tools: ['read_csv', 'set_index', 'info', 'value_counts'], chapter: '13-1 · 13-2', result: '행과 열의 수 · 열마다 값의 개수' },
   { stage: '정리', question: '빈칸을 무엇으로 채울 수 있고, 무엇은 남겨 둘까요?', tools: ['isna', 'fillna', '원자료 확인'], chapter: '13-3', result: '근거로 채운 칸 수 · 보류한 칸 수' },
   { stage: '정리', question: '튀는 값은 오류일까요, 실제 값일까요?', tools: ['describe', 'IQR', '박스플롯', 'map'], chapter: '13-4', result: '분석에 쓸 응답자 수' },
-  { stage: '정리', question: '연봉을 월급(원)으로 바꾸면 얼마일까요?', tools: ['월급 열', 'astype', 'groupby'], chapter: '13-5', result: '월급 열 · 나라별 평균과 인원' },
+  { stage: '정리', question: '연봉을 월급(원)으로 바꾸면 얼마일까요?', tools: ['월급 열', 'astype', '스케일링'], chapter: '13-5', result: '월급 열 · 단위를 맞춘 숫자' },
   { stage: '판단', question: '가설 1 · 3 · 직무와 AI 사용에 따라 월급이 다를까요?', tools: ['groupby', 'pivot_table', 'crosstab'], chapter: '13-6 · 13-8', result: '그룹별 평균 월급 · 가설 1과 3의 판단' },
   { stage: '판단', question: '가설 2 · 사용하는 언어의 수와 월급은 함께 움직일까요?', tools: ['merge', 'corr'], chapter: '13-7', result: '상관계수 · 가설 2의 판단' },
 ]
@@ -507,12 +402,6 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '평균을 정확히 계산해도 그 값이 설문 응답자 전체를 잘 대표하는지는 따로 확인해야 합니다.',
     captions: ['코딩 · 연봉 열을 선택해 평균을 구합니다.', '통계 · 평균과 중앙값을 비교합니다.', '도메인 지식 · 급여의 통화와 지급 기간을 확인합니다.'],
     picture: beat => <Knowledge upto={beat} /> },
-  undefined,
-  { title: '데이터 전처리', definition: '**데이터 전처리**(Data Preprocessing)는 원본 데이터를 분석에 쓸 수 있는 상태로 정리하는 작업입니다. 값이 빠진 칸(**결측치**)과 유난히 크거나 작은 값(**이상치**)을 찾고, 단위와 자료형도 맞춥니다.',
-    guide: '연봉이 비어 있거나 1달러라고 적힌 응답이 있습니다. 바로 지우거나 고치지 않습니다. 같은 사람이 적은 통화와 원래금액을 먼저 보고, 고칠 근거가 있는지 확인합니다.',
-    takeaway: '근거가 있으면 고치고, 근거가 없으면 **보류**합니다.',
-    captions: ['연봉 열에서 눈에 띄는 값을 찾습니다', '같은 사람의 다른 답을 봅니다', '고칠지 보류할지 정합니다', '무엇을 바꿨는지 적어 둡니다'],
-    picture: beat => <PrepJobs beat={beat} /> },
   { title: '페르소나', definition: '**페르소나**(Persona)는 분석 결과를 쓸 사람을 한 명의 가상 인물로 구체적으로 그린 것입니다. 이름 · 상황 · 목표 · 고민을 적어 두면 그 사람이 실제로 묻는 질문이 분명해지고, 그 질문을 데이터로 확인할 가설로 바꿀 수 있습니다. 누구의 자료로 답할지(분석 대상)도 이때 정해집니다.',
     guide: '“개발자 연봉을 알고 싶다”만으로는 무엇을 비교할지 정하기 어렵습니다. 첫 직장을 찾는 지우가 직무, 사용 언어, AI 도구를 고민한다고 정하면 비교할 열이 분명해집니다.',
     takeaway: '누구의 **어떤 질문**에 답하는지 먼저 정하면, 가설과 분석 대상이 정해집니다.',
@@ -541,5 +430,5 @@ export function startIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function StartScene({ step }: { step: number }) {
-  return [<AnalysisSteps />, <KnowledgeSteps />, <LowestPay />, <Doubts />, <Persona />, <Hypotheses />, <SixMap />, <ReadFiles />, <SetIndex />][step]
+  return [<AnalysisSteps />, <KnowledgeSteps />, <Persona />, <Hypotheses />, <SixMap />, <ReadFiles />, <SetIndex />][step]
 }

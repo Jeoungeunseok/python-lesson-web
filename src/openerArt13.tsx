@@ -17,7 +17,7 @@ export function CodeTrust() {
   </div>
 }
 
-/** 13-1 scene 4: a blank and one dollar in the same column; the other answers are still covered. */
+/** 13-2 scene 7: a blank and one dollar in the same column; the other answers are still covered. */
 export function TwoAnswers() {
   return <div className="op13 op13-answers">
     {[['응답 하나', ''], ['다른 응답', '1달러']].map(([name, pay]) => <div className="op13-card" key={name}>
@@ -29,7 +29,7 @@ export function TwoAnswers() {
   </div>
 }
 
-/** 13-1 scene 6: the three questions, each with an empty line for the student's own guess. */
+/** 13-1 scene 4: the three questions, each with an empty line for the student's own guess. */
 export function MyGuess() {
   return <ol className="op13 op13-guess">
     {['어떤 직무가 가장 많이 받을까?', '언어가 많으면 월급도 많을까?', 'AI를 매일 쓰면 도움이 될까?'].map((question, i) => <li className="op13-card" key={question}>
@@ -38,7 +38,7 @@ export function MyGuess() {
   </ol>
 }
 
-/** 13-1 scene 8: two files saved in different ways go to the same reading code. */
+/** 13-1 scene 6: two files saved in different ways go to the same reading code. */
 export function TwoFiles() {
   return <div className="op13 op13-files">
     {[['연봉 표', 'SO2025_Salary.csv', 'utf8'], ['기술 표', 'SO2025_Skills.csv', 'euc-kr']].map(([name, file, encoding]) => <div className="op13-card" key={file} data-tone={encoding}>
@@ -58,7 +58,7 @@ export function FilledCells() {
   </div></div>
 }
 
-/** 13-2 scene 5: one country under two names. */
+/** 13-2 scene 6: one country under two names. */
 export function TwoNames() {
   return <div className="op13 op13-pair">
     {[['South Korea', '48명'], ['Republic of Korea', '38명']].map(([name, count]) => <div className="op13-card op13-tag" key={name}><strong>{name}</strong><b>{count}</b></div>)}
@@ -118,7 +118,15 @@ export function PaySteps() {
   <p className="op13-card op13-sum">1달러 = 1,458원</p></div>
 }
 
-/** 13-5 scene 4: answers from many countries in one pile. */
+/** 13-5 scene 3: one person's two answers in different units; which one is high among all answers is open. */
+export function TwoUnits() {
+  return <div className="op13 op13-pair">
+    {[['연봉', '61,256', '달러'], ['연차', '8', '년']].map(([name, value, unit]) => <div className="op13-card op13-tag" key={name}><span>{name}</span><b>{value}</b><strong>{unit}</strong></div>)}
+    <p className="op13-card op13-sum">다른 응답자보다 큰 쪽 <Ask /></p>
+  </div>
+}
+
+/** 13-5 scene 5: answers from many countries in one pile. */
 export function MixedCountries() {
   const people = [0, 1, 2, 0, 0, 2, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 0, 2, 1, 0]
   return <div className="op13"><div className="op13-card">

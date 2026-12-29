@@ -5,9 +5,11 @@ import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
 import { CodeLine, CodeSteps, Stat, Swap, fmt, jobKo } from './data13'
 import { HBars } from './start13'
+import { Doubts, LowestPay, prepConcept } from './odd13'
 
 /* Lecture 13 · chapter 13-2: look at the data before computing. head/tail and what each column
-   means, info for the blanks, describe for odd numbers, value_counts, and countries written two ways. */
+   means, info for the blanks, describe for odd numbers, the one-dollar answers, value_counts, countries written two
+   ways, and what preprocessing is. */
 
 /* ---------- column meanings ---------- */
 
@@ -117,7 +119,7 @@ const descRows: readonly (readonly [string, ...string[]])[] = [
   ['max', '100.0', '100.0', '5.6e+74', '50000000.0'],
 ]
 const odd = [
-  { label: '연봉 최솟값', cells: [[3, 4]], text: '연봉 1달러 · 13-1에서 본 응답입니다. 1년 급여가 맞는지 확인이 필요합니다.' },
+  { label: '연봉 최솟값', cells: [[3, 4]], text: '연봉 1달러 · 1년 급여가 맞을까요? 다음 장면에서 원래 응답을 확인합니다.' },
   { label: '연봉 최댓값', cells: [[7, 4]], text: '연봉 5천만 달러 · 정말일까요?' },
   { label: '연차 최댓값', cells: [[7, 1], [7, 2]], text: '연차 100년, 코딩 100년 · 사람이 일할 수 있는 기간일까요?' },
   { label: '원래금액', cells: [[1, 3], [7, 3]], text: '5.6 × 10^74 · 74자리 숫자를 적은 사람이 있습니다.' },
@@ -271,6 +273,7 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '평균 옆에 **퍼진 정도(표준편차, 사분위수)**를 함께 봅니다. 아주 큰 값이 있으면 평균이 중앙값보다 커질 수 있습니다.',
     captions: ['평균이 같은 두 그룹 · 퍼진 모양이 다름', '표준편차 = 평균에서 떨어진 정도 · 넓게 퍼질수록 큼', '연봉을 줄 세운 25% · 50% · 75% 자리', '큰 값이 길게 이어지면 평균이 중앙값보다 커짐'],
     picture: beat => <Spread beat={beat} /> },
+  undefined,
   { title: '표본과 응답자', definition: '**모집단**은 알고 싶은 전체이고, **표본**은 실제로 조사한 일부입니다. 이 설문은 답한 사람만 담고 있습니다.',
     guide: '개발자라도 Stack Overflow를 쓰지 않거나 설문을 보지 못했다면 이 자료에 없습니다. 답한 사람이 전 세계 개발자를 고르게 대표한다고 볼 수 없습니다.',
     takeaway: '결과는 **“응답자의 몇 %”**로 말합니다. 모든 개발자에 대한 말로 넓히지 않습니다.',
@@ -280,6 +283,7 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '표에는 한국이 두 이름으로 적혀 있습니다. 이름이 다르면 pandas는 다른 나라로 셉니다. 세기 전에 하나로 맞추고, 이름이 비슷한 다른 나라는 합치지 않습니다.',
     takeaway: '세기 전에 같은 대상이 여러 이름으로 적혀 있지 않은지 봅니다.',
     captions: ['같은 나라, 두 이름', '하나의 이름으로 맞춥니다', '이름을 맞춘 뒤 다시 셉니다'], picture: beat => <MergeDemo beat={beat} /> },
+  prepConcept,
 ]
 
 export function inspectIntros(scenes: readonly ChapterScene[]) {
@@ -290,9 +294,5 @@ export function inspectIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function InspectScene({ step }: { step: number }) {
-  if (step === 0) return <HeadTail />
-  if (step === 1) return <InfoScene />
-  if (step === 2) return <Describe />
-  if (step === 3) return <ValueCounts />
-  return <Countries />
+  return [<HeadTail />, <InfoScene />, <Describe />, <LowestPay />, <ValueCounts />, <Countries />, <Doubts />][step]
 }

@@ -1,7 +1,7 @@
 import type { SceneOpener } from './IntroLesson'
 import {
   AnswerJiwoo, BareNumbers, CodeTrust, FilledCells, MixedCountries, MyGuess, PayGap, PaySteps, SameFill, SameJob,
-  StartAge, ThreeCuts, TwoAnswers, TwoClaims, TwoFiles, TwoNames, TwoTables, WhereToCut, WhichHigher, WithPay,
+  StartAge, ThreeCuts, TwoAnswers, TwoClaims, TwoFiles, TwoNames, TwoTables, TwoUnits, WhereToCut, WhichHigher, WithPay,
 } from './openerArt13'
 import teacher1 from './teacher/13-1-real-data.webp'
 import teacher2 from './teacher/13-2-inspect.webp'
@@ -26,11 +26,9 @@ export const openers13: readonly Readonly<Record<number, SceneOpener>>[] = [
     1: { picture: <CodeTrust />, title: '파이썬만 잘하면 데이터 분석도 잘할 수 있을까요?',
       lead: '직무별 평균 연봉은 파이썬으로 빠르게 계산할 수 있습니다. 그런데 계산이 정확하다면 그 결과를 그대로 믿어도 될까요?',
       facts: [['분석할 자료', '개발자 설문'], ['비교할 항목', '직무별 평균 연봉'], ['결과를 믿어도 될까요?', '?']], action: '분석에 필요한 지식 알아보기' },
-    3: { picture: <TwoAnswers />, title: '빈칸과 1달러, 둘 다 잘못된 값일까요?', lead: '연봉 열에서 가져온 두 응답입니다. 하나는 값이 없고, 하나는 값이 아주 작습니다. 오류인지 판단하려면 무엇을 더 알아야 할까요?',
-      facts: [['한 응답의 연봉', '빈칸'], ['다른 응답의 연봉', '1달러'], ['더 확인할 정보', '?']], action: '확인하는 방법 보기' },
-    5: { picture: <MyGuess />, title: '결과를 보기 전에 답을 적어 볼까요?', lead: '지우의 질문 세 개입니다. 내 예상을 노트에 먼저 적어 보세요.',
+    3: { picture: <MyGuess />, title: '결과를 보기 전에 답을 적어 볼까요?', lead: '지우의 질문 세 개입니다. 내 예상을 노트에 먼저 적어 보세요.',
       facts: [['많이 받는 직무', '?'], ['사용하는 언어가 많으면', '?'], ['AI를 매일 쓰면', '?']], action: '가설로 바꾸기' },
-    7: { picture: <TwoFiles />, title: '두 파일을 같은 방법으로 읽어도 될까요?', lead: '같은 응답자의 답이 파일 두 개로 나뉘어 있습니다. 글자를 저장한 방식이 서로 다릅니다.',
+    5: { picture: <TwoFiles />, title: '두 파일을 같은 방법으로 읽어도 될까요?', lead: '같은 응답자의 답이 파일 두 개로 나뉘어 있습니다. 글자를 저장한 방식이 서로 다릅니다.',
       facts: [['연봉 표', 'utf8'], ['기술 표', 'euc-kr']], action: '읽는 방법 보기' },
   },
   { // 13-2
@@ -40,8 +38,10 @@ export const openers13: readonly Readonly<Record<number, SceneOpener>>[] = [
       facts: [['빈칸 찾기', 'info'], ['이상한 숫자 찾기', 'describe'], ['몇 명인지 세기', 'value_counts']], action: '확인 시작하기' },
     1: { picture: <FilledCells />, title: '모든 칸이 채워져 있을까요?', lead: '49,191명이 모든 질문에 답했을지 예상해 보세요.',
       facts: [['전체 행', '49,191개'], ['연봉 값', '?'], ['거주국 값', '?']], action: 'info로 세어 보기' },
-    4: { picture: <TwoNames />, title: '한국에 사는 응답자는 몇 명일까요?', lead: '나라 열에 한국이 이렇게 두 줄로 나옵니다. 몇 명이라고 답하면 될까요?',
+    5: { picture: <TwoNames />, title: '한국에 사는 응답자는 몇 명일까요?', lead: '나라 열에 한국이 이렇게 두 줄로 나옵니다. 몇 명이라고 답하면 될까요?',
       facts: [['South Korea', '48명'], ['Republic of Korea', '38명'], ['한국', '?']], action: '나라 이름 살펴보기' },
+    6: { picture: <TwoAnswers />, title: '빈칸과 1달러, 둘 다 잘못된 값일까요?', lead: '확인하면서 찾은 두 응답입니다. 하나는 값이 없고, 하나는 값이 아주 작습니다. 오류인지 판단하려면 무엇을 더 알아야 할까요?',
+      facts: [['한 응답의 연봉', '빈칸'], ['다른 응답의 연봉', '1달러'], ['더 확인할 정보', '?']], action: '확인하는 방법 보기' },
   },
   { // 13-3
     0: { image: teacher3, alt: '빈칸이 있는 표를 들고 고민하는 강사', title: '결측치란?',
@@ -70,7 +70,9 @@ export const openers13: readonly Readonly<Record<number, SceneOpener>>[] = [
       facts: [['전체 평균', '숫자 1개'], ['나라별 평균', '나라마다 1개'], ['학력별 평균', '학력마다 1개']], action: '실습 순서 보기' },
     1: { picture: <PaySteps />, title: '연봉으로 월급을 어떻게 만들까요?', lead: '표에는 월급 열이 없습니다. 있는 값으로 계산하는 순서를 말해 보세요.',
       facts: [['있는 값', '연봉 · 달러'], ['필요한 값', '월급 · 원'], ['환율', '1,458원']], action: '월급 열 만들기' },
-    3: { picture: <MixedCountries />, title: '나라마다 평균을 하나씩 구해야 할까요?', lead: '19,024명의 나라가 섞여 있습니다. 한 번에 나누어 계산할 방법을 떠올려 보세요.',
+    2: { picture: <TwoUnits />, title: '연봉과 연차, 어느\u00a0쪽이 더 큰 편일까요?', lead: '1번 응답자의 두 답입니다. 숫자는 연봉이 훨씬 큽니다. 그런데 다른 응답자와 비교하면 어느 쪽이 더 큰 편일까요?',
+      facts: [['연봉', '61,256달러'], ['연차', '8년'], ['더 큰 편', '?']], action: '크기 맞춰 보기' },
+    4: { picture: <MixedCountries />, title: '나라마다 평균을 하나씩 구해야 할까요?', lead: '19,024명의 나라가 섞여 있습니다. 한 번에 나누어 계산할 방법을 떠올려 보세요.',
       facts: [['분석 대상', '19,024명'], ['구할 값', '나라별 평균'], ['계산은 몇 번', '?']], action: '한 번에 묶어 보기' },
   },
   { // 13-6
