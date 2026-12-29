@@ -118,7 +118,9 @@
 | 이어지는 말 | 13-1 ~ 13-8 마지막 장면의 오른쪽 설명에 다음 챕터로 가는 질문을 넣었다 |
 
 - 확인: pandas 3.0.5로 원본 두 CSV에서 다시 계산했다. 13-9 전체 코드를 새 프로세스에서 실행해 5위 · 0.05 · 19,024행이 나왔다.
-- **노트북은 아직 바꾸지 않았다.** 실습 원본 교체는 따로 승인받는다. 13-7 처리 비교, 13-8 나라별 비교, 13-9 판단 표와 순위 코드는 웹과 노트북이 다르다. 아래 '실습'과 이전 날짜 기록의 숫자 · 장면 이름은 노트북 기준이다.
+- **노트북도 웹에 맞췄다(2026-12-29).** `build.py` · `readme.py` · `values.py`를 고쳐 실습용 · 강사용 아홉 쌍과 README 두 개를 다시 올렸다(id는 아래 표). 바뀐 절: 13-1 ② 가장 낮은 연봉과 ③ 전처리(14번 · 14469번), ⑧ 인덱스(`loc` · `iloc`), 13-4 ⑧ 분석 대상(`is_working` · `is_developer`), 13-6 ② 순위(`rank`), 13-7 ⑥ 같은 분석 대상의 빈칸 처리 비교, 13-8 ⑤ 나라별 비교, 13-9 종합 표와 전체 코드(웹의 32줄과 같음). 강사용 '웹 시연'의 버튼 이름은 웹 소스와 대조했다. pandas 2.2.3과 3.0.5 커널에서 `verify.py`는 의도한 에러 셀만 실패하고, `values.py`는 116/116이다.
+- 예전 실습용 아홉 개는 운영 사이트(`main`)가 연결하고 있어 `이전_실습용_운영_사이트_연결중/` 폴더로 옮겨 두었다(id 그대로). `main`에 병합하고 새 링크를 확인한 뒤 지운다.
+- 아래 '실습'의 이전 날짜 기록에 있는 숫자와 장면 이름은 그 날짜 기준이다.
 
 ## 장면 구성
 
@@ -246,17 +248,17 @@
 - 13-7 '처리 방법을 바꾸면'의 연차 상관계수 비교와 '같은 연봉 73%' 그림(원본은 기술 개수만 비교).
 - 2026-12-15 웹 개념 보강(강의 소유자: “웹 화면은 전혀 안 바뀌었다 · 히트맵, 상관계수도 중요 · 개념적인 부분이 더 들어가야” → “늘려도 상관없으니 진행”): 개념 시연 13개를 새로 넣거나 늘렸다. 13-2 표준편차와 분포 모양 · 표본과 응답자, 13-3 빈칸이 생기는 세 가지 방식 · 퍼짐 비교 · 숫자 열과 범주 열, 13-4 사분위수와 IQR · 박스플롯 · 민감도 확인(예시에 절사평균 · 3배 울타리 · 로그 축), 13-5 작은 묶음은 흔들린다, 13-6 가설 판단 방법, 13-7 `.str` · 상관계수(흩어진 정도 · U자 · 강도 띠 · 순위 상관) · 상관 행렬과 히트맵, 13-8 숨은 변수 · 조건을 맞춰 비교하기(미국만 FastAPI 2,156만 > 없음 2,090만). 강사용 노트북 '더 알아보기'와 같은 숫자를 쓴다.
 - 13-9 레시피 카드(전처리 판단), 인사이트 조각 맞추기, 지우에게 답하는 고객 여정과 행동 제안(근거 · 주의), 큰 글씨 전체 코드.
-- 비유(2026-12-29부터 웹에서는 설문 예로 바꿈. 노트북에는 남아 있음): 원본 비유를 그대로 쓴다(요리 전 재료 손질, 빠진 재료, 유난히 큰 감자, 상한 재료, 영수증과 장바구니, 확인 중 바구니, 아역 배우 평균, 묶음 상품 낱개 진열, 학생 명부와 동아리 명단, 키·몸무게). 강의 12의 봉투(groupby)를 다시 쓴다. 새 비유는 없다.
+- 비유(2026-12-29부터 웹과 실습용 노트북은 설문 예로 바꿈): 원본 비유를 그대로 쓴다(요리 전 재료 손질, 빠진 재료, 유난히 큰 감자, 상한 재료, 영수증과 장바구니, 확인 중 바구니, 아역 배우 평균, 묶음 상품 낱개 진열, 학생 명부와 동아리 명단, 키·몸무게). 강의 12의 봉투(groupby)를 다시 쓴다. 새 비유는 없다.
 
 ## 실습
 
 노트북 작성 규칙은 [CLAUDE.md](../../CLAUDE.md)의 '실습 노트북'을 따른다.
 
 - 위치: Google Drive `chapter13/절별_실습_1210/`(폴더 id `1knz_GO-CIxzIox9ZjXWm3deNrVfevYkK`, 링크가 있는 모든 사용자 보기)에 실습용과 README(`1yqkhq39lhKu_9Fytw1Q1IYsf53gHis4i`), `강사용/`(`1GvjCg-MK2MnMcEcQB6Cn1eWdzNPuRfCt`, 상속 공유 끊음 · 소유자만)에 강사용과 README(`1CSuw6BoHqO4SDPHC-jW6AWD_npgPfZ6N`), `data/`(`1T0nnaeR7w37xo7WfjkH39Gko7mpc_zX9`)에 `SO2025_Salary.csv`(`1rs9YNVQW8u_j-nMLo8G-BE8J2s_SHt1k`, 머리글 `거주국`), `SO2025_Skills.csv`(`1cqTJeodTCXwAjUSP5GwGVfJgCyvJl9aO`), 출처·라이선스 README(`1KJ_k2CEVSX4nvx3E7h4yM1417zdKmwfQ`). 두 CSV는 링크가 있는 모든 사용자 보기다.
-- 생성 스크립트: `python 공통교안/notebooks-src/lecture13/`(`build.py` 노트북 생성, `readme.py` README 세 개, `verify.py` 강사용 실행 확인, `values.py` 장면 값 107개 대조, `make_data.py` 원자료 → 두 CSV).
+- 생성 스크립트: `python 공통교안/notebooks-src/lecture13/`(`build.py` 노트북 생성, `readme.py` README 세 개, `verify.py` 강사용 실행 확인, `values.py` 장면 값 116개 대조, `make_data.py` 원자료 → 두 CSV).
 - 노트북: `13-1_실데이터_분석_시작.ipynb` ~ `13-9_분석_결과_종합.ipynb` 아홉 쌍. 설치 확인은 강의 12의 `12-0_설치_확인`을 쓴다(13-0을 새로 만들지 않음). 웹 13-1 첫 장면에 12-0과 13-1 노트북을 함께 연결했다.
 - 준비 셀: 한글 글꼴, 경로 두 개, `data/`의 두 CSV가 있는지 `있음` / `없음` 출력. Drive에서 두 CSV를 위 id로 내려받는 다섯 줄은 `[코랩 전용]` 주석으로 막아 두고, Colab에서 열 때만 `#`을 지운다(2026-12-21 강의 소유자 결정). 13-2부터는 첫 `[준비 셀]`이 앞 챕터의 처리를 다시 실행하므로 노트북 하나만 열어도 된다.
-- 실행만 하는 셀: `[준비 셀]`, `[비교용 처리]`(13-3·13-4·13-7), `[전체 코드]`(13-9), `[틀린 예]`. 에러 셀은 `raises-exception` 태그.
+- 실행만 하는 셀: `[준비 셀]`, `[비교용 처리]`(13-4·13-7), `[전체 코드]`(13-9), `[틀린 예]`. 에러 셀은 `raises-exception` 태그.
 - 강사용: 같은 순서에 설명과 주석 달린 완성 코드, 절마다 '웹 시연'(웹에서 누를 버튼 순서). 확인 값은 `강사용/README.md` 표에 있다.
 - 강사용 실무(2026-12-15 강의 소유자 요청): 65절 모두 '웹 시연' 다음에 `### 강사용 실무` 칸을 둔다. 설명만 적고 코드와 FastAPI는 넣지 않는다. 항목은 **실무에서는**(현업에서 보통 어떻게 하는지) · **왜 이렇게 되나요?** · **이렇게 하면 안 되는 이유** · **물어보기**(학생에게 던질 질문과 예상 답)다. 내용은 `build.py` 안의 `PRACTICE` 사전에 절 번호(①~⑪)별로 있고, `add_practice`가 각 절의 첫 강사용 칸 뒤에 넣는다. 실습용 노트북은 바뀌지 않는다(다시 만들어 바이트 단위로 같음을 확인).
 - 13-4 ② 강사용 보강(2026-12-15 강의 소유자 요청): `### 사분위수와 IQR — 더 알아보기` 칸과 `[강사 시연]` 코드 칸(강사용에만 있음)을 더했다. 사분위수(줄 세워 네 묶음으로 나누는 경계 세 개, 반 40명 키 비유), 평균 ± 표준편차 대신 IQR을 쓰는 이유(이 자료에서 평균 ± 3 표준편차 밖은 1개), 보통 쓰는 배수(1.5배 안쪽 울타리 = 튜키 『Exploratory Data Analysis』(1977)의 관례 · 박스플롯 기본 `whis=1.5`, 정규분포라면 경계 밖 약 0.7% / 3배 바깥 울타리 약 0.0002%), 이 자료의 비교(연봉 1.5배 244,641 · 1,069개 4.5% / 3배 368,523 · 362개 1.5%, 사이 707명은 245,000 ~ 367,582달러, 연차 42.5년 608 / 65년 48)와 물어보기 두 개. 진행 대본의 13-4 IQR 장면도 같은 내용으로 늘리고 4분 → 6분(박스플롯 3 → 2, AI 요청 3 → 2).
@@ -267,15 +269,15 @@
 | 챕터 | 실습용 파일 | 웹 연결 key | 실습용 Drive id | 강사용 Drive id(웹 연결 금지) |
 |---|---|---|---|---|
 | (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` | — |
-| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1iUbo1vNvb9ggC9nnkXevZ_ZElnX4d1O2` | `1nEDfGcBtnLfLW-GvW2BXModtFAkpiLuc` |
-| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1jfh8BUasFVfycNjIbuqrtXwrTKK-_-eF` | `1HbV_4K14Uc9jtIiZON3uLqJ0uRGsRsOE` |
-| 13-3 | 13-3_결측치.ipynb | `missing13` | `1_5j0xc67bLyIDLKQIMR7gahyikQZwFN3` | `1L-Eb5pzipBmX0fTLeTE4OSEj6M7yYuWo` |
-| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1fZlyMkDT5ZllQDLx0ypgHnj_tU5rSX7R` | `1lR1x30DOp8zX5nGhJezi6bbJNXIHBGcG` |
-| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `1KqwerkdnHh0wDgG3G1gmiDzGgJrsAX8o` | `1_hwifRHYN06FNUhoeis55VtNENvbm8YK` |
-| 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `13WyzJmTDLefcxbu9nJOuxn5st465Qo13` | `1z1lhJkbCSKF0U6hzlZ4wcHXuxChbInFw` |
-| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1FcmBNJ_JP3sPtYxj-XDuySktKeuXdwhh` | `1c66T64YAePGeN_ElMzERzN--CxvH1fEa` |
-| 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `1APyTlHXitSjIlnUXdi7tGYMkF8SGY_uj` | `1UGYlcv2Vph0Zl2ft0dXoyov1eMpioXrD` |
-| 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1I08Npb20W1ICZXyJHIzhd20Dogte5WW0` | `1SOYzFqohqfLhfS4q4NizLnMtVSWvA06b` |
+| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1n5RjYQFJ5bw1PqXeYkPNAeLvbJXbVsfX` | `15wucMRvzqYaR0QJ3ntPIPpq70_SvsEq6` |
+| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `15qvfjPjV1WCZeanwiDwgsEIb6Oo36Ffu` | `1i-kmXTMHYiX_2cYcQltFtQzM-y0ZHgMl` |
+| 13-3 | 13-3_결측치.ipynb | `missing13` | `1kCOjdDxflnXmhOwkJAY8ekKnfvqLNto6` | `10VwSwS7myPbfYof7iMf3B2uOnTXq2u62` |
+| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1EfwGheU-4FELp0KdIQg4dIXvsiBjvA1N` | `1Ds938MJNz6OWYATLKRtJwt9jRy0XImtr` |
+| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `10I1k-p5NxxU5McrYRP8p4P_xYY4HPUpK` | `17286nHkbyMsD3ZwhoZ-VKVUld8B5yoZo` |
+| 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1HXWY12jAQ_dPIlvJiUvBHo2_bG6xAWut` | `1RUgqNRUdZKbCtKqS69e9S73W6DV4n5pm` |
+| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1sJcsfkPxK8ChESGJy4RuXBILtCU88-3J` | `1Lbwlm6lgDkpk9gu3J9kHGZMTgPt3o-qc` |
+| 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `1HvGDiVI7p-PyG4NLsidfhXtQDcMVg5Ou` | `1JB8tDokVErePL-6z7-539G5Qy6t8fMm_` |
+| 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1d-7A0hR-TJ5DV5CuWA97IyBRumAeWbwL` | `1806KmK2IWxars6yGqcf_cvMeEw4Ee2vy` |
 
 - 2026-12-21 오후: 13-9 '지우에게'에 '그래서 어떻게?' 단계(행동 · 근거 · 주의)를 더하고(강의 소유자 요청 “행동 영향을 끼치는 것까지”), 13-9 노트북 ④에 3번(행동 표)을 넣어 13-9 한 쌍만 다시 올렸다.
 - 2026-12-21 저녁: 준비 셀의 Drive 내려받기 다섯 줄을 주석으로 바꾸고 `[코랩 전용]`이라고 적었다(강의 소유자 요청 “주석처리 해놓고 코랩전용이라고 써놓자”). 내 컴퓨터에서는 data 폴더의 두 파일이 있는지만 보여 주고, Colab에서는 다섯 줄을 고르고 Ctrl + /로 주석을 풀어 실행한다. 실습용 · 강사용 아홉 개씩과 실습용 README를 다시 올려 위 표의 id가 바뀌었다. `verify.py` 통과(13-1 의도한 에러 셀만).
@@ -287,7 +289,7 @@
 - 2026-12-23: 여는 화면을 13-2 ~ 13-9에도 넣었다. 모두 21곳이고 그림은 겹치지 않는다. 13-1 장면 1 · 4 · 6 · 8, 13-2 장면 2 · 5, 13-3 장면 1 · 3, 13-4 장면 2 · 4 · 8, 13-5 장면 2 · 4, 13-6 장면 3 · 5, 13-7 장면 2 · 4, 13-8 장면 3 · 5, 13-9 장면 2 · 4. 문구와 그림은 `src/openers13.ts` 한 곳에 있다. 바로 뒤 설명이 알려 줄 답은 여는 화면에 `?`로 두고, 오른쪽 설명 제목도 ‘먼저 생각해 보기’로 바꿔 답이 먼저 보이지 않게 했다.
 - 2026-12-23: “결측치는 뜻이 나오는데 이상치 · 가설 1~3 · 그룹 평균은 왜 없나”(강의 소유자 지적). 13-2와 13-4 ~ 13-9의 첫 장면에 **뜻과 할 일을 알려 주는 여는 화면**(`definition`)을 넣었다: 데이터 확인 · 이상치 · 그룹 평균 · 가설 1 · 가설 2 · 가설 3 · 결과 종합과 인사이트. 정의를 먼저 쓰고 오른쪽 설명에 비유를 하나 둔다. 13-1과 13-3은 첫 개념 시연이 이미 뜻을 설명한다. 이제 모든 챕터가 강사 그림으로 시작하고, 여는 화면은 모두 28곳이다(그림은 겹치지 않음). 개념 시연이 없는 첫 장면(13-2 · 13-5 · 13-6 · 13-8)은 여는 화면에서 바로 예시로 넘어간다.
 - 2026-12-23 오후: 강사 그림을 **챕터마다 한 장**(강의 소유자가 만든 57컷, 파일 이름은 `강의-챕터-챕터 id`)으로 바꿨다. 13-1 ~ 13-9의 첫 여는 화면 9곳에만 그림이 있고, 중간 여는 화면 19곳은 그림 없이 질문만 남겼다(주제와 맞지 않는 그림을 없애기 위해). 13-3 첫 화면은 공구 상자 그림과 “빈칸을 만나면 어떻게 할까요?” 대신 빈칸 있는 표와 ‘결측치란?’ 정의로 바꿨다. 휴대폰에서 그림이 눌리던 것과 기울어져 등장하던 것을 고쳤다. 13-8 그림은 오르는 화살표가 결론(보류)과 다르게 읽힐 수 있어, 새 그림이 오면 `src/teacher/13-8-ai-use.webp`만 바꾼다.
-- README: 실습용 `1ZaPOr1NbmBKAjIEbgAFvUYA2-YhcogPY`, 강사용 `1ttzkHFPxX8qQOpsbMVzHR35xH31DIKA8`, `data/` `1w8XvT2v6jXEAivcRwJzmJpkRbMfvjrXO`(2026-12-21).
+- README: 실습용 `1mZ4EEobRlC_QerxsmR3b2IWZ-eV8JYpN`, 강사용 `1uV6eH-uSLgtVc2xoW--fUBk7eWvcXjtL`, `data/` `1w8XvT2v6jXEAivcRwJzmJpkRbMfvjrXO`(실습용 · 강사용은 2026-12-29).
 - 재구성 노트북(2026-12-21): 실습용 여덟 개(13-3은 바이트 단위로 같아 그대로)와 강사용 아홉 개, README 세 개를 다시 올리고 예전 파일은 휴지통으로 옮겼다. 강사용 13-1에 강의 소유자가 Colab에서 더한 인코딩 메모(바이트로 저장, 영문 · 숫자는 1바이트, 암호표 비유)는 `build.py`에 합쳤다(한글 한 글자 utf-8 3바이트 · euc-kr 2바이트로 바로잡음). `verify.py`(pandas 2.2.3)로 아홉 개 모두 에러 셀 외 오류 없음, `values.py` 107/107.
 - `SO2025_Salary.csv`는 13열(10,461,002바이트)로 커져 커넥터 한도(10MB)를 넘는다. 강의 소유자가 Drive에서 기존 파일(`1rs9YNVQW8u_j-nMLo8G-BE8J2s_SHt1k`)에 '새 버전 업로드'로 올렸다(2026-12-21, 10,461,002바이트 확인). 파일은 장치 `Claude outputs/lecture13_wip/data_new/`와 `notebooks-src/lecture13/data/`에 있다.
 - 웹 개념 보강에 맞춘 노트북 갱신(2026-12-15): 13-7 ④ 히트맵과 13-8 ⑦ 조건 맞추기(신입만 · 미국만, 실습 3번 추가)를 필수 절로 바꿔 실습용 두 개와 README를 다시 올렸다. 강사용은 13-2 ~ 13-8의 '웹 시연'을 새 버튼 순서로 고치고, 13-8 해설의 FastAPI 20년 이상 비율을 18%(18.48%)로 바로잡고, 13-4 ③ [강사 시연] 박스플롯을 log10 값으로 그리게 바꿔 다시 올렸다. 실습용 나머지는 바이트 단위로 같다.
