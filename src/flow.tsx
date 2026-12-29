@@ -236,7 +236,7 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
       // Lecture 13 blocks: a block whose own box is wider than the frame would scroll sideways in fullscreen.
       // Box widths only, so small decorations that stick out on purpose (stamps, labels) do not count.
       for (const block of content.querySelectorAll('.c13-scene > *, .c13-swap-item, .c13-swap-item > *')) if (block.getBoundingClientRect().width > frame.width + 1) return false
-      for (const row of content.querySelectorAll('.flow, .compare-rows, .c4-beside, .c4-run, .c4-rail-row, .c4-row, .c7-dict, .c7-lockers, .c7-board, .c7-slips, .c7-ways li, .c8-kitchen, .c8-card, .c8-window, .c8-caller, .c8-copies li, .c8-crew li, .c9-desk, .c9-wall, .c9-page, .c9-lines, .c9-lines li, .c9-wait, .c9-wall-in, .c9-lab, .c9-lab li, .c9-open, .c9-open li, .c9-folder')) if (row.scrollWidth > row.clientWidth + 1) return false
+      for (const row of content.querySelectorAll('.flow, .compare-rows, .c4-beside, .c4-run, .c4-rail-row, .c4-row, .c7-dict, .c7-lockers, .c7-board, .c7-slips, .c7-ways li, .c8-kitchen, .c8-card, .c8-window, .c8-caller, .c8-copies li, .c8-crew li, .c9-desk, .c9-wall, .c9-page, .c9-lines, .c9-lines li, .c9-wait, .c9-wall-in, .c9-lab, .c9-lab li, .c9-open, .c9-open li, .c9-folder, .c10-desk, .c10-bench, .c10-shelf, .c10-box, .c10-lines, .c10-label, .c10-row, .c10-forge, .c10-mold, .c10-item, .c10-slip, .c10-list li, .c10-cardrow, .c10-stage .c8-body, .c10-stage .c8-work')) if (row.scrollWidth > row.clientWidth + 1) return false
       // Lecture 05 trains stay on one track: zoom out before the last car leaves its row.
       for (const train of content.querySelectorAll('.c5-train')) if (train.lastElementChild!.getBoundingClientRect().right > train.getBoundingClientRect().right + 1) return false
       for (const card of content.querySelectorAll('.flow-card')) if (card.scrollWidth > card.clientWidth + 1) return false
@@ -248,7 +248,8 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
       return true
     }
     const fit = (upTo: number) => {
-      let low = Math.min(min ?? (upTo > 1 ? 0.75 : 0.85), upTo), high = upTo
+      const least = Math.min(min ?? (upTo > 1 ? 0.75 : 0.85), upTo)
+      let low = least, high = upTo
       if (fits(high)) low = high
       else for (let i = 0; i < 7; i++) {
         const middle = (low + high) / 2
@@ -256,6 +257,8 @@ export function FitScene({ children, min, probe = false, fitWidth = false }: {
         else high = middle
       }
       zoom = Math.floor(low * 100) / 100
+      // A line can wrap again at a slightly smaller zoom, so the rounded value is checked too.
+      for (let i = 0; i < 8 && zoom - 0.01 >= least && !fits(zoom); i++) zoom = Math.round((zoom - 0.01) * 100) / 100
       content.style.zoom = String(zoom)
       /* Still too big at the smallest zoom (a narrow window): scroll inside the scene instead of
          running over the step bar below it. */
