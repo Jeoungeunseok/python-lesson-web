@@ -111,14 +111,20 @@ function ScaleTable({ kind }: { kind: 0 | 1 | 2 }) {
   </table>
 }
 
-const scaleSteps = ['두 열 나란히 보기', '정규화: 0부터 1까지', '표준화: 평균을 0으로', '우리 분석에도 필요할까?'] as const
+const scaleSteps = ['두 열 나란히 보기', '정규화: 0부터 1까지', '표준화: 평균을 0으로', '우리 가설에도 필요할까?', '언제 스케일링할까?'] as const
 const scaleCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'two = clean[["연봉", "연차"]]', '(two - two.min()) / (two.max() - two.min())', '(two - two.mean()) / two.std()',
-  'standard = (two - two.mean()) / two.std()\ntwo["연봉"].corr(two["연차"])\nstandard["연봉"].corr(standard["연차"])']
+  'standard = (two - two.mean()) / two.std()\ntwo["연봉"].corr(two["연차"])\nstandard["연봉"].corr(standard["연차"])',
+  '(two.loc[1] - two.loc[2]).abs()\n(standard.loc[1] - standard.loc[2]).abs()']
 const scaleNotes = ['1번 응답자의 연봉과 연차 중 어느 쪽이 더 큰 편일까요? 예상한 뒤 눌러 보세요.',
   '연봉은 1,000부터 988,273까지, 연차는 1부터 60까지입니다. 단위와 범위가 달라 숫자를 바로 비교할 수 없습니다.',
   '가장 작은 값을 0, 가장 큰 값을 1로 맞췄습니다. 1번의 연봉은 0.061, 연차는 0.119입니다. 연봉은 988,273달러 같은 큰 값 때문에 91%가 0.2보다 작은 쪽에 몰립니다.',
   '평균을 0, 표준편차를 1로 맞췄습니다. 1번은 연봉과 연차가 모두 평균보다 작고(−), 연봉이 평균에 더 가깝습니다.',
-  '두 열의 상관계수는 스케일링 전과 후가 모두 0.30입니다. 이번에는 월급을 만 원으로 읽어야 하므로 원래 값을 씁니다.'] as const
+  '두 열의 상관계수는 스케일링 전과 후가 모두 0.30입니다. 가설 세 개는 원래 값으로 확인하므로 결과가 바뀌지 않습니다.',
+  '1번과 2번의 차이를 원래 값으로 재면 연봉만 보입니다. 두 열을 함께 재는 일이라면 먼저 크기를 맞춥니다.'] as const
+const whenScale = [
+  { need: true, title: '크기를 맞춥니다', items: ['비슷한 사람 찾기 · 묶기 (거리를 잴 때)', '여러 열을 함께 배우는 모델 (신경망 등)'] },
+  { need: false, title: '보통 원래 값을 씁니다', items: ['그룹 평균 비교 · 상관계수 (우리 가설)', '기준값으로 나누는 모델 (결정 트리)'] },
+] as const
 
 function Scaling() {
   const { beat, controls } = useExampleSteps(scaleSteps)
@@ -131,10 +137,17 @@ function Scaling() {
           <Stat label="연봉–연차 상관계수 · 원래 값" value="0.30" />
           <Stat label="연봉–연차 상관계수 · 표준화한 값" value="0.30" tone="good" sub="달라지지 않음" />
         </div>,
+        <div className="c13-when" key="4">
+          <div className="c13-row">
+            <Stat label="1번과 2번의 차이 · 원래 값" value="43,157 · 6" sub="연봉(달러) · 연차(년)" />
+            <Stat label="1번과 2번의 차이 · 표준화한 값" value="0.52 · 0.63" tone="good" sub="연봉 · 연차" />
+          </div>
+          <div className="c13-when-cards">{whenScale.map(card => <div key={card.title} data-need={card.need}><b>{card.title}</b><ul>{card.items.map(item => <li key={item}>{item}</li>)}</ul></div>)}</div>
+        </div>,
       ]}
     </Swap>
     <CodeSteps codes={scaleCode} beat={beat} />
-    <Note tone={beat === 2 ? 'warn' : beat === 4 ? 'good' : 'info'}>{scaleNotes[beat]}</Note>
+    <Note tone={beat === 2 ? 'warn' : beat >= 4 ? 'good' : 'info'}>{scaleNotes[beat]}</Note>
   </div>
 }
 
