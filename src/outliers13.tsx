@@ -5,7 +5,8 @@ import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
 import { PromptLab, type PromptAnswer, type PromptRule } from './promptLab'
 import { Icon } from './icons'
-import { CodeLine, Stat, Swap, fmt } from './data13'
+import { CodeLine, CodeSteps, Stat, Swap, fmt } from './data13'
+import { HBars } from './start13'
 
 /* Lecture 13 · chapter 13-4: outliers. Mean against median, the IQR fence, box plots, the common
    textbook treatment run as is, checking years worked against the age band (a contradiction needs
@@ -31,18 +32,18 @@ function DotLine({ far }: { far: boolean }) {
 }
 
 const mmSteps = ['평균 · 중앙값', '큰 값 하나 빼면?', '위아래 5% 떼면?', '무엇을 쓸까?'] as const
-const mmCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'print(data["연봉"].mean(), data["연봉"].median())', 's.sort_values().iloc[:-1].mean()    # 가장 큰 값 하나만 빼고', 's.sort_values().iloc[k:-k].mean()   # 위아래 5%씩 떼고 (절사평균)',
+const mmCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'print(data["연봉"].mean(), data["연봉"].median())', 's = data["연봉"].dropna().sort_values()\ns.iloc[:-1].mean()    # 가장 큰 값 하나만 빼고', 'k = int(len(s) * 0.05)\ns.iloc[k:-k].mean()   # 위아래 5%씩 떼고 (절사평균)',
   's.median()    # 보통 얼마? → 중앙값 · 합계는 정리한 뒤 평균 × 개수']
 const mmNotes = ['연봉의 평균과 중앙값을 나란히 놓고 봅니다.',
-  '13-3에서 채운 5.6 × 10^74 하나가 평균을 70자리 숫자로 끌고 갔습니다. 중앙값은 가운데 값이라 거의 흔들리지 않습니다.',
-  '가장 큰 값 하나를 빼도 평균은 3.3 × 10^19, 중앙값의 약 440조 배입니다. 8 × 10^23이 하나 더 있기 때문입니다. 위의 6개를 빼야 226,033이 되고, 그래도 중앙값의 3배입니다. “큰 값 하나만 빼면 되겠지”는 이 자료에서 통하지 않습니다.',
-  '위아래 5%씩 떼고 낸 평균(절사평균)은 83,032로 중앙값 75,410에 가까워집니다. 심사에서 최고·최저 점수를 빼고 평균을 내는 것과 같은 생각입니다.',
-  '신입이 “이 회사 보통 연봉이 얼마예요?”라고 물으면 중앙값으로 답합니다. 경리팀이 “이번 달 통장에 월급을 얼마 넣어 둘까?”를 계산할 때는 평균 × 직원 수가 맞습니다. 중앙값 × 직원 수로 넣으면 많이 받는 사람의 몫이 모자랍니다.'] as const
+  '13-3에서 채운 5.6 × 10^74 하나가 평균을 70자리 숫자로 끌고 갔습니다. 중앙값은 75,410으로 13-2에서 본 75,320과 비슷합니다.',
+  '가장 큰 값 하나를 빼도 평균은 3.3 × 10^19, 중앙값보다 훨씬 큽니다. 8 × 10^23처럼 아주 큰 값이 더 있기 때문입니다. 하나만 빼서는 해결되지 않습니다.',
+  '위아래 5%씩 떼고 낸 평균(절사평균)은 83,032로 중앙값 75,410에 가까워집니다.',
+  '“보통 얼마를 받을까?”에는 중앙값이, “모두 더하면 얼마일까?”에는 평균 × 인원이 맞습니다. 지금 평균은 확인하지 않은 큰 값이 들어 있어 아직 쓰지 않습니다.'] as const
 const mmThird = [undefined, undefined, { label: '큰 값 하나 뺀 평균', value: '3.3 × 10^19' }, { label: '절사평균 (5%)', value: '83,032' }, { label: '절사평균 (5%)', value: '83,032' }] as const
 
 /** Which number answers which question: the typical value, the total, or size without the few far values. */
 const measures = [
-  { ask: '보통 얼마 받나?', who: '지우의 질문', use: '중앙값', why: '튀는 값이 절반 아래면 흔들리지 않습니다', here: '75,410', ok: true },
+  { ask: '보통 얼마 받나?', who: '지우의 질문', use: '중앙값', why: '일부 극단값의 영향을 평균보다 덜 받습니다', here: '75,410', ok: true },
   { ask: '모두 합치면 얼마?', who: '예산 · 총 매출', use: '평균 (정리한 뒤)', why: '평균 × 개수 = 합계. 중앙값으로는 합계를 못 구합니다', here: '지금 2.3 × 10^70 → 정리 뒤 97,180', ok: false },
   { ask: '크기도 살리고 싶다', who: '튀는 값만 덜기', use: '절사평균', why: '위아래 같은 비율만 떼고 나머지 크기는 반영합니다', here: '83,032', ok: true },
 ] as const
@@ -69,7 +70,7 @@ function MeanMedian() {
       <Stat label={third?.label ?? '다음 단계'} value={third?.value ?? '?'} tone={beat >= 3 ? 'good' : 'bad'} />
     </div>
     {beat === 4 ? <MeasureTable /> : <DotLine far={beat >= 1} />}
-    <CodeLine code={mmCode[beat]} />
+    <CodeSteps codes={mmCode} beat={beat} />
     <Note tone={beat === 1 ? 'warn' : 'info'}>{mmNotes[beat]}</Note>
   </div>
 }
@@ -83,6 +84,16 @@ const toyVals = [10, 15, 20, 26, 31, 36, 41, 46, 51, 57, 62, 112]
 const toyQ = [23, 38.5, 54] as const
 const toyUp = toyQ[2] + 1.5 * (toyQ[2] - toyQ[0])
 const tx = (v: number) => `${v / 120 * 100}%`
+
+/** Five small numbers: the mean moves a lot with one huge value; the median moves when the middle value does. */
+const fives = [[[10, 20, 30, 40, 50], 30, 30, -1], [[10, 20, 30, 40, 500], 120, 30, 4], [[10, 20, 35, 40, 50], 31, 35, 2]] as const
+function FiveValues({ beat }: { beat: number }) {
+  const [values, mean, median, changed] = fives[beat]
+  return <div className="c13-five">
+    <ol>{values.map((v, i) => <li key={i} data-mid={i === 2 || undefined} data-new={i === changed || undefined}>{v}</li>)}</ol>
+    <div className="c13-row"><Stat label="평균" value={mean} tone={beat === 1 ? 'bad' : undefined} /><Stat label="중앙값" value={median} tone={beat === 2 ? 'warn' : 'good'} /></div>
+  </div>
+}
 
 /** One picture from the line to the box plot (beats 0 ~ 7):
     line up → four groups with Q1 · Q2 · Q3 → IQR bracket → 1.5× fence → the Q1 ~ Q3 cut lines become a box →
@@ -148,8 +159,8 @@ const iqrCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'q1, q3
   'plt.boxplot(np.log10(data.loc[data["연봉"] > 0, "연봉"]), orientation="horizontal")']
 const iqrNotes = ['줄을 세웠을 때 25% 지점이 Q1, 75% 지점이 Q3입니다.', 'Q1 38,171 · Q3 120,759', '가운데 50%가 퍼진 폭 IQR = 82,588', '그 1.5배 밖이 확인할 후보입니다. 아래 경계는 −85,711, 위 경계는 244,641입니다.',
   '방금 구한 숫자가 그대로 박스플롯이 됩니다. 상자 = Q1 ~ Q3, 선 = 중앙값 75,410, 수염 = 경계 안에서 가장 먼 값(1 ~ 244,510), 점 = 경계 밖 1,069개. 연봉 전체로 그리면 10^74 때문에 상자가 0 근처에 눌리므로 경계 근처만 확대합니다(xlim).',
-  '0개 · 아래 경계가 음수라 수염이 1달러까지 내려옵니다. 박스플롯에서도 1달러는 ‘정상 범위’로 그려집니다. IQR은 만능 판정기가 아닙니다.',
-  '위 경계가 368,523으로 넓어져 점이 1,069개 → 362개로 줄어듭니다. 박스플롯의 whis가 이 배수입니다. 1.5배는 박스플롯을 만든 통계학자 튜키가 정한 관례이고, 3배는 확실히 튀는 값만 볼 때 씁니다.',
+  '0개 · 아래 경계가 음수라 수염이 1달러까지 내려옵니다. 1달러는 경계 안에 있지만 그대로 믿을 수 있다는 뜻은 아닙니다. 경계 안의 값도 확인합니다.',
+  '위 경계가 368,523으로 넓어져 점이 1,069개 → 362개로 줄어듭니다. 박스플롯의 whis가 이 배수입니다. 1.5배는 박스플롯을 만든 통계학자 튜키가 정한 관례이고, 3배는 더 멀리 떨어진 값만 볼 때 씁니다.',
   '연봉처럼 큰 쪽 꼬리가 긴 값은 로그 축(1 · 100 · 1만이 같은 간격)으로 봅니다. 로그 값으로 경계를 잡으면 6,784 ~ 679,514달러가 되어, 1,000달러 미만 724개가 아래 점으로 모두 걸립니다.']
 
 function IqrScene() {
@@ -157,7 +168,7 @@ function IqrScene() {
   return <div className="flow-stack c13-scene">
     {controls}
     <Swap show={beat >= 7 ? 1 : 0}>{[<IqrLine key="line" beat={Math.min(beat, 6)} />, <LogBox key="log" />]}</Swap>
-    <CodeLine code={iqrCode[beat]} />
+    <CodeSteps codes={iqrCode} beat={beat} />
     <Note tone={beat === 5 ? 'warn' : 'info'}>{iqrNotes[beat]}</Note>
   </div>
 }
@@ -182,27 +193,26 @@ function LogBox() {
 
 /* ---------- sensitivity: move the cut-off, watch the result (concept for the salary cut-off) ---------- */
 
-const sensRows = [[100, 1166], [1000, 1181], [5000, 1220], [10000, 1260]] as const
+/** Made-up pays (0.5 · 2 · 30 · 40 · 50 thousand dollars): [cut, people left, mean]. */
+const sensRows = [['0.1천 달러 이상', 5, '24.5'], ['1천 달러 이상', 4, '30.5'], ['10천 달러 이상', 3, '40.0']] as const
 function Sensitivity({ beat }: { beat: number }) {
-  const shown = beat === 0 ? 1 : beat === 1 ? 4 : 4
-  return <div className="c13-sense" data-beat={beat}>
-    {sensRows.slice(0, shown).map(([cut, pay], i) => <div key={cut} className="c13-sense-row" data-mine={i === 1 || undefined}>
-      <span>기준 {fmt(cut)}달러</span>
-      <i style={{ width: `${(pay - 1000) / 260 * 100}%` }} />
-      <b>{fmt(pay)}만</b>
-    </div>)}
-    {beat >= 2 && <div className="c13-sense-band"><b>1,166만 ~ 1,260만</b> 약 8% 안에서 움직임</div>}
-    {beat >= 3 && <div className="c13-sense-say">결과를 말할 때: “기준에 따라 평균 월급은 1,166만 ~ 1,260만 원”</div>}
-    {beat >= 4 && <div className="c13-sense-pick"><b>판단이 같음 → 1,000달러 그대로</b>판단이 뒤집혔다면 → 보류 · 조심 표시</div>}
-  </div>
+  return <table className="out-table c13-table c13-sens">
+    <thead><tr><th>기준</th><th>남은 응답</th><th>평균</th></tr></thead>
+    <tbody>{sensRows.map(([cut, left, mean], i) => {
+      const on = i === 1 || beat >= 1
+      return <tr key={cut} data-mark={i === 1 && beat !== 1 || undefined}><th>{cut}</th><td>{on ? left + '명' : '?'}</td><td>{on ? mean + '천 달러' : '?'}</td></tr>
+    })}</tbody>
+  </table>
 }
 
 /* ---------- the common treatment, run as is ---------- */
 
-const bookSteps = ['중앙값으로 바꾸기 실행', '1,000달러 미만 남았나?', '이상한 점 두 가지'] as const
-const bookCode = ['# 따라 치지 않고 실행만 합니다', 'for col in ["연봉", "연차"]: … book.loc[outside, col] = book[col].median()', '(book["연봉"] < 1000).sum()', '# 1,000달러 미만은 남고, 연차 608명은 모두 10년이 됨']
-const bookNotes = ['IQR 경계 밖의 값(박스플롯의 점)을 모두 중앙값으로 바꾸는 방법도 많이 쓰입니다. 연차도 같은 방법으로 위 경계 42.5년 밖 608명이 점입니다. 복사본에서 그대로 실행합니다.', '연봉 1,069개, 연차 608개가 중앙값으로 바뀌었습니다.',
-  '1,000달러 미만 724행은 그대로 남았습니다. 아래 경계가 음수였기 때문입니다.', '① 말이 안 되는 1달러는 남고 ② 연차 608명은 모두 10년이 되었습니다. 이 608명이 정말 다 틀린 값일까요? 확인할 방법이 있을까요?']
+const bookSteps = ['연봉 바꾸기', '작은 연봉이 남았나?', '연차도 바꾸면?'] as const
+const bookCode = ['# 복사본 book에서 해 보는 비교 실험입니다', 'book = data.copy()\noutside = (book["연봉"] < lower) | (book["연봉"] > upper)\nbook.loc[outside, "연봉"] = book["연봉"].median()', '(book["연봉"] < 1000).sum()',
+  'years = book["연차"]\nq1, q3 = years.quantile(0.25), years.quantile(0.75)\nbook.loc[years > q3 + 1.5 * (q3 - q1), "연차"] = years.median()']
+const bookNotes = ['경계 밖의 값을 모두 중앙값으로 바꾸면 해결될까요? 빨간 점이 경계 밖의 값입니다.',
+  '연봉 1,069개가 중앙값 75,410달러로 바뀌었습니다. 5.6 × 10^74도 사라졌습니다.', '1,000달러 미만 724개는 그대로 남았습니다. 아래 경계가 음수라 경계 안의 값으로 보았기 때문입니다.',
+  '연차가 42.5년을 넘는 608개는 모두 10년이 되었습니다. 45년 일한 사람의 답도 10년으로 바뀌었습니다. 정말 틀린 값인지 확인하지 않고 바꾼 결과입니다.']
 
 type Dot = { at: number; out?: boolean; low?: boolean }
 /* Positions in % of each axis. Salary axis 0 ~ 300,000 dollars (median 75,410 = 25%, bound 244,641 = 82%);
@@ -233,13 +243,13 @@ function BookRun() {
   return <div className="flow-stack c13-scene">
     {controls}
     <div className="c13-jumps">
-      <JumpLine name="연봉" dots={payDots} median={25} bound={82} beat={beat} moved="1,069개 → 중앙값" mark={beat === 2 || beat === 3 ? 'low' : null}
+      <JumpLine name="연봉" dots={payDots} median={25} bound={82} beat={beat} moved="1,069개 → 중앙값" mark={beat === 2 ? 'low' : null}
         ticks={[[0, '0'], [25, '7.5만'], [100, '30만+ 달러']]} />
-      <JumpLine name="연차" dots={yearDots} median={10} bound={42.5} beat={beat} moved="608개 → 10년" mark={beat === 3 ? 'out' : null}
+      <JumpLine name="연차" dots={yearDots} median={10} bound={42.5} beat={beat >= 3 ? 1 : 0} moved="608개 → 10년" mark={beat === 3 ? 'out' : null}
         ticks={[[0, '0'], [42.5, '42.5'], [100, '100년']]} />
       <p className="c13-jump-flag" data-on={beat >= 2 || undefined}><b>1,000달러 미만 724행</b>은 경계 안이라 그대로</p>
     </div>
-    <CodeLine code={bookCode[beat]} />
+    <CodeSteps codes={bookCode} beat={beat} />
     <Note tone={beat >= 2 ? 'warn' : 'info'}>{bookNotes[beat]}</Note>
   </div>
 }
@@ -260,11 +270,11 @@ function AgeBar({ years, band = [25, 34] as const }: { years: number; band?: rea
   </div>
 }
 
-const answers = [[40, '태어나기 전부터 일함 → 불가능', 'bad'], [22, '12세에 시작 · 이상하지만 불가능하다고 단정할 수 없음', 'warn'], [10, '24세에 시작 · 정상', 'good']] as const
+const answers = [[40, '태어나기 전에 시작한 셈 → 두 답이 서로 모순', 'bad'], [22, '12세에 시작 · 이상하지만 불가능하다고 단정할 수 없음', 'warn'], [10, '24세에 시작 · 정상', 'good']] as const
 
 function AgeCheck() {
   const [pick, setPick] = useState(0)
-  const { beat, controls } = useExampleSteps(['map으로 상한 붙이기', '연차 > 나이 상한', 'IQR 경계와 비교'] as const)
+  const { beat, controls } = useExampleSteps(['나이 상한 붙이기', '연차 > 나이 상한', 'IQR 경계와 비교'] as const)
   return <div className="flow-stack c13-scene">
     <Choice label="응답 고르기" value={pick} onChange={setPick} center options={answers.map(([y], i) => ({ value: i, label: `25~34세 · 연차 ${y}년` }))} />
     <AgeBar years={answers[pick][0]} />
@@ -272,10 +282,10 @@ function AgeCheck() {
     {controls}
     <div className="c13-row">
       <Stat label="나이 상한 붙임" value={beat >= 1 ? '25-34 → 34' : '?'} />
-      <Stat label="연차 > 나이 상한" value={beat >= 2 ? '53명' : '?'} tone={beat >= 2 ? 'bad' : undefined} sub={beat >= 2 ? '가정 없는 모순' : undefined} />
+      <Stat label="연차 > 나이 상한" value={beat >= 2 ? '53명' : '?'} tone={beat >= 2 ? 'bad' : undefined} sub={beat >= 2 ? '상한이 없는 응답은 판단 못 함' : undefined} />
       <Stat label="IQR 경계 밖 608명 중 모순" value={beat >= 3 ? '45명' : '?'} sub={beat >= 3 ? '563명은 모순 없음 · 경계 안에도 8명' : undefined} tone={beat >= 3 ? 'info' : undefined} />
     </div>
-    <CodeLine code={['age_max = data["나이"].map(age_upper)', 'age_max = data["나이"].map(age_upper)', 'wrong = data["연차"] > age_max', 'over = data["연차"] > upper; (over & wrong).sum()'][beat]} />
+    <CodeSteps codes={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'age_upper = {"18-24 years old": 24, "25-34 years old": 34,\n             "35-44 years old": 44, "45-54 years old": 54,\n             "55-64 years old": 64}\nage_max = data["나이"].map(age_upper)', 'wrong = data["연차"] > age_max\nwrong.sum()', 'over = data["연차"] > 42.5    # 연차의 위 경계\n(over & wrong).sum()']} beat={beat} />
   </div>
 }
 
@@ -292,20 +302,20 @@ function Cutoff() {
         <span>{name}</span><span className="c13-cut-bar" style={{ width: `${count / 518 * 100}%` }} /><b>{count}명</b><small>{note}</small>
       </div>)}
     </div>
-    <div className="c13-unknown"><Icon name="search" size={18} /><span><b>판단할 수 없는 값 5명</b> 65세 이상 3명·나이 미상 2명이 연차 100년. 나이 상한이 없어 모순이라 단정할 수 없으니 그대로 두고 기록합니다.</span></div>
+    <div className="c13-unknown"><Icon name="search" size={18} /><span><b>판단할 수 없는 값 5명</b> 연차가 100년인 응답 중 65세 이상 3명과 나이를 밝히지 않은 2명은 상한이 없습니다. 같은 방법으로 판단할 수 없어 그대로 두고 기록합니다.</span></div>
     <CodeLine code={['wrong = data["연차"] > age_max', 'data["연차"] > age_max - 14', 'data["연차"] > age_max - 18'][pick]} />
-    <Note tone={pick ? 'warn' : 'good'}>{pick ? '숫자를 정하는 순간 기준 자체가 가설이 됩니다. 숫자에 따라 116명, 518명으로 흔들립니다.' : '계산으로 나오는 모순이라 어떤 가정도 필요 없습니다. 이 53명만 보류합니다.'}</Note>
+    <Note tone={pick ? 'warn' : 'good'}>{pick ? '일을 시작한 나이를 우리가 정했습니다. 14세로 정하면 116명, 18세로 정하면 518명입니다.' : '나이보다 연차가 긴 모순입니다. 일을 시작한 나이를 가정할 필요가 없습니다. 이 53명의 연차만 보류합니다.'}</Note>
   </div>
 }
 
 /* ---------- hold one cell, not the row ---------- */
 
-function RowCell({ cell }: { cell: boolean }) {
-  return <table className="out-table c13-table c13-rowcell" data-cell={cell || undefined}>
-    <thead><tr><th>일련번호</th><th>나이</th><th>연차</th><th>연봉</th></tr></thead>
+function RowCell({ mode }: { mode: 'before' | 'drop' | 'cell' }) {
+  return <table className="out-table c13-table c13-rowcell" data-mode={mode}>
+    <thead><tr><th>일련번호</th><th>나이</th><th>연차</th><th>직무</th><th>연봉</th></tr></thead>
     <tbody>
-      <tr><th>2057</th><td>18-24</td><td data-x>{cell ? 'NaN' : 50}</td><td>{cell ? '살림' : '—'}</td></tr>
-      <tr><th>3</th><td>35-44</td><td>10</td><td>53061</td></tr>
+      <tr><th>2057</th><td>18-24</td><td data-x>{mode === 'cell' ? 'NaN' : 50}</td><td>아키텍트</td><td>136450</td></tr>
+      <tr><th>3</th><td>35-44</td><td>10</td><td>프론트엔드</td><td>53061</td></tr>
     </tbody>
   </table>
 }
@@ -315,9 +325,9 @@ function CellHold() {
   const { beat, controls } = useExampleSteps(cellSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat === 2 ? 1 : 0}>{[<RowCell key="row" cell={false} />, <RowCell key="cell" cell />]}</Swap>
-    <CodeLine code={['# 위 버튼을 눌러 비교하세요', 'data = data.drop(index=data.index[wrong])', 'data.loc[wrong, "연차"] = np.nan'][beat]} />
-    <Note tone={beat === 2 ? 'good' : beat === 1 ? 'warn' : 'info'}>{['틀린 것은 연차 한 칸입니다. 그 사람의 다른 답까지 버려야 할까요?', '행을 지우면 연봉·직무처럼 멀쩡한 답까지 사라집니다.', '연차 칸만 비우면(보류) 그 사람의 연봉은 13-5 이후 분석에 그대로 씁니다.'][beat]}</Note>
+    <RowCell mode={beat === 2 ? 'cell' : beat === 1 ? 'drop' : 'before'} />
+    <CodeSteps codes={['# 위 버튼을 눌러 비교하세요', 'dropped = data.drop(index=data.index[wrong])    # 비교용', 'data.loc[wrong, "연차"] = np.nan']} beat={beat} />
+    <Note tone={beat === 2 ? 'good' : beat === 1 ? 'warn' : 'info'}>{['2057번 응답은 18~24세인데 연차가 50년입니다. 직무와 연봉까지 모두 버려야 할까요?', '행을 지우면 직무와 연봉 136,450달러도 함께 사라집니다.', '연차 칸만 비웠습니다. 같은 응답의 직무와 연봉은 다음 분석에 쓸 수 있습니다.'][beat]}</Note>
   </div>
 }
 
@@ -326,9 +336,9 @@ function CellHold() {
 /* Among the 23,964 people with a salary: not working now (students · not employed · retired · no answer),
    working but not as a developer, and the target. Medians in dollars. pandas 2.2.3, values.py. */
 const groups = [
-  { key: 'off', name: '지금 일하지 않음', n: 1403, parts: '학생 703 · 무직 506 · 은퇴 133 · 답 안 함 61', median: 21000, what: '아르바이트 · 장학금 · 직전 연봉' },
-  { key: 'other', name: '일하지만 개발자가 아님', n: 3084, parts: '가끔 코딩하는 다른 직업 1,911 · 예전 개발자 425 · 개발자를 돕는 일 358 · 취미 210 · 학습 중 180', median: 69609, what: '개발이 아닌 일의 연봉' },
-  { key: 'target', name: '개발자로 일함 (대상)', n: 19477, parts: '고용 · 프리랜서이면서 직업 개발자', median: 79742, what: '개발 일의 연봉' },
+  { key: 'off', name: '지금 일하지 않음', n: 1403, parts: '학생 703 · 무직 506 · 은퇴 133 · 답 안 함 61', median: 21000 },
+  { key: 'other', name: '일하지만 개발자가 아님', n: 3084, parts: '가끔 코딩하는 다른 직업 1,911 · 예전 개발자 425 · 개발자를 돕는 일 358 · 취미 210 · 학습 중 180', median: 69609 },
+  { key: 'target', name: '개발자로 일함 (대상)', n: 19477, parts: '고용 · 프리랜서이면서 직업 개발자', median: 79742 },
 ] as const
 
 /** People with a salary split by what their salary is: beat 0 everyone, 1 not working fades, 2 non-developers fade, 3 the target stays. */
@@ -338,25 +348,24 @@ function TargetPeople({ beat }: { beat: number }) {
     <div className="c13-target-bar" aria-label="연봉을 적은 23,964명">{groups.map((g, i) =>
       <span key={g.key} data-k={g.key} data-out={(beat >= 1 && i === 0) || (beat >= 2 && i === 1) || undefined} style={{ flexGrow: g.n / total }}>{beat >= 1 + Math.min(i, 1) || i === 2 ? fmt(g.n) : ''}</span>)}</div>
     <ul className="c13-target-list">{groups.map((g, i) => <li key={g.key} data-k={g.key} data-on={beat >= (i === 2 ? 3 : i + 1) || undefined}>
-      <b>{g.name}</b><span>{g.parts}</span><em>연봉 중앙값 ${fmt(g.median)} · {g.what}</em></li>)}</ul>
+      <b>{g.name}</b><span>{g.parts}</span><em>연봉 중앙값 {fmt(g.median)}달러</em></li>)}</ul>
   </div>
 }
 
-const targetSteps = ['고용상태 보기', '개발자구분 보기', '대상 조건 만들기'] as const
-const targetCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data.loc[data["연봉"].notna(), "고용상태"].value_counts()',
-  'data.loc[data["연봉"].notna(), "개발자구분"].value_counts()',
-  'target = data["고용상태"].isin(work) & (data["개발자구분"] == "I am a developer by profession")']
-const targetNotes = ['연봉을 적은 23,964명이 모두 개발자로 일하는 사람일까요? 연봉 문항은 설문에 답한 모두에게 나갔습니다.',
-  '학생 · 무직 · 은퇴 1,403명은 지금 일하지 않습니다. 아르바이트 · 장학금이나 직전 직장 연봉을 적었습니다. 연봉 중앙값 21,000달러.',
-  '일하지만 개발자가 아닌 3,084명은 다른 일의 연봉을 적었습니다. 지우의 질문(개발자로 일하면 얼마)과 다른 답입니다.',
-  '고용 · 프리랜서이면서 직업 개발자인 19,477명이 분석 대상입니다. 값이 이상해서가 아니라 질문과 다른 답이라서 뺍니다.']
+const targetSteps = ['지금 일하는지 확인', '직업이 개발자인지 확인', '두 조건 합치기'] as const
+const targetCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'work = ["Employed", "Independent contractor, freelancer, or self-employed"]\nis_working = data["고용상태"].isin(work)',
+  'is_developer = data["개발자구분"] == "I am a developer by profession"', 'target = is_working & is_developer']
+const targetNotes = ['연봉이 있는 응답은 23,964명입니다. 이 사람들이 모두 지금 개발자로 일하고 있을까요?',
+  '고용되었거나 프리랜서라고 답한 사람만 True입니다. 학생, 무직, 은퇴 등 1,403명은 빠집니다. 이 연봉이 어떤 소득인지는 자료에 없습니다.',
+  '직업이 개발자라고 답한 사람만 True입니다. 일하고 있지만 직업 개발자가 아닌 3,084명도 빠집니다.',
+  '두 조건이 모두 True인 19,477명이 분석 대상입니다. 값이 틀려서 뺀 것이 아니라 질문에 맞는 사람만 고른 것입니다.']
 
 function TargetScene() {
   const { beat, controls } = useExampleSteps(targetSteps)
   return <div className="flow-stack c13-scene">
     {controls}
     <TargetPeople beat={beat} />
-    <CodeLine code={targetCode[beat]} />
+    <CodeSteps codes={targetCode} beat={beat} />
     <Note tone={beat >= 3 ? 'good' : beat >= 1 ? 'warn' : 'info'}>{targetNotes[beat]}</Note>
   </div>
 }
@@ -367,7 +376,7 @@ const topValues = ['5.6e+74', '8.0e+23', '9.2e+18', '1.0e+17', '1.0e+15', '6.1e+
 const sens = [[100, 304, 19261, 1166], [1000, 724, 19024, 1181], [5000, 1708, 18388, 1220], [10000, 2565, 17765, 1260]] as const
 
 function SalaryCut() {
-  const { beat, controls } = useExampleSteps(['위쪽 끝 보기', '보류 기준 적용', '아래 기준 바꿔 보기', '그래서 어떤 기준?'] as const)
+  const { beat, controls } = useExampleSteps(['가장 큰 값 보기', '보류 기준 적용', '아래 기준 바꿔 보기', '기준 정하기'] as const)
   return <div className="flow-stack c13-scene">
     {controls}
     <Swap show={beat >= 4 ? 2 : beat >= 3 ? 1 : 0}>
@@ -388,10 +397,10 @@ function SalaryCut() {
         <CutRule key="2" />,
       ]}
     </Swap>
-    <CodeLine code={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]: …', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)   # 그대로'][beat]} />
-    <Note tone={beat === 3 ? 'info' : 'warn'}>{['대조할 자료가 없는 연봉은 말이 되는지로 판단합니다.', '맨 위의 10^74, 10^23은 연봉으로 나올 수 있는 범위를 크게 벗어난 값입니다. 진짜 값을 확인할 수 없으니 보류합니다.',
-      '1,000달러는 월 약 12만 원이라 1년 직업 소득으로 보기 어렵습니다. 이 기준은 분석하는 사람이 정한 것이라 이유를 함께 적습니다.', '기준을 1,000에서 10,000달러로 바꾸면 평균 월급이 79만 원 오르고, 중앙값도 972만 ~ 1,028만 원으로 움직입니다. 그럼 어떤 기준을 써야 할까요?',
-      '결과가 마음에 드는 기준을 고르면 안 됩니다. 결과를 보기 전에 이유로 정하고, 바꿔 봐도 판단이 같은지로 믿을 만한지 봅니다. 세 가설의 판단은 네 기준 모두 같았습니다(13-9 종합 표에서 확인).'][beat]}</Note>
+    <CodeSteps codes={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]:\n    ok = target & (data["연봉"] >= low) & (data["연봉"] < 999999)\n    pay = data.loc[ok, "연봉"].mean() / 12 * 1458\n    print(low, ok.sum(), pay)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)']} beat={beat} />
+    <Note tone={beat === 3 ? 'info' : 'warn'}>{['원래금액과 맞춰 볼 수 없는 연봉은 어떤 이유로 분석에서 뺄지 우리가 정해야 합니다.', '맨 위의 10^74, 10^23은 연봉으로 나올 수 있는 범위를 크게 벗어난 값입니다. 진짜 값을 확인할 수 없으니 보류합니다.',
+      '전체 응답에 적용한 수입니다. 1,000달러는 포함하고 999,999달러는 포함하지 않습니다. 이번 실습에서 고른 기준이므로 이유를 함께 적습니다.', '분석 대상에서 기준만 바꿨습니다. 기준을 높일수록 남는 사람은 줄고 평균은 올라갑니다. 평균 월급은 1,166만~1,260만 원입니다.',
+      '마음에 드는 결과를 고르지 않습니다. 먼저 정한 1,000달러를 쓰고, 판단이 달라지는지는 13-9에서 확인합니다.'][beat]}</Note>
   </div>
 }
 
@@ -399,29 +408,42 @@ function SalaryCut() {
 const cutRule = [
   ['①', '이유로 먼저 정한다', '결과를 보기 전에 정합니다', '1,000달러 = 월 약 12만 원 → 1년 직업 소득으로 보기 어려움'],
   ['②', '바꿔 본다', '기준을 몇 개 더 넣어 다시 냅니다', '100 ~ 10,000달러 → 평균 월급 1,166만 ~ 1,260만 원 (약 8%)'],
-  ['③', '판단을 본다', '판단이 같으면 그 기준 그대로, 뒤집히면 보류 · 조심 표시', '세 가설의 판단이 네 기준 모두 같음'],
+  ['③', '판단을 본다', '판단이 같으면 그 기준 그대로, 달라지면 보류 · 조심 표시', '세 가설의 판단은 13-9에서 다시 확인'],
 ] as const
 function CutRule() {
   return <div className="c13-rule">
     {cutRule.map(([no, head, how, here]) => <div key={no} className="c13-rule-step">
       <b>{no}</b><span><strong>{head}</strong><small>{how}</small></span><em>{here}</em>
     </div>)}
-    <p className="c13-rule-verdict"><b>1,000달러를 그대로 씁니다</b>금액은 “1,166만 ~ 1,260만 원”처럼 범위와 함께, 판단은 “기준을 바꿔도 같다”는 근거와 함께 말합니다.</p>
+    <p className="c13-rule-verdict"><b>처음 정한 1,000달러로 분석합니다</b>금액은 “1,166만 ~ 1,260만 원”처럼 범위와 함께 말합니다.</p>
   </div>
 }
 
 /* ---------- before and after ---------- */
 
+const flow = [{ label: '전체 응답', value: 49191, sub: '설문 원본' }, { label: '연봉이 있음', value: 23964, sub: 'USD로 채운 17명 포함' }, { label: '분석 대상', value: 19477, sub: '지금 일하는 직업 개발자' }, { label: '분석용 clean', value: 19024, sub: '연봉 기준으로 453명 보류' }]
+const flowSteps = ['분석 대상 고르기', '연봉 보류하기', '전후 요약 비교'] as const
+const flowCode = ['data["연봉"].notna().sum()', '(data["연봉"].notna() & target).sum()', 'clean = data.loc[target & ~hold].copy()\nlen(clean)', 'pd.DataFrame({"처리 전": data["연봉"].describe(), "처리 후": clean["연봉"].describe()})']
+const flowNotes = ['전체 49,191명 중 연봉이 있는 응답은 23,964명입니다. 여기에서 시작합니다.', '질문에 맞는 사람만 고르면 19,477명입니다. 4,487명은 오류가 아니라 이번 질문의 대상이 아니라서 빠졌습니다.',
+  '연봉이 기준을 벗어난 453명을 보류해 19,024명이 남았습니다. 연차를 비운 53칸은 행을 뺀 것이 아니라 여기에 넣지 않습니다.',
+  '최솟값은 1에서 1,000달러로, 최댓값은 988,273달러로 바뀌었습니다. 분석 대상 선택과 연봉 보류가 모두 반영된 결과입니다.']
+
 function BeforeAfter() {
+  const { beat, controls } = useExampleSteps(flowSteps)
   const rows = [['count', '23964', '19024'], ['mean', '2.3e+70', '97179.8'], ['min', '1.0', '1000.0'], ['50%', '75410.0', '81210.0'], ['max', '5.6e+74', '988273.0']]
   return <div className="flow-stack c13-scene">
-    <table className="out-table c13-table c13-sens">
-      <thead><tr><th /><th>처리 전</th><th>처리 후</th></tr></thead>
-      <tbody>{rows.map(([name, a, b]) => <tr key={name}><th>{name}</th><td>{a}</td><td data-good>{b}</td></tr>)}</tbody>
-    </table>
-    <div className="c13-row"><Stat label="연차 보류" value="53칸" /><Stat label="판단 못 함 · 기록" value="5명" /><Stat label="분석용" value="19,024행" tone="good" /></div>
-    <CodeLine code='pd.DataFrame({"처리 전": data["연봉"].describe(), "처리 후": clean["연봉"].describe()})' />
-    <Note tone="good">최솟값 1 → 1,000, 최댓값 5.6 × 10^74 → 988,273. 평균이 다시 읽을 수 있는 값이 되었습니다.</Note>
+    {controls}
+    <Swap show={beat >= 3 ? 1 : 0}>
+      {[
+        <HBars key="0" unit="명" max={49191} mark={[Math.min(beat + 1, 3)]} rows={flow.map((row, i) => ({ ...row, value: i <= beat + 1 ? row.value : NaN }))} />,
+        <table key="1" className="out-table c13-table c13-sens">
+          <thead><tr><th /><th>처리 전</th><th>처리 후</th></tr></thead>
+          <tbody>{rows.map(([name, a, b]) => <tr key={name}><th>{name}</th><td>{a}</td><td data-good>{b}</td></tr>)}</tbody>
+        </table>,
+      ]}
+    </Swap>
+    <CodeSteps codes={flowCode} beat={beat} />
+    <Note tone={beat >= 3 ? 'good' : 'info'}>{flowNotes[beat]}</Note>
   </div>
 }
 
@@ -431,17 +453,17 @@ const aiRules: readonly PromptRule[] = [
   { id: 'data', label: '자료', sentence: 'Stack Overflow 2025 설문 49,191행이고, 연봉은 달러로 바꾼 1년 급여, 나이는 구간입니다.', assumption: '열의 뜻을 몰라 모든 숫자 열을 같은 방식으로 처리했어요.' },
   { id: 'blank', label: '빈칸 규칙', sentence: '빈칸은 근거가 있을 때만 채우고, 근거가 없으면 보류해 주세요.', assumption: '빈칸을 모두 평균으로 채웠어요.' },
   { id: 'outlier', label: '이상치 규칙', sentence: 'IQR 밖이라고 지우지 말고, 다른 열과 모순인 값이나 이유를 적을 수 있는 기준만 보류해 주세요.', assumption: 'IQR 경계 밖의 값을 모두 지웠어요.' },
-  { id: 'log', label: '기록', sentence: '무엇을 몇 개 채우고 보류했는지 목록으로 출력해 주세요.', assumption: '무엇을 바꿨는지 알려 주지 않았어요.' },
-  { id: 'keep', label: '지킬 것', sentence: '원본은 바꾸지 말고 복사본에서 처리하고, 경고를 숨기지 마세요.', assumption: '원본을 바로 고치고 경고를 숨겼어요.' },
+  { id: 'log', label: '기록·전후 확인', sentence: '무엇을 몇 개 채우고 보류했는지, 처리 전후의 인원·평균·중앙값이 어떻게 바뀌었는지 출력해 주세요.', assumption: '무엇을 바꿨는지 알려 주지 않았어요.' },
+  { id: 'keep', label: '원본 보존', sentence: '원본은 바꾸지 말고 복사본에서 처리하고, 경고를 숨기지 마세요.', assumption: '원본을 바로 고치고 경고를 숨겼어요.' },
 ]
 
 function aiAnswer(on: ReadonlySet<string>): PromptAnswer {
   const count = aiRules.filter(rule => on.has(rule.id)).length
   const bad: string[] = [...(on.has('blank') ? [] : ['data = data.fillna(data.mean())']), ...(on.has('outlier') ? [] : ['data = data[data["연봉"] <= upper]']), ...(on.has('keep') ? [] : ['warnings.filterwarnings("ignore")'])]
-  const good: string[] = [...(on.has('keep') ? ['clean = data.copy()'] : []), ...(on.has('blank') ? ['# 근거 없는 빈칸은 hold'] : []), ...(on.has('outlier') ? ['clean.loc[wrong, "연차"] = np.nan'] : []), ...(on.has('log') ? ['print("보류:", hold.sum())'] : [])]
+  const good: string[] = [...(on.has('keep') ? ['clean = data.copy()'] : []), ...(on.has('blank') ? ['# 근거 없는 빈칸은 hold'] : []), ...(on.has('outlier') ? ['clean.loc[wrong, "연차"] = np.nan'] : []), ...(on.has('log') ? ['print("보류:", hold.sum())', 'print(data["연봉"].describe(), clean["연봉"].describe())'] : [])]
   const lines = [...good, ...bad]
   const text: ReactNode = count === 0 ? <p>정리했어요. 빈칸은 평균으로 채우고, IQR 밖의 값은 지우고, 경고는 숨겼습니다.</p>
-    : count === aiRules.length ? <p>원본은 두고 복사본에서 처리했어요. 근거 없는 빈칸과 모순인 연차는 보류했고, 처리 목록을 출력합니다.</p>
+    : count === aiRules.length ? <p>원본은 두고 복사본에서 처리했어요. 근거 없는 빈칸과 모순인 연차는 보류했고, 처리한 개수와 전후 요약을 출력합니다.</p>
       : <p>말씀하신 규칙은 지켰어요. 나머지는 제가 정했습니다.</p>
   return { verdict: count === 0 ? 'AI가 다 정함' : count === aiRules.length ? '규칙대로 처리' : '일부는 AI가 정함', tone: count === 0 ? 'warn' : count === aiRules.length ? 'good' : 'info',
     text, detail: <Cell n={1} lines={lines} /> }
@@ -455,42 +477,53 @@ function AskAi() {
 
 function CutDemo({ beat }: { beat: number }) {
   return <div className="c13-cut">{cuts.map(([name, count, note], i) => <div key={name} className="c13-cut-row" data-on={i === beat || undefined}>
-    <span>{name}</span><span className="c13-cut-bar" style={{ width: i <= beat ? `${count / 518 * 100}%` : '0%' }} /><b>{i <= beat ? count + '명' : ''}</b><small>{note}</small>
+    <span>{name}</span><span className="c13-cut-bar" style={{ width: i <= beat ? `${count / 518 * 100}%` : '0%' }} /><b>{i <= beat ? '?명' : ''}</b><small>{note}</small>
   </div>)}</div>
+}
+
+/** Concept: two True/False conditions joined with &. Four made-up people. */
+const four = [['고용됨', true, '직업 개발자', true], ['학생', false, '학습 중', false], ['고용됨', true, '다른 직업', false], ['프리랜서', true, '직업 개발자', true]] as const
+function TargetDemo({ beat }: { beat: number }) {
+  const mark = (on: boolean) => on ? 'True' : 'False'
+  return <table className="out-table c13-table">
+    <thead><tr><th>고용상태</th><th>개발자구분</th><th>일함</th><th>개발자</th><th>대상</th></tr></thead>
+    <tbody>{four.map(([job, works, kind, dev], i) => <tr key={i}><td>{job}</td><td>{kind}</td><td data-mark={beat === 1 && works || undefined}>{beat >= 1 ? mark(works) : '?'}</td>
+      <td data-mark={beat === 2 && dev || undefined}>{beat >= 2 ? mark(dev) : '?'}</td><td data-mark={beat >= 3 && works && dev || undefined}>{beat >= 3 ? mark(works && dev) : '?'}</td></tr>)}</tbody>
+  </table>
 }
 
 const concepts: readonly (Concept | undefined)[] = [
   { title: '평균과 중앙값', definition: '**평균**은 모두 더해 개수로 나눈 값이고, **중앙값**은 크기 순으로 줄 세운 가운데 값입니다.',
-    guide: '대부분 수입이 없는 초등학생 사이에 아역 배우 몇 명이 섞이면 평균 수입이 크게 오릅니다. 평균은 튀는 값에 끌려가고 중앙값은 거의 흔들리지 않습니다.',
-    takeaway: '평균과 중앙값 차이가 크면 이상치가 있을 가능성이 큽니다.',
-    captions: ['아홉 사람을 연봉 순으로 줄 세움', '맨 끝 한 사람의 값이 아주 커지면 평균만 끌려감'], picture: beat => <DotLine far={beat >= 1} /> },
-  { title: '사분위수 · IQR · 박스플롯', definition: '**사분위수**는 값을 작은 순으로 줄 세워 **네 묶음으로 똑같이 나누는 경계 세 개**(Q1 · Q2 · Q3)입니다. **IQR**은 Q3 − Q1, 가운데 절반이 퍼진 폭입니다. Q1 − 1.5×IQR보다 작거나 Q3 + 1.5×IQR보다 크면 확인할 후보로 봅니다. **박스플롯**은 이 숫자들을 그대로 그린 그림입니다. 상자는 Q1 ~ Q3, 상자 안 선은 중앙값, 수염은 울타리 안의 가장 먼 값, 수염 밖의 점은 울타리 밖 값입니다.',
-    guide: '반 학생 40명을 키 순서로 세우고 10명씩 네 모둠으로 나누면, 모둠 사이 경계 세 곳이 Q1 · Q2 · Q3입니다. 가운데 두 모둠의 폭이 IQR이라 맨 끝 학생이 아무리 커도 거의 그대로입니다. 줄 선 학생들을 가운데 두 모둠은 상자로, 양쪽은 선으로 접어 그리면 박스플롯이 됩니다.',
+    guide: '다섯 응답자의 연봉이라고 생각해 봅시다(단위: 천 달러, 연습용 숫자). 한 사람의 값이 50에서 500이 되면 평균은 크게 오르지만 중앙값은 그대로입니다. 가운데 값이 30에서 35로 바뀌면 중앙값도 35가 됩니다.',
+    takeaway: '평균과 중앙값이 많이 다르면 **아주 크거나 작은 값**이 있는지 확인합니다.',
+    captions: ['평균 30 · 중앙값 30', '50 → 500 · 평균은 120, 중앙값은 그대로', '30 → 35 · 중앙값도 움직입니다'], picture: beat => <FiveValues beat={beat} /> },
+  { title: '사분위수 · IQR · 박스플롯', definition: '**사분위수**는 값을 작은 순으로 줄 세워 **네 그룹으로 똑같이 나누는 경계 세 개**(Q1 · Q2 · Q3)입니다. **IQR**은 Q3 − Q1, 가운데 절반이 퍼진 폭입니다. Q1 − 1.5×IQR보다 작거나 Q3 + 1.5×IQR보다 크면 확인할 후보로 봅니다. **박스플롯**은 이 숫자들을 그대로 그린 그림입니다. 상자는 Q1 ~ Q3, 상자 안 선은 중앙값, 수염은 울타리 안의 가장 먼 값, 수염 밖의 점은 울타리 밖 값입니다.',
+    guide: '응답자 12명의 연봉을 작은 순으로 놓고 3명씩 네 그룹으로 나눕니다(연습용 숫자). 그룹 사이의 경계 세 곳이 Q1 · Q2 · Q3입니다. 가운데 두 그룹은 상자로, 양쪽은 선으로 그리면 박스플롯이 됩니다.',
     takeaway: '박스플롯은 **IQR을 그림으로 그린 것**이고, 점은 오류가 아니라 **확인할 후보**입니다.',
-    captions: ['값을 작은 순으로 줄 세웁니다', '똑같이 네 묶음 · 나누는 선 세 개가 Q1 · Q2(중앙값) · Q3', '가운데 두 묶음의 폭 = IQR', 'IQR의 1.5배 울타리 밖 = 확인할 후보', 'Q1 ~ Q3 사이를 상자로 접습니다', 'Q2 선이 상자 안의 중앙값 선이 됩니다', '수염 = 울타리 안에서 가장 먼 값까지', '울타리 밖 점만 남기면 박스플롯'], picture: beat => <Quartiles beat={beat} /> },
+    captions: ['값을 작은 순으로 줄 세웁니다', '똑같이 네 그룹 · 나누는 선 세 개가 Q1 · Q2(중앙값) · Q3', '가운데 두 그룹의 폭 = IQR', 'IQR의 1.5배 울타리 밖 = 확인할 후보', 'Q1 ~ Q3 사이를 상자로 접습니다', 'Q2 선이 상자 안의 중앙값 선이 됩니다', '수염 = 울타리 안에서 가장 먼 값까지', '울타리 밖 점만 남기면 박스플롯'], picture: beat => <Quartiles beat={beat} /> },
   undefined,
   { title: '구간과 모순', definition: '나이는 `25-34 years old` 같은 **구간**입니다. 구간의 최대 나이(상한)로 쳐도 연차가 더 길면 **논리적 모순**입니다.',
-    guide: '25~34세라면 가장 많아도 34세입니다. 34세에서 연차만큼 거슬러 올라가 0세보다 앞이면 태어나기 전부터 일한 셈이라 어떤 가정도 필요 없이 불가능합니다.',
-    takeaway: '가장 나이 많은 쪽으로 쳐도 불가능하면 **확실한 오류**입니다.',
-    captions: ['연차 10년 · 24세에 시작', '연차 22년 · 12세에 시작 (이상하지만 가능?)', '연차 40년 · −6세에 시작 → 불가능'],
+    guide: '25~34세라면 가장 많아도 34세입니다. 34세에서 연차만큼 거슬러 올라가 0세보다 앞이면 두 답은 함께 맞을 수 없습니다. 어느 답이 틀렸는지는 알 수 없습니다.',
+    takeaway: '가장 많은 나이로 계산해도 맞지 않으면 **두 답이 모순**입니다.',
+    captions: ['연차 10년 · 24세에 시작', '연차 22년 · 12세에 시작 (이상하지만 가능?)', '연차 40년 · −6세에 시작 → 모순'],
     picture: beat => <AgeBar years={[10, 22, 40][beat]} /> },
-  { title: '가정이 들어간 기준', definition: '“14세 전엔 일할 수 없다”처럼 사람이 정한 숫자가 들어간 기준은 그 자체가 **가설**입니다.',
-    guide: '숫자를 바꾸면 걸리는 사람이 53명 → 116명 → 518명으로 흔들립니다. 그래서 이번 분석은 가정 없는 모순(53명)만 보류합니다.',
+  { title: '가정이 들어간 기준', definition: '“14세 전엔 일할 수 없다”처럼 사람이 정한 숫자가 들어간 기준에는 **가정**이 들어 있습니다.',
+    guide: '일을 시작한 나이를 몇 살로 정하느냐에 따라 걸리는 사람 수가 달라집니다. 이번 분석은 가정이 필요 없는 모순만 보류합니다.',
     takeaway: '기준에 숫자를 넣으면 **근거를 적고, 바꿔 보고 결과가 흔들리는지** 봅니다.',
-    captions: ['나이 상한 · 53명', '상한 − 14 · 116명', '상한 − 18 · 518명'], picture: beat => <CutDemo beat={beat} /> },
+    captions: ['나이보다 연차가 긴 경우', '14세부터 일했다고 가정한 경우', '18세부터 일했다고 가정한 경우'], picture: beat => <CutDemo beat={beat} /> },
   { title: '칸만 보류', definition: '`data.loc[조건, "열"] = np.nan`은 조건에 맞는 행의 **그 칸만** 비웁니다.',
-    guide: '틀린 것이 연차 한 칸이면 그 칸만 보류합니다. 행을 지우면 같은 사람의 멀쩡한 연봉·직무까지 사라집니다.',
-    takeaway: '틀린 칸만 비우고, 나머지 답은 살립니다.',
-    captions: ['연차 50년인 18~24세', '연차 칸만 NaN · 연봉은 살림'], picture: beat => <RowCell cell={beat >= 1} /> },
-  { title: '분석 대상 정하기', definition: '**분석 대상**은 질문에 답하는 데 쓸 사람(행)의 범위입니다. 설문은 모두에게 같은 질문을 했으므로, 질문과 다른 사람의 답이 섞여 있습니다. 질문에 맞는 조건(개발자로 일하는 사람)을 정하고 그 행만 남깁니다. 이상치처럼 값이 이상해서 빼는 것이 아니라, 값은 맞지만 **다른 질문의 답**이라서 뺍니다.',
-    guide: '학교 급식 만족도를 조사하는데 도시락을 싸 오는 학생의 답이 섞여 있으면, 그 답은 틀린 것이 아니라 급식에 대한 답이 아니라서 따로 둡니다. 연봉을 적은 학생 · 무직 · 다른 직업 사람의 답도 “개발자로 일하면 얼마인가”에 대한 답이 아닙니다.',
+    guide: '2057번 응답은 나이와 연차가 서로 맞지 않습니다. 연차 칸만 보류하면 같은 사람의 직무와 연봉은 남습니다.',
+    takeaway: '모순이 있는 칸만 비우고, 나머지 답은 살립니다.',
+    captions: ['연차 50년인 18~24세', '연차 칸만 NaN · 연봉은 살림'], picture: beat => <RowCell mode={beat >= 1 ? 'cell' : 'before'} /> },
+  { title: '분석 대상 정하기', definition: '**분석 대상**은 질문에 답하는 데 쓸 사람(행)의 범위입니다. 설문에는 학생, 은퇴한 사람, 다른 일을 하는 사람의 답도 있습니다. 질문에 맞는 조건(개발자로 일하는 사람)을 정하고 그 행만 남깁니다. 값이 이상해서 빼는 이상치 처리와는 다릅니다.',
+    guide: '지우는 “개발자로 일하면 월급이 얼마일까”를 묻습니다. 그래서 지금 일하는지, 직업이 개발자인지 두 가지를 확인합니다. 두 조건에 맞지 않는 응답은 틀린 답이 아니라 이번 질문의 대상이 아닌 답입니다.',
     takeaway: '페르소나의 질문이 **누구의 자료를 볼지** 정합니다. 뺀 사람과 이유는 한계에 적습니다.',
-    captions: ['연봉을 적은 23,964명', '지금 일하지 않음 1,403명 · 아르바이트 · 직전 연봉', '일하지만 개발자가 아님 3,084명 · 다른 일의 연봉', '개발자로 일하는 19,477명이 분석 대상'],
-    picture: beat => <TargetPeople beat={beat} /> },
+    captions: ['네 응답자의 답 (연습용)', '지금 일하고 있는지 표시합니다', '직업이 개발자인지 표시합니다', '& · 둘 다 True인 응답만 분석 대상입니다'],
+    picture: beat => <TargetDemo beat={beat} /> },
   { title: '민감도 확인', definition: '**민감도 확인**은 기준이나 처리 방법을 바꿔 결과가 얼마나 달라지는지 보는 일입니다. 많이 흔들리면 결론에 조심 표시를 붙입니다.',
-    guide: '체중계 하나만 믿지 않고 다른 체중계에도 올라가 보는 것과 같습니다. 몇 개로 재도 비슷하면 그 숫자를 더 믿을 수 있습니다. 그래도 가장 마음에 드는 체중계를 고르지 않고, 처음 정한 체중계 숫자를 범위와 함께 말합니다.',
+    guide: '연봉 기준을 100달러로 정한 사람과 10,000달러로 정한 사람은 서로 다른 평균을 얻습니다. 기준을 바꿔 보면 결과가 얼마나 달라지는지 알 수 있습니다. 마음에 드는 결과를 고르려고 하는 일이 아닙니다.',
     takeaway: '기준은 **결과를 보기 전에 이유로** 정하고, 바꿔 봐도 **판단이 같으면 그대로** 씁니다. 흔들린 폭은 함께 말합니다.',
-    captions: ['기준 하나로 결과를 냅니다 (1,000달러)', '기준을 바꿔 다시 냅니다', '결과가 움직인 폭을 봅니다', '그 폭을 결론과 함께 말합니다', '판단이 같으면 처음 기준 그대로, 뒤집히면 보류'], picture: beat => <Sensitivity beat={beat} /> },
+    captions: ['연봉 0.5 · 2 · 30 · 40 · 50천 달러 (연습용) · 이유를 정한 기준으로 계산', '기준을 바꿔 다시 계산합니다', '처음 기준의 결과와 달라진 폭을 함께 말합니다'], picture: beat => <Sensitivity beat={beat} /> },
   undefined,
   undefined,
 ]

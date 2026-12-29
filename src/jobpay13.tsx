@@ -3,7 +3,7 @@ import type { ChapterScene } from './IntroLesson'
 import { FitScene, Note } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
-import { CodeLine, Stat, Swap, fmt, jobKo, jobPay } from './data13'
+import { CodeLine, CodeSteps, Stat, Swap, fmt, jobKo, jobPay } from './data13'
 import { HBars } from './start13'
 import { JobIcon } from './jobIcons13'
 
@@ -26,7 +26,7 @@ const allJobs = [...jobPay, ...smallJobs].map(([name, , count]) => ({ name, coun
 /** One envelope per job, biggest first; jobs under 150 people get stamped and fade. */
 function JobEnvelopes({ beat }: { beat: number }) {
   return <div className="c13-jp-envs">
-    <p className="c13-jp-env-count">직무 봉투 <b>{beat === 0 ? '?' : beat === 1 ? '32개' : '25개'}</b>{beat === 2 && <small>150명 미만 7개 제외</small>}</p>
+    <p className="c13-jp-env-count">직무 그룹 <b>{beat === 0 ? '?' : beat === 1 ? '32개' : '16개'}</b>{beat === 2 && <small>150명 미만 16개 제외</small>}</p>
     <ul className="c13-jp-env-list" data-on={beat >= 1 || undefined}>
       {allJobs.map(({ name, count }, i) => <li key={name} data-small={beat >= 2 && count < 150 || undefined} data-ai={name === AI || undefined} style={{ transitionDelay: `${i * 0.02}s` }}>
         <em className="c13-jp-env-top"><JobIcon job={name} size={17} /><b>{beat >= 1 ? fmt(count) : '?'}</b></em><span>{jobKo[name] ?? name}</span>
@@ -36,18 +36,18 @@ function JobEnvelopes({ beat }: { beat: number }) {
   </div>
 }
 
-const groupSteps = ['groupby("직무")', '150명 이상만'] as const
-const groupCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'job = clean.groupby("직무")["월급"].agg(["mean", "count"])', 'job = job[job["count"] >= 150].sort_values("mean", ascending=False)']
+const groupSteps = ['직무별 평균과 인원', '150명 이상만 정렬'] as const
+const groupCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'job = clean.groupby("직무")["월급"].agg(["mean", "count"])', 'job = job[job["count"] >= 150]\njob = job.sort_values("mean", ascending=False)']
 const groupNotes = ['13-5에서 나라로 묶었던 방법 그대로, 이번에는 직무로 묶어 평균과 인원을 냅니다.',
-  '직무 봉투 32개가 생겼습니다. 풀스택 6,905명부터 은퇴 2명까지 인원 차이가 큽니다.',
-  '150명이 안 되는 16개 직무를 빼고 16개 직무만 비교합니다. 150은 몇 사람의 값에 평균이 흔들리지 않도록 정한 기준입니다.'] as const
+  '직무 그룹 32개가 생겼습니다. 풀스택 6,905명부터 은퇴 2명까지 인원 차이가 큽니다.',
+  '16개를 빼고 16개를 남겨 평균이 높은 순으로 정렬했습니다. 1위는 어느 직무일까요?'] as const
 
 function JobGroups() {
   const { beat, controls } = useExampleSteps(groupSteps)
   return <div className="flow-stack c13-scene">
     {controls}
     <JobEnvelopes beat={beat} />
-    <CodeLine code={groupCode[beat]} />
+    <CodeSteps codes={groupCode} beat={beat} />
     <Note tone="info">{groupNotes[beat]}</Note>
   </div>
 }
@@ -66,10 +66,10 @@ function JobBars() {
       <HBars small unit="만" max={1917} min={from} mark={[aiRank]} rows={rows.slice(0, 8)} />
       <HBars small unit="만" max={1917} min={from} rows={rows.slice(8)} />
     </div>
-    <CodeLine code={'plt.barh(bars.index, bars["mean"] / 10000, color=colors)'} />
+    <CodeLine code={'job["순위"] = job["mean"].rank(ascending=False)  # 높은 값이 1위\nbars = job.sort_values("mean")    # 그래프용 순서\nplt.barh(bars.index, bars["mean"] / 10000)'} />
     <Note tone={from ? 'warn' : 'info'}>{from
       ? '800만부터 그리면 프론트엔드 막대가 아주 짧아져 임원 막대가 6배 넘어 보입니다. 실제로는 약 2배입니다.'
-      : `AI/ML 엔지니어 1,430만 원은 16개 중 ${aiRank + 1}위입니다. 1위는 임원 1,917만 원, 가장 낮은 프론트엔드는 971만 원입니다.`}</Note>
+      : `강조한 막대가 AI/ML 엔지니어입니다. 1,430만 원으로 16개 중 ${aiRank + 1}위입니다. 1위는 임원 1,917만 원, 가장 낮은 프론트엔드는 971만 원입니다.`}</Note>
   </div>
 }
 
@@ -89,20 +89,19 @@ const ko = (en: string) => three.find(([name]) => name === en)?.[1] ?? en
 
 /** Concept: the AI/ML envelope splits by country; the labels become (country, job). */
 function SplitEnvelope({ beat }: { beat: number }) {
-  const parts = [['미국', 73, 2526, 'a'], ['독일', 12, 1402, 'c'], ['인도', 20, 286, 'b']] as const
+  const parts = [['미국', 73, 'a'], ['독일', 12, 'c'], ['인도', 20, 'b']] as const
   return <div className="c13-jp-split">
     <div className="c13-jp-split-one" data-gone={beat >= 1 || undefined}>
       <span className="c13-jp-tag"><b><JobIcon job={AI} size={14} />AI/ML</b></span>
       <span>294명 · 평균 <b>1,430만</b></span>
     </div>
     <div className="c13-jp-split-many">
-      {parts.map(([name, count, mean, c], i) => <div key={name} className="c13-jp-split-box" data-c={c} data-on={beat >= 1 || undefined} style={{ transitionDelay: `${i * 0.15}s` }}>
+      {parts.map(([name, count, c], i) => <div key={name} className="c13-jp-split-box" data-c={c} data-on={beat >= 1 || undefined} style={{ transitionDelay: `${i * 0.15}s` }}>
         <span className="c13-jp-tag"><i>{name}</i><b><JobIcon job={AI} size={14} />AI/ML</b></span>
-        <span>{count}명 · <b>{fmt(mean)}만</b></span>
-        <span className="c13-jp-split-bar" data-on={beat >= 2 || undefined}><i style={{ width: `${mean / 2526 * 100}%` }} /></span>
+        <span>{count}명 · 평균 <b>?</b></span>
       </div>)}
       <p className="c13-jp-split-rest" data-on={beat >= 1 || undefined}>그 밖의 나라 189명</p>
-      <p className="c13-jp-split-x" data-on={beat >= 2 || undefined}>미국 2,526만 ÷ 인도 286만 ≈ <b>9배</b></p>
+      <p className="c13-jp-split-x" data-on={beat >= 2 || undefined}>나라마다 평균을 <b>따로</b> 구합니다</p>
     </div>
   </div>
 }
@@ -132,12 +131,12 @@ function TwoLevel({ hot }: { hot: boolean }) {
 }
 
 const twoSteps = ['세 나라·다섯 직무', '두 열로 묶기', '미국과 인도 비교'] as const
-const twoCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'part = clean[clean["거주국"].isin(three) & clean["직무"].isin(five)]',
+const twoCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'three = ["United States of America", "Germany", "India"]\npart = clean[clean["거주국"].isin(three) & clean["직무"].isin(five)]    # five: 직무 이름 다섯 개',
   'two = part.groupby(["거주국", "직무"])["월급"].mean()', 'two.loc[("India", "AI/ML engineer")]']
 const twoNotes = ['같은 직무를 나라별로 나눠 보려고 합니다. 먼저 isin으로 세 나라와 다섯 직무만 고릅니다.',
   '세 나라 · 다섯 직무에 해당하는 4,144행이 남았습니다.',
-  '열 두 개로 묶으면 이름표가 (거주국, 직무) 두 겹인 결과가 나옵니다. 나라 이름표 안에 직무 이름표가 들어 있습니다.',
-  '같은 AI/ML 엔지니어도 미국 2,526만 원, 인도 286만 원으로 약 9배 차이 납니다. 미국 안에서는 클라우드 2,833만 원이 가장 높습니다.'] as const
+  '열 두 개로 묶으면 인덱스가 (거주국, 직무) 두 겹이 됩니다. 이것을 멀티 인덱스라고 합니다.',
+  'AI/ML 엔지니어의 평균은 미국 거주 73명 2,526만 원, 인도 거주 20명 286만 원으로 약 9배입니다. 물가나 세금은 반영하지 않은 환산 금액입니다.'] as const
 
 function TwoKeys() {
   const { beat, controls } = useExampleSteps(twoSteps)
@@ -146,7 +145,7 @@ function TwoKeys() {
     <Swap show={beat >= 2 ? 1 : 0}>
       {[<PickChips key="0" on={beat >= 1} />, <TwoLevel key="1" hot={beat >= 3} />]}
     </Swap>
-    <CodeLine code={twoCode[beat]} />
+    <CodeSteps codes={twoCode} beat={beat} />
     <Note tone="info">{twoNotes[beat]}</Note>
   </div>
 }
@@ -175,7 +174,7 @@ const pivotCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'pt =
 const pivotNotes = ['세로로 긴 결과를 나라는 행, 직무는 열로 펼칩니다.',
   '칸마다 나라·직무별 평균 월급(만 원)이 들어갑니다. 위아래로 보면 나라 차이, 좌우로 보면 직무 차이입니다.',
   'idxmax(axis=1)은 행마다 가장 큰 값의 열 이름을 돌려줍니다. 독일은 AI/ML, 인도는 백엔드, 미국은 클라우드로 나라마다 1위가 다릅니다.',
-  '인원으로 펼치면 독일 AI/ML은 12명, 인도 클라우드는 8명입니다. 독일 1위인 AI/ML은 12명의 평균이라 조심해서 읽습니다.'] as const
+  '같은 자리에 인원을 놓았습니다. 독일에서 가장 높았던 AI/ML은 12명의 평균입니다. 조합에 사람이 없으면 NaN이며 평균 0원과 다릅니다. 이 표에는 빈 셀이 없습니다.'] as const
 
 function PivotGrid() {
   const { beat, controls } = useExampleSteps(pivotSteps)
@@ -194,7 +193,7 @@ function PivotGrid() {
         </tr>
       })}</tbody>
     </table>
-    <CodeLine code={pivotCode[beat]} />
+    <CodeSteps codes={pivotCode} beat={beat} />
     <Note tone={counts ? 'warn' : 'info'}>{pivotNotes[beat]}</Note>
   </div>
 }
@@ -212,7 +211,7 @@ function KoreaDots({ grouped }: { grouped: boolean }) {
         <small><JobIcon job={en} size={18} />{name}<b>{grouped ? n + '명' : ''}</b></small>
       </div>)}
     </div>
-    <p className="c13-jp-korea-line" data-on={grouped || undefined}>직무별 비교 기준 150명 — 한 직무도 넘지 못합니다</p>
+    <p className="c13-jp-korea-line" data-on={grouped || undefined}>직무별 비교 기준 150명 — 모든 직무가 기준보다 적습니다</p>
   </div>
 }
 
@@ -220,7 +219,7 @@ const pieces = [
   { text: '직무에 따라 월급이 다르다', answer: 0, why: '프론트엔드 971만 ~ 임원 1,917만, 약 2배 차이' },
   { text: 'AI/ML 엔지니어가 가장 많이 받는다', answer: 1, why: 'AI/ML은 16개 중 5위(1,430만)' },
 ] as const
-const verdicts = ['지지', '반대', '보류'] as const
+const verdicts = ['지지', '반대', '근거 부족', '보류'] as const
 
 /** The hypothesis cut into two pieces; each piece gets its own verdict, then the whole one is stamped. */
 function Judge() {
@@ -244,9 +243,9 @@ function Judge() {
       <b className="c13-jp-verdict-stamp">일부 지지</b>
       <ul>
         <li><b>근거</b> 직무별 월급 차이는 크지만 AI/ML은 1위가 아닙니다.</li>
-        <li><b>한계</b> 같은 직무도 나라에 따라 약 9배 차이 납니다. 직무보다 나라가 더 큰 요인입니다.</li>
+        <li><b>한계</b> 나라 · 연차를 섞은 평균입니다. AI/ML의 평균도 미국과 인도에서 약 9배 달랐습니다.</li>
         <li><b>한국</b> 28명뿐이라 직무별 판단은 보류합니다.</li>
-        <li><b>지우에게</b> AI/ML(1,430만)은 관심 직무인 백엔드(1,218만, 10위)보다 높지만 1위는 아닙니다. 나라 차이가 더 크니 함께 봅니다.</li>
+        <li><b>지우에게</b> AI/ML(1,430만)의 평균은 백엔드(1,218만, 10위)보다 높지만 1위는 아닙니다. 직무를 바꾸면 월급이 오른다는 뜻은 아닙니다.</li>
       </ul>
     </div>
   </div>
@@ -257,7 +256,7 @@ const koreaCount = 'clean.loc[clean["거주국"] == "South Korea", "직무"].val
 const koreaCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', koreaCount, koreaCount]
 const koreaNotes = ['한국에 사는 사람만 골라 직무별로 셉니다.',
   '한국 28명이 8개 직무에 흩어져 있습니다. 가장 많은 풀스택도 12명이라 직무별 평균을 비교할 수 없습니다.',
-  '가설에는 주장이 두 개 들어 있습니다. 조각마다 지지 · 반대 · 보류 중 하나를 고르면 근거가 나오고, 둘 다 고르면 가설 전체의 판단이 나옵니다.'] as const
+  '가설에는 주장이 두 개 들어 있습니다. 조각마다 판단을 하나씩 고르면 근거가 나오고, 둘 다 고르면 가설 전체의 판단이 나옵니다.'] as const
 
 function KoreaVerdict() {
   const { beat, controls } = useExampleSteps(koreaSteps)
@@ -266,7 +265,7 @@ function KoreaVerdict() {
     <Swap show={beat >= 2 ? 1 : 0}>
       {[<KoreaDots key="0" grouped={beat >= 1} />, <Judge key="1" />]}
     </Swap>
-    <CodeLine code={koreaCode[beat]} />
+    <CodeSteps codes={koreaCode} beat={beat} />
     <Note tone={beat === 1 ? 'warn' : 'info'}>{koreaNotes[beat]}</Note>
   </div>
 }
@@ -275,20 +274,19 @@ function KoreaVerdict() {
 
 /* Judging a hypothesis: split it into checkable pieces, stamp each with 지지 · 반대 · 보류,
    combine, and write the verdict with its evidence and its limits. */
-const judgeRules = [['지지', '숫자가 주장과 같은 방향'], ['반대', '숫자가 반대 방향이거나 차이가 없음'], ['보류', '판단할 숫자가 부족함 (인원이 적음 등)']] as const
-const judgePieces = [['① 직무에 따라 월급이 다르다', '지지', '프론트엔드 971만 ~ 임원 1,917만 · 약 2배 차이'], ['② AI/ML 엔지니어가 가장 많이 받는다', '반대', 'AI/ML은 16개 중 5위 (1,430만)']] as const
+const judgeRules = [['지지', '숫자가 주장과 같은 방향'], ['반대', '숫자가 주장과 맞지 않음'], ['근거 부족', '주장을 뒷받침할 뚜렷한 관계가 보이지 않음'], ['보류', '비교할 인원이 적거나 범위마다 방향이 다름']] as const
+const judgePieces = ['① 직무에 따라 월급이 다르다', '② AI/ML 엔지니어가 가장 많이 받는다'] as const
 
+/** Concept: split, then the four verdicts, then the empty card. The verdicts stay with the student. */
 function JudgeSteps({ beat }: { beat: number }) {
   return <div className="c13-judge" data-beat={beat}>
     <p className="c13-judge-h"><span className="c13-tag">가설 1</span>직무에 따라 월급이 다르고, AI/ML 엔지니어가 가장 많이 받을 것이다.</p>
+    {beat === 0 && <ul className="c13-judge-pieces">{judgePieces.map(text => <li key={text}><span>{text}</span></li>)}</ul>}
     {beat === 1 && <ul className="c13-judge-rules">{judgeRules.map(([name, rule]) => <li key={name} data-kind={name}><b>{name}</b><span>{rule}</span></li>)}</ul>}
-    {beat !== 1 && beat < 4 && <ul className="c13-judge-pieces">{judgePieces.map(([text, verdict, why]) => <li key={text}>
-      <span>{text}</span>{beat >= 2 && <><b className="c13-judge-stamp" data-kind={verdict}>{verdict}</b><small>{why}</small></>}</li>)}</ul>}
-    {beat === 3 && <p className="c13-judge-sum">지지 + 반대 → <b className="c13-judge-stamp" data-kind="일부 지지">일부 지지</b></p>}
-    {beat >= 4 && <dl className="c13-judge-card">
-      <dt>판단</dt><dd><b className="c13-judge-stamp" data-kind="일부 지지">일부 지지</b></dd>
-      <dt>근거</dt><dd>16개 직무(150명 이상) 평균 · 프론트엔드 971만 ~ 임원 1,917만 · AI/ML 5위 1,430만</dd>
-      <dt>한계</dt><dd>나라를 섞은 평균 · 개발자로 일하는 설문 응답자만 · 한국은 28명이라 직무별 보류</dd>
+    {beat >= 2 && <dl className="c13-judge-card">
+      <dt>판단</dt><dd>네 가지 중 하나</dd>
+      <dt>근거</dt><dd>어떤 숫자를 보고 판단했는지</dd>
+      <dt>한계</dt><dd>누구의 자료이고, 무엇을 맞추지 않았는지</dd>
     </dl>}
   </div>
 }
@@ -296,18 +294,18 @@ function JudgeSteps({ beat }: { beat: number }) {
 const concepts: readonly (Concept | undefined)[] = [
   undefined,
   undefined,
-  { title: '열 두 개로 묶기', definition: '`groupby(["거주국", "직무"])`처럼 묶는 기준을 두 개 주면, 결과의 이름표가 (나라, 직무) 두 겹이 됩니다. 이렇게 겹친 이름표를 **멀티 인덱스**라고 합니다.',
-    guide: '주소를 "시 → 구" 두 단계로 적는 것과 같습니다. 직무 봉투 안을 나라별로 한 번 더 나눕니다.',
+  { title: '열 두 개로 묶기', definition: '`groupby(["거주국", "직무"])`처럼 묶는 기준을 두 개 주면, 결과의 인덱스가 (나라, 직무) 두 겹이 됩니다. 이것을 **멀티 인덱스**라고 합니다.',
+    guide: 'AI/ML 엔지니어 294명의 평균은 나라를 구분하지 않은 숫자입니다. 직무 그룹을 나라별로 한 번 더 나눕니다.',
     takeaway: '같은 직무라도 **나라가 다르면** 월급이 크게 다릅니다.',
-    captions: ['직무 하나로 묶은 AI/ML 봉투', '나라까지 묶으면 이름표가 두 겹', '같은 직무, 나라마다 약 9배 차이'], picture: beat => <SplitEnvelope beat={beat} /> },
-  { title: 'pivot_table', definition: '**pivot_table**은 세로로 긴 묶음 결과를 행과 열이 있는 표로 펼칩니다. `index`는 행, `columns`는 열, `values`는 칸에 넣을 값, `aggfunc`는 계산 방법입니다.',
-    guide: '엑셀의 피벗 테이블과 같습니다. 줄줄이 적힌 목록을 가로세로 표로 바꿔 한눈에 비교합니다.',
+    captions: ['직무 하나로 묶은 AI/ML 그룹', '나라까지 묶으면 인덱스가 두 겹', '나라마다 평균을 따로 구할 수 있음'], picture: beat => <SplitEnvelope beat={beat} /> },
+  { title: 'pivot_table', definition: '**pivot_table**은 세로로 긴 그룹 결과를 행과 열이 있는 표로 펼칩니다. `index`는 행, `columns`는 열, `values`는 칸에 넣을 값, `aggfunc`는 계산 방법입니다.',
+    guide: '나라와 직무가 세로로 길게 이어지면 비교하기 어렵습니다. 직무를 가로로 펼치면 한 나라의 직무 차이는 좌우로, 한 직무의 나라 차이는 위아래로 볼 수 있습니다.',
     takeaway: '나라는 **행**, 직무는 **열**로 펼치면 두 기준의 차이가 한 표에 보입니다.',
-    captions: ['세로로 긴 결과: 이름표 (나라 | 직무)', 'columns="직무" → 직무가 가로로 펼쳐짐', '행은 나라, 열은 직무인 표'], picture: beat => <Unfold beat={beat} /> },
-  { title: '가설 판단 방법', definition: '가설은 **확인할 수 있는 조각**으로 나눠, 조각마다 숫자로 **지지 · 반대 · 보류**를 정합니다. 판단 옆에는 **근거와 한계**를 함께 적습니다.',
-    guide: '재판에서 혐의가 여러 개면 혐의마다 따로 판결하고, 판결문에는 증거와 함께 판단하지 못한 부분도 적습니다. 가설도 조각마다 따로 판단합니다.',
+    captions: ['세로로 긴 결과: 인덱스 (나라 | 직무)', 'columns="직무" → 직무가 가로로 펼쳐짐', '행은 나라, 열은 직무인 표'], picture: beat => <Unfold beat={beat} /> },
+  { title: '가설 판단 방법', definition: '가설은 **확인할 수 있는 조각**으로 나눠, 조각마다 숫자로 **지지 · 반대 · 근거 부족 · 보류** 중 하나를 정합니다. 판단 옆에는 **근거와 한계**를 함께 적습니다.',
+    guide: '“직무에 따라 다르다”가 맞아도 “AI/ML이 가장 많이 받는다”는 틀릴 수 있습니다. 두 주장을 나눠야 각각의 숫자로 판단할 수 있습니다.',
     takeaway: '판단은 **판단 · 근거 · 한계** 세 줄로 적습니다. 숫자가 부족하면 억지로 정하지 않고 보류합니다.',
-    captions: ['가설에 들어 있는 주장을 조각으로 나눔', '판단 기준: 지지 · 반대 · 보류', '조각마다 숫자로 판단', '조각을 합치면 일부 지지', '판단 · 근거 · 한계를 함께 적음'],
+    captions: ['가설에 들어 있는 주장을 나눕니다', '판단은 네 가지 중 하나를 고릅니다', '판단 · 근거 · 한계를 함께 적습니다'],
     picture: beat => <JudgeSteps beat={beat} /> },
 ]
 

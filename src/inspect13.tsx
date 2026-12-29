@@ -3,7 +3,7 @@ import type { ChapterScene } from './IntroLesson'
 import { FitScene, Note } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
-import { CodeLine, Stat, Swap, fmt, jobKo } from './data13'
+import { CodeLine, CodeSteps, Stat, Swap, fmt, jobKo } from './data13'
 import { HBars } from './start13'
 
 /* Lecture 13 · chapter 13-2: look at the data before computing. head/tail and what each column
@@ -62,7 +62,7 @@ function HeadTail() {
         {item.name === '직무' && <ul className="c13-ko">{jobSample.map(name => <li key={name}><code>{name}</code><span>{jobKo[name]}</span></li>)}<li className="c13-more">… 32종 대응표</li></ul>}
       </div>)}
     </Swap>
-    <Note tone={end === 'tail' ? 'warn' : 'info'}>{end === 'tail' ? '뒤쪽 세 사람은 연봉이 NaN입니다. 49190번은 나이·학력·코딩기간만 적었습니다.' : '열이 12개라 화면에는 다섯 열만 골라 보여 줍니다. 열을 누르면 뜻과 단위가 나옵니다.'}</Note>
+    <Note tone={end === 'tail' ? 'warn' : 'info'}>{end === 'tail' ? '뒤쪽 세 사람은 연봉이 NaN입니다. 49190번은 나이·학력·코딩기간만 적었습니다.' : picked.name === '원래금액' ? '응답자가 고른 통화로 적은 금액입니다. 같은 100이라도 100엔과 100달러는 다릅니다.' : picked.name === '연봉' ? '원래금액을 달러로 바꾼 1년 급여입니다. 나라가 달라도 같은 단위로 비교할 수 있습니다.' : '열이 12개라 표에는 다섯 열만 골라 보여 줍니다. 열을 누르면 뜻과 단위가 나옵니다.'}</Note>
   </div>
 }
 
@@ -84,8 +84,8 @@ const infoSteps = ['행 수 보기', 'info() 실행', '빈칸 많은 순으로']
 const infoCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'print(data.shape)', 'data.info()', 'data.isna().sum().sort_values(ascending=False)']
 const infoNotes = [
   '열마다 값이 몇 개 들었는지 봅니다. 행은 49,191개입니다.',
-  '49,191행 × 12열 · 일련번호는 이제 행 이름표라 열 수에서 빠졌습니다.',
-  '나이와 개발자구분만 49,191개가 꽉 찼습니다. 연봉은 23,947개 · 절반 넘게 비었습니다(13-3).',
+  '49,191행 × 12열 · 일련번호를 인덱스로 옮겨 13열에서 12열이 되었습니다.',
+  '나이와 개발자구분만 49,191개가 꽉 찼습니다. 연봉은 23,947개로 절반이 넘게 비었습니다. 처리 방법은 13-3에서 정합니다.',
   '빈칸이 많은 열부터 봅니다. 연봉·원래금액·거주국·통화가 함께 비어 있습니다.',
 ]
 
@@ -98,7 +98,7 @@ function InfoScene() {
       <Stat label="열" value={beat >= 1 ? '12' : '?'} />
     </div>
     <FillBars show={beat >= 2} sorted={beat >= 3} />
-    <CodeLine code={infoCode[beat]} />
+    <CodeSteps codes={infoCode} beat={beat} />
     <Note tone={beat >= 2 ? 'warn' : 'info'}>{infoNotes[beat]}</Note>
   </div>
 }
@@ -117,11 +117,11 @@ const descRows: readonly (readonly [string, ...string[]])[] = [
   ['max', '100.0', '100.0', '5.6e+74', '50000000.0'],
 ]
 const odd = [
-  { label: '연봉 최솟값', cells: [[3, 4]], text: '연봉 1달러 · 1년 급여로 볼 수 없습니다.' },
+  { label: '연봉 최솟값', cells: [[3, 4]], text: '연봉 1달러 · 13-1에서 본 응답입니다. 1년 급여가 맞는지 확인이 필요합니다.' },
   { label: '연봉 최댓값', cells: [[7, 4]], text: '연봉 5천만 달러 · 정말일까요?' },
   { label: '연차 최댓값', cells: [[7, 1], [7, 2]], text: '연차 100년, 코딩 100년 · 사람이 일할 수 있는 기간일까요?' },
   { label: '원래금액', cells: [[1, 3], [7, 3]], text: '5.6 × 10^74 · 74자리 숫자를 적은 사람이 있습니다.' },
-  { label: '평균 vs 중앙값', cells: [[1, 4], [5, 4]], text: '평균 101,762가 중앙값 75,320보다 훨씬 큽니다. 큰 값이 평균을 끌어올렸을 수 있습니다(13-4).' },
+  { label: '평균 vs 중앙값', cells: [[1, 4], [5, 4]], text: '평균 101,762가 중앙값 75,320보다 큽니다. 어떤 값이 평균을 크게 만들었을까요? 13-4에서 확인합니다.' },
   { label: '25% · 50% · 75%', cells: [[4, 4], [5, 4], [6, 4]], text: '연봉을 작은 순으로 줄 세웠을 때 25% 자리 38,171, 가운데(50%) 75,320, 75% 자리 120,596입니다. 가운데 절반이 이 사이에 있습니다.' },
   { label: '표준편차', cells: [[2, 4]], text: '연봉 표준편차(std) 461,757은 평균보다도 큽니다. 아주 큰 값 몇 개가 퍼진 정도까지 크게 만듭니다.' },
 ] as const
@@ -151,7 +151,7 @@ function ValueCounts() {
     <Choice label="개수 또는 비율" value={ratio ? 1 : 0} onChange={v => setRatio(v === 1)} center options={[{ value: 0, label: 'value_counts()' }, { value: 1, label: 'normalize=True' }]} />
     <HBars rows={ages.map(([label, count, share]) => ({ label: label + '세', value: ratio ? Math.round(share * 1000) / 10 : count }))} unit={ratio ? '%' : '명'} />
     <CodeLine code={ratio ? 'data["나이"].value_counts(normalize=True)' : 'data["나이"].value_counts()'} />
-    <Note tone="info">{ratio ? '비율로 바꾸면 25~34세가 33.6%로 가장 많습니다. 합하면 1(100%)입니다.' : '값마다 몇 명인지 많은 순으로 셉니다. 25~34세가 16,519명입니다.'}</Note>
+    <Note tone="info">{ratio ? '분모는 전체 응답자 49,191명입니다. 이 설문의 응답자 중 33.6%가 25~34세입니다.' : '많은 순으로 셉니다. 25~34세가 16,519명입니다. 나이 열에는 빈칸이 없어 모두 더하면 49,191명입니다.'}</Note>
   </div>
 }
 
@@ -175,9 +175,9 @@ const ctyCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["
 const ctyNotes = [
   '나라마다 응답자 수가 비슷할까요? 한국은 몇 명일까요?',
   '177개 나라 · 미국 7,233명이 가장 많습니다. 13,754명은 거주국이 비어 있습니다.',
-  '한국을 가리키는 이름이 두 가지입니다. 북한을 가리키는 이름도 두 가지가 섞여 있습니다.',
+  '한국을 가리키는 이름이 두 가지입니다. 나머지 두 이름은 북한입니다. Korea가 들어간다고 모두 합치면 안 됩니다.',
   '같은 나라를 다르게 적은 값은 하나로 맞춥니다. 북한 표기는 다른 나라라 그대로 둡니다.',
-  '한국은 86명 · 미국의 약 1.2%입니다. 한국만 떼어 나누면 몇 명씩 남을지 기억해 두세요(13-5·13-6).',
+  '48명 + 38명 = 86명입니다. 직무별로 나누면 그룹마다 몇 명이 남을까요? 13-6에서 확인합니다.',
 ]
 
 function Countries() {
@@ -191,7 +191,7 @@ function Countries() {
         <KoreaTags key="2" merged={beat >= 3} />,
       ]}
     </Swap>
-    <CodeLine code={ctyCode[beat]} />
+    <CodeSteps codes={ctyCode} beat={beat} />
     <Note tone={beat === 2 ? 'warn' : beat === 4 ? 'good' : 'info'}>{ctyNotes[beat]}</Note>
   </div>
 }
@@ -202,7 +202,7 @@ function MergeDemo({ beat }: { beat: number }) {
   return <div className="c13-merge-demo" data-beat={beat}>
     <span className="c13-name-tag" data-kind="kr"><code>South Korea</code><b>48</b></span>
     <span className="c13-name-tag" data-kind="kr"><code>Republic of Korea</code><b>38</b></span>
-    <span className="c13-envelope"><code>South Korea</code><b>{beat >= 2 ? 86 : beat === 1 ? '?' : ''}</b></span>
+    <span className="c13-envelope"><code>South Korea</code><b>{beat >= 1 ? '?' : ''}</b></span>
   </div>
 }
 
@@ -217,7 +217,7 @@ const salaryBins = [4324, 3465, 4102, 3691, 2627, 1647, 1323, 772, 660, 310, 275
 
 function Spread({ beat }: { beat: number }) {
   if (beat <= 1) return <div className="c13-spread">
-    {([[0.09, 'A반 · 65~75점에 모임', '표준편차 작음'], [0.2, 'B반 · 30~100점에 흩어짐', '표준편차 큼']] as const).map(([sd, name, std]) =>
+    {([[0.09, 'A 그룹 · 월급이 비슷함', '표준편차 작음'], [0.2, 'B 그룹 · 월급이 흩어짐', '표준편차 큼']] as const).map(([sd, name, std]) =>
       <figure key={name} className="c13-spread-fig">
         <svg viewBox="0 0 200 110" aria-hidden="true">
           <path className="c13-spread-hill" d={hillPath(sd) + 'L192 92L8 92Z'} />
@@ -225,7 +225,7 @@ function Spread({ beat }: { beat: number }) {
           <path className="c13-spread-mean" d="M100 14V96" />
           {beat >= 1 && <g className="c13-spread-sd"><path d={`M${100 - sd * 184} 102H${100 + sd * 184}`} /><path d={`M${100 - sd * 184} 98V106M${100 + sd * 184} 98V106`} /></g>}
         </svg>
-        <figcaption>{name}<span>평균 70점</span>{beat >= 1 && <b>{std}</b>}</figcaption>
+        <figcaption>{name}<span>평균 900만 원</span>{beat >= 1 && <b>{std}</b>}</figcaption>
       </figure>)}
   </div>
   const top = Math.max(...salaryBins), x = (v: number) => `${v / 3000}%`
@@ -236,7 +236,7 @@ function Spread({ beat }: { beat: number }) {
         <span className="c13-skew-line" data-kind="mean" style={{ left: x(101762) }}><em>평균 101,762</em></span></>}
     </div>
     <div className="c13-skew-axis">{['0', '10만', '20만', '30만 달러'].map((t, i) => <span key={t} style={{ left: `${i / 3 * 100}%` }}>{t}</span>)}</div>
-    {beat >= 3 && <small className="c13-skew-tail">오른쪽 꼬리 → 평균이 끌려감</small>}
+    {beat >= 3 && <small className="c13-skew-tail">큰 값이 오른쪽에 길게 이어짐</small>}
   </div>
 }
 
@@ -264,22 +264,22 @@ const concepts: readonly (Concept | undefined)[] = [
   { title: 'info', definition: '`info()`는 열마다 값이 들어 있는 개수(non-null)와 자료형을 한 번에 보여 줍니다.',
     guide: '행 수와 열마다 값의 개수를 비교하면 빈칸이 있는 열이 보입니다. 숫자로 계산할 열의 자료형도 함께 확인합니다.',
     takeaway: '행 수보다 적은 열에는 빈칸이 있습니다.',
-    captions: ['열마다 칸이 49,191개', '값이 있는 만큼 채워집니다', '주황 = 빈칸 · 연봉은 절반 넘게 비었습니다'],
+    captions: ['열마다 칸이 49,191개', '값이 있는 만큼 채워집니다', '주황색으로 남은 부분이 빈칸입니다'],
     picture: beat => <div className="c13-fill-demo" data-beat={beat}><FillBars show={beat >= 1} /></div> },
-  { title: '표준편차와 분포 모양', definition: '**표준편차(std)**는 값들이 평균에서 평균적으로 얼마나 떨어져 있는지입니다. **사분위수**는 값을 작은 순으로 줄 세웠을 때 25% · 50% · 75% 자리의 값입니다.',
-    guide: '두 반의 시험 평균이 똑같이 70점이어도, 한 반은 모두 65~75점이고 다른 반은 30점부터 100점까지 흩어져 있을 수 있습니다. 평균 하나로는 이 차이가 보이지 않습니다.',
-    takeaway: '평균 옆에 **퍼진 정도(표준편차, 사분위수)**를 함께 봅니다. 꼬리가 긴 자료는 평균이 꼬리 쪽으로 끌려갑니다.',
-    captions: ['평균이 같은 두 반 · 모양이 다름', '표준편차 = 평균에서 떨어진 정도 · 넓게 퍼질수록 큼', '연봉을 줄 세운 25% · 50% · 75% 자리', '오른쪽 꼬리가 길면 평균이 중앙값보다 오른쪽'],
+  { title: '표준편차와 분포 모양', definition: '**표준편차(std)**는 값들이 평균에서 얼마나 떨어져 퍼져 있는지를 나타냅니다. **사분위수**는 값을 작은 순으로 줄 세웠을 때 25% · 50% · 75% 자리의 값입니다.',
+    guide: '연습용으로 만든 두 그룹은 평균 월급이 900만 원으로 같습니다. 한 그룹은 모두 비슷하게 받고, 다른 그룹은 사람마다 크게 다릅니다. 평균 하나로는 이 차이가 보이지 않습니다. 이어서 실제 연봉의 분포를 봅니다.',
+    takeaway: '평균 옆에 **퍼진 정도(표준편차, 사분위수)**를 함께 봅니다. 아주 큰 값이 있으면 평균이 중앙값보다 커질 수 있습니다.',
+    captions: ['평균이 같은 두 그룹 · 퍼진 모양이 다름', '표준편차 = 평균에서 떨어진 정도 · 넓게 퍼질수록 큼', '연봉을 줄 세운 25% · 50% · 75% 자리', '큰 값이 길게 이어지면 평균이 중앙값보다 커짐'],
     picture: beat => <Spread beat={beat} /> },
   { title: '표본과 응답자', definition: '**모집단**은 알고 싶은 전체이고, **표본**은 실제로 조사한 일부입니다. 이 설문은 답한 사람만 담고 있습니다.',
-    guide: '국 간을 볼 때 한 숟가락으로 냄비 전체를 짐작합니다. 잘 저은 뒤 떠야 하는데, 위에 뜬 것만 뜨면 냄비 전체 맛을 잘못 판단합니다. 설문에 답하는 사람도 고루 섞인 숟가락이 아닙니다.',
+    guide: '개발자라도 Stack Overflow를 쓰지 않거나 설문을 보지 못했다면 이 자료에 없습니다. 답한 사람이 전 세계 개발자를 고르게 대표한다고 볼 수 없습니다.',
     takeaway: '결과는 **“응답자의 몇 %”**로 말합니다. 모든 개발자에 대한 말로 넓히지 않습니다.',
     captions: ['모집단 = 알고 싶은 전체', '표본 = 실제로 답한 사람', '답하는 사람은 한쪽에 몰려 있을 수 있음 = 응답자 편향', '“응답자의 33.6%가 25~34세”라고 말합니다'],
     picture: beat => <Sample beat={beat} /> },
   { title: '같은 대상, 다른 이름', definition: '같은 대상을 여러 방식으로 적은 값을 하나로 맞추는 일을 **표기 통일**이라고 합니다. `replace({바꿀 값: 새 값})`은 열 안의 값을 사전에 적은 대로 바꾼 새 Series를 돌려줍니다.',
-    guide: '설문에서 한국을 고르는 칸이 두 가지였습니다. 같은 나라를 다르게 적은 값은 세기 전에 하나로 맞춥니다. 같은 이름처럼 보여도 다른 대상(북한)은 합치지 않습니다.',
+    guide: '표에는 한국이 두 이름으로 적혀 있습니다. 이름이 다르면 pandas는 다른 나라로 셉니다. 세기 전에 하나로 맞추고, 이름이 비슷한 다른 나라는 합치지 않습니다.',
     takeaway: '세기 전에 같은 대상이 여러 이름으로 적혀 있지 않은지 봅니다.',
-    captions: ['같은 나라, 두 이름', '한 봉투로 모읍니다', 'South Korea 86명'], picture: beat => <MergeDemo beat={beat} /> },
+    captions: ['같은 나라, 두 이름', '하나의 이름으로 맞춥니다', '이름을 맞춘 뒤 다시 셉니다'], picture: beat => <MergeDemo beat={beat} /> },
 ]
 
 export function inspectIntros(scenes: readonly ChapterScene[]) {
