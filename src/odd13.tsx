@@ -6,7 +6,7 @@ import { Icon } from './icons'
 import { CodeSteps, Swap, fmt } from './data13'
 
 /* Lecture 13 · two scenes of chapter 13-2 (moved from 13-1 on 2026-12-29): who wrote a pay of one dollar, and what
-   preprocessing is, right before the chapters that do it (13-3 ~ 13-5). */
+   preprocessing is, right before the chapters that do it (13-3 and 13-4). */
 
 /* ---------- the lowest pay: who wrote it, and what did they write? ---------- */
 
