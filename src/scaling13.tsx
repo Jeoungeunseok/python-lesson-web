@@ -32,10 +32,10 @@ const scaleNotes = ['1번 응답자의 연봉과 연차 중 어느 쪽이 더 �
   '가장 작은 값을 0, 가장 큰 값을 1로 맞췄습니다. 1번의 연봉은 0.061, 연차는 0.119입니다. 연봉은 988,273달러 같은 큰 값 때문에 91%가 0.2보다 작은 쪽에 몰립니다.',
   '평균을 0, 표준편차를 1로 맞췄습니다. 1번은 연봉과 연차가 모두 평균보다 작고(−), 연봉이 평균에 더 가깝습니다.',
   '두 열의 상관계수는 스케일링 전과 후가 모두 0.30입니다. 가설 세 개는 원래 값으로 확인하므로 결과가 바뀌지 않습니다.',
-  '1번과 2번의 차이를 원래 값으로 재면 연봉만 보입니다. 두 열을 함께 재는 일이라면 먼저 크기를 맞춥니다.'] as const
+  '두 사람의 차이를 더할 때 원래 값(43,157 + 6)이면 연봉만 보입니다. 표준화하면(0.52 + 0.63) 두 열이 함께 보입니다.'] as const
 const whenScale = [
-  { need: true, title: '크기를 맞춥니다', items: ['비슷한 사람 찾기 · 묶기 (거리를 잴 때)', '여러 열을 함께 배우는 모델 (신경망 등)'] },
-  { need: false, title: '보통 원래 값을 씁니다', items: ['그룹 평균 비교 · 상관계수 (우리 가설)', '기준값으로 나누는 모델 (결정 트리)'] },
+  { need: true, title: '섞는다 → 스케일링', items: ['연봉과 연차가 둘 다 비슷한 사람 찾기', '여러 열을 함께 배우는 모델 (신경망 등)'] },
+  { need: false, title: '안 섞는다 → 원래 값', items: ['가설 1 · 3: 월급은 월급끼리 비교', '가설 2: 상관계수는 스스로 크기를 맞춤'] },
 ] as const
 
 export function Scaling() {
@@ -50,11 +50,13 @@ export function Scaling() {
           <Stat label="연봉–연차 상관계수 · 표준화한 값" value="0.30" tone="good" sub="달라지지 않음" />
         </div>,
         <div className="c13-when" key="4">
+          <p className="c13-when-ask">단위가 다른 열의 숫자를 <b>한데 섞어서</b> 계산하나요?</p>
           <div className="c13-row">
             <Stat label="1번과 2번의 차이 · 원래 값" value="43,157 · 6" sub="연봉(달러) · 연차(년)" />
             <Stat label="1번과 2번의 차이 · 표준화한 값" value="0.52 · 0.63" tone="good" sub="연봉 · 연차" />
           </div>
           <div className="c13-when-cards">{whenScale.map(card => <div key={card.title} data-need={card.need}><b>{card.title}</b><ul>{card.items.map(item => <li key={item}>{item}</li>)}</ul></div>)}</div>
+          <p className="c13-when-now"><b>이번 분석 · 사용 안 함</b> 세 가설 모두 단위가 다른 숫자를 섞지 않습니다.</p>
         </div>,
       ]}
     </Swap>

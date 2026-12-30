@@ -153,6 +153,8 @@
 
 - 계산과 숫자는 바꾸지 않았다. `values.py`는 123/123(pandas 2.2.3 · 3.0.5)이다.
 
+- 2026-12-30 스케일링을 쓸 때와 쓰지 않을 때를 가르는 말을 정했다(강의 소유자 요청): **“단위가 다른 열의 숫자를 한데 섞어서 계산하나요?”** 앞의 '크기가 다른 열을 함께 계산할 때'는 상관계수와 헷갈려서 바꿨다. 상관계수는 계산하면서 스스로 크기를 맞춘다. 13-4 스케일링 마지막 단계에 '이번 분석 · 사용 안 함'과 이유를 적었다. 노트북 13-4 ⑪의 표도 같은 질문으로 바꿨다.
+
 ## 장면 구성
 
 - 장면 수: 13-1 7 · 13-2 7 · 13-3 6 · 13-4 11 · 13-5 7 · 13-6 5 · 13-7 6 · 13-8 7 · 13-9 5 = **61장면**(2026-12-21 재구성, 2026-12-22 13-4 IQR · 박스플롯 합침, 2026-12-29 순서 변경과 스케일링, 2026-12-30 13-5 비교 규칙).
@@ -306,7 +308,7 @@
 | 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1Gt4w_JcDasLPbAHzuMmRV03ZgtDdFXtZ` | `1nftTAkqPedPsLnNh09sCDDYOHJ5mXZGR` |
 | 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1h7NYSjz3K3Ul1XOKiNuA7aBEfKgNZLcP` | `1d9KhJFLOCRxvSjb_rn840G_044AkVkv2` |
 | 13-3 | 13-3_결측치.ipynb | `missing13` | `10GIStxOka7COSDfMPZvMKvZ5jT_hOsVQ` | `1MEYRF4bd3e4qCS0rSf7-IZAFuBW5El_d` |
-| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1WuCLxmNPGeMlo1CPuVDMHAQhFMbZ27vw` | `1xNcyNap6uZ5HyuIRBINYVSpCpIZitCNa` |
+| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1LENv3xOG_hrTYJyURb9WwAoKSP3GA48E` | `1N6gf4Hacz7J6uL5FqbG97jfyypknl7Ko` |
 | 13-5 | 13-5_월급_비교_준비.ipynb | `monthlyPay13` | `1ozy64ltTv5rq7PojsqF3YTS25kAAE_Fw` | `1oGXPtwKvK-yR2HJLNdgfDTbAcJVxF1B5` |
 | 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1pG443eQvQQaVmNEJbR-7hw09ropBr6G3` | `1XR-H7dJCT9jATGy0chDenHby7Tu_9ppL` |
 | 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1SyCmTBoLrIPlrNzDQRhm9Uq6ziSfB1LH` | `1VGR86om9w9uiitSO2_3MiMY6Xe1_-l7K` |
