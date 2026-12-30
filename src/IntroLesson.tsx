@@ -258,8 +258,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
     fullscreenButton.current?.focus({ preventScroll: true })
   }, [presentation?.presenting])
 
-  /* Full screen gives the stage far more room than the page. Card scenes (FitScene) already zoom to
-     fill it; every other scene is magnified as a whole here: it is laid out in a smaller box and
+  /* Card scenes (FitScene) already zoom to fill the stage, on the page and in full screen; every other scene is magnified as a whole here: it is laid out in a smaller box and
      zoomed back up to the stage, as large as it goes without anything overflowing. The layout box
      never gets narrower than a regular desktop stage, so a scene keeps its desktop arrangement.
      Classroom controls keep their size through --fit-scale, like inside FitScene. */
@@ -267,7 +266,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
     const outer = stageBox.current, scene = stage.current
     if (!outer || !scene) return
     const clear = () => { for (const name of ['zoom', 'width', 'height', '--fit-scale']) scene.style.removeProperty(name); scene.removeAttribute('data-zoomed') }
-    if (!presentation?.presenting || innerWidth < 961 || innerHeight < 600) { clear(); return }
+    if (innerWidth < 961 || innerHeight < 600) { clear(); return }
     let zoom = 1
     const apply = (value: number) => {
       const box = outer.getBoundingClientRect()
@@ -299,7 +298,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
       clear()
       if (scene.querySelector('.fit-scene')) { zoom = 1; return }
       const box = outer.getBoundingClientRect()
-      const ceiling = Math.min(upTo, 2, box.width / 760, box.height / 430)
+      const ceiling = presentation?.presenting ? Math.min(upTo, 2, box.width / 760, box.height / 430) : Math.min(upTo, 1.7, box.width / 700, box.height / 320)
       if (ceiling <= 1.02) { zoom = 1; return }
       measureBase()
       let low = 1, high = ceiling
@@ -404,7 +403,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
 
   const sceneActions = <>
     <button type="button" className="quiet" disabled={step === 0 && !inPractice && !(intro?.opener && opened)} onClick={goPrevious}>이전</button>
-    {(!last || intro) && <button type="button" className="primary" onClick={goNext}>{opener && intro?.content ? '다음 · 설명 보기' : intro ? '다음 · 예시 보기' : '다음 장면'}<Icon name="arrow" size={16} /></button>}
+    {(!last || intro) && <button type="button" className="primary" onClick={goNext}>{opener && intro?.content ? '설명 보기' : intro ? '예시 보기' : '다음 장면'}<Icon name="arrow" size={16} /></button>}
     {last && !intro && nextChapter && <button type="button" className="primary" onClick={nextChapter}>다음 챕터<Icon name="arrow" size={16} /></button>}
   </>
 
@@ -456,8 +455,8 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
         <nav className="intro-controls" aria-label="현재 챕터 장면 이동">{sceneActions}</nav>
       </section>
       {!intro && help?.(step) && <section className="panel help-panel">{help(step)}</section>}
-      <section className="panel">
-        <h2>배울 내용</h2>
+      <details className="panel goals-panel">
+        <summary>배울 내용 <small>{complete ? scenes.length : step} / {scenes.length}</small></summary>
         <ul className="checklist intro-checklist">
           {scenes.map(({ aim }, index) => {
             const done = index < step || complete
@@ -467,7 +466,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
             </li>
           })}
         </ul>
-      </section>
+      </details>
     </aside>
     <nav className="scene-dock" aria-label="장면 이동">
       <button type="button" className="quiet" disabled={step === 0 && !inPractice && !(intro?.opener && opened)} onClick={() => dockMove(goPrevious)}>이전</button>
