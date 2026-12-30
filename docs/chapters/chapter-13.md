@@ -303,11 +303,11 @@
 | 챕터 | 실습용 파일 | 웹 연결 key | 실습용 Drive id | 강사용 Drive id(웹 연결 금지) |
 |---|---|---|---|---|
 | (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` | — |
-| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1Sl21uhHXU0SFz9aTg7coCIfZKU-mK9mR` | `1M9NzqYUkBh_mV8z06LYBPpULqsXyixn8` |
-| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1WD80XCA5EHztrHL29SFFXisU9jmNHRx6` | `1zigApHd8smAOu2KN_S6oWsU1lFz-FSSh` |
+| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1xjDImzc6ZS1hbdi67ENhl5ljJ04Ex6jI` | `1cmpmLCa20w914DYYBekf8tJ2EvFK0MEN` |
+| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1WD80XCA5EHztrHL29SFFXisU9jmNHRx6` | `1edPa35-VbH-d7NFBO45ZNMtogc-X3gNF` |
 | 13-3 | 13-3_결측치.ipynb | `missing13` | `1kCOjdDxflnXmhOwkJAY8ekKnfvqLNto6` | `1ph_UZ4eXT7TOpvxhoiebeW32zufcTRop` |
-| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1EfwGheU-4FELp0KdIQg4dIXvsiBjvA1N` | `1hJFpDEZkA1kTocu2BWTpQ4ZYhiJeom6Z` |
-| 13-5 | 13-5_실습_월급과_그룹_평균.ipynb | `monthlyPay13` | `1JDu9xPKPEMOy6Cbd-lyYk08M7vYbNSvb` | `1LZS0sCNWYwwKnhVYzzNbjjFCb5FOi8G5` |
+| 13-4 | 13-4_이상치.ipynb | `outliers13` | `14tooxrk5C3vDH_Fc1rp-KYYu1RkDRBZe` | `1xrcU_OEFjd9s0ihS3xSN5owbEIKQh26T` |
+| 13-5 | 13-5_월급_비교_준비.ipynb | `monthlyPay13` | `1o6xUAiu4iU-lNoNTIGh7c1w6nndCkpqF` | `14iHCedFz11089pd3RYqFkoGejLUoEMqf` |
 | 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1HXWY12jAQ_dPIlvJiUvBHo2_bG6xAWut` | `1AUlzd_2hKPi8uYudNeDFs9rBz7OCBuD_` |
 | 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1sJcsfkPxK8ChESGJy4RuXBILtCU88-3J` | `1tpCnmcdZuNbxYBgb1X6Rm6vM0djyI0DD` |
 | 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `1HvGDiVI7p-PyG4NLsidfhXtQDcMVg5Ou` | `1d3Wy8oNQGFM9rBl-YPzAQufNu2682bOQ` |
@@ -324,7 +324,7 @@
 - 2026-12-23: “결측치는 뜻이 나오는데 이상치 · 가설 1~3 · 그룹 평균은 왜 없나”(강의 소유자 지적). 13-2와 13-4 ~ 13-9의 첫 장면에 **뜻과 할 일을 알려 주는 여는 화면**(`definition`)을 넣었다: 데이터 확인 · 이상치 · 그룹 평균 · 가설 1 · 가설 2 · 가설 3 · 결과 종합과 인사이트. 정의를 먼저 쓰고 오른쪽 설명에 비유를 하나 둔다. 13-1과 13-3은 첫 개념 시연이 이미 뜻을 설명한다. 이제 모든 챕터가 강사 그림으로 시작하고, 여는 화면은 모두 28곳이다(그림은 겹치지 않음). 개념 시연이 없는 첫 장면(13-2 · 13-5 · 13-6 · 13-8)은 여는 화면에서 바로 예시로 넘어간다.
 - 2026-12-23 오후: 강사 그림을 **챕터마다 한 장**(강의 소유자가 만든 57컷, 파일 이름은 `강의-챕터-챕터 id`)으로 바꿨다. 13-1 ~ 13-9의 첫 여는 화면 9곳에만 그림이 있고, 중간 여는 화면 19곳은 그림 없이 질문만 남겼다(주제와 맞지 않는 그림을 없애기 위해). 13-3 첫 화면은 공구 상자 그림과 “빈칸을 만나면 어떻게 할까요?” 대신 빈칸 있는 표와 ‘결측치란?’ 정의로 바꿨다. 휴대폰에서 그림이 눌리던 것과 기울어져 등장하던 것을 고쳤다. 13-8 그림은 오르는 화살표가 결론(보류)과 다르게 읽힐 수 있어, 새 그림이 오면 `src/teacher/13-8-ai-use.webp`만 바꾼다.
 - 2026-12-29: 첫 장면이 아닌 여는 화면 20곳에 **질문 그림**을 넣고 질문 글씨를 키웠다(강의 소유자가 세 안 중 "글씨 키우기 + 질문 그림"을 고름). 그림은 `src/openerArt13.tsx`에서 표·카드·막대로 그리고, `SceneOpener`의 `picture`로 넣는다. 그림이 있으면 숫자 목록(`facts`)은 화면에 나오지 않는다. 다음 장면에서 구할 값은 `?`로 둔다. 13-3의 칸 20개와 13-4의 점, 13-5의 응답 모양은 개수를 줄인 예시 그림이다. 순서 변경 뒤 여는 화면 위치: 13-1 장면 2 · 4 · 6, 13-2 장면 2 · 6 · 7, 13-4 장면 2 · 4 · 8 · 10, 13-5 장면 2 · 4.
-- README: 실습용 `1KLPlmduUMNQlIkm0H-g8FgAfrAFuSqYa`, 강사용 `1aP8rGIi_8ExFdZ8zjdcLzDeBatPoG3IJ`, `data/` `1w8XvT2v6jXEAivcRwJzmJpkRbMfvjrXO`(실습용 · 강사용은 2026-12-29).
+- README: 실습용 `1PJB6PEv6EsTLLMbQviPbgWn3yp-TafWa`, 강사용 `1Y7w0en60x4c4Zx7fkYqxkBygmLeuRBxl`, `data/` `1w8XvT2v6jXEAivcRwJzmJpkRbMfvjrXO`(실습용 · 강사용은 2026-12-30).
 - 재구성 노트북(2026-12-21): 실습용 여덟 개(13-3은 바이트 단위로 같아 그대로)와 강사용 아홉 개, README 세 개를 다시 올리고 예전 파일은 휴지통으로 옮겼다. 강사용 13-1에 강의 소유자가 Colab에서 더한 인코딩 메모(바이트로 저장, 영문 · 숫자는 1바이트, 암호표 비유)는 `build.py`에 합쳤다(한글 한 글자 utf-8 3바이트 · euc-kr 2바이트로 바로잡음). `verify.py`(pandas 2.2.3)로 아홉 개 모두 에러 셀 외 오류 없음, `values.py` 107/107.
 - `SO2025_Salary.csv`는 13열(10,461,002바이트)로 커져 커넥터 한도(10MB)를 넘는다. 강의 소유자가 Drive에서 기존 파일(`1rs9YNVQW8u_j-nMLo8G-BE8J2s_SHt1k`)에 '새 버전 업로드'로 올렸다(2026-12-21, 10,461,002바이트 확인). 파일은 장치 `Claude outputs/lecture13_wip/data_new/`와 `notebooks-src/lecture13/data/`에 있다.
 - 웹 개념 보강에 맞춘 노트북 갱신(2026-12-15): 13-7 ④ 히트맵과 13-8 ⑦ 조건 맞추기(신입만 · 미국만, 실습 3번 추가)를 필수 절로 바꿔 실습용 두 개와 README를 다시 올렸다. 강사용은 13-2 ~ 13-8의 '웹 시연'을 새 버튼 순서로 고치고, 13-8 해설의 FastAPI 20년 이상 비율을 18%(18.48%)로 바로잡고, 13-4 ③ [강사 시연] 박스플롯을 log10 값으로 그리게 바꿔 다시 올렸다. 실습용 나머지는 바이트 단위로 같다.
