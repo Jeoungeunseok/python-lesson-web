@@ -2985,6 +2985,10 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 .scene-opener h2 { font-size: 1.8rem; line-height: 1.32; letter-spacing: -.04em; text-wrap: balance; }
 .scene-opener-definition { margin: 10px 0 0; color: #33465f; font-size: 1.08rem; line-height: 1.6; }
 .scene-opener:has(.scene-opener-definition) { grid-template-columns: minmax(0, 300px) minmax(0, 420px); }
+/* 13-1 has no definition; its picture keeps the size of the other lecture 13 openers */
+@media (min-width: 961px) {
+  .lecture-13 .scene-opener:not([data-plain], [data-picture]) { grid-template-columns: minmax(0, 300px) minmax(0, 390px); }
+}
 .scene-opener dl { margin: 14px 0 20px; }
 .scene-opener dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid #c8d7ed; font-size: 1.1rem; }
 .scene-opener dt { color: #33465f; }
