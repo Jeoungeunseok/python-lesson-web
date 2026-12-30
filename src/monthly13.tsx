@@ -97,7 +97,7 @@ function MonthlyColumn() {
 const worldSteps = ['평균 · 중앙값', '한국 이름 확인', '한국만 보기'] as const
 const worldCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean["월급"].mean(), clean["월급"].median()', 'clean["거주국"].unique()', 'kr = clean.loc[clean["거주국"] == "South Korea", "월급"]']
 const worldNotes = ['전체 평균과 한국 평균을 구합니다.', '19,024명의 평균은 1,181만 원, 중앙값은 987만 원입니다. 월급이 아주 높은 사람들이 있어 평균이 중앙값보다 큽니다.',
-  '한국은 South Korea로 적혀 있습니다. 13-2에서 두 이름을 하나로 맞췄습니다. 표에 적힌 이름과 똑같이 써야 고를 수 있습니다.', '한국 거주 응답자는 28명입니다. 평균 721만 원, 중앙값 536만 원입니다. 인원이 적어 한국에 사는 개발자 전체의 월급으로 말하기 어렵습니다.'] as const
+  '한국은 South Korea로 적혀 있습니다. 13-3에서 두 이름을 하나로 맞췄습니다. 표에 적힌 이름과 똑같이 써야 고를 수 있습니다.', '한국 거주 응답자는 28명입니다. 평균 721만 원, 중앙값 536만 원입니다. 인원이 적어 한국에 사는 개발자 전체의 월급으로 말하기 어렵습니다.'] as const
 
 /* Monthly pay in 만 원 on a 0 ~ 4,000 axis. All: 250만-wide bins of the 19,024 people (last bin = 3,750 and up).
    Korea: the 28 people one by one. pandas 2.2.3. */

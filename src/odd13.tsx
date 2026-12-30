@@ -102,7 +102,7 @@ export function Doubts() {
 
 /** Concept: preprocessing as four small jobs, each with its survey example. */
 const prepJobs = [
-  { name: '찾기', icon: 'search', note: '연봉 빈칸, 1달러처럼 눈에 띄는 값' },
+  { name: '찾기', icon: 'search', note: '연봉 빈칸, 1달러, 한국의 두 이름' },
   { name: '확인하기', icon: 'receipt', note: '같은 사람의 통화 · 원래금액 · 나이' },
   { name: '정하기', icon: 'calculator', note: '근거가 있으면 고치고, 없으면 보류' },
   { name: '기록하기', icon: 'lock', note: '무엇을 몇 개 바꾸고 뺐는지' },
@@ -113,7 +113,7 @@ function PrepJobs({ beat }: { beat: number }) {
 }
 
 export const prepConcept: Concept =
-  { title: '데이터 전처리', definition: '**데이터 전처리**(Data Preprocessing)는 원본 데이터를 분석에 쓸 수 있는 상태로 정리하는 작업입니다. 값이 빠진 칸(**결측치**)과 유난히 크거나 작은 값(**이상치**)을 찾고, 단위와 자료형도 맞춥니다.',
+  { title: '데이터 전처리', definition: '**데이터 전처리**(Data Preprocessing)는 원본 데이터를 분석에 쓸 수 있는 상태로 정리하는 작업입니다. 값이 빠진 칸(**결측치**)과 유난히 크거나 작은 값(**이상치**)을 찾고, 단위와 이름, 자료형도 맞춥니다.',
     guide: '연봉이 비어 있거나 1달러라고 적힌 응답이 있습니다. 바로 지우거나 고치지 않습니다. 같은 사람이 적은 통화와 원래금액을 먼저 보고, 고칠 근거가 있는지 확인합니다.',
     takeaway: '근거가 있으면 고치고, 근거가 없으면 **보류**합니다.',
     captions: ['연봉 열에서 눈에 띄는 값을 찾습니다', '같은 사람의 다른 답을 봅니다', '고칠지 보류할지 정합니다', '무엇을 바꿨는지 적어 둡니다'],

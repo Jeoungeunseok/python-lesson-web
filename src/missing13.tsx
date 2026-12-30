@@ -5,10 +5,12 @@ import { ConceptDemo, type Concept } from './matplotlib12'
 import { Icon } from './icons'
 import { CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
+import { KoreaTags } from './inspect13'
 
 /* Lecture 13 · chapter 13-3: missing values. Count them, look at the rows, try the common
    textbook way (fill with the mean) and see what it does, check the original answers, fill only
-   what has evidence (USD answers), label empty categories and hold the rest. */
+   what has evidence (USD answers), label empty categories, hold the rest, and give one country
+   written two ways a single name. */
 
 /* ---------- pictures ---------- */
 
@@ -299,6 +301,34 @@ function MeanDemo({ beat }: { beat: number }) {
   </div>
 }
 
+/* ---------- one name for one country ---------- */
+
+const joinSteps = ['두 이름 세기', 'replace로 합치기', '한국 다시 세기'] as const
+const joinCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["거주국"].value_counts().loc[["South Korea", "Republic of Korea"]]',
+  'data["거주국"] = data["거주국"].replace({"Republic of Korea": "South Korea"})', '(data["거주국"] == "South Korea").sum()']
+const joinNotes = ['13-2에서 찾은 문제가 하나 남았습니다. 한국이 두 이름으로 적혀 있습니다.',
+  '48명과 38명입니다. 두 이름은 모두 한국을 가리킵니다. 이것이 하나로 맞추는 근거입니다.',
+  'Republic of Korea만 South Korea로 바꿔 다시 저장합니다. 북한 표기 두 개는 다른 나라라 그대로 둡니다.',
+  '48명 + 38명 = 86명입니다. 이름을 맞춰도 세 가설의 판단은 바뀌지 않습니다. 한국 응답자가 적어 어떻게 다룰지는 13-5에서 정합니다.']
+
+function JoinNames() {
+  const { beat, controls } = useExampleSteps(joinSteps)
+  return <div className="flow-stack c13-scene">
+    {controls}
+    <KoreaTags counted={beat >= 1} merged={beat >= 2} total={beat >= 3 ? '86' : '?'} />
+    <CodeSteps codes={joinCode} beat={beat} />
+    <Note tone={beat >= 3 ? 'good' : beat === 2 ? 'warn' : 'info'}>{joinNotes[beat]}</Note>
+  </div>
+}
+
+function MergeDemo({ beat }: { beat: number }) {
+  return <div className="c13-merge-demo" data-beat={beat}>
+    <span className="c13-name-tag" data-kind="kr"><code>South Korea</code><b>48</b></span>
+    <span className="c13-name-tag" data-kind="kr"><code>Republic of Korea</code><b>38</b></span>
+    <span className="c13-envelope"><code>South Korea</code><b>{beat >= 1 ? '?' : ''}</b></span>
+  </div>
+}
+
 const concepts: readonly (Concept | undefined)[] = [
   { title: '결측치', definition: '**결측치**는 자리는 있는데 값이 없는 칸입니다. pandas는 `NaN`으로 표시하고, `isna()`로 찾습니다.',
     guide: '연봉이 빈 응답을 처리하는 방법은 네 가지입니다. 같은 사람의 다른 답에 근거가 있는지 먼저 보고 방법을 고릅니다.',
@@ -324,6 +354,10 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '범주 빈칸에는 **무응답이라고 표시**하고, 근거 없는 숫자 빈칸은 **보류**합니다.',
     captions: ['숫자 열과 범주(종류) 열', '숫자는 평균 · 범주는 개수 세기', '범주 빈칸 → 무응답 · 답하지 않았다는 사실', '숫자 빈칸에 0이나 평균 → 말하지 않은 금액 · 그래서 보류'],
     picture: beat => <ColumnKinds beat={beat} /> },
+  { title: '같은 대상, 다른 이름', definition: '같은 대상을 여러 방식으로 적은 값을 하나로 맞추는 일을 **표기 통일**이라고 합니다. `replace({바꿀 값: 새 값})`은 열 안의 값을 사전에 적은 대로 바꾼 새 Series를 돌려줍니다.',
+    guide: '표에는 한국이 두 이름으로 적혀 있습니다. 이름이 다르면 pandas는 다른 나라로 셉니다. 세기 전에 하나로 맞추고, 이름이 비슷한 다른 나라는 합치지 않습니다.',
+    takeaway: '세기 전에 같은 대상이 여러 이름으로 적혀 있지 않은지 봅니다.',
+    captions: ['같은 나라, 두 이름', '하나의 이름으로 맞춥니다', '이름을 맞춘 뒤 다시 셉니다'], picture: beat => <MergeDemo beat={beat} /> },
 ]
 
 export function missingIntros(scenes: readonly ChapterScene[]) {
@@ -339,5 +373,6 @@ export function MissingScene({ step }: { step: number }) {
   if (step === 2) return <MeanFill />
   if (step === 3) return <CheckSource />
   if (step === 4) return <FillEvidence />
-  return <HoldRest />
+  if (step === 5) return <HoldRest />
+  return <JoinNames />
 }

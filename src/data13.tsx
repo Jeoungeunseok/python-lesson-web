@@ -32,10 +32,10 @@ export const previewCode = [
   'skills_path = "data/SO2025_Skills.csv"',
   'data = pd.read_csv(salary_path, encoding="utf8").set_index("일련번호")',
   'skills = pd.read_csv(skills_path, encoding="euc-kr", index_col="일련번호")',
-  'data["거주국"] = data["거주국"].replace({"Republic of Korea": "South Korea"})',
   'usd = (data["통화"] == "USD United States dollar") & (data["원래금액"] > 0)',
   'data["연봉"] = data["연봉"].fillna(data.loc[usd, "원래금액"])',
   'data["AI사용"] = data["AI사용"].fillna("무응답")',
+  'data["거주국"] = data["거주국"].replace({"Republic of Korea": "South Korea"})',
   'age_upper = {"18-24 years old": 24, "25-34 years old": 34, "35-44 years old": 44,',
   '             "45-54 years old": 54, "55-64 years old": 64}',
   'age_max = data["나이"].map(age_upper)',
@@ -60,7 +60,7 @@ export const previewCode = [
   'print(six.pivot_table(index="거주국", columns="AI사용", values="월급", aggfunc="mean"))',
 ] as const
 /** Lines of previewCode in each of the six parts. */
-export const previewParts = [[0, 1, 2, 3, 4, 5, 6], [7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19], [20], [21, 22, 23, 24, 28, 29, 30, 31], [25, 26, 27]] as const
+export const previewParts = [[0, 1, 2, 3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19], [20], [21, 22, 23, 24, 28, 29, 30, 31], [25, 26, 27]] as const
 
 /** Jobs with 150 or more people in the analysis table (19,024 people who work as developers), mean monthly pay in 만 원, lowest first. */
 export const jobPay: readonly (readonly [string, number, number])[] = [

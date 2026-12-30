@@ -375,19 +375,21 @@ function TargetScene() {
 
 const topValues = ['5.6e+74', '8.0e+23', '9.2e+18', '1.0e+17', '1.0e+15', '6.1e+09', '1.8e+09', '1.0e+09', '1.4e+08', '5.0e+07', '3.4e+07', '1.8e+07']
 const sens = [[100, 304, 19261, 1166], [1000, 724, 19024, 1181], [5000, 1708, 18388, 1220], [10000, 2565, 17765, 1260]] as const
+/** Upper cut: held among all rows, rows and pay (만 원) inside the target. The last row has no upper cut. */
+const sensTop = [['500,000달러', 215, 18895, 1136, 975], ['999,999달러', 63, 19024, 1181, 987], ['2,000,000달러', 29, 19050, 1200, 987], ['기준 없음', 0, 19064, 1358, 987]] as const
 
 function SalaryCut() {
-  const { beat, controls } = useExampleSteps(['가장 큰 값 보기', '보류 기준 적용', '아래 기준 바꿔 보기', '기준 정하기'] as const)
+  const { beat, controls } = useExampleSteps(['가장 큰 값 보기', '보류 기준 적용', '아래 기준 바꿔 보기', '위 기준 바꿔 보기', '기준 정하기'] as const)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat >= 4 ? 2 : beat >= 3 ? 1 : 0}>
+    <Swap show={Math.max(beat - 2, 0)}>
       {[
         <div className="c13-row" key="0">
           <ol className="c13-topvals" data-on={beat >= 1 || undefined}>{topValues.map((v, i) => <li key={v}><span>{i + 1}.</span>{v}</li>)}</ol>
-          <div className="c13-col">
+          <div className="c13-cutstats">
             <Stat label="빈칸" value={beat >= 2 ? '25,227' : '?'} />
             <Stat label="1,000달러 미만" value={beat >= 2 ? '724' : '?'} sub="월 약 12만 원" />
-            <Stat label="999,999달러 이상" value={beat >= 2 ? '63' : '?'} />
+            <Stat label="999,999달러 이상" value={beat >= 2 ? '63' : '?'} sub="월 약 1억 2천만 원" />
             <Stat label="보류 합계" value={beat >= 2 ? '26,014' : '?'} tone={beat >= 2 ? 'warn' : undefined} />
           </div>
         </div>,
@@ -395,52 +397,76 @@ function SalaryCut() {
           <thead><tr><th>아래 기준</th><th>보류(아래)</th><th>분석용 행</th><th>평균 월급</th></tr></thead>
           <tbody>{sens.map(([lo, held, rows, pay]) => <tr key={lo} data-mark={lo === 1000 || undefined}><th>{fmt(lo)}달러</th><td>{fmt(held)}</td><td>{fmt(rows)}</td><td>{fmt(pay)}만 원</td></tr>)}</tbody>
         </table>,
-        <CutRule key="2" />,
+        <table className="out-table c13-table c13-sens" key="2">
+          <thead><tr><th>위 기준</th><th>보류(위)</th><th>분석용 행</th><th>평균 월급</th><th>중앙값</th></tr></thead>
+          <tbody>{sensTop.map(([cut, held, rows, pay, mid]) => <tr key={cut} data-mark={held === 63 || undefined}><th>{cut}</th><td>{fmt(held)}</td><td>{fmt(rows)}</td><td>{fmt(pay)}만 원</td><td>{fmt(mid)}만 원</td></tr>)}</tbody>
+        </table>,
+        <CutRule key="3" />,
       ]}
     </Swap>
-    <CodeSteps codes={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]:\n    ok = target & (data["연봉"] >= low) & (data["연봉"] < 999999)\n    pay = data.loc[ok, "연봉"].mean() / 12 * 1458\n    print(low, ok.sum(), pay)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)']} beat={beat} />
-    <Note tone={beat === 3 ? 'info' : 'warn'}>{['원래금액과 맞춰 볼 수 없는 연봉은 어떤 이유로 분석에서 뺄지 우리가 정해야 합니다.', '맨 위의 10^74, 10^23은 연봉으로 나올 수 있는 범위를 크게 벗어난 값입니다. 진짜 값을 확인할 수 없으니 보류합니다.',
+    <CodeSteps codes={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]:\n    ok = target & (data["연봉"] >= low) & (data["연봉"] < 999999)\n    pay = data.loc[ok, "연봉"].mean() / 12 * 1458\n    print(low, ok.sum(), pay)', 'for high in [500000, 999999, 2000000, float("inf")]:\n    ok = target & (data["연봉"] >= 1000) & (data["연봉"] < high)\n    pay = data.loc[ok, "연봉"] / 12 * 1458\n    print(high, ok.sum(), pay.mean(), pay.median())', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)']} beat={beat} />
+    <Note tone={beat === 3 || beat === 4 ? 'info' : 'warn'}>{['원래금액과 맞춰 볼 수 없는 연봉은 어떤 이유로 분석에서 뺄지 우리가 정해야 합니다.', '맨 위의 10^74, 10^23은 연봉으로 나올 수 있는 범위를 크게 벗어난 값입니다. 진짜 값을 확인할 수 없으니 보류합니다.',
       '전체 응답에 적용한 수입니다. 1,000달러는 포함하고 999,999달러는 포함하지 않습니다. 이번 실습에서 고른 기준이므로 이유를 함께 적습니다.', '분석 대상에서 기준만 바꿨습니다. 기준을 높일수록 남는 사람은 줄고 평균은 올라갑니다. 평균 월급은 1,166만~1,260만 원입니다.',
-      '마음에 드는 결과를 고르지 않습니다. 먼저 정한 1,000달러를 쓰고, 판단이 달라지는지는 13-9에서 확인합니다.'][beat]}</Note>
+      '위 기준이 없으면 분석 대상 중 40명이 더 들어와 평균이 1,181만에서 1,358만 원으로 올라갑니다. 중앙값은 987만 원 그대로입니다. 평균을 비교하려면 위쪽 기준도 필요합니다.',
+      '마음에 드는 결과를 고르지 않습니다. 먼저 정한 두 기준을 쓰고, 판단이 달라지는지는 13-9에서 확인합니다.'][beat]}</Note>
   </div>
 }
 
 /** The rule that answers “so which cut-off?”: decide by a reason first, vary it, keep it when the judgment holds. */
 const cutRule = [
-  ['①', '이유로 먼저 정한다', '결과를 보기 전에 정합니다', '1,000달러 = 월 약 12만 원 → 1년 직업 소득으로 보기 어려움'],
-  ['②', '바꿔 본다', '기준을 몇 개 더 넣어 다시 냅니다', '100 ~ 10,000달러 → 평균 월급 1,166만 ~ 1,260만 원 (약 8%)'],
+  ['①', '이유로 먼저 정한다', '결과를 보기 전에 정합니다', '월 약 12만 원 미만, 월 약 1억 2천만 원 이상은 1년 급여인지 확인하기 어려움'],
+  ['②', '바꿔 본다', '기준을 몇 개 더 넣어 다시 냅니다', '아래 기준 → 1,166만 ~ 1,260만 원, 위 기준 → 1,136만 ~ 1,200만 원'],
   ['③', '판단을 본다', '판단이 같으면 그 기준 그대로, 달라지면 보류 · 조심 표시', '세 가설의 판단은 13-9에서 다시 확인'],
 ] as const
 function CutRule() {
-  return <div className="c13-rule">
-    {cutRule.map(([no, head, how, here]) => <div key={no} className="c13-rule-step">
+  return <div className="c13-cutrule">
+    {cutRule.map(([no, head, how, here]) => <div key={no} className="c13-cutrule-step">
       <b>{no}</b><span><strong>{head}</strong><small>{how}</small></span><em>{here}</em>
     </div>)}
-    <p className="c13-rule-verdict"><b>처음 정한 1,000달러로 분석합니다</b>금액은 “1,166만 ~ 1,260만 원”처럼 범위와 함께 말합니다.</p>
+    <p className="c13-cutrule-verdict"><b>처음 정한 1,000달러 이상 999,999달러 미만으로 분석합니다</b>금액은 “1,136만 ~ 1,260만 원”처럼 범위와 함께 말합니다.</p>
   </div>
 }
 
 /* ---------- before and after ---------- */
 
+/** Why each treatment was chosen. A fact we checked, the question itself, a cut-off we set with a reason, or no grounds (then hold). */
+const grounds = [
+  ['빈 연봉 채우기', '17칸', '통화가 달러면 원래금액 = 연봉(6,319행 모두 같음)', '확인한 사실', 'fact'],
+  ['한국 이름 맞추기', '38칸', '두 이름이 같은 나라를 가리킴', '확인한 사실', 'fact'],
+  ['연차 칸 비우기', '53칸', '나이 상한보다 연차가 김', '확인한 사실', 'fact'],
+  ['대상이 아닌 응답 빼기', '4,487명', '지우의 질문은 “개발자로 일하면”', '질문', 'ask'],
+  ['연봉 기준 밖 보류', '453명', '월 약 12만 원 미만 · 약 1억 2천만 원 이상', '정한 기준', 'cut'],
+  ['남은 연봉 빈칸 보류', '25,227칸', '채울 값을 알려 줄 답이 없음', '근거 없음', 'none'],
+  ['AI사용 빈칸 표시', '15,471칸', '답을 짐작하지 않고 무응답으로 구분', '근거 없음', 'none'],
+] as const
+function Grounds() {
+  return <table className="out-table c13-table c13-grounds">
+    <thead><tr><th>처리</th><th>몇 개</th><th>왜</th><th>근거의 종류</th></tr></thead>
+    <tbody>{grounds.map(([what, n, why, kind, key]) => <tr key={what}><th>{what}</th><td>{n}</td><td>{why}</td><td><b data-k={key}>{kind}</b></td></tr>)}</tbody>
+  </table>
+}
+
 const flow = [{ label: '전체 응답', value: 49191, sub: '설문 원본' }, { label: '연봉이 있음', value: 23964, sub: 'USD로 채운 17명 포함' }, { label: '분석 대상', value: 19477, sub: '지금 일하는 직업 개발자' }, { label: '분석용 clean', value: 19024, sub: '연봉 기준으로 453명 보류' }]
-const flowSteps = ['분석 대상 고르기', '연봉 보류하기', '전후 요약 비교'] as const
-const flowCode = ['data["연봉"].notna().sum()', '(data["연봉"].notna() & target).sum()', 'clean = data.loc[target & ~hold].copy()\nlen(clean)', 'pd.DataFrame({"처리 전": data["연봉"].describe(), "처리 후": clean["연봉"].describe()})']
+const flowSteps = ['분석 대상 고르기', '연봉 보류하기', '전후 요약 비교', '처리마다 근거 보기'] as const
+const flowCode = ['data["연봉"].notna().sum()', '(data["연봉"].notna() & target).sum()', 'clean = data.loc[target & ~hold].copy()\nlen(clean)', 'pd.DataFrame({"처리 전": data["연봉"].describe(), "처리 후": clean["연봉"].describe()})', '# 처리마다 무엇을, 몇 개, 왜 했는지 적습니다']
 const flowNotes = ['전체 49,191명 중 연봉이 있는 응답은 23,964명입니다. 여기에서 시작합니다.', '질문에 맞는 사람만 고르면 19,477명입니다. 4,487명은 오류가 아니라 이번 질문의 대상이 아니라서 빠졌습니다.',
   '연봉이 기준을 벗어난 453명을 보류해 19,024명이 남았습니다. 연차를 비운 53칸은 행을 뺀 것이 아니라 여기에 넣지 않습니다.',
-  '최솟값은 1에서 1,000달러로, 최댓값은 988,273달러로 바뀌었습니다. 분석 대상 선택과 연봉 보류가 모두 반영된 결과입니다.']
+  '최솟값은 1에서 1,000달러로, 최댓값은 988,273달러로 바뀌었습니다. 분석 대상 선택과 연봉 보류가 모두 반영된 결과입니다.',
+  '확인한 사실, 질문, 이유를 적고 정한 기준. 이 셋 중 하나가 있을 때만 고치거나 뺐습니다. 근거가 없는 칸은 숫자를 만들지 않고 보류하거나 무응답으로 표시했습니다.']
 
 function BeforeAfter() {
   const { beat, controls } = useExampleSteps(flowSteps)
   const rows = [['count', '23964', '19024'], ['mean', '2.3e+70', '97179.8'], ['min', '1.0', '1000.0'], ['50%', '75410.0', '81210.0'], ['max', '5.6e+74', '988273.0']]
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat >= 3 ? 1 : 0}>
+    <Swap show={Math.max(beat - 2, 0)}>
       {[
         <HBars key="0" unit="명" max={49191} mark={[Math.min(beat + 1, 3)]} rows={flow.map((row, i) => ({ ...row, value: i <= beat + 1 ? row.value : NaN }))} />,
         <table key="1" className="out-table c13-table c13-sens">
           <thead><tr><th /><th>처리 전</th><th>처리 후</th></tr></thead>
           <tbody>{rows.map(([name, a, b]) => <tr key={name}><th>{name}</th><td>{a}</td><td data-good>{b}</td></tr>)}</tbody>
         </table>,
+        <Grounds key="2" />,
       ]}
     </Swap>
     <CodeSteps codes={flowCode} beat={beat} />
