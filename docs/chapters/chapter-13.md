@@ -287,7 +287,7 @@
 
 노트북 작성 규칙은 [CLAUDE.md](../../CLAUDE.md)의 '실습 노트북'을 따른다.
 
-- 위치: Google Drive `chapter13/절별_실습_1210/`(폴더 id `1knz_GO-CIxzIox9ZjXWm3deNrVfevYkK`, 링크가 있는 모든 사용자 보기)에 실습용과 README(`1yqkhq39lhKu_9Fytw1Q1IYsf53gHis4i`), `강사용/`(`1GvjCg-MK2MnMcEcQB6Cn1eWdzNPuRfCt`, 상속 공유 끊음 · 소유자만)에 강사용과 README(`1CSuw6BoHqO4SDPHC-jW6AWD_npgPfZ6N`), `data/`(`1T0nnaeR7w37xo7WfjkH39Gko7mpc_zX9`)에 `SO2025_Salary.csv`(`1rs9YNVQW8u_j-nMLo8G-BE8J2s_SHt1k`, 머리글 `거주국`), `SO2025_Skills.csv`(`1cqTJeodTCXwAjUSP5GwGVfJgCyvJl9aO`), 출처·라이선스 README(`1KJ_k2CEVSX4nvx3E7h4yM1417zdKmwfQ`). 두 CSV는 링크가 있는 모든 사용자 보기다.
+- 위치: Google Drive `chapter13/절별_실습_1210/`(폴더 id `1knz_GO-CIxzIox9ZjXWm3deNrVfevYkK`, 링크가 있는 모든 사용자 보기)에 실습용과 README(`1yqkhq39lhKu_9Fytw1Q1IYsf53gHis4i`), `강사용/`(`1GvjCg-MK2MnMcEcQB6Cn1eWdzNPuRfCt`, 상속 공유 끊음 · 소유자만)에 강사용과 README(`1CSuw6BoHqO4SDPHC-jW6AWD_npgPfZ6N`), `data/`(`1T0nnaeR7w37xo7WfjkH39Gko7mpc_zX9`)에 `SO2025_Salary.csv`(`1hoxDfb6JJ6xPytomgJ9928j_Vyif-lH5`, 머리글 `거주국`), `SO2025_Skills.csv`(`1cqTJeodTCXwAjUSP5GwGVfJgCyvJl9aO`), 출처·라이선스 README(`1KJ_k2CEVSX4nvx3E7h4yM1417zdKmwfQ`). 두 CSV는 링크가 있는 모든 사용자 보기다.
 - 생성 스크립트: `python 공통교안/notebooks-src/lecture13/`(`build.py` 노트북 생성, `readme.py` README 세 개, `verify.py` 강사용 실행 확인, `values.py` 장면 값 116개 대조, `make_data.py` 원자료 → 두 CSV).
 - 노트북: `13-1_실데이터_분석_시작.ipynb` ~ `13-9_분석_결과_종합.ipynb` 아홉 쌍. 설치 확인은 강의 12의 `12-0_설치_확인`을 쓴다(13-0을 새로 만들지 않음). 웹 13-1 첫 장면에 12-0과 13-1 노트북을 함께 연결했다.
 - 준비 셀: 한글 글꼴, 경로 두 개, `data/`의 두 CSV가 있는지 `있음` / `없음` 출력. Drive에서 두 CSV를 위 id로 내려받는 다섯 줄은 `[코랩 전용]` 주석으로 막아 두고, Colab에서 열 때만 `#`을 지운다(2026-12-21 강의 소유자 결정). 13-2부터는 첫 `[준비 셀]`이 앞 챕터의 처리를 다시 실행하므로 노트북 하나만 열어도 된다.
@@ -303,15 +303,15 @@
 | 챕터 | 실습용 파일 | 웹 연결 key | 실습용 Drive id | 강사용 Drive id(웹 연결 금지) |
 |---|---|---|---|---|
 | (설치) | 12-0_설치_확인.ipynb | `install12` | `1B-f45snAOJm14NPGUekY2UpxeGOTjZTX` | — |
-| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1xjDImzc6ZS1hbdi67ENhl5ljJ04Ex6jI` | `1cmpmLCa20w914DYYBekf8tJ2EvFK0MEN` |
-| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1WD80XCA5EHztrHL29SFFXisU9jmNHRx6` | `1edPa35-VbH-d7NFBO45ZNMtogc-X3gNF` |
-| 13-3 | 13-3_결측치.ipynb | `missing13` | `1kCOjdDxflnXmhOwkJAY8ekKnfvqLNto6` | `1ph_UZ4eXT7TOpvxhoiebeW32zufcTRop` |
-| 13-4 | 13-4_이상치.ipynb | `outliers13` | `14tooxrk5C3vDH_Fc1rp-KYYu1RkDRBZe` | `1xrcU_OEFjd9s0ihS3xSN5owbEIKQh26T` |
-| 13-5 | 13-5_월급_비교_준비.ipynb | `monthlyPay13` | `1o6xUAiu4iU-lNoNTIGh7c1w6nndCkpqF` | `14iHCedFz11089pd3RYqFkoGejLUoEMqf` |
-| 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1HXWY12jAQ_dPIlvJiUvBHo2_bG6xAWut` | `1AUlzd_2hKPi8uYudNeDFs9rBz7OCBuD_` |
-| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1sJcsfkPxK8ChESGJy4RuXBILtCU88-3J` | `1tpCnmcdZuNbxYBgb1X6Rm6vM0djyI0DD` |
-| 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `1HvGDiVI7p-PyG4NLsidfhXtQDcMVg5Ou` | `1d3Wy8oNQGFM9rBl-YPzAQufNu2682bOQ` |
-| 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `1d-7A0hR-TJ5DV5CuWA97IyBRumAeWbwL` | `1duFVibQoWaoRZMYtd4_JH8fUT-16zIwh` |
+| 13-1 | 13-1_실데이터_분석_시작.ipynb | `realData13` | `1Gt4w_JcDasLPbAHzuMmRV03ZgtDdFXtZ` | `1nftTAkqPedPsLnNh09sCDDYOHJ5mXZGR` |
+| 13-2 | 13-2_데이터_확인.ipynb | `inspect13` | `1h7NYSjz3K3Ul1XOKiNuA7aBEfKgNZLcP` | `1d9KhJFLOCRxvSjb_rn840G_044AkVkv2` |
+| 13-3 | 13-3_결측치.ipynb | `missing13` | `10GIStxOka7COSDfMPZvMKvZ5jT_hOsVQ` | `1MEYRF4bd3e4qCS0rSf7-IZAFuBW5El_d` |
+| 13-4 | 13-4_이상치.ipynb | `outliers13` | `1WuCLxmNPGeMlo1CPuVDMHAQhFMbZ27vw` | `1xNcyNap6uZ5HyuIRBINYVSpCpIZitCNa` |
+| 13-5 | 13-5_월급_비교_준비.ipynb | `monthlyPay13` | `1ozy64ltTv5rq7PojsqF3YTS25kAAE_Fw` | `1oGXPtwKvK-yR2HJLNdgfDTbAcJVxF1B5` |
+| 13-6 | 13-6_가설1_직무별_월급.ipynb | `jobPay13` | `1pG443eQvQQaVmNEJbR-7hw09ropBr6G3` | `1XR-H7dJCT9jATGy0chDenHby7Tu_9ppL` |
+| 13-7 | 13-7_가설2_언어_수와_월급.ipynb | `langCount13` | `1SyCmTBoLrIPlrNzDQRhm9Uq6ziSfB1LH` | `1VGR86om9w9uiitSO2_3MiMY6Xe1_-l7K` |
+| 13-8 | 13-8_가설3_AI_사용과_월급.ipynb | `aiUse13` | `15nEk6V09arsC7TvFlggLznWOGKb7yZCC` | `1SriOIC8VFKLqMHVDHKN9YG9fN3i-U3to` |
+| 13-9 | 13-9_분석_결과_종합.ipynb | `insight13` | `16aT2F4hX4dThqt35ZMZXPN5unGZ06DJn` | `1hzjVaZaSdwwOx003VtmUXJnbKM5w_0Ei` |
 
 - 2026-12-21 오후: 13-9 '지우에게'에 '그래서 어떻게?' 단계(행동 · 근거 · 주의)를 더하고(강의 소유자 요청 “행동 영향을 끼치는 것까지”), 13-9 노트북 ④에 3번(행동 표)을 넣어 13-9 한 쌍만 다시 올렸다.
 - 2026-12-21 저녁: 준비 셀의 Drive 내려받기 다섯 줄을 주석으로 바꾸고 `[코랩 전용]`이라고 적었다(강의 소유자 요청 “주석처리 해놓고 코랩전용이라고 써놓자”). 내 컴퓨터에서는 data 폴더의 두 파일이 있는지만 보여 주고, Colab에서는 다섯 줄을 고르고 Ctrl + /로 주석을 풀어 실행한다. 실습용 · 강사용 아홉 개씩과 실습용 README를 다시 올려 위 표의 id가 바뀌었다. `verify.py` 통과(13-1 의도한 에러 셀만).
@@ -327,6 +327,7 @@
 - README: 실습용 `1PJB6PEv6EsTLLMbQviPbgWn3yp-TafWa`, 강사용 `1Y7w0en60x4c4Zx7fkYqxkBygmLeuRBxl`, `data/` `1w8XvT2v6jXEAivcRwJzmJpkRbMfvjrXO`(실습용 · 강사용은 2026-12-30).
 - 재구성 노트북(2026-12-21): 실습용 여덟 개(13-3은 바이트 단위로 같아 그대로)와 강사용 아홉 개, README 세 개를 다시 올리고 예전 파일은 휴지통으로 옮겼다. 강사용 13-1에 강의 소유자가 Colab에서 더한 인코딩 메모(바이트로 저장, 영문 · 숫자는 1바이트, 암호표 비유)는 `build.py`에 합쳤다(한글 한 글자 utf-8 3바이트 · euc-kr 2바이트로 바로잡음). `verify.py`(pandas 2.2.3)로 아홉 개 모두 에러 셀 외 오류 없음, `values.py` 107/107.
 - `SO2025_Salary.csv`는 13열(10,461,002바이트)로 커져 커넥터 한도(10MB)를 넘는다. 강의 소유자가 Drive에서 기존 파일(`1rs9YNVQW8u_j-nMLo8G-BE8J2s_SHt1k`)에 '새 버전 업로드'로 올렸다(2026-12-21, 10,461,002바이트 확인). 파일은 장치 `Claude outputs/lecture13_wip/data_new/`와 `notebooks-src/lecture13/data/`에 있다.
+- 2026-12-30: Drive 용량을 정리하다가 위 파일이 영구 삭제돼 강의 소유자가 새로 올렸다. 새 id는 `1hoxDfb6JJ6xPytomgJ9928j_Vyif-lH5`이다(sha256이 원본과 같고, 준비 셀의 [코랩 전용] 다섯 줄로 두 파일을 내려받는 것을 확인). 준비 셀에 id가 들어 있어 노트북 18개를 모두 다시 올렸다. **`data/`의 두 CSV는 지우지 않는다.** 바꿀 때는 '새 버전 업로드'로 올려 id를 유지한다.
 - 웹 개념 보강에 맞춘 노트북 갱신(2026-12-15): 13-7 ④ 히트맵과 13-8 ⑦ 조건 맞추기(신입만 · 미국만, 실습 3번 추가)를 필수 절로 바꿔 실습용 두 개와 README를 다시 올렸다. 강사용은 13-2 ~ 13-8의 '웹 시연'을 새 버튼 순서로 고치고, 13-8 해설의 FastAPI 20년 이상 비율을 18%(18.48%)로 바로잡고, 13-4 ③ [강사 시연] 박스플롯을 log10 값으로 그리게 바꿔 다시 올렸다. 실습용 나머지는 바이트 단위로 같다.
 - 용어 정의 보강(2026-12-17, 강의 소유자: “완전한 용어 설명 뒤에 예시가 붙어야”): 개념 시연의 정의는 **용어의 뜻 전체(무엇이고, 무엇을 포함하고, 어디에 쓰는지) → 비유** 순서로 쓴다. 13-1 데이터 전처리(결측치 · 이상치 · 오류값 · 원자료 대조 · 보류 · 단위와 자료형, 비유는 그림 번호 ① ~ ⑥에 맞춤), 가설, read_csv(CSV · DataFrame · encoding), set_index(index), 13-2 표기 통일, 13-8 merge(병합)의 정의를 고쳤다. 13-1 노트북 ③ 셀도 같은 정의로 바꿔 실습용 · 강사용 13-1을 다시 올렸다.
 - 노트북을 다시 올리면 id가 바뀐다(이 커넥터는 직접 올리지 않은 파일을 고칠 수 없어 휴지통으로 옮기고 새로 만든다). 실습용 id가 바뀌면 `src/notebooks.tsx`와 이 표를 함께 고친다.
