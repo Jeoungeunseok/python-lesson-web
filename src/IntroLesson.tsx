@@ -205,7 +205,7 @@ const aiMetrics = [
   ],
 ] as const
 
-export const PresentationContext = createContext<{ presenting: boolean; togglePresentation: () => void } | null>(null)
+export const PresentationContext = createContext<{ presenting: boolean; togglePresentation: () => void; guideCollapsed: boolean; toggleGuide: () => void } | null>(null)
 
 export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 코딩', part, scenes, stageTitles, renderScene, opening, prompts, details, help, nextChapter, manualScene, initialStep = 0, sceneIntros, startInPractice = false }: {
   title: string
@@ -298,7 +298,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
       clear()
       if (scene.querySelector('.fit-scene')) { zoom = 1; return }
       const box = outer.getBoundingClientRect()
-      const ceiling = presentation?.presenting ? Math.min(upTo, 2, box.width / 760, box.height / 430) : Math.min(upTo, 1.7, box.width / 700, box.height / 320)
+      const ceiling = presentation?.presenting ? Math.min(upTo, 2, box.width / 760, box.height / 430) : Math.min(upTo, 2, box.width / 700, box.height / 320)
       if (ceiling <= 1.02) { zoom = 1; return }
       measureBase()
       let low = 1, high = ceiling
@@ -420,6 +420,9 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
           <div className="transport">
             <button type="button" className="quiet" onClick={replay}><Icon name="replay" size={16} /> {manual && !intro ? '처음 상태' : '다시 보기'}</button>
             {!manual && !opener && <button type="button" className="quiet" onClick={() => setPaused(value => !value)}><Icon name={paused ? 'play' : 'pause'} size={16} /> {paused ? '재생' : '일시정지'}</button>}
+            {presentation && <button type="button" className="quiet guide-toggle" aria-expanded={!presentation.guideCollapsed} aria-controls="scene-guide" onClick={presentation.toggleGuide}>
+              <Icon name="panelLeft" size={16} /> {presentation.guideCollapsed ? '설명 펼치기' : '설명 접기'}
+            </button>}
             {presentation && <button type="button" className="quiet stage-fullscreen" ref={fullscreenButton} onClick={presentation.togglePresentation}>
               <Icon name={presentation.presenting ? 'minimize' : 'maximize'} size={16} /> {presentation.presenting ? '전체 화면 닫기' : '전체 화면'}
             </button>}
@@ -435,7 +438,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
         <div className="stage-footer">
           <ol className="scene-stepper" aria-label="이 챕터의 장면">
             {scenes.map(({ label }, index) => <li key={label} data-done={index < step || complete} aria-current={index === step ? 'step' : undefined}>
-              <button type="button" onClick={() => changeStep(index)} aria-label={`${index + 1}단계 ${label}로 이동`} title={presentation?.presenting ? label : undefined}>
+              <button type="button" onClick={() => changeStep(index)} aria-label={`${index + 1}단계 ${label}로 이동`} title={label}>
                 <span className="stepper-dot">{index + 1}</span><span className="stepper-label">{label}</span>
               </button>
             </li>)}
@@ -444,7 +447,7 @@ export function ChapterFrame({ title, number, lecture = 0, lectureName = 'AI와 
         </div>
       </section>
     </main>
-    <aside className="right-rail intro-rail" ref={guide} aria-label="현재 장면 설명">
+    <aside className="right-rail intro-rail" id="scene-guide" ref={guide} aria-label="현재 장면 설명">
       <section className="panel intro-guide">
         <div aria-live="polite" aria-atomic="true">
           <p className="eyebrow">{step + 1} / {scenes.length}단계</p>

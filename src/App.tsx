@@ -64,6 +64,9 @@ export function App() {
   const [openMenu, setOpenMenu] = useState(false)
   const [preferredPath, setPreferredPath] = useState<SetupPath>(() => route.path ?? 'vscode')
   const [outlineCollapsed, setOutlineCollapsed] = useState(false)
+  const [guideCollapsed, setGuideCollapsed] = useState(() => {
+    try { return localStorage.getItem('guide-open') !== 'true' } catch { return true }
+  })
   const [presenting, setPresenting] = useState(false)
   const workspace = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLElement>(null)
@@ -95,6 +98,12 @@ export function App() {
     document.addEventListener('fullscreenchange', syncFullscreen)
     return () => document.removeEventListener('fullscreenchange', syncFullscreen)
   }, [])
+
+  /* The explanation starts folded so the stage fills the window; the choice is remembered in this browser. */
+  function toggleGuide() {
+    setGuideCollapsed(!guideCollapsed)
+    try { localStorage.setItem('guide-open', String(guideCollapsed)) } catch { /* private windows keep it for this visit only */ }
+  }
 
   async function togglePresentation() {
     const target = workspace.current
@@ -169,7 +178,7 @@ export function App() {
         </button>
       </header>
       <div className={'workspace chapter-zero' + (route.lecture > 0 ? ' card-lecture' : '') + (route.lecture === 1 ? ' lecture-01' : route.lecture === 2 ? ' lecture-02' : '') + (route.lecture === 12 ? ' lecture-12' : route.lecture === 13 ? ' lecture-12 lecture-13' : '') + (route.lecture === 3 ? ' lecture-03' : route.lecture === 4 ? ' lecture-03 lecture-04' : route.lecture === 5 ? ' lecture-03 lecture-04 lecture-05' : route.lecture === 6 ? ' lecture-03 lecture-04 lecture-05 lecture-06' : route.lecture === 7 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07' : route.lecture === 8 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07 lecture-08' : route.lecture === 9 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07 lecture-08 lecture-09' : route.lecture === 10 ? ' lecture-03 lecture-04 lecture-05 lecture-06 lecture-07 lecture-08 lecture-09 lecture-10' : '')}
-        ref={workspace} data-outline-collapsed={outlineCollapsed || undefined} data-presenting={presenting || undefined}>
+        ref={workspace} data-outline-collapsed={outlineCollapsed || undefined} data-guide-collapsed={guideCollapsed || undefined} data-presenting={presenting || undefined}>
         <aside ref={rail} className={'course-rail' + (openMenu ? ' open' : '')} id="course-nav" aria-label="과정 목차">
           <nav className="panel outline">
             <h2>강의 목차</h2>
@@ -183,7 +192,7 @@ export function App() {
             })}
           </nav>
         </aside>
-        <PresentationContext.Provider value={{ presenting, togglePresentation }}>
+        <PresentationContext.Provider value={{ presenting, togglePresentation, guideCollapsed, toggleGuide }}>
           <LectureLoadBoundary key={`${route.lecture}:${route.index}`}>
             <Suspense fallback={<main className="main-content" id="main"><p className="panel" role="status">강의를 불러오는 중입니다.</p></main>}>
               {route.lecture === 13
