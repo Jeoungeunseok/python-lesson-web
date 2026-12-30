@@ -9,7 +9,7 @@ import { Doubts, LowestPay, prepConcept } from './odd13'
 
 /* Lecture 13 · chapter 13-2: look at the data before computing. head/tail and what each column
    means, info for the blanks, describe for odd numbers, the one-dollar answers, value_counts, countries written two
-   ways, and what preprocessing is. */
+   ways (found here, merged in 13-3), and what preprocessing is. */
 
 /* ---------- column meanings ---------- */
 
@@ -170,24 +170,24 @@ function ValueCounts() {
 const topCountries = [['미국', 7233], ['독일', 3025], ['인도', 2547], ['영국', 2042], ['프랑스', 1409], ['캐나다', 1305]] as const
 const koreaNames = [['South Korea', 48, 'kr'], ['Republic of Korea', 38, 'kr'], ['North Korea', 6, 'nk'], ["Democratic People's Republic of Korea", 4, 'nk']] as const
 
-function KoreaTags({ merged }: { merged: boolean }) {
+/** The four names with Korea in them. 13-2 only counts them; 13-3 merges the two for South Korea. */
+export function KoreaTags({ counted = true, merged = false, total = '?' }: { counted?: boolean; merged?: boolean; total?: string }) {
   return <div className="c13-tags" data-merged={merged || undefined}>
     {koreaNames.map(([name, count, kind]) => <span key={name} className="c13-name-tag" data-kind={kind}>
-      <code>{merged && name === 'Republic of Korea' ? <><s>{name}</s> → South Korea</> : name}</code><b>{count}</b>
+      <code>{merged && name === 'Republic of Korea' ? <><s>{name}</s> → South Korea</> : name}</code><b>{counted ? count : '?'}</b>
     </span>)}
-    {merged && <span className="c13-merge-total"><code>South Korea</code><b>86</b></span>}
+    {merged && <span className="c13-merge-total"><code>South Korea</code><b>{total}</b></span>}
   </div>
 }
 
-const ctySteps = ['거주국 세기', 'Korea가 들어간 이름 찾기', 'replace로 합치기', '한국 다시 세기'] as const
+const ctySteps = ['거주국 세기', 'Korea가 들어간 이름 찾기', '이름마다 세기'] as const
 const ctyCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["거주국"].value_counts()', '[name for name in data["거주국"].dropna().unique() if "Korea" in name]',
-  'data["거주국"] = data["거주국"].replace({"Republic of Korea": "South Korea"})', '(data["거주국"] == "South Korea").sum()']
+  'data["거주국"].value_counts().loc[["South Korea", "Republic of Korea"]]']
 const ctyNotes = [
   '나라마다 응답자 수가 비슷할까요? 한국은 몇 명일까요?',
   '177개 나라 · 미국 7,233명이 가장 많습니다. 13,754명은 거주국이 비어 있습니다.',
-  '한국을 가리키는 이름이 두 가지입니다. 나머지 두 이름은 북한입니다. Korea가 들어간다고 모두 합치면 안 됩니다.',
-  '같은 나라를 다르게 적은 값은 하나로 맞춥니다. 북한 표기는 다른 나라라 그대로 둡니다.',
-  '48명 + 38명 = 86명입니다. 직무별로 나누면 그룹마다 몇 명이 남을까요? 13-6에서 확인합니다.',
+  '한국을 가리키는 이름이 두 가지입니다. 나머지 두 이름은 북한입니다. 이름이 비슷해도 다른 나라입니다.',
+  '한국이 48명과 38명으로 나뉘어 있습니다. 지금은 값을 바꾸지 않고 찾은 문제로 적어 둡니다. 13-3에서 하나로 맞춥니다.',
 ]
 
 function Countries() {
@@ -198,23 +198,15 @@ function Countries() {
       {[
         <div className="c13-row" key="0"><Stat label="거주국" value="?" /><Stat label="한국" value="?" /></div>,
         <div className="c13-col" key="1"><HBars rows={topCountries.map(([label, value]) => ({ label, value }))} unit="명" /><span className="c13-chapter">… 171개 나라 더 · 빈칸 13,754</span></div>,
-        <KoreaTags key="2" merged={beat >= 3} />,
+        <KoreaTags key="2" counted={beat >= 3} />,
       ]}
     </Swap>
     <CodeSteps codes={ctyCode} beat={beat} />
-    <Note tone={beat === 2 ? 'warn' : beat === 4 ? 'good' : 'info'}>{ctyNotes[beat]}</Note>
+    <Note tone={beat >= 2 ? 'warn' : 'info'}>{ctyNotes[beat]}</Note>
   </div>
 }
 
 /* ---------- concept demos ---------- */
-
-function MergeDemo({ beat }: { beat: number }) {
-  return <div className="c13-merge-demo" data-beat={beat}>
-    <span className="c13-name-tag" data-kind="kr"><code>South Korea</code><b>48</b></span>
-    <span className="c13-name-tag" data-kind="kr"><code>Republic of Korea</code><b>38</b></span>
-    <span className="c13-envelope"><code>South Korea</code><b>{beat >= 1 ? '?' : ''}</b></span>
-  </div>
-}
 
 /* Two classes with the same mean, a narrow and a wide hill; then the salary histogram (0 ~ 300,000,
    25,000-dollar bins, values as in 13-3) with its quartiles and the mean pulled to the right. */
@@ -287,10 +279,7 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '결과는 **“응답자의 몇 %”**로 말합니다. 모든 개발자에 대한 말로 넓히지 않습니다.',
     captions: ['모집단 = 알고 싶은 전체', '표본 = 실제로 답한 사람', '답하는 사람은 한쪽에 몰려 있을 수 있음 = 응답자 편향', '“응답자의 33.6%가 25~34세”라고 말합니다'],
     picture: beat => <Sample beat={beat} /> },
-  { title: '같은 대상, 다른 이름', definition: '같은 대상을 여러 방식으로 적은 값을 하나로 맞추는 일을 **표기 통일**이라고 합니다. `replace({바꿀 값: 새 값})`은 열 안의 값을 사전에 적은 대로 바꾼 새 Series를 돌려줍니다.',
-    guide: '표에는 한국이 두 이름으로 적혀 있습니다. 이름이 다르면 pandas는 다른 나라로 셉니다. 세기 전에 하나로 맞추고, 이름이 비슷한 다른 나라는 합치지 않습니다.',
-    takeaway: '세기 전에 같은 대상이 여러 이름으로 적혀 있지 않은지 봅니다.',
-    captions: ['같은 나라, 두 이름', '하나의 이름으로 맞춥니다', '이름을 맞춘 뒤 다시 셉니다'], picture: beat => <MergeDemo beat={beat} /> },
+  undefined,
   prepConcept,
 ]
 

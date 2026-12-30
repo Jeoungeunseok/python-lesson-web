@@ -82,7 +82,7 @@ function GatherBoard() {
 
 /** Concept: a recipe card — the cleaning steps written next to the dish let someone else make the same one. */
 function Recipe({ beat }: { beat: number }) {
-  const lines = ['한국 이름 두 개를 하나로', '근거 있는 연봉 17칸만 채움', '개발자로 일하는 사람만 분석 대상', '기준을 벗어난 연봉 453행 보류']
+  const lines = ['근거 있는 연봉 17칸만 채움', '한국 이름 두 개를 하나로', '개발자로 일하는 사람만 분석 대상', '기준을 벗어난 연봉 453행 보류']
   return <div className="c13-in-recipe" data-beat={beat}>
     <div className="c13-in-card">
       <b>처리 기록</b>
@@ -103,7 +103,7 @@ const verdicts = [
   { no: 3, claim: 'AI 도구를 매일 쓰는 개발자가 월급이 더 많다', stamp: '보류', why: '전체는 매일 사용이 낮고, 여섯 나라에서는 매일 사용이 높음', limit: '직무 등 다른 조건을 맞추지 않음 · 원인은 알 수 없음' },
 ] as const
 
-const decisions = [['13-2', '한국 이름 통합', '38 → 86명', 'replace'], ['13-3', 'USD 원래금액으로 채움', '17칸', 'fillna(Series)'], ['13-3', 'AI사용 빈칸', '15,471', '"무응답"'],
+const decisions = [['13-3', 'USD 원래금액으로 채움', '17칸', 'fillna(Series)'], ['13-3', 'AI사용 빈칸', '15,471', '"무응답"'], ['13-3', '한국 이름 통합', '48 + 38 → 86명', 'replace'],
   ['13-4', '나이보다 긴 연차', '53칸', '칸만 보류'], ['13-4', '분석 대상', '19,477명', '고용 + 직업 개발자'], ['13-4', '연봉 보류', '453명', '분석에서 제외']] as const
 
 function SummaryRows({ beat }: { beat: number }) {
@@ -300,10 +300,10 @@ function PersonaJourney() {
 
 /* ---------- 5. the six parts again ---------- */
 
-const sixValues = [['49,191행', '한국 이름 두 개 → 86명'], ['17칸', 'USD 원래금액으로 채움'], ['19,024행', '분석 대상 · 연봉 453행 보류'], ['1,181만 원', '월급 평균'], ['16개 · 1,430만', '직무 수 · AI/ML 5위'], ['0.05', '언어 수–월급']] as const
+const sixValues = [['49,191행', '열마다 빈칸과 이상한 값 확인'], ['17칸', 'USD 원래금액으로 채움'], ['19,024행', '분석 대상 · 연봉 453행 보류'], ['1,181만 원', '월급 평균'], ['16개 · 1,430만', '직무 수 · AI/ML 5위'], ['0.05', '언어 수–월급']] as const
 const sixMore = [
-  ['열 이름 대응표, describe · value_counts', '한국 이름 두 개 합치기'],
-  ['빈칸 행 직접 보기', '평균으로 채우면 생기는 문제', 'AI사용 "무응답" 범주'],
+  ['열 이름 대응표, describe · value_counts', '한국의 두 이름 찾기'],
+  ['빈칸 행 직접 보기', '평균으로 채우면 생기는 문제', 'AI사용 "무응답" 범주', '한국 이름 두 개 합치기(86명)'],
   ['IQR 박스플롯과 경계', '고용 · 직업 개발자로 분석 대상 정하기', '기준 바꿔 보기'],
   ['환율 1,458원 고정', '나라별 평균과 중앙값'],
   ['pivot_table', 'crosstab · 여섯 나라 비교 (13-8)', '가설 판단 도장'],
@@ -344,7 +344,7 @@ function SixAgain() {
 }
 
 /** The whole code in three pages (parts ①, ② ~ ③, ④ ~ ⑥), as [start, end) line ranges. */
-const codeHalves = [[0, 7], [7, 20], [20, 32]] as const
+const codeHalves = [[0, 6], [6, 20], [20, 32]] as const
 
 /** The six-part number at the end of each line of the whole code. */
 const previewTags = previewCode.map((_, line) => {
