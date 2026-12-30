@@ -85,7 +85,7 @@ export const notebooks = {
   realData13: { file: '13-1_실데이터_분석_시작.ipynb', id: '1Gt4w_JcDasLPbAHzuMmRV03ZgtDdFXtZ' },
   inspect13: { file: '13-2_데이터_확인.ipynb', id: '1MB6rilY4D5E_dXTe4XFgoHPn1ieFLZy7' },
   missing13: { file: '13-3_결측치.ipynb', id: '10GIStxOka7COSDfMPZvMKvZ5jT_hOsVQ' },
-  outliers13: { file: '13-4_이상치.ipynb', id: '1LENv3xOG_hrTYJyURb9WwAoKSP3GA48E' },
+  outliers13: { file: '13-4_이상치.ipynb', id: '187bM0YclBIvnSNxa6HQe51R7xm6koOvk' },
   monthlyPay13: { file: '13-5_월급_비교_준비.ipynb', id: '1ozy64ltTv5rq7PojsqF3YTS25kAAE_Fw' },
   jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '1pG443eQvQQaVmNEJbR-7hw09ropBr6G3' },
   langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '1SyCmTBoLrIPlrNzDQRhm9Uq6ziSfB1LH' },
