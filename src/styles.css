@@ -5894,3 +5894,5 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .workspace[data-guide-collapsed]:not([data-presenting]) .stage-navigation button { min-height: 32px; padding-block: 4px; }
   .workspace[data-guide-collapsed]:not([data-presenting]) .intro-lesson .intro-stage:has(.setup-instructions) { grid-template-rows: minmax(0, 1fr) auto; }
 }
+
+.c13-describe { margin-inline: auto; }
