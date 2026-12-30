@@ -950,7 +950,7 @@ body:has(.workspace[data-presenting]) { overflow: hidden; }
 .step-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #4156cc; color: #fff; font-size: .82rem; font-weight: 800; }
 .setup-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; }
 @media (min-width: 1180px) and (min-height: 600px) {
-  .intro-lesson .intro-stage:has(.setup-instructions) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .intro-lesson .intro-stage:has(.setup-instructions) { grid-template-columns: min(510px, 47%) minmax(0, 1fr); } /* below 520px the picture stacks and draws larger */
   .intro-stage:has(.setup-instructions) .setup-instructions { max-height: none; }
 }
 @media (max-width: 960px) { .setup-instructions { max-height: none; } }
@@ -5863,6 +5863,34 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
 }
 /* The setup steps are plain text beside the picture, so they grow on a classroom screen too. */
 @media (min-width: 1700px) and (min-height: 900px) {
-  .intro-lesson .intro-stage:has(.setup-instructions) { grid-template-columns: 510px minmax(0, 1fr); } /* below 520px the picture stacks and draws larger */
   .intro-stage:has(.setup-instructions) .setup-instructions { zoom: 1.25; }
+}
+
+/* 설명 접기: only the stage stays, and 이전 · 다음 move under the picture. */
+.guide-toggle { display: none; }
+@media (min-width: 961px) {
+  .guide-toggle { display: inline-flex; }
+  .guide-toggle svg { transform: scaleX(-1); }
+  #root > .workspace[data-guide-collapsed] > .intro-rail { display: none; }
+  .workspace.chapter-zero[data-guide-collapsed] { grid-template-columns: var(--outline-column) var(--stage-column); }
+  .workspace.chapter-zero[data-guide-collapsed][data-outline-collapsed], #root > .workspace[data-guide-collapsed][data-presenting] { grid-template-columns: minmax(0, 1fr); }
+  .workspace[data-guide-collapsed] .stage-navigation { display: flex; }
+}
+/* The scene's size is limited by height, so with the explanation folded the stage buttons share the title's line
+   and the footer keeps one line. The scene's name is still on the current step below. */
+@media (min-width: 961px) and (min-height: 600px) {
+  .workspace[data-guide-collapsed]:not([data-presenting]) .intro-lesson { position: relative; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .intro-lesson .intro-stage { position: static; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .page-heading { display: flex; align-items: center; min-height: 34px; padding-right: 430px; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .page-heading > div { flex-wrap: nowrap; min-width: 0; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .page-heading h1 { flex: none; white-space: nowrap; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .page-heading .eyebrow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .intro-toolbar { position: absolute; top: 0; right: 0; min-height: 34px; margin: 0; padding: 0; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .intro-toolbar h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .stage-footer { flex-wrap: nowrap; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .scene-stepper { flex: 1 1 0; min-width: 0; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .stepper-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .stage-navigation { flex: none; margin-top: 0; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .stage-navigation button { min-height: 32px; padding-block: 4px; }
+  .workspace[data-guide-collapsed]:not([data-presenting]) .intro-lesson .intro-stage:has(.setup-instructions) { grid-template-rows: minmax(0, 1fr) auto; }
 }
