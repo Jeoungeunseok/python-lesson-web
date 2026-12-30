@@ -164,7 +164,7 @@ export const thirteenthLecture = [
   { id: 'inspect', title: '데이터 확인 — 받으면 생김새부터' },
   { id: 'missing', title: '결측치 — 빈칸을 찾고 근거 있게 처리하기' },
   { id: 'outliers', title: '이상치 — 튀는 값을 찾고 판단하기' },
-  { id: 'monthly-pay', title: '월급과 그룹 평균 — 실습' },
+  { id: 'monthly-pay', title: '월급 비교 준비 — 가설을 확인하기 전에' },
   { id: 'job-pay', title: '가설 1 — 직무에 따라 월급이 다를까' },
   { id: 'language-count', title: '가설 2 — 언어가 많을수록 월급이 많을까' },
   { id: 'ai-use', title: '가설 3 — AI 도구를 매일 쓰면 월급이 많을까' },

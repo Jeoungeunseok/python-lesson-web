@@ -7,11 +7,12 @@ import { PromptLab, type PromptAnswer, type PromptRule } from './promptLab'
 import { Icon } from './icons'
 import { CodeLine, CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
+import { Scaling, scalingConcept } from './scaling13'
 
 /* Lecture 13 · chapter 13-4: outliers. Mean against median, the IQR fence, box plots, the common
    textbook treatment run as is, checking years worked against the age band (a contradiction needs
    no assumption; a cut-off number does), holding one cell instead of a row, the salary cut-off with
-   its reason and what happens when it moves, and asking AI to clean the data. */
+   its reason and what happens when it moves, scaling on a comparison table, and asking AI to clean the data. */
 
 /* ---------- mean and median on a line of people ---------- */
 
@@ -525,6 +526,7 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '기준은 **결과를 보기 전에 이유로** 정하고, 바꿔 봐도 **판단이 같으면 그대로** 씁니다. 흔들린 폭은 함께 말합니다.',
     captions: ['연봉 0.5 · 2 · 30 · 40 · 50천 달러 (연습용) · 이유를 정한 기준으로 계산', '기준을 바꿔 다시 계산합니다', '처음 기준의 결과와 달라진 폭을 함께 말합니다'], picture: beat => <Sensitivity beat={beat} /> },
   undefined,
+  scalingConcept,
   undefined,
 ]
 
@@ -536,5 +538,5 @@ export function outlierIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function OutlierScene({ step }: { step: number }) {
-  return [<MeanMedian />, <IqrScene />, <BookRun />, <AgeCheck />, <Cutoff />, <CellHold />, <TargetScene />, <SalaryCut />, <BeforeAfter />, <AskAi />][step]
+  return [<MeanMedian />, <IqrScene />, <BookRun />, <AgeCheck />, <Cutoff />, <CellHold />, <TargetScene />, <SalaryCut />, <BeforeAfter />, <Scaling />, <AskAi />][step]
 }

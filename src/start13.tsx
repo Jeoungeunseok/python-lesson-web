@@ -36,7 +36,7 @@ export function FileTile({ name, sub, on = true, tone }: { name: string; sub?: R
 const flowSteps = [
   { name: '질문', what: '무엇을 알고 싶은지 정합니다.', here: '개발자의 직무에 따라 평균 연봉이 다를까요?', chapter: '13-1 가설' },
   { name: '확인', what: '질문에 답하려면 어떤 정보가 필요한지 확인합니다.', here: '설문에서 직무와 연봉 항목을 찾고, 연봉의 단위를 확인합니다.', chapter: '13-2' },
-  { name: '정리', what: '분석에 쓸 수 있도록 데이터를 정리합니다.', here: '연봉이 비어 있거나 유난히 낮은 응답을 어떻게 처리할지 정합니다.', chapter: '13-3 ~ 13-5' },
+  { name: '정리', what: '분석에 쓸 수 있도록 데이터를 정리합니다.', here: '연봉이 비어 있거나 유난히 낮은 응답을 어떻게 처리할지 정합니다.', chapter: '13-3 · 13-4' },
   { name: '판단', what: '결과를 비교하고 어디까지 설명할 수 있는지 살펴봅니다.', here: '연봉을 월급으로 환산해 직무별 평균과 응답자 수를 함께 비교합니다.', chapter: '13-5 ~ 13-9' },
 ] as const
 
@@ -214,7 +214,7 @@ const mapSteps: readonly { stage: string; question: string; tools: readonly stri
   { stage: '확인', question: '자료는 몇 행 몇 열이고, 빈칸은 어디에 있을까요?', tools: ['read_csv', 'set_index', 'info', 'value_counts'], chapter: '13-1 · 13-2', result: '행과 열의 수 · 열마다 값의 개수' },
   { stage: '정리', question: '빈칸을 무엇으로 채울 수 있고, 무엇은 남겨 둘까요?', tools: ['isna', 'fillna', '원자료 확인'], chapter: '13-3', result: '근거로 채운 칸 수 · 보류한 칸 수' },
   { stage: '정리', question: '튀는 값은 오류일까요, 실제 값일까요?', tools: ['describe', 'IQR', '박스플롯', 'map'], chapter: '13-4', result: '분석에 쓸 응답자 수' },
-  { stage: '정리', question: '연봉을 월급(원)으로 바꾸면 얼마일까요?', tools: ['월급 열', 'astype', '스케일링'], chapter: '13-5', result: '월급 열 · 단위를 맞춘 숫자' },
+  { stage: '판단', question: '연봉을 월급(원)으로 바꾸면 얼마일까요?', tools: ['월급 열', 'astype', 'groupby'], chapter: '13-5', result: '월급 열 · 그룹별 평균과 인원' },
   { stage: '판단', question: '가설 1 · 3 · 직무와 AI 사용에 따라 월급이 다를까요?', tools: ['groupby', 'pivot_table', 'crosstab'], chapter: '13-6 · 13-8', result: '그룹별 평균 월급 · 가설 1과 3의 판단' },
   { stage: '판단', question: '가설 2 · 사용하는 언어의 수와 월급은 함께 움직일까요?', tools: ['merge', 'corr'], chapter: '13-7', result: '상관계수 · 가설 2의 판단' },
 ]
@@ -267,7 +267,7 @@ function HypoMap({ pick }: { pick: number }) {
       {course.map(no => <span key={no} data-on={no === item.where || undefined} data-prep={['13-2', '13-3', '13-4', '13-5'].includes(no) || undefined}>{no}</span>)}
       <code className="c13-hmap-tool">{item.tool}</code>
     </div>
-    <p className="c13-hmap-note">13-2 ~ 13-5에서 자료를 확인하고 정리한 뒤, <b>{item.where}</b>에서 답합니다.</p>
+    <p className="c13-hmap-note">13-2 ~ 13-5에서 자료를 정리하고 비교할 준비를 한 뒤, <b>{item.where}</b>에서 답합니다.</p>
   </div>
 }
 
