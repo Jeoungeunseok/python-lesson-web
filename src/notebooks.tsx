@@ -89,7 +89,7 @@ export const notebooks = {
   monthlyPay13: { file: '13-5_월급_비교_준비.ipynb', id: '1ozy64ltTv5rq7PojsqF3YTS25kAAE_Fw' },
   jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '1pG443eQvQQaVmNEJbR-7hw09ropBr6G3' },
   langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '1SyCmTBoLrIPlrNzDQRhm9Uq6ziSfB1LH' },
-  aiUse13: { file: '13-8_가설3_AI_사용과_월급.ipynb', id: '15nEk6V09arsC7TvFlggLznWOGKb7yZCC' },
+  aiUse13: { file: '13-8_가설3_AI_사용과_월급.ipynb', id: '1fJ4nUcbUYN3lKxgOF0PQCx0SDlrEdax6' },
   insight13: { file: '13-9_분석_결과_종합.ipynb', id: '16aT2F4hX4dThqt35ZMZXPN5unGZ06DJn' },
 } as const
 

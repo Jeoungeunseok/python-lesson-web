@@ -5816,3 +5816,21 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .c13-rule { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 10px 14px; }
   .c13-rule span[data-label]::before { content: attr(data-label) ' · '; color: #4156cc; font-weight: 700; }
 }
+.c13-tell { display: grid; gap: 14px; justify-items: center; max-width: 560px; margin-inline: auto; text-align: center; word-break: keep-all; }
+.c13-tell p { margin: 0; color: #152441; font-size: 1.1rem; line-height: 1.7; }
+.c13-tell > div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.c13-tell button { min-height: 44px; padding: 8px 16px; }
+.c13-tell button[aria-pressed=true] { outline: 3px solid #4156cc; }
+.c13-tell button[data-right] { background: #dff3ec; border-color: #0d8a72; color: #0d5c50; }
+.c13-tell > span { min-height: 4.6em; padding: 10px 14px; border-radius: 10px; background: #fff; border: 1.5px solid #c9d5e4; color: #33435c; line-height: 1.55; width: 100%; display: grid; place-items: center; }
+.c13-tell > span[data-tone=good] { border-color: #0d8a72; } .c13-tell > span[data-tone=warn] { border-color: #d98a2b; }
+.c13-claims { display: grid; gap: 14px; width: min(100%, 640px); margin-inline: auto; word-break: keep-all; }
+.c13-claims > div { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.c13-claims section { display: grid; gap: 8px; justify-items: center; padding: 14px; border: 1.5px solid #152441; border-radius: 12px; background: #fff; text-align: center; }
+.c13-claims section > b { color: #4156cc; }
+.c13-claims section > p { display: flex; gap: 12px; align-items: end; margin: 0; }
+.c13-claims section span { display: grid; color: #4d5c74; font-size: .88rem; } .c13-claims strong { color: #152441; font-size: 1.3rem; }
+.c13-claims i { font-style: normal; font-size: 1.4rem; font-weight: 700; color: #152441; }
+.c13-claims em { font-style: normal; font-weight: 700; color: #152441; }
+.c13-claims > p { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff3df; color: #6b4310; text-align: center; }
+@media (max-width: 620px) { .c13-claims > div { grid-template-columns: 1fr; } }

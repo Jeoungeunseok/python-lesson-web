@@ -41,21 +41,38 @@ function AiCount() {
 /** Mean monthly pay (만 원) per answer, same order as above. */
 const means = [1145, 1198, 1218, 1220, 1247, 1164] as const
 
-const allSteps = ['평균', '중앙값'] as const
-const allCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean.groupby("AI사용")["월급"].agg(["mean", "count"])', 'clean.groupby("AI사용")["월급"].median()']
+const allSteps = ['평균', '중앙값', '지우에게 말한다면?'] as const
+const allCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean.groupby("AI사용")["월급"].agg(["mean", "count"])', 'clean.groupby("AI사용")["월급"].median()', 'clean.groupby("AI사용")["월급"].median()']
 const allNotes = ['AI사용 답마다 평균 월급을 냅니다.',
   '매일 사용 9,507명의 평균은 1,145만 원, 계획 없음 2,592명은 1,247만 원입니다. 매일 사용 그룹이 102만 원 낮아 가설의 방향과 다릅니다.',
-  '중앙값은 940만 원과 1,030만 원으로 방향이 같습니다. 바로 판단하지 않고 두 그룹의 다른 조건도 비슷한지 확인합니다.'] as const
+  '중앙값은 940만 원과 1,030만 원으로 방향이 같습니다. 평균도 중앙값도 매일 사용 그룹이 낮습니다.',
+  '계산은 맞습니다. 이 숫자만 보고 지우에게 말해도 될지 골라 보세요.'] as const
+
+const advice = [
+  ['AI를 쓰지 말라고 말한다', false, '아직 이릅니다. 월급이 낮은 까닭이 AI인지 확인하지 않았습니다. 까닭이 다른 데 있다면 지우는 근거 없는 조언을 듣게 됩니다.'],
+  ['아직 말하지 않는다', true, '맞습니다. 두 그룹이 AI 사용 말고도 다르다면 AI 때문이라고 말할 수 없습니다. 먼저 비교할 만한 사람들인지 확인합니다.'],
+] as const
+
+/** The student decides what to tell 지우 from the overall means alone, before the other conditions are checked. */
+function TellJiu() {
+  const [pick, setPick] = useState<number | null>(null)
+  return <div className="c13-tell">
+    <p>매일 사용 <b>1,145만</b> · 계획 없음 <b>1,247만</b><br />지우에게 “AI를 쓰지 마세요”라고 말해도 될까요?</p>
+    <div role="group" aria-label="지우에게 할 말">{advice.map(([label, right], i) => <button type="button" key={label} className="quiet" aria-pressed={pick === i} data-right={pick !== null && right || undefined} onClick={() => setPick(i)}>{label}</button>)}</div>
+    <span aria-live="polite" data-tone={pick === null ? undefined : advice[pick][1] ? 'good' : 'warn'}>{pick === null ? '하나를 골라 보세요.' : advice[pick][2]}</span>
+  </div>
+}
 
 function AiOverall() {
   const { beat, controls } = useExampleSteps(allSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat >= 2 ? 1 : 0}>
+    <Swap show={Math.max(0, beat - 1)}>
       {[
         <HBars key="0" small unit="만" max={1300} blank={beat === 0} mark={beat >= 1 ? [0, 4] : []} dim={beat >= 1 ? [1, 2, 3, 5] : []}
           rows={answers.map(([label, , count], i) => ({ label, value: beat >= 1 ? means[i] : 0, sub: beat >= 1 ? `${fmt(count)}명` : undefined }))} />,
         <HBars key="1" small unit="만" max={1300} mark={[0, 1]} rows={[{ label: '매일 사용 · 중앙값', value: 940 }, { label: '계획 없음 · 중앙값', value: 1030 }]} />,
+        <TellJiu key="2" />,
       ]}
     </Swap>
     <CodeSteps codes={allCode} beat={beat} />
@@ -63,7 +80,7 @@ function AiOverall() {
   </div>
 }
 
-/* ---------- 3. hidden variables ---------- */
+/* ---------- 3. confounding variables ---------- */
 
 /** Concept: daily users look worse paid; they also have fewer years and more people from India. */
 function Hidden({ beat }: { beat: number }) {
@@ -78,7 +95,7 @@ function Hidden({ beat }: { beat: number }) {
       <path className="c13-hid-cause" d="M160 30L80 104" markerEnd="url(#c13-hid-head)" />
       <path className="c13-hid-cause" d="M200 30L280 104" markerEnd="url(#c13-hid-head)" />
       <path className="c13-hid-link" data-cut={beat >= 3 || undefined} d="M110 124H250" />
-      <text x="180" y="22" className="c13-hid-box" data-kind="hidden">연차 · 나라 (숨은 변수 후보)</text>
+      <text x="180" y="22" className="c13-hid-box" data-kind="hidden">연차 · 나라 (교란 변수 후보)</text>
       <text x="62" y="130" className="c13-hid-box">AI 매일 사용</text>
       <text x="298" y="130" className="c13-hid-box">월급</text>
       <text x="180" y="146" className="c13-hid-note">{beat >= 3 ? '이 자료로 원인은 알 수 없음' : '함께 나타남'}</text>
@@ -90,7 +107,7 @@ const hideSteps = ['연차 비교', '나라 비교'] as const
 const hideCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'clean.groupby("AI사용")["연차"].mean()', '(clean["거주국"] == "India").groupby(clean["AI사용"]).mean()']
 const hideNotes = ['두 그룹의 월급이 달랐습니다. 다른 조건은 비슷했을까요? 연차와 나라를 비교합니다.',
   '매일 사용 그룹의 평균 연차는 12.7년, 계획 없음 그룹은 14.9년입니다. 13-7에서 연차가 긴 응답자일수록 월급도 높은 경향이 있었습니다.',
-  '16개국 중 평균 월급이 가장 낮았던 인도의 거주자가 매일 사용 그룹의 6.0%, 계획 없음 그룹의 1.0%입니다. 연차와 나라는 숨은 변수의 후보입니다. 원인이라고 확정한 것은 아닙니다.'] as const
+  '16개국 중 평균 월급이 가장 낮았던 인도의 거주자가 매일 사용 그룹의 6.0%, 계획 없음 그룹의 1.0%입니다. 연차와 나라는 교란 변수의 후보입니다. 원인이라고 확정한 것은 아닙니다.'] as const
 
 function HiddenCheck() {
   const { beat, controls } = useExampleSteps(hideSteps)
@@ -309,25 +326,40 @@ function Verdict3() {
   </div>
 }
 
-const judgeSteps = ['한국은?', '가설 판단하기'] as const
+const claims = [
+  { who: '전체 나라만 보면', d: '1,145만', sign: '<', n: '1,247만', say: '“AI를 쓰면 월급이 적다”' },
+  { who: '여섯 나라만 보면', d: '1,514만', sign: '>', n: '1,454만', say: '“AI를 쓰면 월급이 많다”' },
+] as const
+
+/** Two correct calculations, two opposite claims: neither can be told to 지우 from this survey. */
+function TwoClaims() {
+  return <div className="c13-claims">
+    <div>{claims.map(item => <section key={item.who}><b>{item.who}</b><p><span>매일 사용<strong>{item.d}</strong></span><i>{item.sign}</i><span>계획 없음<strong>{item.n}</strong></span></p><em>{item.say}</em></section>)}</div>
+    <p>같은 자료인데 말이 반대입니다. <b>두 문장 모두 지우에게 말할 수 없습니다.</b></p>
+  </div>
+}
+
+const judgeSteps = ['한국은?', '두 결론 나란히 보기', '가설 판단하기'] as const
 const koreaCount = 'clean.loc[clean["거주국"] == "South Korea", "AI사용"].value_counts()'
-const judgeCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', koreaCount, koreaCount]
+const judgeCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', koreaCount, 'ai[[daily, never]]  # 전체 나라\nsix.groupby("AI사용")["월급"].mean()  # 여섯 나라', 'six.groupby("AI사용")["월급"].mean()']
 const judgeNotes = ['한국에 사는 응답자끼리 비교할 수 있을까요? 먼저 AI사용 답마다 인원을 셉니다.',
   '한국 거주 응답자 28명 중 매일 사용은 16명, 계획 없음은 2명입니다. 2명의 평균과 비교해 판단할 수는 없습니다.',
+  '계산은 둘 다 맞습니다. 하지만 비교할 사람을 확인하지 않고 한쪽만 보면 결론이 틀립니다.',
   '가설 3을 판단해 보세요. 고르면 근거가 나오고 판단 도장이 찍힙니다.'] as const
 
 function KoreaVerdict() {
   const { beat, controls } = useExampleSteps(judgeSteps)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat >= 2 ? 1 : 0}>
+    <Swap show={Math.max(0, beat - 1)}>
       {[
         <HBars key="0" small unit="명" max={20} blank={beat === 0} mark={beat >= 1 ? [3] : []} rows={korea.map(([label, n]) => ({ label, value: beat >= 1 ? n : 0 }))} />,
-        <Verdict3 key="1" />,
+        <TwoClaims key="1" />,
+        <Verdict3 key="2" />,
       ]}
     </Swap>
     <CodeSteps codes={judgeCode} beat={beat} />
-    <Note tone={beat === 1 ? 'warn' : 'info'}>{judgeNotes[beat]}</Note>
+    <Note tone={beat === 1 || beat === 2 ? 'warn' : 'info'}>{judgeNotes[beat]}</Note>
   </div>
 }
 
@@ -336,7 +368,7 @@ function KoreaVerdict() {
 const concepts: readonly (Concept | undefined)[] = [
   undefined,
   undefined,
-  { title: '숨은 변수', definition: '두 값이 **함께 나타난다고** 한쪽이 다른 쪽의 원인이라고 말할 수 없습니다. 두 값에 모두 영향을 줄 수 있는 다른 조건을 **숨은 변수(교란 변수)**라고 합니다.',
+  { title: '교란 변수', definition: '**교란 변수**(Confounding Variable)는 비교하는 두 값에 모두 영향을 주어 관계를 헷갈리게 하는 다른 조건입니다. 처음 비교할 때 빠뜨리기 쉬워 **숨은 변수**라고도 부릅니다.',
     guide: 'AI 도구를 매일 쓰는 응답자 중에 연차가 짧은 사람이 더 많다면, 월급의 차이에는 연차의 차이도 섞여 있을 수 있습니다. 연차처럼 두 값에 모두 관련될 수 있는 조건을 찾아봅니다.',
     takeaway: '월급이 다를 때는 **연차와 나라의 구성도 다른지** 확인합니다.',
     captions: ['두 그룹의 평균 월급이 다릅니다', '연차와 나라의 구성은 비슷할까요?', '연차와 나라는 AI 사용과 월급에 모두 관련될 수 있습니다', '이 자료만으로 원인을 정할 수 없습니다'],
@@ -349,7 +381,7 @@ const concepts: readonly (Concept | undefined)[] = [
     guide: '연습용 두 그룹은 A 나라와 B 나라에서 받는 평균 월급이 똑같습니다. 그런데 그룹 가에는 B 나라 응답자가, 그룹 나에는 A 나라 응답자가 더 많습니다. 합친 평균이 어떻게 달라지는지 보세요.',
     takeaway: '합친 평균이 다르면 **그룹의 인원 구성**도 비교합니다.',
     captions: ['나라별 평균 월급은 두 그룹이 같습니다', '나라별 인원 비율이 다릅니다', '그래서 합친 평균이 달라집니다'], picture: beat => <MixPic beat={beat} /> },
-  { title: '조건을 맞춰 비교하기', definition: '숨은 변수가 의심되면 그 값이 **비슷한 사람끼리만** 골라 다시 비교합니다. 연차나 나라를 맞추는 식입니다.',
+  { title: '조건을 맞춰 비교하기', definition: '교란 변수가 의심되면 그 값이 **비슷한 사람끼리만** 골라 다시 비교합니다. 연차나 나라를 맞추는 식입니다.',
     guide: '연차가 5년인 응답자와 25년인 응답자가 섞여 있으면 AI 사용의 차이만 보기 어렵습니다. 나라와 연차가 비슷한 응답자끼리 비교하고, 그때 남는 인원을 함께 봅니다.',
     takeaway: '조건을 맞출수록 비슷한 사람끼리 비교할 수 있지만, **남는 인원은 줄어듭니다.**',
     captions: ['나라와 연차가 섞인 전체 응답자', '사는 나라를 맞춥니다', '연차도 맞춥니다 · 비교할 인원이 줄어듭니다'],
