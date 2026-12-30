@@ -189,10 +189,10 @@ function zoomCeiling(box: HTMLElement, fitWidth: boolean) {
     if (fitWidth) return h >= 820 ? 1.65 : 1.4
     return h >= 820 ? 2 : 1.7
   }
-  if (w >= 1700 && h >= 950) return 1.6
-  if (w >= 1400 && h >= 820) return fitWidth ? 1.25 : 1.45
-  if (w >= 1180 && h >= 700) return fitWidth ? 1.1 : 1.3
-  if (w >= 961 && h >= 600) return fitWidth ? 1.05 : 1.2
+  if (w >= 1700 && h >= 950) return 2
+  if (w >= 1400 && h >= 820) return fitWidth ? 1.45 : 1.7
+  if (w >= 1180 && h >= 700) return fitWidth ? 1.25 : 1.5
+  if (w >= 961 && h >= 600) return fitWidth ? 1.15 : 1.35
   return 1
 }
 
