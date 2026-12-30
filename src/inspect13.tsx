@@ -128,18 +128,26 @@ const odd = [
   { label: '표준편차', cells: [[2, 4]], text: '연봉 표준편차(std) 461,757은 평균보다도 큽니다. 아주 큰 값 몇 개가 퍼진 정도까지 크게 만듭니다.' },
 ] as const
 
+const textRows = [
+  ['count', '49191', '43680', '35437', '33720'],
+  ['unique', '7', '32', '177', '5'],
+  ['top', '25-34세', '풀스택', '미국', '매일'],
+  ['freq', '16519', '12351', '7233', '15883'],
+] as const
+
 function Describe() {
   const [pick, setPick] = useState(0)
-  const marks = odd[pick].cells as readonly (readonly number[])[]
+  const text = pick === odd.length
+  const marks = (text ? [] : odd[pick].cells) as readonly (readonly number[])[]
   const on = (r: number, c: number) => marks.some(([mr, mc]) => mr === r && mc === c) || undefined
   return <div className="flow-stack c13-scene">
-    <Choice label="이상한 숫자 찾기" value={pick} onChange={setPick} center options={odd.map((item, i) => ({ value: i, label: item.label }))} />
+    <Choice label="이상한 숫자 찾기" value={pick} onChange={setPick} center options={[...odd.map((item, i) => ({ value: i, label: item.label })), { value: odd.length, label: '글자 열' }]} />
     <div className="c13-scroll"><table className="out-table c13-table c13-describe">
-      <thead><tr><th />{descCols.map(name => <th key={name}>{name}</th>)}</tr></thead>
-      <tbody>{descRows.map((row, r) => <tr key={row[0]}><th>{row[0]}</th>{row.slice(1).map((cell, c) => <td key={c} data-mark={on(r, c + 1)}>{cell}</td>)}</tr>)}</tbody>
+      <thead><tr><th />{(text ? ['나이', '직무', '거주국', 'AI사용'] : descCols).map(name => <th key={name}>{name}</th>)}</tr></thead>
+      <tbody>{(text ? textRows : descRows).map((row, r) => <tr key={row[0]}><th>{row[0]}</th>{row.slice(1).map((cell, c) => <td key={c} data-mark={on(r, c + 1)}>{cell}</td>)}</tr>)}</tbody>
     </table></div>
-    <CodeLine code="print(data.describe().round(1))" />
-    <Note tone="warn">{odd[pick].text}</Note>
+    <CodeLine code={text ? 'print(data.describe(exclude="number"))' : 'print(data.describe().round(1))'} />
+    <Note tone={text ? 'info' : 'warn'}>{text ? '글자 열은 평균 대신 값이 있는 칸(count), 종류 수(unique), 가장 많은 값(top), 그 횟수(freq)를 보여 줍니다. 거주국은 35,437칸만 있어 13,754칸이 비어 있습니다.' : odd[pick].text}</Note>
   </div>
 }
 

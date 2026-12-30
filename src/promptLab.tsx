@@ -11,13 +11,15 @@ import { CopyButton } from './rich'
 export type PromptRule = { id: string; label: string; sentence: string; assumption: string }
 export type PromptAnswer = { text: ReactNode; detail?: ReactNode; verdict: string; tone: 'warn' | 'info' | 'good' }
 
-export function PromptLab({ request, rules, attachment, answer, assumptionTitle = 'AI가 대신 정한 것', label }: {
+export function PromptLab({ request, rules, attachment, answer, assumptionTitle = 'AI가 대신 정한 것', label, fullPrompt }: {
   request: string
   rules: readonly PromptRule[]
   attachment?: { name: string; lines: readonly string[] }
   answer: (on: ReadonlySet<string>) => PromptAnswer
   assumptionTitle?: string
   label: string
+  /** Copied instead of the sentences on screen once every rule is on. */
+  fullPrompt?: string
 }) {
   const [picked0, setOn] = useState<ReadonlySet<string>>(new Set())
   /* Inside FitScene's probe mode two hidden copies hold the emptiest and the fullest prompt, so the
@@ -35,7 +37,7 @@ export function PromptLab({ request, rules, attachment, answer, assumptionTitle 
   const open = rules.filter(rule => !on.has(rule.id))
   const reply = answer(on)
   const prompt = [request, ...picked.map(rule => rule.sentence)].join(' ')
-  const copyText = prompt + (attachment ? '\n\n' + attachment.name + '\n' + attachment.lines.join('\n') : '')
+  const copyText = fullPrompt && !open.length ? fullPrompt : prompt + (attachment ? '\n\n' + attachment.name + '\n' + attachment.lines.join('\n') : '')
 
   return <div className="prompt-lab">
     <MetricRow metrics={[

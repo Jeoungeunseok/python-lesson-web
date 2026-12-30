@@ -5894,3 +5894,11 @@ button.code-pick[data-mark="true"] { background: #fff1c2; }
   .workspace[data-guide-collapsed]:not([data-presenting]) .stage-navigation button { min-height: 32px; padding-block: 4px; }
   .workspace[data-guide-collapsed]:not([data-presenting]) .intro-lesson .intro-stage:has(.setup-instructions) { grid-template-rows: minmax(0, 1fr) auto; }
 }
+
+.c13-describe { margin-inline: auto; }
+
+.c13-ai-result td, .c13-ai-result th { white-space: nowrap; }
+.c13-table.c13-ai-result tbody td { text-align: right; }
+.c13-ai-result + small { color: #4d5c74; }
+.c13-ai-result td[data-same="true"] { color: #0b5e55; font-weight: 700; }
+.c13-ai-result td[data-same="false"] { color: #9a4a00; font-weight: 700; }
