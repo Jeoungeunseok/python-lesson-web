@@ -310,7 +310,7 @@ const joinCode = ['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data[
 const joinNotes = ['13-2에서 찾은 문제가 하나 남았습니다. 한국이 두 이름으로 적혀 있습니다.',
   '48명과 38명입니다. 두 이름은 모두 한국을 가리킵니다. 이것이 하나로 맞추는 근거입니다.',
   'Republic of Korea만 South Korea로 바꿔 다시 저장합니다. 북한 표기 두 개는 다른 나라라 그대로 둡니다.',
-  '48명 + 38명 = 86명입니다. 이름을 맞춰도 세 가설의 판단은 바뀌지 않습니다. 한국 응답자가 적어 어떻게 다룰지는 13-5에서 정합니다.']
+  '48명 + 38명 = 86명입니다. 이름을 맞춰도 가설의 판단은 바뀌지 않습니다. 한국 응답자가 적어 어떻게 다룰지는 13-5에서 정합니다.']
 
 function JoinNames() {
   const { beat, controls, stage, code, note } = useSaySteps(joinSteps, says.korea)
