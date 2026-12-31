@@ -5,6 +5,7 @@ import { useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
 import { CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
+import { says, useSaySteps } from './sayIt13'
 
 /* Lecture 13 · chapter 13-8: hypothesis 3 — do developers who use AI tools daily earn more?
    Count the answers, compare means (daily earns less overall), suspect hidden variables (years, country),
@@ -64,19 +65,19 @@ function TellJiu() {
 }
 
 function AiOverall() {
-  const { beat, controls } = useExampleSteps(allSteps)
+  const { beat, controls, stage, code, note } = useSaySteps(allSteps, says.compare)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={Math.max(0, beat - 1)}>
+    {stage(<Swap show={Math.max(0, beat - 1)}>
       {[
         <HBars key="0" small unit="만" max={1300} blank={beat === 0} mark={beat >= 1 ? [0, 4] : []} dim={beat >= 1 ? [1, 2, 3, 5] : []}
           rows={answers.map(([label, , count], i) => ({ label, value: beat >= 1 ? means[i] : 0, sub: beat >= 1 ? `${fmt(count)}명` : undefined }))} />,
         <HBars key="1" small unit="만" max={1300} mark={[0, 1]} rows={[{ label: '매일 사용 · 중앙값', value: 940 }, { label: '계획 없음 · 중앙값', value: 1030 }]} />,
         <TellJiu key="2" />,
       ]}
-    </Swap>
-    <CodeSteps codes={allCode} beat={beat} />
-    <Note tone={beat >= 1 ? 'warn' : 'info'}>{allNotes[beat]}</Note>
+    </Swap>)}
+    {code(allCode)}
+    {note(beat >= 1 ? 'warn' : 'info', allNotes[beat])}
   </div>
 }
 

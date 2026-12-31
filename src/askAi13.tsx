@@ -1,4 +1,7 @@
-import { PromptLab, type PromptAnswer, type PromptRule } from './promptLab'
+import { useState } from 'react'
+import { Icon } from './icons'
+import { CopyButton } from './rich'
+import { askOf, says, sentenceOf } from './sayIt13'
 
 /* Lecture 13 · chapter 13-9, last scene: asking AI to redo the cleaning. It comes after every result is known,
    because its numbers include the monthly pay (13-5) and the two AI-use groups (13-8). */
@@ -6,14 +9,15 @@ import { PromptLab, type PromptAnswer, type PromptRule } from './promptLab'
 /* Every sentence states one decision made in 13-3 to 13-5, so a real AI can reach the class result. The four that
    change the pay (blank, target, cut, pay) were run on the survey file in all 16 combinations; the AI's own choice
    when a sentence is missing (mean fill, everyone, IQR cut, 1,400 won) is an assumed example. */
-const aiRules: readonly PromptRule[] = [
-  { id: 'korea', label: '한국 이름', sentence: '거주국이 정확히 Republic of Korea인 것만 South Korea로 바꿔 줘.', assumption: '한국이 두 나라로 나뉘어 있어요.' },
-  { id: 'blank', label: '연봉 빈칸', sentence: '연봉이 비어 있는데 통화가 미국 달러이고 원래금액이 0보다 크면 그 금액을 연봉에 넣어 줘. 다른 빈칸은 채우지 마.', assumption: '연봉 빈칸을 모두 평균으로 채웠어요.' },
-  { id: 'years', label: '연차 모순', sentence: '나이 구간에서 가장 많은 나이보다 연차가 더 길면 연차만 빈칸으로 바꿔 줘.', assumption: '나이보다 긴 연차 53개를 그대로 뒀어요.' },
-  { id: 'target', label: '분석 대상', sentence: '직장인이거나 프리랜서이고, 직업이 개발자인 사람만 남겨 줘.', assumption: '학생과 은퇴한 사람도 넣었어요.' },
-  { id: 'cut', label: '연봉 기준', sentence: '연봉이 비어 있거나, 1,000달러보다 적거나, 999,999달러 이상인 사람은 빼 줘.', assumption: 'IQR 경계 밖의 연봉을 지웠어요.' },
-  { id: 'pay', label: '월급 계산', sentence: '연봉을 12로 나누고 1458을 곱해서 월급을 만들어 줘.', assumption: '환율을 1,400원으로 정했어요.' },
-]
+const aiRules = ([
+  ['korea', '한국이 두 나라로 나뉘어 있어요.'],
+  ['blank', '연봉 빈칸을 모두 평균으로 채웠어요.'],
+  ['years', '나이보다 긴 연차 53개를 그대로 뒀어요.'],
+  ['target', '학생과 은퇴한 사람도 넣었어요.'],
+  ['cut', 'IQR 경계 밖의 연봉을 지웠어요.'],
+  ['pay', '환율을 1,400원으로 정했어요.'],
+  ['compare', '두 그룹은 비교하지 않았어요.'],
+] as const).map(([id, assumption]) => ({ id, assumption, from: says[id].from, sentence: sentenceOf(says[id]), ask: askOf(says[id]) }))
 
 /** Rows left, mean pay, daily users' and never users' mean pay (만 원), keyed by blank · target · cut · pay. */
 const aiResults: Record<string, readonly number[]> = {
@@ -36,23 +40,7 @@ const aiResults: Record<string, readonly number[]> = {
 }
 const classResult = aiResults['1111']
 
-function aiAnswer(on: ReadonlySet<string>): PromptAnswer {
-  const count = aiRules.filter(rule => on.has(rule.id)).length
-  const result = aiResults[['blank', 'target', 'cut', 'pay'].map(id => on.has(id) ? '1' : '0').join('')]
-  const same = result.every((value, i) => value === classResult[i])
-  const all = count === aiRules.length
-  return {
-    verdict: all ? '수업과 같음' : same ? '숫자만 같음' : '수업과 다름', tone: all ? 'good' : same ? 'info' : 'warn',
-    text: <p>{all ? '알려 준 기준대로 처리했어요. 네 숫자가 모두 수업과 같습니다.' : same ? '네 숫자는 수업과 같아요. 그런데 자료에는 정리되지 않은 곳이 남아 있습니다.' : count ? '알려 준 기준은 지켰어요. 나머지는 제가 정했습니다.' : '정리했어요. 기준은 모두 제가 정했습니다.'}</p>,
-    detail: <><table className="out-table c13-table c13-ai-result">
-      <thead><tr><th /><th>AI</th><th>수업</th></tr></thead>
-      <tbody>{['남은 사람', '평균 월급', '매일 사용', '계획 없음'].map((name, i) => <tr key={name}><th>{name}</th>
-        <td data-same={result[i] === classResult[i]}>{result[i].toLocaleString()}{i ? '만' : '명'} {result[i] === classResult[i] ? '✓' : '≠'}</td><td>{classResult[i].toLocaleString()}{i ? '만' : '명'}</td></tr>)}</tbody>
-    </table><small>수업용 예시입니다. 숫자는 그 처리로 실제 자료를 계산한 값입니다.</small></>,
-  }
-}
-
-/** The prompt sent to ChatGPT on 2026-12-30: nine steps, every number equal to the notebooks. */
+/** A fuller example to compare with one's own: sent to ChatGPT on 2026-12-30, every number equal to the notebooks. */
 const fullPrompt = `첨부한 SO2025_Salary.csv를 파이썬 pandas로 정리해 줘.
 원본은 그대로 두고 복사본으로 작업해 줘.
 아래 순서대로 실제로 코드를 실행하고, 단계마다 나온 숫자를 알려 줘.
@@ -78,6 +66,47 @@ const fullPrompt = `첨부한 SO2025_Salary.csv를 파이썬 pandas로 정리해
 
 마지막에 1~9번의 숫자를 표 하나로 정리해 줘.`
 
+const request = '이 데이터 정리해 줘.'
+const resultNames = ['남은 사람', '평균 월급', 'AI 매일 사용', 'AI 쓸 계획 없음']
+
+/** The seven sentences collected in 13-3 to 13-8. Each line is a switch: off, it says what the AI decided on its own;
+    on, it says the student's sentence. Every line keeps its height, so the board never moves. */
 export function AskAi() {
-  return <PromptLab label="기준을 한 문장씩 넣을 때마다 AI의 처리와 결과 숫자가 바뀌는 실험" request="이 데이터 정리해 줘." rules={aiRules} answer={aiAnswer} fullPrompt={fullPrompt} />
+  const [on, setOn] = useState<ReadonlySet<string>>(new Set())
+  const toggle = (id: string) => setOn(current => {
+    const next = new Set(current)
+    if (!next.delete(id)) next.add(id)
+    return next
+  })
+  const picked = aiRules.filter(rule => on.has(rule.id))
+  const all = picked.length === aiRules.length
+  const result = aiResults[['blank', 'target', 'cut', 'pay'].map(id => on.has(id) ? '1' : '0').join('')]
+  const compared = on.has('compare')
+  const same = compared && result.every((value, i) => value === classResult[i])
+  const mine = picked.length ? ['첨부한 SO2025_Salary.csv를 파이썬 pandas로 정리해 줘. 순서대로 실제로 실행하고, 단계마다 나온 숫자를 알려 줘.', '내가 말하지 않은 처리는 하지 마.', '', ...picked.map((rule, i) => `${i + 1}. ${rule.ask}`)].join('\n') : request
+  const show = (value: number, i: number) => value.toLocaleString() + (i ? '만' : '명')
+  return <div className="c13-ask" role="group" aria-label="기준을 한 문장씩 넣을 때마다 AI의 처리와 결과 숫자가 바뀌는 실험">
+    <section className="c13-ask-mine">
+      <header><b>“{request}”</b><span>{picked.length} / {aiRules.length} 문장 붙임</span></header>
+      <div className="c13-ask-lines">{aiRules.map(rule => <button key={rule.id} type="button" aria-pressed={on.has(rule.id)} onClick={() => toggle(rule.id)}>
+        <i>{rule.from}</i>
+        <span className="c13-ask-swap">
+          <span data-on={!on.has(rule.id)} aria-hidden={on.has(rule.id)}><small>AI가 정함</small>{rule.assumption}</span>
+          <span data-on={on.has(rule.id)} aria-hidden={!on.has(rule.id)}>{rule.sentence}</span>
+        </span>
+        <Icon name="check" size={18} />
+      </button>)}</div>
+    </section>
+    <section className="c13-ask-reply" data-all={all || undefined}>
+      <header><b>AI의 답</b><span>{all ? '수업과 같음' : same ? '숫자만 같음' : '수업과 다름'}</span></header>
+      <dl>{resultNames.map((name, i) => {
+        const blank = i > 1 && !compared
+        return <div key={name} data-same={blank ? undefined : result[i] === classResult[i]}>
+          <dt>{name}</dt><dd>{blank ? '비교 안 함' : show(result[i], i)}</dd>
+          <small>수업 {show(classResult[i], i)}{blank ? '' : result[i] === classResult[i] ? ' ✓' : ' ≠'}</small></div>
+      })}</dl>
+      <footer><div><CopyButton text={mine} label="내 프롬프트 복사" /><CopyButton text={fullPrompt} label="아홉 단계 예시 복사" /></div>
+        <small>수업용 예시입니다. 숫자는 그 처리로 실제 자료를 계산한 값입니다.</small></footer>
+    </section>
+  </div>
 }
