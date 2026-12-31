@@ -107,6 +107,6 @@ export function Swap({ show, children, className = '' }: { show: number; childre
 }
 
 /** The code line of a step scene. Every step is stacked, so a longer step in the middle never pushes the note out of the stage. */
-export function CodeSteps({ codes, beat }: { codes: readonly string[]; beat: number }) {
-  return <Swap show={beat} className="c13-code-steps">{codes.map((code, index) => <CodeLine key={index} code={code} />)}</Swap>
+export function CodeSteps({ codes, beat }: { codes: readonly ReactNode[]; beat: number }) {
+  return <Swap show={beat} className="c13-code-steps">{codes.map((code, index) => typeof code === 'string' ? <CodeLine key={index} code={code} /> : code)}</Swap>
 }

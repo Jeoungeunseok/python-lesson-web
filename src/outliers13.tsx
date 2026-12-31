@@ -7,6 +7,7 @@ import { Icon } from './icons'
 import { CodeLine, CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
 import { Scaling, scalingConcept } from './scaling13'
+import { says, useSaySteps } from './sayIt13'
 
 /* Lecture 13 · chapter 13-4: outliers. Mean against median, the IQR fence, box plots, the common
    textbook treatment run as is, checking years worked against the age band (a contradiction needs
@@ -322,12 +323,12 @@ function RowCell({ mode }: { mode: 'before' | 'drop' | 'cell' }) {
 
 const cellSteps = ['행 전체를 지우면?', '연차 칸만 NaN'] as const
 function CellHold() {
-  const { beat, controls } = useExampleSteps(cellSteps)
+  const { beat, controls, stage, code, note } = useSaySteps(cellSteps, says.years)
   return <div className="flow-stack c13-scene">
     {controls}
-    <RowCell mode={beat === 2 ? 'cell' : beat === 1 ? 'drop' : 'before'} />
-    <CodeSteps codes={['# 위 버튼을 눌러 비교하세요', 'dropped = data.drop(index=data.index[wrong])    # 비교용', 'data.loc[wrong, "연차"] = np.nan']} beat={beat} />
-    <Note tone={beat === 2 ? 'good' : beat === 1 ? 'warn' : 'info'}>{['2057번 응답은 18~24세인데 연차가 50년입니다. 직무와 연봉까지 모두 버려야 할까요?', '행을 지우면 직무와 연봉 136,450달러도 함께 사라집니다.', '연차 칸만 비웠습니다. 같은 응답의 직무와 연봉은 다음 분석에 쓸 수 있습니다.'][beat]}</Note>
+    {stage(<RowCell mode={beat === 2 ? 'cell' : beat === 1 ? 'drop' : 'before'} />)}
+    {code(['# 위 버튼을 눌러 비교하세요', 'dropped = data.drop(index=data.index[wrong])    # 비교용', 'data.loc[wrong, "연차"] = np.nan'])}
+    {note(beat === 2 ? 'good' : beat === 1 ? 'warn' : 'info', ['2057번 응답은 18~24세인데 연차가 50년입니다. 직무와 연봉까지 모두 버려야 할까요?', '행을 지우면 직무와 연봉 136,450달러도 함께 사라집니다.', '연차 칸만 비웠습니다. 같은 응답의 직무와 연봉은 다음 분석에 쓸 수 있습니다.'][beat])}
   </div>
 }
 
@@ -361,12 +362,12 @@ const targetNotes = ['연봉이 있는 응답은 23,964명입니다. 이 사람�
   '두 조건이 모두 True인 19,477명이 분석 대상입니다. 값이 틀려서 뺀 것이 아니라 질문에 맞는 사람만 고른 것입니다.']
 
 function TargetScene() {
-  const { beat, controls } = useExampleSteps(targetSteps)
+  const { beat, controls, stage, code, note } = useSaySteps(targetSteps, says.target)
   return <div className="flow-stack c13-scene">
     {controls}
-    <TargetPeople beat={beat} />
-    <CodeSteps codes={targetCode} beat={beat} />
-    <Note tone={beat >= 3 ? 'good' : beat >= 1 ? 'warn' : 'info'}>{targetNotes[beat]}</Note>
+    {stage(<TargetPeople beat={beat} />)}
+    {code(targetCode)}
+    {note(beat >= 3 ? 'good' : beat >= 1 ? 'warn' : 'info', targetNotes[beat])}
   </div>
 }
 
@@ -378,10 +379,10 @@ const sens = [[100, 304, 19261, 1166], [1000, 724, 19024, 1181], [5000, 1708, 18
 const sensTop = [['500,000달러', 215, 18895, 1136, 975], ['999,999달러', 63, 19024, 1181, 987], ['2,000,000달러', 29, 19050, 1200, 987], ['기준 없음', 0, 19064, 1358, 987]] as const
 
 function SalaryCut() {
-  const { beat, controls } = useExampleSteps(['가장 큰 값 보기', '보류 기준 적용', '아래 기준 바꿔 보기', '위 기준 바꿔 보기', '기준 정하기'] as const)
+  const { beat, controls, stage, code, note } = useSaySteps(['가장 큰 값 보기', '보류 기준 적용', '아래 기준 바꿔 보기', '위 기준 바꿔 보기', '기준 정하기'] as const, says.cut)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={Math.max(beat - 2, 0)}>
+    {stage(<Swap show={Math.max(beat - 2, 0)}>
       {[
         <div className="c13-row" key="0">
           <ol className="c13-topvals" data-on={beat >= 1 || undefined}>{topValues.map((v, i) => <li key={v}><span>{i + 1}.</span>{v}</li>)}</ol>
@@ -402,12 +403,12 @@ function SalaryCut() {
         </table>,
         <CutRule key="3" />,
       ]}
-    </Swap>
-    <CodeSteps codes={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]:\n    ok = target & (data["연봉"] >= low) & (data["연봉"] < 999999)\n    pay = data.loc[ok, "연봉"].mean() / 12 * 1458\n    print(low, ok.sum(), pay)', 'for high in [500000, 999999, 2000000, float("inf")]:\n    ok = target & (data["연봉"] >= 1000) & (data["연봉"] < high)\n    pay = data.loc[ok, "연봉"] / 12 * 1458\n    print(high, ok.sum(), pay.mean(), pay.median())', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)']} beat={beat} />
-    <Note tone={beat === 3 || beat === 4 ? 'info' : 'warn'}>{['원래금액과 맞춰 볼 수 없는 연봉은 어떤 이유로 분석에서 뺄지 우리가 정해야 합니다.', '맨 위의 10^74, 10^23은 연봉으로 나올 수 있는 범위를 크게 벗어난 값입니다. 진짜 값을 확인할 수 없으니 보류합니다.',
+    </Swap>)}
+    {code(['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]:\n    ok = target & (data["연봉"] >= low) & (data["연봉"] < 999999)\n    pay = data.loc[ok, "연봉"].mean() / 12 * 1458\n    print(low, ok.sum(), pay)', 'for high in [500000, 999999, 2000000, float("inf")]:\n    ok = target & (data["연봉"] >= 1000) & (data["연봉"] < high)\n    pay = data.loc[ok, "연봉"] / 12 * 1458\n    print(high, ok.sum(), pay.mean(), pay.median())', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)'])}
+    {note(beat === 3 || beat === 4 ? 'info' : 'warn', ['원래금액과 맞춰 볼 수 없는 연봉은 어떤 이유로 분석에서 뺄지 우리가 정해야 합니다.', '맨 위의 10^74, 10^23은 연봉으로 나올 수 있는 범위를 크게 벗어난 값입니다. 진짜 값을 확인할 수 없으니 보류합니다.',
       '전체 응답에 적용한 수입니다. 1,000달러는 포함하고 999,999달러는 포함하지 않습니다. 이번 실습에서 고른 기준이므로 이유를 함께 적습니다.', '분석 대상에서 기준만 바꿨습니다. 기준을 높일수록 남는 사람은 줄고 평균은 올라갑니다. 평균 월급은 1,166만~1,260만 원입니다.',
       '기준을 정한 뒤에 확인합니다. 위 기준이 없으면 분석 대상 중 40명이 더 들어와 평균이 1,181만에서 1,358만 원으로 올라갑니다. 중앙값은 987만 원 그대로입니다. 몇 사람의 값이 평균을 크게 움직입니다.',
-      '마음에 드는 결과를 고르지 않습니다. 먼저 정한 두 기준을 쓰고, 판단이 달라지는지는 13-9에서 확인합니다.'][beat]}</Note>
+      '마음에 드는 결과를 고르지 않습니다. 먼저 정한 두 기준을 쓰고, 판단이 달라지는지는 13-9에서 확인합니다.'][beat])}
   </div>
 }
 

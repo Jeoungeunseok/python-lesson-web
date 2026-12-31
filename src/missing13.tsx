@@ -6,6 +6,7 @@ import { Icon } from './icons'
 import { CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
 import { KoreaTags } from './inspect13'
+import { says, useSaySteps } from './sayIt13'
 
 /* Lecture 13 · chapter 13-3: missing values. Count them, look at the rows, try the common
    textbook way (fill with the mean) and see what it does, check the original answers, fill only
@@ -210,17 +211,17 @@ const fillNotes = ['근거가 있는 USD 행만 채웁니다. 0은 빼고 0보�
   '채운 값도 바로 봅니다. 8개는 17,000~230,000달러이고, 9개는 1억 달러가 넘습니다. 근거가 있다고 모두 맞는 값은 아닙니다. 9개는 13-4에서 확인합니다.']
 
 function FillEvidence() {
-  const { beat, controls } = useExampleSteps(fillSteps)
+  const { beat, controls, stage, code, note } = useSaySteps(fillSteps, says.blank)
   return <div className="flow-stack c13-scene">
     {controls}
-    <Swap show={beat === 4 ? 1 : 0}>
+    {stage(<Swap show={beat === 4 ? 1 : 0}>
       {[
         <div className="c13-col" key="0"><SeriesFill beat={Math.min(beat, 2)} /><Stat label="채운 칸" value={beat >= 3 ? '17' : '?'} tone={beat >= 3 ? 'good' : undefined} /></div>,
         <ol className="c13-filled" key="1">{filled.map(([no, country, value], i) => <li key={no} data-tone={i < 8 ? 'good' : 'bad'}><span>{no}</span><span>{country}</span><b>{typeof value === 'number' ? fmt(value) : value}</b></li>)}</ol>,
       ]}
-    </Swap>
-    <CodeSteps codes={fillCode} beat={beat} />
-    <Note tone={beat === 4 ? 'warn' : beat >= 2 ? 'good' : 'info'}>{fillNotes[beat]}</Note>
+    </Swap>)}
+    {code(fillCode)}
+    {note(beat === 4 ? 'warn' : beat >= 2 ? 'good' : 'info', fillNotes[beat])}
   </div>
 }
 
@@ -312,12 +313,12 @@ const joinNotes = ['13-2에서 찾은 문제가 하나 남았습니다. 한국�
   '48명 + 38명 = 86명입니다. 이름을 맞춰도 세 가설의 판단은 바뀌지 않습니다. 한국 응답자가 적어 어떻게 다룰지는 13-5에서 정합니다.']
 
 function JoinNames() {
-  const { beat, controls } = useExampleSteps(joinSteps)
+  const { beat, controls, stage, code, note } = useSaySteps(joinSteps, says.korea)
   return <div className="flow-stack c13-scene">
     {controls}
-    <KoreaTags counted={beat >= 1} merged={beat >= 2} total={beat >= 3 ? '86' : '?'} />
-    <CodeSteps codes={joinCode} beat={beat} />
-    <Note tone={beat >= 3 ? 'good' : beat === 2 ? 'warn' : 'info'}>{joinNotes[beat]}</Note>
+    {stage(<KoreaTags counted={beat >= 1} merged={beat >= 2} total={beat >= 3 ? '86' : '?'} />)}
+    {code(joinCode)}
+    {note(beat >= 3 ? 'good' : beat === 2 ? 'warn' : 'info', joinNotes[beat])}
   </div>
 }
 

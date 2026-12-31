@@ -6,6 +6,7 @@ import { ConceptDemo, type Concept } from './matplotlib12'
 import { CodeLine, CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
 import { Rich } from './rich'
+import { says, useSaySteps } from './sayIt13'
 
 /* Lecture 13 · chapter 13-5: getting ready to compare pay before the three hypotheses. A derived column
    (÷ 12 × 1,458), astype only counts when assigned back, the world and Korea, groupby by country
@@ -76,19 +77,19 @@ const colNotes = ['13-4에서 만든 분석용 표 clean에 월급 열을 새로
   '정수로 바꾼 결과가 화면에만 나옵니다. 표의 월급 열은 그대로 float64입니다.', '월급 열에 다시 저장해 int64가 되었습니다. astype(int)는 반올림하지 않고 소수점 아래를 버립니다. 이 금액은 환산한 월급이며 실수령액이 아닙니다.'] as const
 
 function MonthlyColumn() {
-  const { beat, controls } = useExampleSteps(colSteps)
+  const { beat, controls, stage, code, note } = useSaySteps(colSteps, says.pay)
   return <div className="flow-stack c13-scene">
     {controls}
-    <div className="c13-row">
+    {stage(<div className="c13-row">
       <PayColumn stage={([0, 1, 2, 2, 3] as const)[beat]} typeLabel={beat === 4 ? 'int64' : 'float64'} />
       <div className="c13-astype" data-on={beat === 3 || undefined} aria-hidden={beat !== 3}>
         <span className="c13-tag">화면에만 나온 결과</span>
         <code>7442604<br />12686179<br />6446911</code>
         <small>표에는 저장 안 됨</small>
       </div>
-    </div>
-    <CodeSteps codes={colCode} beat={beat} />
-    <Note tone={beat === 3 ? 'warn' : 'info'}>{colNotes[beat]}</Note>
+    </div>)}
+    {code(colCode)}
+    {note(beat === 3 ? 'warn' : 'info', colNotes[beat])}
   </div>
 }
 
