@@ -3,7 +3,6 @@ import type { ChapterScene } from './IntroLesson'
 import { Cell, FitScene, Note } from './flow'
 import { Choice, useExampleSteps } from './parts'
 import { ConceptDemo, type Concept } from './matplotlib12'
-import { PromptLab, type PromptAnswer, type PromptRule } from './promptLab'
 import { Icon } from './icons'
 import { CodeLine, CodeSteps, Stat, Swap, fmt } from './data13'
 import { HBars } from './start13'
@@ -12,7 +11,7 @@ import { Scaling, scalingConcept } from './scaling13'
 /* Lecture 13 · chapter 13-4: outliers. Mean against median, the IQR fence, box plots, the common
    textbook treatment run as is, checking years worked against the age band (a contradiction needs
    no assumption; a cut-off number does), holding one cell instead of a row, the salary cut-off with
-   its reason and what happens when it moves, scaling on a comparison table, and asking AI to clean the data. */
+   its reason and what happens when it moves, and scaling on a comparison table. */
 
 /* ---------- mean and median on a line of people ---------- */
 
@@ -407,7 +406,7 @@ function SalaryCut() {
     <CodeSteps codes={['# 위 버튼을 눌러 한 단계씩 실행하세요', 'data["연봉"].sort_values(ascending=False).head(12)', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)', 'for low in [100, 1000, 5000, 10000]:\n    ok = target & (data["연봉"] >= low) & (data["연봉"] < 999999)\n    pay = data.loc[ok, "연봉"].mean() / 12 * 1458\n    print(low, ok.sum(), pay)', 'for high in [500000, 999999, 2000000, float("inf")]:\n    ok = target & (data["연봉"] >= 1000) & (data["연봉"] < high)\n    pay = data.loc[ok, "연봉"] / 12 * 1458\n    print(high, ok.sum(), pay.mean(), pay.median())', 'hold = data["연봉"].isna() | (data["연봉"] < 1000) | (data["연봉"] >= 999999)']} beat={beat} />
     <Note tone={beat === 3 || beat === 4 ? 'info' : 'warn'}>{['원래금액과 맞춰 볼 수 없는 연봉은 어떤 이유로 분석에서 뺄지 우리가 정해야 합니다.', '맨 위의 10^74, 10^23은 연봉으로 나올 수 있는 범위를 크게 벗어난 값입니다. 진짜 값을 확인할 수 없으니 보류합니다.',
       '전체 응답에 적용한 수입니다. 1,000달러는 포함하고 999,999달러는 포함하지 않습니다. 이번 실습에서 고른 기준이므로 이유를 함께 적습니다.', '분석 대상에서 기준만 바꿨습니다. 기준을 높일수록 남는 사람은 줄고 평균은 올라갑니다. 평균 월급은 1,166만~1,260만 원입니다.',
-      '위 기준이 없으면 분석 대상 중 40명이 더 들어와 평균이 1,181만에서 1,358만 원으로 올라갑니다. 중앙값은 987만 원 그대로입니다. 평균을 비교하려면 위쪽 기준도 필요합니다.',
+      '기준을 정한 뒤에 확인합니다. 위 기준이 없으면 분석 대상 중 40명이 더 들어와 평균이 1,181만에서 1,358만 원으로 올라갑니다. 중앙값은 987만 원 그대로입니다. 몇 사람의 값이 평균을 크게 움직입니다.',
       '마음에 드는 결과를 고르지 않습니다. 먼저 정한 두 기준을 쓰고, 판단이 달라지는지는 13-9에서 확인합니다.'][beat]}</Note>
   </div>
 }
@@ -474,87 +473,6 @@ function BeforeAfter() {
   </div>
 }
 
-/* ---------- asking AI to clean ---------- */
-
-/* Every sentence states one decision made in this chapter, so a real AI can reach the class result. The four that
-   change the pay (blank, target, cut, pay) were run on the survey file in all 16 combinations; the AI's own choice
-   when a sentence is missing (mean fill, everyone, IQR cut, 1,400 won) is an assumed example. */
-const aiRules: readonly PromptRule[] = [
-  { id: 'korea', label: '한국 이름', sentence: '거주국이 정확히 Republic of Korea인 것만 South Korea로 바꿔 줘.', assumption: '한국이 두 나라로 나뉘어 있어요.' },
-  { id: 'blank', label: '연봉 빈칸', sentence: '연봉이 비어 있는데 통화가 미국 달러이고 원래금액이 0보다 크면 그 금액을 연봉에 넣어 줘. 다른 빈칸은 채우지 마.', assumption: '연봉 빈칸을 모두 평균으로 채웠어요.' },
-  { id: 'years', label: '연차 모순', sentence: '나이 구간에서 가장 많은 나이보다 연차가 더 길면 연차만 빈칸으로 바꿔 줘.', assumption: '나이보다 긴 연차 53개를 그대로 뒀어요.' },
-  { id: 'target', label: '분석 대상', sentence: '직장인이거나 프리랜서이고, 직업이 개발자인 사람만 남겨 줘.', assumption: '학생과 은퇴한 사람도 넣었어요.' },
-  { id: 'cut', label: '연봉 기준', sentence: '연봉이 비어 있거나, 1,000달러보다 적거나, 999,999달러 이상인 사람은 빼 줘.', assumption: 'IQR 경계 밖의 연봉을 지웠어요.' },
-  { id: 'pay', label: '월급 계산', sentence: '연봉을 12로 나누고 1458을 곱해서 월급을 만들어 줘.', assumption: '환율을 1,400원으로 정했어요.' },
-]
-
-/** Rows left, mean pay, daily users' and never users' mean pay (만 원), keyed by blank · target · cut · pay. */
-const aiResults: Record<string, readonly number[]> = {
-  '0000': [38406, 1109, 1059, 1070],
-  '0001': [38406, 1155, 1103, 1114],
-  '0010': [48413, 1145, 1107, 1160],
-  '0011': [48413, 1192, 1153, 1208],
-  '0100': [28027, 1060, 990, 1014],
-  '0101': [28027, 1103, 1031, 1056],
-  '0110': [33694, 1157, 1118, 1195],
-  '0111': [33694, 1205, 1165, 1244],
-  '1000': [22895, 929, 897, 1000],
-  '1001': [22895, 967, 934, 1042],
-  '1010': [23177, 1098, 1075, 1143],
-  '1011': [23177, 1144, 1119, 1191],
-  '1100': [18623, 973, 933, 1059],
-  '1101': [18623, 1014, 972, 1103],
-  '1110': [19024, 1134, 1100, 1197],
-  '1111': [19024, 1181, 1145, 1247],
-}
-const classResult = aiResults['1111']
-
-function aiAnswer(on: ReadonlySet<string>): PromptAnswer {
-  const count = aiRules.filter(rule => on.has(rule.id)).length
-  const result = aiResults[['blank', 'target', 'cut', 'pay'].map(id => on.has(id) ? '1' : '0').join('')]
-  const same = result.every((value, i) => value === classResult[i])
-  const all = count === aiRules.length
-  return {
-    verdict: all ? '수업과 같음' : same ? '숫자만 같음' : '수업과 다름', tone: all ? 'good' : same ? 'info' : 'warn',
-    text: <p>{all ? '알려 준 기준대로 처리했어요. 네 숫자가 모두 수업과 같습니다.' : same ? '네 숫자는 수업과 같아요. 그런데 자료에는 정리되지 않은 곳이 남아 있습니다.' : count ? '알려 준 기준은 지켰어요. 나머지는 제가 정했습니다.' : '정리했어요. 기준은 모두 제가 정했습니다.'}</p>,
-    detail: <><table className="out-table c13-table c13-ai-result">
-      <thead><tr><th /><th>AI</th><th>수업</th></tr></thead>
-      <tbody>{['남은 사람', '평균 월급', '매일 사용', '계획 없음'].map((name, i) => <tr key={name}><th>{name}</th>
-        <td data-same={result[i] === classResult[i]}>{result[i].toLocaleString()}{i ? '만' : '명'} {result[i] === classResult[i] ? '✓' : '≠'}</td><td>{classResult[i].toLocaleString()}{i ? '만' : '명'}</td></tr>)}</tbody>
-    </table><small>수업용 예시입니다. 숫자는 그 처리로 실제 자료를 계산한 값입니다.</small></>,
-  }
-}
-
-/** The prompt sent to ChatGPT on 2026-12-30: nine steps, every number equal to the notebooks. */
-const fullPrompt = `첨부한 SO2025_Salary.csv를 파이썬 pandas로 정리해 줘.
-원본은 그대로 두고 복사본으로 작업해 줘.
-아래 순서대로 실제로 코드를 실행하고, 단계마다 나온 숫자를 알려 줘.
-내가 말하지 않은 처리는 하지 마.
-
-1. 파일을 읽고 몇 행인지 알려 줘.
-2. 거주국이 정확히 Republic of Korea인 것만 South Korea로 바꿔 줘.
-   Korea가 들어간 나라 이름을 모두 보여 주고, South Korea가 몇 명인지 알려 줘.
-3. 연봉이 비어 있는데 통화가 미국 달러(USD)이고 원래금액이 0보다 크면,
-   원래금액을 연봉에 넣어 줘. 다른 빈칸은 채우지 마. 몇 칸 채웠는지 알려 줘.
-4. 나이 구간에서 가장 많은 나이보다 연차가 더 길면 연차만 빈칸으로 바꿔 줘.
-   65세 이상과 나이를 답하지 않은 사람은 그대로 둬. 몇 명인지 알려 줘.
-5. 고용상태와 개발자구분에 어떤 답이 있는지 먼저 보여 줘.
-   그다음 직장인이거나 프리랜서이고, 직업이 개발자인 사람만 남겨 줘.
-   그중 연봉이 있는 사람이 몇 명인지 알려 줘.
-6. 연봉이 비어 있거나, 1,000달러보다 적거나, 999,999달러 이상인 사람은 빼 줘.
-   몇 명 남았는지 알려 줘.
-7. 연봉을 12로 나누고 1458을 곱해서 월급(원)을 만들어 줘.
-   평균과 중앙값을 만 원 단위로 알려 줘.
-8. AI사용이 "Yes, I use AI tools daily"인 사람과
-   "No, and I don't plan to"인 사람의 평균 월급과 인원을 비교해 줘.
-9. 남은 사람 중 인원이 가장 많은 여섯 나라만 골라서 8번을 다시 해 줘.
-
-마지막에 1~9번의 숫자를 표 하나로 정리해 줘.`
-
-function AskAi() {
-  return <PromptLab label="기준을 한 문장씩 넣을 때마다 AI의 처리와 결과 숫자가 바뀌는 실험" request="이 데이터 정리해 줘." rules={aiRules} answer={aiAnswer} fullPrompt={fullPrompt} />
-}
-
 /* ---------- concept demos ---------- */
 
 function CutDemo({ beat }: { beat: number }) {
@@ -608,7 +526,6 @@ const concepts: readonly (Concept | undefined)[] = [
     captions: ['연봉 0.5 · 2 · 30 · 40 · 50천 달러 (연습용) · 이유를 정한 기준으로 계산', '기준을 바꿔 다시 계산합니다', '처음 기준의 결과와 달라진 폭을 함께 말합니다'], picture: beat => <Sensitivity beat={beat} /> },
   undefined,
   scalingConcept,
-  undefined,
 ]
 
 export function outlierIntros(scenes: readonly ChapterScene[]) {
@@ -619,5 +536,5 @@ export function outlierIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function OutlierScene({ step }: { step: number }) {
-  return [<MeanMedian />, <IqrScene />, <BookRun />, <AgeCheck />, <Cutoff />, <CellHold />, <TargetScene />, <SalaryCut />, <BeforeAfter />, <Scaling />, <AskAi />][step]
+  return [<MeanMedian />, <IqrScene />, <BookRun />, <AgeCheck />, <Cutoff />, <CellHold />, <TargetScene />, <SalaryCut />, <BeforeAfter />, <Scaling />][step]
 }
