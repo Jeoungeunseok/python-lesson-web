@@ -11,7 +11,7 @@ import { says, useSaySteps } from './sayIt13'
 /* Lecture 13 · chapter 13-5: getting ready to compare pay before the three hypotheses. A derived column
    (÷ 12 × 1,458), astype only counts when assigned back, the world and Korea, groupby by country
    (small groups float to the top, so keep countries with 300+ people), bars that start at zero,
-   and mean by education with the head count next to it, and four rules to carry into 13-6. Values: pandas 2.2.3 on SO2025_Salary.csv. */
+   and mean by education with the head count next to it, and four rules to carry into the hypotheses. Values: pandas 2.2.3 on SO2025_Salary.csv. */
 
 /* ---------- 1. practice guide ---------- */
 
@@ -24,11 +24,11 @@ function Shape({ head, rows }: { head: readonly string[]; rows: readonly (readon
 const guide = [
   { name: '월급 열', use: '가설 세 개가 모두 **월급**을 비교합니다', question: '연봉(달러)을 월급(원)으로 바꾸면?', tools: ['/ 12 * 1458', 'astype(int)'],
     result: () => <Shape head={['일련번호', '연봉', '월급']} rows={[['1', '61256', '?'], ['2', '104413', '?'], ['3', '53061', '?']]} /> },
-  { name: '전체와 한국', use: '직무별로 나눌 때도 **몇 명의 평균인지** 확인합니다', question: '전체와 한국 거주 응답자의 평균 월급은 얼마일까?', tools: ['mean', 'median', 'unique'],
+  { name: '전체와 한국', use: '그룹으로 나눌 때도 **몇 명의 평균인지** 확인합니다', question: '전체와 한국 거주 응답자의 평균 월급은 얼마일까?', tools: ['mean', 'median', 'unique'],
     result: () => <Shape head={['대상', '평균', '중앙값', '인원']} rows={[['전체', '?', '?', '?'], ['한국 거주', '?', '?', '?']]} /> },
-  { name: '나라별', use: '13-6에서 나라 대신 **직무**로 묶습니다', question: '나라별 평균 월급은 얼마나 다를까?', tools: ['groupby', 'agg', 'sort_values'],
+  { name: '나라별', use: '가설에서는 나라 대신 **직무나 AI 사용**으로 묶습니다', question: '나라별 평균 월급은 얼마나 다를까?', tools: ['groupby', 'agg', 'sort_values'],
     result: () => <Shape head={['거주국', 'mean', 'count']} rows={[['미국', '?', '?'], ['독일', '?', '?'], ['…', '…', '…']]} /> },
-  { name: '막대', use: '13-6에서 **직무별 순위**를 그릴 때 씁니다', question: '나라별 평균을 한눈에 비교하려면?', tools: ['plt.barh'],
+  { name: '막대', use: '그룹별 **순위**를 그릴 때 씁니다', question: '나라별 평균을 한눈에 비교하려면?', tools: ['plt.barh'],
     result: () => <Shape head={['가로 막대그래프', '축']} rows={[['나라별 평균 월급(만 원)', '0부터 시작']]} /> },
   { name: '학력별', use: '가설을 판단할 때 **차이와 원인**을 구분합니다', question: '학력별 평균과 인원은 어떻게 될까?', tools: ['groupby', 'agg'],
     result: () => <Shape head={['학력', 'mean', 'count']} rows={[['학사', '?', '?'], ['석사', '?', '?'], ['…', '…', '…']]} /> },
@@ -261,24 +261,24 @@ function EducationPay() {
 /* ---------- 7. what to keep when comparing ---------- */
 
 const rules = [
-  { name: '평균 옆에 인원', seen: '한국 평균 721만 원', check: '28명의 평균입니다', next: '직무별 평균에도 인원을 붙입니다' },
-  { name: '적은 그룹은 따로', seen: '나라별 1위 북한 5,400만 원', check: '응답자가 1명입니다', next: '150명 이상인 직무만 비교합니다' },
-  { name: '막대는 0부터', seen: '300만부터 그리면 20배 넘는 차이', check: '실제로는 약 5.3배입니다', next: '직무별 막대도 0부터 그립니다' },
-  { name: '차이는 원인이 아님', seen: '초등학교 1,059만 > 고등학교 962만', check: '80명이고, 나라와 연차도 다릅니다', next: '같은 직무를 나라별로도 나눠 봅니다' },
+  { name: '평균 옆에 인원', seen: '한국 평균 721만 원', check: '28명의 평균입니다', next: '그룹마다 평균과 인원을 함께 봅니다' },
+  { name: '적은 그룹은 따로', seen: '나라별 1위 북한 5,400만 원', check: '응답자가 1명입니다', next: '응답자가 많은 그룹끼리 비교합니다' },
+  { name: '막대는 0부터', seen: '300만부터 그리면 20배 넘는 차이', check: '실제로는 약 5.3배입니다', next: '그룹별 막대도 0부터 그립니다' },
+  { name: '차이는 원인이 아님', seen: '초등학교 1,059만 > 고등학교 962만', check: '80명이고, 나라와 연차도 다릅니다', next: '나라와 연차도 비슷한지 확인합니다' },
 ] as const
 
-/** The four rules, one per press: what we saw in this chapter → what we checked → where 13-6 uses it. */
+/** The four rules, one per press: what we saw in this chapter → what we checked → what to do when checking a hypothesis. */
 function Rules() {
   const { beat, controls } = useExampleSteps(rules.map(rule => rule.name))
   return <div className="flow-stack c13-scene">
     {controls}
     <div className="c13-rules">
-      <div className="c13-rules-head" aria-hidden="true"><span /><span>이 챕터에서 본 것</span><span>확인한 것</span><span>13-6에서 쓰는 곳</span></div>
+      <div className="c13-rules-head" aria-hidden="true"><span /><span>이 챕터에서 본 것</span><span>확인한 것</span><span>가설을 확인할 때</span></div>
       {rules.map((rule, i) => <div key={rule.name} className="c13-rule" data-on={beat > i || undefined} data-now={beat === i + 1 || undefined}>
-        <b>{i + 1}. {rule.name}</b><span data-label="본 것">{rule.seen}</span><span data-label="확인한 것">{beat > i ? rule.check : '?'}</span><span data-label="13-6에서">{beat > i ? rule.next : '?'}</span>
+        <b>{i + 1}. {rule.name}</b><span data-label="본 것">{rule.seen}</span><span data-label="확인한 것">{beat > i ? rule.check : '?'}</span><span data-label="가설에서">{beat > i ? rule.next : '?'}</span>
       </div>)}
     </div>
-    <Note tone={beat === 4 ? 'good' : 'info'}>{beat === 4 ? '비교할 준비가 끝났습니다. 13-6에서 가설 1 “AI/ML 엔지니어가 가장 많이 받을 것이다”를 확인합니다.' : '이 숫자를 그대로 믿으면 무엇을 잘못 말하게 될까요? 예상한 뒤 버튼을 눌러 보세요.'}</Note>
+    <Note tone={beat === 4 ? 'good' : 'info'}>{beat === 4 ? '비교할 준비가 끝났습니다. 이제 처음에 적은 가설을 확인합니다.' : '이 숫자를 그대로 믿으면 무엇을 잘못 말하게 될까요? 예상한 뒤 버튼을 눌러 보세요.'}</Note>
   </div>
 }
 
