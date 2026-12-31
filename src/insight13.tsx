@@ -6,12 +6,13 @@ import { ConceptDemo, type Concept } from './matplotlib12'
 import { CodeSteps, Swap, persona13, previewCode, previewParts, sixParts13 } from './data13'
 import { HBars } from './start13'
 import { Ruler } from './langcount13'
+import { AskAi } from './askAi13'
 
 /* Lecture 13 · chapter 13-9: put the results together. Re-run the numbers of the three hypotheses,
    one summary table (verdict · evidence · limit) plus the cleaning decisions, write an insight
    (result + evidence + limit) and spot the sentences that must not be said, answer the persona 지우
    of 13-1 with a customer journey (Korea's 28 people stay a limit), and the six parts of 13-1 once
-   more with the whole code in large type. Values: pandas 2.2.3 (notebooks-src/lecture13/values.py). */
+   more with the whole code in large type, then the same work asked of an AI. Values: pandas 2.2.3 (notebooks-src/lecture13/values.py). */
 
 /* ---------- 1. gather the results again ---------- */
 
@@ -372,6 +373,7 @@ const concepts: readonly (Concept | undefined)[] = [
     takeaway: '행동 제안에도 **근거 숫자와 주의(한계)**를 함께 적습니다.',
     captions: ['19,024명의 점', '지우처럼 백엔드에 관심 있는 사람들', '한 사람의 이야기로 — 지우(가상 인물)'], picture: beat => <Crowd beat={beat} /> },
   undefined,
+  undefined,
 ]
 
 export function insightIntros(scenes: readonly ChapterScene[]) {
@@ -382,5 +384,5 @@ export function insightIntros(scenes: readonly ChapterScene[]) {
 }
 
 export function InsightScene({ step }: { step: number }) {
-  return [<GatherBoard />, <SummaryTable />, <InsightWriting />, <PersonaJourney />, <SixAgain />][step]
+  return [<GatherBoard />, <SummaryTable />, <InsightWriting />, <PersonaJourney />, <SixAgain />, <AskAi />][step]
 }

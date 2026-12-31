@@ -83,14 +83,14 @@ export const notebooks = {
   seaborn: { file: '12-3-2_Seaborn_그래프.ipynb', id: '1ucn5PJBHBKdtHkjKUpNY9XPPX8Z3UcrC' },
   kobis: { file: '12-3-3_종합실습_KOBIS_영화_자료_시각화.ipynb', id: '11NujWwg5SPnDJCyAVgvPz86ifJFUu0JY' },
   realData13: { file: '13-1_실데이터_분석_시작.ipynb', id: '1Gt4w_JcDasLPbAHzuMmRV03ZgtDdFXtZ' },
-  inspect13: { file: '13-2_데이터_확인.ipynb', id: '1K8nD_98IeHtRsRu9o4gOtcD4DgiAl6y1' },
+  inspect13: { file: '13-2_데이터_확인.ipynb', id: '1q02q5hVJkM0UBcgn7tMnE4cgbSCBEsm0' },
   missing13: { file: '13-3_결측치.ipynb', id: '1rMddwaJ-Hqtbh1To_LiTtG8J8hevmgcx' },
-  outliers13: { file: '13-4_이상치.ipynb', id: '1XYIcMbuI5izpGxcM_KfGem5GoDa6C17b' },
-  monthlyPay13: { file: '13-5_월급_비교_준비.ipynb', id: '1ozy64ltTv5rq7PojsqF3YTS25kAAE_Fw' },
+  outliers13: { file: '13-4_이상치.ipynb', id: '1b_GxsoyqVfOr0dPKfzcf0Yabnd_gnoIG' },
+  monthlyPay13: { file: '13-5_월급_비교_준비.ipynb', id: '1ptnWnnrYcW69f2zuU0kPba1qq0GVoMq8' },
   jobPay13: { file: '13-6_가설1_직무별_월급.ipynb', id: '1pG443eQvQQaVmNEJbR-7hw09ropBr6G3' },
   langCount13: { file: '13-7_가설2_언어_수와_월급.ipynb', id: '1SyCmTBoLrIPlrNzDQRhm9Uq6ziSfB1LH' },
   aiUse13: { file: '13-8_가설3_AI_사용과_월급.ipynb', id: '1fJ4nUcbUYN3lKxgOF0PQCx0SDlrEdax6' },
-  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '1L3xlAd9H1hW5G7PERacB6F7tHfSr2chr' },
+  insight13: { file: '13-9_분석_결과_종합.ipynb', id: '1tlddevXF8HaPytPzFftwC_etLezfSQA9' },
 } as const
 
 export type NotebookKey = keyof typeof notebooks

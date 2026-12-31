@@ -102,7 +102,7 @@ export function Doubts() {
 
 /** Concept: preprocessing as four small jobs, each with its survey example. */
 const prepJobs = [
-  { name: '찾기', icon: 'search', note: '연봉 빈칸, 1달러, 한국의 두 이름' },
+  { name: '찾기', icon: 'search', note: '연봉 빈칸, 이상한 숫자, 한국의 두 이름' },
   { name: '확인하기', icon: 'receipt', note: '같은 사람의 통화 · 원래금액 · 나이' },
   { name: '정하기', icon: 'calculator', note: '근거가 있으면 고치고, 없으면 보류' },
   { name: '기록하기', icon: 'lock', note: '무엇을 몇 개 바꾸고 뺐는지' },
